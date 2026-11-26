@@ -176,7 +176,7 @@ translates one. After the Greninja fix, the old decks mustn't change: each step 
 | 3b.4 | Lasting effects and damage passives, built in one step: the engine's lasting kinds, damage passives and prevention, the translator's sentences, and the runs. *Built: all 502 tests pass, 81 hand-written texts the same with the same 7 not read, 1,132 of the 2,097 cards complete (54.0%), and the reference run repeats in what's played. The audit with the right words found none of 50 wrong. Timed back to back against 3b.3, the same games took about 6 to 8% longer, and after a speed fix they're level. Results below* | ✅ |
 | 3b.5 | **Ranked vocabulary**, 3b.5 and 3b.6 merged (2026-11-26): the sentences worth the most complete cards first, whatever their kind, until 60% or the list flattens. *Done: 1,276 of 2,097 cards complete (60.8%) after three batches. The plan and results are below* | ✅ |
 | 3b.6 | Merged into 3b.5 | — |
-| 3b.7 | The four decks: hand-written and custom cards, built in one step (2026-11-26): 31 effects files' texts on 28 cards, with the engine they need. *Built, not yet tested or run. The decks stay in `incoming/` until a new reference run is decided* | 🔄 |
+| 3b.7 | The four decks: hand-written and custom cards, built in one step (2026-11-26): 31 effects files' texts on 28 cards, with the engine they need. *Done: all 526 tests pass, every card of the four decks is ready, the hand-written check finds 88 the same, 0 different and the 38 pinned texts not read, and the reference run repeats. The results and fixes are below. The decks stay in `incoming/` until a new reference run is decided* | ✅ |
 | 3b.8 | Audit, stress runs, sign-off | ⬜ |
 
 **Rules for the re-measurement (2026-11-25, before any run):** after the fix, IS-MCTS with the final θ plays hand θ, 6,400 games on seeds from
@@ -265,6 +265,16 @@ Moving them into `data/decks` changes the reference run, so it's a step of its o
 locked Pokémon still counts as "has an Ability" for `has_ability` filters; Festival Grounds clears a Special Condition at Pokémon
 Checkup or when Energy is attached from the hand, not the moment it's played; Wally's Compassion needs any damaged Pokémon to be
 played; Kieran's two choices are asked as yes or no.
+
+**Its results (2026-11-26):** the first test run had 3 failures, all fixed. Random games with the incoming decks overflowed
+the list of Abilities used this turn (12), because Mega Venusaur ex's Solar Transfer can be used as often as you like and each
+use was recorded; now only Abilities limited to once per turn or one per name are recorded. A card-rules test fixture swapped a
+Prize card for one both players had seen, which broke the Prize-card invariant; it now swaps in a card nobody knows the place
+of. A translator test from 3b.5.3 expected a `may` the translator rightly drops ("you may ... up to"). After the fixes all
+526 tests pass. The import reports every card of the four decks ready (19 of them by translation). The hand-written check
+finds 88 the same, 0 different and the 38 pinned texts not read. The translator still reads every text of 1,270 of Standard's
+2,097 cards, as after 3b.5.3; that count leaves out effects files, so 3b.7's own files don't add to it. The reference run
+repeats: 158–162, 18.4 turns and 140.8 actions a game, ended by Prize cards 266, no Pokémon 37, deck-out 17.
 
 **Why 3b.5 and 3b.6 were merged (2026-11-26):** 3b.5's own vocabulary (triggers, Abilities with costs, locks, HP and
 Retreat Cost) is a long tail. Of Standard's 300 Ability texts, the commonest unread shapes are evolving from the hand (10),
