@@ -53,8 +53,8 @@ namespace {
                      "replay   play back a saved game\n"
                      "\n"
                      "  --deck D         your deck (or player 0's when watching): a file, or a name in data/decks\n"
-                     "                   such as dragapult (default: the first deck there)\n"
-                     "  --against D      the other deck (default: the second deck in data/decks)\n"
+                     "                   such as dragapult (default: basic-box)\n"
+                     "  --against D      the other deck (default: dragapult)\n"
                      "  --agent A        the agent to play: random, biased, greedy or planner (default biased)\n"
                      "  --seat P         play as player 0 or 1 (default 0)\n"
                      "  --seed S         the game's seed (default: a random one, printed so the game can be replayed)\n"
@@ -152,17 +152,12 @@ namespace {
         return files;
     }
 
-    // A deck given as a file, or by name from data/decks; otherwise the one at `fallback` there.
-    std::filesystem::path find_deck(const std::optional<std::string>& name, std::size_t fallback) {
+    // A deck given as a file, or by name from data/decks; otherwise the deck named `fallback` there.
+    std::filesystem::path find_deck(const std::optional<std::string>& name, const std::string& fallback) {
         const auto files = deck_files();
-        if (!name) {
-            if (fallback >= files.size()) {
-                throw std::runtime_error("need at least 2 decklists in data/decks");
-            }
-            return files[fallback];
-        }
+        const std::string wanted = name.value_or(fallback);
         const std::filesystem::path decks = "data/decks";
-        for (const std::filesystem::path& path : {std::filesystem::path(*name), decks / *name, decks / (*name + ".txt")}) {
+        for (const std::filesystem::path& path : {std::filesystem::path(wanted), decks / wanted, decks / (wanted + ".txt")}) {
             if (std::filesystem::is_regular_file(path)) {
                 return path;
             }
@@ -171,7 +166,7 @@ namespace {
         for (const auto& file : files) {
             known += " " + file.stem().string();
         }
-        throw UsageError("no deck '" + *name + "'; decks in data/decks:" + known);
+        throw UsageError("no deck '" + wanted + "'; decks in data/decks:" + known);
     }
 
     CardDB load_cards() {
@@ -227,8 +222,8 @@ namespace {
         const std::uint64_t seed = seed_arg(args);
         const std::string agent_name = args.value("--agent").value_or("biased");
         const auto agent = make_agent(agent_name, seed * 2 + 1);
-        const auto mine = find_deck(args.value("--deck"), 0);
-        const auto theirs = find_deck(args.value("--against"), 1);
+        const auto mine = find_deck(args.value("--deck"), "basic-box");
+        const auto theirs = find_deck(args.value("--against"), "dragapult");
 
         const CardDB db = load_cards();
         Replay replay;
@@ -281,8 +276,8 @@ namespace {
         const std::string agent_name = args.value("--agent").value_or("biased");
         const auto agent0 = make_agent(agent_name, seed * 2);
         const auto agent1 = make_agent(agent_name, seed * 2 + 1);
-        const auto first = find_deck(args.value("--deck"), 0);
-        const auto second = find_deck(args.value("--against"), 1);
+        const auto first = find_deck(args.value("--deck"), "basic-box");
+        const auto second = find_deck(args.value("--against"), "dragapult");
 
         const CardDB db = load_cards();
         Replay replay;

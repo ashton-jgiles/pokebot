@@ -177,6 +177,7 @@ translates one. After the Greninja fix, the old decks mustn't change: each step 
 | 3b.5 | **Ranked vocabulary**, 3b.5 and 3b.6 merged (2026-11-26): the sentences worth the most complete cards first, whatever their kind, until 60% or the list flattens. *Done: 1,276 of 2,097 cards complete (60.8%) after three batches. The plan and results are below* | ✅ |
 | 3b.6 | Merged into 3b.5 | — |
 | 3b.7 | The four decks: hand-written and custom cards, built in one step (2026-11-26): 31 effects files' texts on 28 cards, with the engine they need. *Done: all 526 tests pass, every card of the four decks is ready, the hand-written check finds 88 the same, 0 different and the 38 pinned texts not read, and the reference run repeats. The results and fixes are below. The decks stay in `incoming/` until a new reference run is decided* | ✅ |
+| 3b.7.1 | **The move** (2026-11-26): the four decks into `data/decks` with two variants each, `mega-venasaur` renamed `mega-venusaur`, the sim's `--decks`, tests that pick decks by name, and two reference runs. *Built, not yet tested or run* | 🔄 |
 | 3b.8 | Audit, stress runs, sign-off | ⬜ |
 
 **Rules for the re-measurement (2026-11-25, before any run):** after the fix, IS-MCTS with the final θ plays hand θ, 6,400 games on seeds from
@@ -275,6 +276,24 @@ of. A translator test from 3b.5.3 expected a `may` the translator rightly drops 
 finds 88 the same, 0 different and the 38 pinned texts not read. The translator still reads every text of 1,270 of Standard's
 2,097 cards, as after 3b.5.3; that count leaves out effects files, so 3b.7's own files don't add to it. The reference run
 repeats: 158–162, 18.4 turns and 140.8 actions a game, ended by Prize cards 266, no Pokémon 37, deck-out 17.
+
+**3b.7.1's design (2026-11-26, before any of it was built):** the four decks move from `incoming/` into `data/decks`, and
+`mega-venasaur` becomes `mega-venusaur`, since a deck's file name is its archetype's name everywhere. Each gets an archetype
+folder with `main.txt` and two variants of a few slots from the 139 ready cards, as the first four have. The sim plays every deck
+in `data/decks`, so it gets `--decks a,b,...`: the named decks, sorted as before, with the archetype library cut to their
+archetypes (`ArchetypeLibrary::only`), since IS-MCTS's opponent model would otherwise guess among 24 lists instead of 12. Game
+`i`'s seed and pairing depend only on `i` and the sorted decks, so `--decks` with the first four plays the old games exactly.
+Tests that took `decks[0]` and `decks[1]` (basic-box and dragapult, as the filesystem listed them) now name them, and the real
+decks load sorted. Tests that loop over every pairing now play the new decks too. The client's default decks are named
+(`basic-box` against `dragapult`) instead of "the first two".
+
+**Its rules (2026-11-26, before any run):** all tests pass, with the archetype test seeing 8 archetypes of at least 3 lists
+each. **The old reference** is the reference command with `--decks basic-box,dragapult,mega-greninja,ns-zoroark`; it must repeat
+158–162, 18.4 turns and 140.8 actions a game, endings 266/37/17, and any difference is a bug. 3b.8's speed check uses it. **The
+new reference** is the reference command with `--games 10` on all eight decks: 64 pairings, 640 games. Its first result is the
+baseline, with no target, but it must have no draws and no games ended by the action limit, as either would mean a stuck game.
+Later steps must repeat it unless they're meant to change play. Ten games a pairing is too few to read anything into a pairing's
+win rate.
 
 **Why 3b.5 and 3b.6 were merged (2026-11-26):** 3b.5's own vocabulary (triggers, Abilities with costs, locks, HP and
 Retreat Cost) is a long tail. Of Standard's 300 Ability texts, the commonest unread shapes are evolving from the hand (10),

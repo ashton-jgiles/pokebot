@@ -217,6 +217,13 @@ TEST_CASE("the project's archetype library", "[deck_model]") {
         CHECK(variants >= 3);
     }
 
+    const ArchetypeLibrary two = library.only({"ns-zoroark", "dragapult"});
+    CHECK(two.archetypes() == std::vector<std::string>{"dragapult", "ns-zoroark"});
+    for (const ArchetypeList& list : two.lists()) {
+        CHECK(library.find(list.archetype, list.variant) != nullptr);
+    }
+    CHECK_THROWS_AS(library.only({"no-such-deck"}), pokebot::ArchetypeError);
+
     std::set<std::vector<std::pair<std::string, int>>> distinct;
     for (const ArchetypeList& list : library.lists()) {
         std::vector<std::pair<std::string, int>> cards;
@@ -326,7 +333,7 @@ TEST_CASE("on the real decks, the belief depends only on the cards seen and find
             }
         }
         const DeckModel missing(without);
-        const pokebot::CardTable table(real->db, real->decks.front(), opponent.list);
+        const pokebot::CardTable table(real->db, real->deck("basic-box"), opponent.list);
         for (int game = 0; game < 2; ++game, ++seed) {
             INFO(opponent.archetype << "/" << opponent.variant << " game " << game);
             pokebot::BiasedRandomAgent a(seed), b(seed + 1000);

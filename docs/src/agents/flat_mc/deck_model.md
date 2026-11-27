@@ -30,6 +30,7 @@ one decklist file per variant, in the usual [decklist format](../../core/decklis
 | `lists()` | Every list, sorted by archetype and then by variant |
 | `archetypes()` | The archetype names, sorted, each once |
 | `find(archetype, variant)` | That list, or `nullptr` |
+| `only(archetypes)` | A copy with only those archetypes' lists, in the same order. Throws `ArchetypeError` if one isn't in the library. The sim's `--decks` uses it |
 | `size()`, `empty()` | How many lists |
 
 Each `ArchetypeList` has its `archetype` and `variant` names, the `Decklist` as written, and `cards`:

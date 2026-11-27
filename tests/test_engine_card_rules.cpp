@@ -443,15 +443,15 @@ TEST_CASE("an Ability can protect your Benched Pokemon from damage", "[card_rule
     f.check_cards();
 }
 
-TEST_CASE("the four incoming decks have every effect, and random games with them keep every card accounted for", "[card_rules]") {
+TEST_CASE("the four decks added in M3b have every effect, and random games with them keep every card accounted for", "[card_rules]") {
     const std::filesystem::path root = POKEBOT_SOURCE_DIR;
     if (!std::filesystem::exists(root / "data/cards/generated")) {
         SKIP("no generated card data; run pokebot-import first");
     }
     const CardDB db = CardDB::load(root / "data/cards/generated", root / "data/cards/effects");
     std::vector<pokebot::Decklist> decks;
-    for (const char* name : {"alakazam", "festival-lead", "mega-lucario", "mega-venasaur"}) {
-        decks.push_back(pokebot::load_decklist(root / "data/decks/incoming" / (std::string(name) + ".txt")));
+    for (const char* name : {"alakazam", "festival-lead", "mega-lucario", "mega-venusaur"}) {
+        decks.push_back(pokebot::load_decklist(root / "data/decks" / (std::string(name) + ".txt")));
         for (const auto& entry : decks.back().entries) {
             INFO(name << ": " << pokebot::card_id(entry));
             CHECK(pokebot::missing_effects(db.at(pokebot::card_id(entry))).empty());

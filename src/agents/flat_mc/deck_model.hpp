@@ -44,6 +44,7 @@ namespace pokebot {
         const std::vector<ArchetypeList>& lists() const { return lists_; }
         std::vector<std::string> archetypes() const;
         const ArchetypeList* find(std::string_view archetype, std::string_view variant) const;
+        ArchetypeLibrary only(const std::vector<std::string>& archetypes) const;
         std::size_t size() const { return lists_.size(); }
         bool empty() const { return lists_.empty(); }
 

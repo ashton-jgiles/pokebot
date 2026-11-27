@@ -207,7 +207,7 @@ TEST_CASE("on the real decks, positions have features in range and both players'
     if (!real) {
         SKIP("no generated card data; run pokebot-import first");
     }
-    const Replay replay = play(real->db, real->decks[0], real->decks[1], 4);
+    const Replay replay = play(real->db, real->deck("basic-box"), real->deck("dragapult"), 4);
     const auto rows = pokebot::positions(real->db, replay);
     REQUIRE(!rows.empty());
     bool seen[2] = {false, false};

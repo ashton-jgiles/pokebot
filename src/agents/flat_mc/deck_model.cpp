@@ -127,6 +127,22 @@ namespace pokebot {
         return names;
     }
 
+    ArchetypeLibrary ArchetypeLibrary::only(const std::vector<std::string>& archetypes) const {
+        ArchetypeLibrary kept;
+        for (const ArchetypeList& list : lists_) {
+            if (std::find(archetypes.begin(), archetypes.end(), list.archetype) != archetypes.end()) {
+                kept.lists_.push_back(list);
+            }
+        }
+        const std::vector<std::string> found = kept.archetypes();
+        for (const std::string& archetype : archetypes) {
+            if (std::find(found.begin(), found.end(), archetype) == found.end()) {
+                throw ArchetypeError("no archetype " + archetype + " in the library");
+            }
+        }
+        return kept;
+    }
+
     const ArchetypeList* ArchetypeLibrary::find(std::string_view archetype, std::string_view variant) const {
         for (const ArchetypeList& list : lists_) {
             if (list.archetype == archetype && list.variant == variant) {

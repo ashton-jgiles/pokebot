@@ -23,8 +23,20 @@ written.
 | `ns-zoroark` | `main` | — |
 | | `unfair-stamp` | Unfair Stamp for Secret Box (the ACE SPEC); Judge for Janine's Secret Art |
 | | `hammer` | 3 Crushing Hammer for 2 Binding Mochi and Black Belt's Training; a second Budew for Purrloin |
+| `alakazam` | `main` | — |
+| | `unfair-stamp` | Unfair Stamp for Enriching Energy (the ACE SPEC); Night Stretcher for Sacred Ash |
+| | `judge` | 2 Judge for 2 Hilda; Meowth ex for Flutter Mane |
+| `festival-lead` | `main` | — |
+| | `unfair-stamp` | Unfair Stamp for Secret Box (the ACE SPEC); Judge for Kieran |
+| | `ex-support` | Meowth ex and Fezandipiti ex for Rellor and Rabsca; a fourth Basic {G} Energy for Forest of Vitality |
+| `mega-lucario` | `main` | — |
+| | `secret-box` | Secret Box for Unfair Stamp (the ACE SPEC); Fezandipiti ex and a third Boss's Orders for Dunsparce and Dudunsparce |
+| | `hammer` | 2 Crushing Hammer for 2 Gravity Mountain; a second Night Stretcher for Ciphermaniac's Codebreaking |
+| `mega-venusaur` | `main` | — |
+| | `rare-candy` | 2 Rare Candy for a Bug Catching Set and Teal Mask Ogerpon |
+| | `unfair-stamp` | Unfair Stamp for Max Rod (the ACE SPEC); a second Night Stretcher for Special Red Card |
 
-Every variant uses only the 80 cards of the four decks, so importing them downloads nothing new.
+Every variant uses only the 139 cards of the eight decks, so importing them downloads nothing new.
 
 ## Adding a list
 
