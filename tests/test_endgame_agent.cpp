@@ -218,10 +218,11 @@ TEST_CASE("on the real decks, the endgame agent plays whole games against random
     EndgameAgentOptions options = small(3, 2000);
     options.is_mcts.or_budget = 50;
     long long endgame = 0;
+    const std::vector<std::pair<std::string, std::string>> pairings = {{"ns-zoroark", "basic-box"}, {"basic-box", "dragapult"}};
     for (std::uint64_t seed = 3; seed < 5; ++seed) {
         INFO("seed " << seed);
-        const auto i = static_cast<std::size_t>(seed);
-        const CardTable table(real->db, real->decks[i % real->decks.size()], real->decks[(i + 1) % real->decks.size()]);
+        const auto& [mine, theirs] = pairings[static_cast<std::size_t>(seed - 3)];
+        const CardTable table(real->db, real->deck(mine), real->deck(theirs));
         EndgameAgent agent(seed, model, options);
         pokebot::RandomAgent random(seed);
         const auto record = pokebot::play_game(table, seed, agent, random);

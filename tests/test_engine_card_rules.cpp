@@ -76,6 +76,7 @@ namespace {
             with("Leaf", {E::Grass, E::Grass}, 30, "[]"),
             with("Sleep", {E::Colorless}, 0, R"([{"op": "special_condition", "condition": "asleep"}])"),
             with("Spray", {E::Colorless}, 0, R"([{"op": "damage_to", "each": true, "on": "bench", "amount": 20}])"),
+            with("Jab", {E::Colorless}, 0, R"([{"op": "attach_spread", "from": "discard", "count": 2, "up_to": true, "on": "bench", "filter": {"kind": "energy", "basic": true}}])"),
         };
         CardDef baby = test::basic_pokemon("TST-2", "Grassbaby", 60);
         baby.types = {E::Grass};
@@ -440,6 +441,15 @@ TEST_CASE("an Ability can protect your Benched Pokemon from damage", "[card_rule
     pokebot::apply(f.game, attack(5));
     CHECK(f.theirs().bench[0].damage_counters == 0);
     CHECK(f.theirs().bench[1].damage_counters == 0);
+    f.check_cards();
+}
+
+TEST_CASE("attaching Energy from the discard pile to the Bench takes nothing when the Bench is empty", "[card_rules]") {
+    Fixture f;
+    f.mine().discard.push_back(f.fetch(f.me, "TST-5"));
+    pokebot::apply(f.game, attack(6));
+    CHECK(f.mine().discard.size() == 1);
+    CHECK(f.mine().active->energy.size() == 1);
     f.check_cards();
 }
 

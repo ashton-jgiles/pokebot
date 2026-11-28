@@ -123,6 +123,9 @@ namespace pokebot {
             // How many cards this step may choose: no more than match, and no more than fit on the Bench.
             std::size_t choice_limit(const GameState& game, const EffectRun& run, const Step& step) {
                 std::size_t limit = std::min<std::size_t>(step.max, choosable(game, run, step).size());
+                if (step.to == Zone::TargetEnergy && zone_of(game, run, Zone::TargetEnergy) == nullptr) {
+                    return 0;
+                }
                 if (step.to == Zone::Bench) {
                     const int player = run.who.player;
                     const std::size_t bench = game.player(player).bench.size();
@@ -432,7 +435,7 @@ namespace pokebot {
             void move_chosen(GameState& game, EffectRun& run, const Step& step) {
                 int moved = 0;
                 for (const CardIndex card : run.chosen) {
-                    if (!take_card(game, run, step.from, card)) {
+                    if ((step.to != Zone::Bench && owner_zone(game, run, step.to, card) == nullptr) || !take_card(game, run, step.from, card)) {
                         continue;
                     }
                     ++moved;

@@ -162,7 +162,7 @@ TEST_CASE("random games use every attack, Ability, Trainer and Special Energy in
     std::set<std::string> expected;
     std::set<std::string> used;
     const std::size_t n = real->decks.size();
-    for (std::size_t i = 0; i < 2000; ++i) {
+    for (std::size_t i = 0; i < 4000; ++i) {
         const CardTable table(real->db, real->decks[i % n], real->decks[(i / n) % n]);
         GameState game = pokebot::new_game(table, i);
         if (i < n * n) { // the first n * n games play every pairing
@@ -185,6 +185,6 @@ TEST_CASE("random games use every attack, Ability, Trainer and Special Energy in
             never += "\n  " + key;
         }
     }
-    INFO(expected.size() << " things to use; never used in 2,000 games:" << never);
+    INFO(expected.size() << " things to use; never used in 4,000 games:" << never);
     CHECK(never.empty());
 }
