@@ -178,7 +178,7 @@ translates one. After the Greninja fix, the old decks mustn't change: each step 
 | 3b.6 | Merged into 3b.5 | — |
 | 3b.7 | The four decks: hand-written and custom cards, built in one step (2026-11-26): 31 effects files' texts on 28 cards, with the engine they need. *Done: all 526 tests pass, every card of the four decks is ready, the hand-written check finds 88 the same, 0 different and the 38 pinned texts not read, and the reference run repeats. The results and fixes are below. The decks stay in `incoming/` until a new reference run is decided* | ✅ |
 | 3b.7.1 | **The move** (2026-11-26): the four decks into `data/decks` with two variants each, `mega-venasaur` renamed `mega-venusaur`, the sim's `--decks`, tests that pick decks by name, and two reference runs. *Done: all 528 tests pass, the old reference repeats exactly with `--decks`, and the first 8-deck reference is the new baseline. The fixes and results are below* | ✅ |
-| 3b.8 | Audit, stress runs, sign-off | ⬜ |
+| 3b.8 | **Sign-off** (2026-11-29): the coverage recount, the audit of 200, 100,000 random games each with the biased and the uniform agent on all eight decks, and the old decks' speed against M10, back to back. *Coverage 1,307 (62.3%); the audit found none of 200 wrong, awaiting the user's review; both 100,000-game runs found a Pokémon not Knocked Out when Gravity Mountain lowered its HP, now fixed, and are to be run again; speed not yet run* | 🔄 |
 
 **Rules for the re-measurement (2026-11-25, before any run):** after the fix, IS-MCTS with the final θ plays hand θ, 6,400 games on seeds from
 3,200,001, no invariant checks. M10's result stands if the whole interval is above 50%; mega-greninja's matchups are reported. The
@@ -307,18 +307,58 @@ win rate.
 - **The import:** all 8 decks and 24 lists ready and legal. All 528 tests pass.
 - **The old reference** (`--decks basic-box,dragapult,mega-greninja,ns-zoroark`) repeats exactly: 158–162, 18.4 turns and 140.8
   actions a game, endings 266/37/17.
-- **The new reference** (all eight decks, `--agents ismcts,ismcts --games 10 --no-check --threads 16 --seed 2000001`): **328–312**
+- **The first 8-deck run** (all eight decks, `--agents ismcts,ismcts --games 10 --no-check --threads 16 --seed 2000001`): 328–312
   (51.2%, 47.4% to 55.1%), 18.6 turns and 171.3 actions a game, ended by Prize cards 510, no Pokémon left 106, deck-out 24, no
-  draws and none at the action limit. Later steps must repeat it unless they're meant to change play.
+  draws and none at the action limit. The greedy fix below replaced it as the baseline.
 - **Cost:** the 8-deck run took 1,195 s for 640 games, 1.87 s a game, about 5½× the old decks' time per game on the same machine that day
   (0.34 s a game, 109 s for 320). Playout actions per game roughly tripled (65,552 and 56,042 against 21,852 and 20,991), which points at
   playouts on the new decks running far longer, not at the search. That's for the speed goal, not a fault in play.
-- **Why (2026-11-29, found by reading the code, not yet measured):** the playouts' greedy policy used Solar Transfer over and over.
+- **Why (2026-11-29, measured after the fix):** the playouts' greedy policy used Solar Transfer over and over.
   Moving an Energy leaves e unchanged (the Energy feature counts all of a side's Energy, and the learned weights put about 0 on
   ready attackers), while ending the turn lets the opponent draw, so a pointless move scored better than ending the turn, up to a
   playout's 2,000-action limit. Greedy now takes an Ability usable as often as you like only if it scores strictly better than
   the position as it is. No card in the first four decks has one, so the old reference can't change; the 8-deck reference
   changes and its baseline must be measured again.
+- **After the fix:** all 529 tests pass. The old reference repeats exactly (158–162, 18.4 turns, 140.8 actions, 266/37/17).
+  Playout actions a game fell from 65,552 and 56,042 to **19,008 and 19,304**, below the old decks' 21,852 and 20,991, and the
+  8-deck run took 566.7 s instead of 1,194.6 s, so the loop was the cause.
+- **The new reference** (all eight decks, `--agents ismcts,ismcts --games 10 --no-check --threads 16 --seed 2000001`): **328–312**
+  (51.2%, 47.4% to 55.1%), 18.4 turns and 166.1 actions a game, ended by Prize cards 515, no Pokémon left 103, deck-out 22, no
+  draws and none at the action limit. Later steps must repeat it unless they're meant to change play.
+- **What's still slower:** an 8-deck game costs 0.89 s against the old decks' 0.32 s (102.8 s for 320, the same day), and a
+  playout action about 220 µs against 73 µs (4.19 s of playouts for 19,008 actions, against 1.59 s for 21,852). The new decks'
+  rules work (Ability locks, Energy passives, more modifiers to visit) and greedy's wider choices are the likely costs; they're
+  for the speed goal, not measured further here.
+
+**3b.8's design and rules (2026-11-29, before any run):** the done-when checks still open, each with its rule.
+- **Coverage:** `pokebot-import --offline --standard` must count at least 1,259 of the 2,097 cards complete (1,276 at 3b.5.3).
+- **The audit:** `pokebot-import --offline --audit 200 --seed 38`, 200 translated texts of cards without an effects file, chosen
+  at random, so attacks, Abilities and Trainers come in their shares. Claude checks every one against its effects and what the
+  compiler adds and writes a review sheet with a verdict for each; the user reviews it and has the last word. At most 4 may be
+  wrong. With none wrong, the audit is done. Otherwise each wrong one's rule is fixed, with a test and the text pinned, and a
+  fresh 200 (`--seed 39`) must have at most 4 wrong.
+- **Random games:** `pokebot-sim --games 100000 --agent biased --seed 1`, and the same with `--agent random`, on all eight decks
+  with the invariant checks: no broken invariant and no crash. Games ended by the action limit are reported, and if there are any,
+  one is looked at before the sign-off.
+- **Speed:** M10's commit (`4bab2b9`) is checked out beside the repo (`git worktree add ..\pokebot-m10 4bab2b9`) and built for
+  release, with `replays/cards-m10` (the 80 cards as M10 had them) as its `data/cards/generated`. From that folder, so both play
+  M10's data, M10's build and today's run `--agents ismcts,ismcts --games 10 --no-check --threads 16 --seed 2000001` and
+  `--games 20000 --agent biased --no-check --seed 1`, in the order M10, today, M10, today, each build's two times added. Today's
+  must be at most 1.10× M10's in both. Every M3b change was meant to leave the old cards alone, so both builds should play the
+  same games (the same results line); if they don't, time per action is compared instead and the difference is found before the
+  sign-off. Over 10%, the cost is found and fixed before the sign-off.
+
+**3b.8's results so far (2026-11-29):**
+- **Coverage:** 1,307 of 2,097 cards complete (62.3%), above the 1,259 needed; 903 of them by translation alone.
+- **The audit** (seed 38): 200 of 1,344 translated texts, 186 attacks, 9 Abilities and 5 Trainers. Claude found none wrong;
+  the review sheet, with the judgment calls first, is [research/m3b-audit-200.md](research/m3b-audit-200.md). It waits for the
+  user's review.
+- **The random games broke an invariant in both runs:** a Stage 2 Pokémon whose damage had reached its HP less Gravity Mountain's
+  30 wasn't Knocked Out (Dragapult ex, biased game 3691; Meganium, uniform game 566). Knock Outs were checked after damage and
+  effects, not after a Stadium, a Tool, evolving or a retreat that lowers HP with no effect running. Now every main-phase
+  action that finishes with no effect running and only the main-phase decision left checks for Knock Outs, and so does a
+  retreat that ends by choosing its Energy. With nothing Knocked Out the check changes nothing, so the old reference shouldn't
+  move. It has a test. Both runs are to be repeated.
 
 **Why 3b.5 and 3b.6 were merged (2026-11-26):** 3b.5's own vocabulary (triggers, Abilities with costs, locks, HP and
 Retreat Cost) is a long tail. Of Standard's 300 Ability texts, the commonest unread shapes are evolving from the hand (10),

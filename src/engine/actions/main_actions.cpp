@@ -227,6 +227,12 @@ namespace pokebot {
                 enforce_bench_limits(game, old_owner);
             }
 
+            void knock_out_after_action(GameState& game) {
+                if (game.effects.empty() && !game.is_over() && !game.pending.empty() && game.pending.back().kind == DecisionKind::MainPhase) {
+                    handle_knockouts(game);
+                }
+            }
+
             void play_trainer(GameState& game, std::uint8_t player, CardIndex card) {
                 PlayerState& p = game.player(player);
                 p.hand.remove(card);
@@ -317,6 +323,9 @@ namespace pokebot {
                 default:
                     throw std::logic_error("apply_main_phase_action: not a main-phase action");
             }
+            if (action.kind != ActionKind::Attack && action.kind != ActionKind::EndTurn) {
+                knock_out_after_action(game);
+            }
         }
 
         void add_retreat_discard_actions(const GameState& game, std::vector<Action>& out) {
@@ -339,6 +348,7 @@ namespace pokebot {
                 const int player = decision.player;
                 game.pending.pop_back();
                 finish_retreat(game, player, target);
+                knock_out_after_action(game);
             }
         }
     } // namespace detail
