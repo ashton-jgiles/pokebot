@@ -177,7 +177,7 @@ translates one. After the Greninja fix, the old decks mustn't change: each step 
 | 3b.5 | **Ranked vocabulary**, 3b.5 and 3b.6 merged (2026-11-26): the sentences worth the most complete cards first, whatever their kind, until 60% or the list flattens. *Done: 1,276 of 2,097 cards complete (60.8%) after three batches. The plan and results are below* | ✅ |
 | 3b.6 | Merged into 3b.5 | — |
 | 3b.7 | The four decks: hand-written and custom cards, built in one step (2026-11-26): 31 effects files' texts on 28 cards, with the engine they need. *Done: all 526 tests pass, every card of the four decks is ready, the hand-written check finds 88 the same, 0 different and the 38 pinned texts not read, and the reference run repeats. The results and fixes are below. The decks stay in `incoming/` until a new reference run is decided* | ✅ |
-| 3b.7.1 | **The move** (2026-11-26): the four decks into `data/decks` with two variants each, `mega-venasaur` renamed `mega-venusaur`, the sim's `--decks`, tests that pick decks by name, and two reference runs. *Built; the first test run found a card lost by `attach_spread` with an empty Bench, now fixed, two tests that needed the old deck order or more games, and two attacks the coverage test can't see paid for. All 527 tests pass, the import has all 8 decks and 24 lists ready and legal, and the old reference repeats exactly with `--decks`. The 8-deck run stopped after 32 games with a stack overflow: the and-tree searched hundreds of actions deep through Solar Transfer's Energy moves, so it now stops at 100. Not yet rerun* | 🔄 |
+| 3b.7.1 | **The move** (2026-11-26): the four decks into `data/decks` with two variants each, `mega-venasaur` renamed `mega-venusaur`, the sim's `--decks`, tests that pick decks by name, and two reference runs. *Done: all 528 tests pass, the old reference repeats exactly with `--decks`, and the first 8-deck reference is the new baseline. The fixes and results are below* | ✅ |
 | 3b.8 | Audit, stress runs, sign-off | ⬜ |
 
 **Rules for the re-measurement (2026-11-25, before any run):** after the fix, IS-MCTS with the final θ plays hand θ, 6,400 games on seeds from
@@ -294,6 +294,31 @@ new reference** is the reference command with `--games 10` on all eight decks: 6
 baseline, with no target, but it must have no draws and no games ended by the action limit, as either would mean a stuck game.
 Later steps must repeat it unless they're meant to change play. Ten games a pairing is too few to read anything into a pairing's
 win rate.
+
+**Its results (2026-11-29):** the new decks found two bugs and two tests that leaned on the old deck set.
+- **A card lost:** `attach_spread` with no Pokémon to attach to (Mega Lucario ex's Aura Jab with an empty Bench) still took the
+  Energy from the discard pile. Now nothing is offered, and `move_chosen` never takes a card it has nowhere to put. It has a test.
+- **A stack overflow:** the and-tree is a depth-first recursion bounded by its node budget, not its depth, and Mega Venusaur ex's
+  Solar Transfer ("as often as you like") gives a turn hundreds of distinct free actions, so the 8-deck run died after 32 games
+  (exit code 0xC00000FD). `AndTreeOptions::max_depth` (100) stops it; it has a test, and the old reference shows it never binds there.
+- **Tests:** the endgame agent's real-deck test now names the two pairings its seeds used to give. The coverage test plays 4,000
+  games, so each deck plays about as often as before, and lists Genesect's Magnetic Blast ({M}) and Applin's Rolling Tackle ({R})
+  as unpayable in their decks.
+- **The import:** all 8 decks and 24 lists ready and legal. All 528 tests pass.
+- **The old reference** (`--decks basic-box,dragapult,mega-greninja,ns-zoroark`) repeats exactly: 158–162, 18.4 turns and 140.8
+  actions a game, endings 266/37/17.
+- **The new reference** (all eight decks, `--agents ismcts,ismcts --games 10 --no-check --threads 16 --seed 2000001`): **328–312**
+  (51.2%, 47.4% to 55.1%), 18.6 turns and 171.3 actions a game, ended by Prize cards 510, no Pokémon left 106, deck-out 24, no
+  draws and none at the action limit. Later steps must repeat it unless they're meant to change play.
+- **Cost:** the 8-deck run took 1,195 s for 640 games, 1.87 s a game, about 5½× the old decks' time per game on the same machine that day
+  (0.34 s a game, 109 s for 320). Playout actions per game roughly tripled (65,552 and 56,042 against 21,852 and 20,991), which points at
+  playouts on the new decks running far longer, not at the search. That's for the speed goal, not a fault in play.
+- **Why (2026-11-29, found by reading the code, not yet measured):** the playouts' greedy policy used Solar Transfer over and over.
+  Moving an Energy leaves e unchanged (the Energy feature counts all of a side's Energy, and the learned weights put about 0 on
+  ready attackers), while ending the turn lets the opponent draw, so a pointless move scored better than ending the turn, up to a
+  playout's 2,000-action limit. Greedy now takes an Ability usable as often as you like only if it scores strictly better than
+  the position as it is. No card in the first four decks has one, so the old reference can't change; the 8-deck reference
+  changes and its baseline must be measured again.
 
 **Why 3b.5 and 3b.6 were merged (2026-11-26):** 3b.5's own vocabulary (triggers, Abilities with costs, locks, HP and
 Retreat Cost) is a long tail. Of Standard's 300 Ability texts, the commonest unread shapes are evolving from the hand (10),
