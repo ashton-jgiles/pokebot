@@ -1,7 +1,7 @@
 # Roadmap
 
 The milestone plan from the project proposal, with the current status of each.
-**Last reviewed:** 2026-11-22.
+**Last reviewed:** 2026-11-29.
 
 | # | Milestone | Status |
 |---|---|---|
@@ -17,7 +17,7 @@ The milestone plan from the project proposal, with the current status of each.
 | M8 | Model 2: IS-MCTS | ✅ Done |
 | M9 | Model 3: endgame solver (expectiminimax) | ✅ Closed: the solver ties IS-MCTS (see the sign-off) |
 | M10 | Learned evaluation function | ✅ Done |
-| M11+ | Stretch: policy prior, deck-building GA, more decks, opponent inference | ⬜ Not started |
+| M11+ | Stretch and long-term goals: foundation, engine service, card content, client, model research (see [M11+](#m11-the-stretch-and-long-term-goals)) | ⬜ Not started |
 
 Each milestone from M5 on produces a new agent that must beat the previous one:
 Random → Greedy → Planner → Flat MC → IS-MCTS → IS-MCTS + endgame solver → learned evaluation.
@@ -431,7 +431,8 @@ win rate.
 **M3b's sign-off (2026-11-29):** every done-when is met.
 - **Coverage:** 1,307 of the 2,097 Standard cards complete (62.3%), against the 1,259 needed; 903 of them by translation alone.
 - **The four new decks** (alakazam, festival-lead, mega-lucario, mega-venusaur) are fully playable and in `data/decks`, with two
-  archetype variants each, and the 8-deck reference run is the baseline for later steps.
+  archetype variants each. The 8-deck reference (328–312) was measured before 3b.8's Knock Out fixes, which can change
+  mega-lucario's games (Gravity Mountain), so it's to be run again and recorded as the baseline before the next step.
 - **The audit:** none of 200 translated texts wrong, which the user reviewed and agreed to.
 - **Random games:** 100,000 biased and 100,000 uniform random games on all eight decks with every invariant checked, no problems.
 - **Speed:** the old decks at 0.95× (engine) and 0.92× (IS-MCTS) of M10's time, on identical games.
@@ -496,7 +497,7 @@ texts using that batch's vocabulary, at most 1 wrong; the reference run repeats,
   you do, switch out your opponent's Active Pokémon") required the opponent to have a Benched Pokémon, so it couldn't be used to
   switch your own when they had none. **The fix:** effects after "If you do" add no requirements. A test pins it.
 - **The speed check wasn't run:** the 3b.3 copy for timing back to back was removed. Speed is taken up as a goal of its own
-  ([long-term goals](#long-term-goals-back-burner)); the 10% check of M3b's sign-off stays.
+  ([long-term goals](#a-foundation)); the 10% check of M3b's sign-off stays.
 - **The ranked list now:** 823 cards have exactly one text not read; the top shape ("your opponent reveals their hand") stops
   11, the next 7, and then 6, 4 and 3s.
 
@@ -1628,31 +1629,114 @@ proposal. The table at the top lists them in order. Two changes since:
   only use cards the engine has effects for, so M3b widens what they can hold.
 - **M11's opponent inference** becomes the learned, stronger version of that model.
 
-## Long-term goals (back burner)
+## M11+: the stretch and long-term goals
 
-Not scheduled yet; recorded 2026-11-19 so the milestones above keep them possible.
+Organized 2026-11-29, after M3b. This replaces the earlier back-burner list, which recorded the client, analysis mode, speed and
+more decks from 2026-11-19 on. Nothing here is designed yet: each goal gets its design, and its rules written before any run, when
+it starts, as every milestone has.
 
-- **Speed (added 2026-11-26).** Faster simulation and search, as a goal of its own apart from M3b's coverage work: more games
-  for training and arenas, and quicker agents for live play. Measured as 3b.4's fix was, two builds playing the same games
-  one after the other, since single timed runs on one machine vary by up to 3 times. M3b's sign-off check (the old decks at
-  most 10% slower than at M10) still applies.
-- **Many more decks and variants.** A much larger pool of decks, and variants of each, for the
-  models to train and be tested on (M10's learned evaluation especially), so they get stronger in
-  general rather than tuned to four lists. It also gives the archetype library (M7) more to tell
-  apart. It depends on M3b: lists can only use cards the engine has effects for.
-- **A client to play our agents in real time:** a desktop app or a TypeScript web interface, likely
-  one web UI talking to the C++ engine through a JSON protocol of observations, actions and
-  analysis, wrapped as a desktop app if wanted. It showcases every model on the agent ladder.
-- **Agents fast enough for live play.** The best agents should take their turns in a few seconds.
-  The arena keeps iteration budgets so results repeat; live play adds time budgets, which suit the
-  anytime searches (IS-MCTS, the endgame solver's iterative deepening). M8 should profile IS-MCTS's
-  expansions first: an and-tree search per new node (about 23 ms mid-game at M7) is its likely limit.
-- **An analysis mode, like a chess engine's:** while you play, or while watching two agents, an agent
-  shows its best plans for the player to move, with their values and how sure it is (playout or
-  visit counts, a range). It works from that player's observation only, as every agent does, so it
-  gives advice a player could really use. Its values become win chances once M10 trains the
-  evaluation on game results. Agents therefore report their ranked candidates, not just one choice,
-  from Flat MC (M7) on.
+**Decisions so far:**
+- **pokebot is a passion project.** It started from CPSC 433's ideas, but goals are no longer chosen by how they fit the course.
+- **A fully local program.** If it's ever released, people download an installer and install it like any other program. The client
+  runs the agents itself, with nothing hosted and no multiplayer.
+- **The client is one C++ program with an embedded web UI.** A `webview` window (WebView2 on Windows) shows a UI built with React,
+  TypeScript, Vite and Tailwind, with Observable Plot and D3 for charts. The engine and agents run on background threads in the
+  same process, and the two talk through a JSON protocol that doesn't depend on how messages travel. In development the window
+  loads Vite's dev server, for hot reload.
+- **No real card art.** Cards are drawn from their data.
+- **The rules text the client shows is our own,** written from the effects files, so it describes exactly what the engine does.
+  Real card names are for internal use only while we build. Where card text comes from is one swappable layer, so the decision on
+  names for a release can wait.
+
+### A: Foundation
+
+| | Goal | Done when |
+|---|---|---|
+| A1 | Run the 8-deck reference again (it was measured before 3b.8's Knock Out fixes) | The result is recorded as the baseline |
+| A2 | Refit θ on all 8 decks (M10's was fitted on four) | The new θ beats M10's in the arena |
+| A3 | Speed: explain why new-deck games cost about 3× the old decks' | The cause is found and fixed |
+| A4 | Make the engine ready to install | Data is found next to the program, user files go in `%LOCALAPPDATA%\pokebot`, release builds link statically |
+
+Speed is measured as 3b.4's fix was: two builds playing the same games back to back, since single timed runs on one machine vary
+by up to 3 times. M3b's check (the old decks at most 10% slower than at M10) still applies.
+
+### B: The engine as a service
+
+| | Goal | Depends on |
+|---|---|---|
+| B1 | JSON protocol: observations, legal actions, events, analysis, and a card view (name, facts, our text) | — |
+| B2 | Anytime search with time budgets, streaming ranked candidates (IS-MCTS, the endgame solver) | — |
+| B3 | A calibrated win probability, so a shown win chance is honest | A2 |
+| B4 | A results store: arena and self-play runs, replays, ratings | — |
+
+The arena keeps iteration budgets, so its results repeat; time budgets are for live play. The best agents should move in a few
+seconds, on machines slower than the development one.
+
+### C: Card content
+
+| | Goal | Depends on |
+|---|---|---|
+| C1 | Card text generator: rules text written from the effects files, checked locally against the real text | — |
+| C2 | More coverage: the translator's top sentence shapes, then an LLM drafting pipeline (draft, compile, cross-check with the translator, a person's review), with a report of the primitives drafts keep needing | C1 helps check |
+| C3 | Effects for every Standard card (62.3% at M3b) | C2 |
+| C4 | A deck pipeline: a decklist becomes playable cheaply; many more decks and variants | C2 |
+| C5 | The card-text layer: our text by default, official text only when imported locally | C1 |
+| C6 | The known approximations (M3b's sections): each fixed when a card needs it | ongoing |
+| C7 | Set updates: find new sets on TCGdex, import them, report and draft the new cards, and report rotation | C2 for drafting |
+
+**C7 in more detail.** `data/cards/sets.json` is kept by hand today, and legality comes from TCGdex's `legal` field.
+1. Ask TCGdex for its sets, compare them with `sets.json`, and propose the new entries to confirm.
+2. Import them with `--refresh`, and run the translator.
+3. Report, for the new cards, how many the translator completes, completes in part or misses, with the sentence shapes it couldn't
+   read.
+4. Send the missing cards through C2's drafting pipeline; C1 gives each finished card its text.
+5. Report the cards that left Standard, and flag any deck or archetype list that still uses them.
+
+Steps 1–3 and 5 need only the existing importer, so they can come before C2. New sets bring new mechanics, and a card that needs a
+new primitive shows up in C2's report. An installed copy gets new effects files with a new installer version.
+
+### D: The client
+
+| | Goal | Depends on |
+|---|---|---|
+| D1 | The app shell: the window, the bridge between C++ and the UI, hot reload, the CMake build | B1 |
+| D2 | Watch and a replay viewer: agent against agent, with the evaluation across the game | D1 |
+| D3 | Play against an agent: choose the decks, the agent and its time budget | D2, B2 |
+| D4 | Analyze and assist, like a chess engine: the best plans for the player to move, with win chances and how sure the search is | D3, B3 |
+| D5 | The Lab: start arena runs, matchup charts, ratings across agent versions, search and belief views | D1, B4 |
+| D6 | A deck browser and builder | C4 |
+| D7 | The installer: CPack (NSIS or WiX), WebView2, first-run setup | A4 |
+
+Assist works from the player's own observation, as every agent does, so it gives only advice a player could really use. It shows
+visit counts and ranges, not just one verdict, since the agents' strength against people isn't measured.
+
+### E: Model research
+
+| | Goal | Depends on |
+|---|---|---|
+| E1 | A held-out-deck benchmark: how the agents play on decks they were never tuned or tested on | C4 |
+| E2 | Opponent inference for lists outside the library | E1 |
+| E3 | A policy prior for IS-MCTS: the and-tree's score as the baseline, then a learned model | A3 |
+| E4 | Model 4, the deck-building GA: an archetype's flexible slots first, then the whole pool | A3, C4 |
+
+- **E2:** while the opponent's list is always in the library, today's Bayes belief is already close to the right posterior from the
+  cards seen. The gain is in lists the library doesn't hold: held-out variants, evolved decks, a person's own list. Measure the
+  belief first (log loss, accuracy of the true archetype after N cards), from saved games. The tests that the opponent's list never
+  leaks must still hold.
+- **E3:** the and-tree already scores every macro-action, so a prior from that score is almost free. A learned prior has to beat
+  it. Training targets from 42-iteration visit counts are noisy, and selection runs constantly, so the prior must stay cheap.
+- **E4:** fitness 1 / (1 + W·H(D) + L(D)) against a gauntlet. With cheap agents, fitness rewards decks that exploit weak play,
+  engine approximations and wrong translations, so what it finds is also a bug report.
+
+### Phases
+
+1. **Foundation:** A1, then A2, A3, A4 and B1.
+2. **A first visible app:** D1 and D2, then B2 and C1, with C7's steps 1–3 and 5.
+3. **A playable app:** D3, then B3 and D4, with B4 and D5 alongside.
+4. **Content:** C2, C3, C4 and the rest of C7, then E1.
+5. **Research and release:** E2, E3 and E4, measured in the Lab, then D6 and D7.
+
+Tracks C and D can run side by side from phase 2. The engine stays the only place the rules live.
 
 ## Known gaps and notes
 
