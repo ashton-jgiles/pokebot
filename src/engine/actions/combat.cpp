@@ -75,7 +75,7 @@ namespace pokebot {
                     ++game.history.this_turn().knocked_out_by_attack[static_cast<std::size_t>(owner)];
                 }
                 end_effects_on(game, pokemon.id());
-                const int prizes = rules::prize_value(game, pokemon);
+                const int prizes = rules::prize_value(game, pokemon, by_attack);
                 discard_pokemon(game, pokemon);
                 take_prizes(game, opponent_of(owner), prizes);
             }
@@ -127,13 +127,13 @@ namespace pokebot {
         }
 
         void add_attack_actions(const GameState& game, std::vector<Action>& out) {
-            if (!rules::can_attack(game, game.current_player)) {
+            if (!rules::can_attack(game, game.current_player, true)) {
                 return;
             }
             const PlayerState& p = game.player(game.current_player);
             const auto& attacks = game.def(p.active->top()).attacks;
             for (std::size_t i = 0; i < attacks.size(); ++i) {
-                if (rules::can_use_attack(game, *p.active, i) && can_pay_cost(game, *p.active, rules::attack_cost(game, *p.active, i))) {
+                if ((game.turn != 1 || attacks[i].first_turn) && rules::can_use_attack(game, *p.active, i) && can_pay_cost(game, *p.active, rules::attack_cost(game, *p.active, i))) {
                     out.push_back(Action{ActionKind::Attack, kNoCard, kActiveSlot, static_cast<std::uint8_t>(i)});
                 }
             }
@@ -149,7 +149,7 @@ namespace pokebot {
             ++game.flags.attacks_used;
             game.history.this_turn().attacker = who.self;
             game.history.this_turn().attack = attack;
-            if (confusion_stops_attack(game, attacker)) {
+            if (confusion_stops_attack(game, attacker) || (rules::attack_needs_flip(game, attacker) && !game.rng.coin_flip())) {
                 finish_attack(game, who);
                 return;
             }
@@ -174,14 +174,14 @@ namespace pokebot {
             start_effect(game, who, ProgramRef{attack.text_from, ProgramKind::Attack, attack.index}, AfterEffect::Nothing);
         }
 
-        void deal_attack_damage(GameState& game, const EffectContext& who, int base, bool ignore_defender) {
+        void deal_attack_damage(GameState& game, const EffectContext& who, int base, rules::DamageOptions options) {
             const PokemonInPlay* attacker = find_pokemon(game, who.self);
             PlayerState& opponent = game.player(opponent_of(who.player));
             if (attacker == nullptr || !opponent.active) {
                 return;
             }
             PokemonInPlay& defender = *opponent.active;
-            const int damage = rules::attack_damage(game, *attacker, defender, base, ignore_defender);
+            const int damage = rules::attack_damage(game, *attacker, defender, base, options);
             defender.damage_counters = static_cast<std::uint16_t>(defender.damage_counters + damage / 10);
             if (damage > 0) {
                 raise(game, Event{EventKind::DamagedByAttack, static_cast<std::uint8_t>(opponent_of(who.player)), defender.id(), who.self});

@@ -76,7 +76,7 @@ TEST_CASE("every state and every legal action can be described", "[stress][descr
     if (!real) {
         SKIP("no generated card data; run pokebot-import first");
     }
-    const CardTable table(real->db, real->decks[0], real->decks[1 % real->decks.size()]);
+    const CardTable table(real->db, real->deck("basic-box"), real->deck("dragapult"));
     for (std::uint64_t seed = 0; seed < 20; ++seed) {
         auto game = pokebot::new_game(table, seed);
         pokebot::BiasedRandomAgent agent(seed);

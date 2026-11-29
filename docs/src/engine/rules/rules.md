@@ -25,26 +25,30 @@ bend; this file is where they live.
 | `energy_provided(game, pokemon, energy)` | The card's `provides`, as units (`EnergyUnits`); a Special Energy's [`provides_when`](../../cards/effects/program.md#special-energy) for a matching holder | Neo Upper, Ignition, Prism Energy, Meganium's Wild Growth |
 | `energy_units(game, pokemon)` | Total units attached: what pays attack costs and Retreat Cost | |
 | `is_active(game, pokemon)` | Whether it's in its owner's Active Spot | |
-| `can_get_special_condition(game, pokemon, condition)` | Only the Active Pokémon | Festival Grounds, Hoothoot, Slowpoke |
+| `can_get_special_condition(game, pokemon, condition)` | Only the Active Pokémon, and not one a `special_condition_immune` passive covers (`special_conditions_immune`); such a Pokémon also loses its Special Conditions at Pokémon Checkup and when an Energy is attached to it from the hand | Festival Grounds, Hoothoot, Slowpoke |
 | `poison_counters(game, pokemon)` | What Poisoned it said (usually 1) | Perilous Jungle |
 | `burn_counters(game, pokemon)` | 2 | |
-| `prize_value(game, pokemon)` | 1, 2 for ex, 3 for Mega ex | Lillie's Pearl, Legacy Energy |
+| `prize_value(game, pokemon, by_attack)` | 1, 2 for ex, 3 for Mega ex, plus `prizes_given` passives when Knocked Out by an attack, never below 0 | Lillie's Pearl, Legacy Energy |
 | `bench_size(game, player)` | 5; a `bench_size` passive's `set` instead (Area Zero Underdepths: 8 with a Tera Pokémon in play), at most `kMaxBenchSize` | Area Zero Underdepths |
 | `is_first_turn(game)` | Turns 1 and 2 | (used by other questions) |
 | `can_attach_energy(game, player)` | Not yet this turn | Emboar, Iono's Bellibolt ex |
 | `can_retreat(game, player)` | Not yet this turn, with a Benched Pokémon to switch in, the Active isn't Asleep or Paralyzed, and no [lasting](../actions/lasting.md) "can't retreat" | Clutch, Sob |
 | `can_attack(game, player)` | Not on turn 1, only with an Active, not while it's Asleep or Paralyzed, and no lasting "can't attack" | Eon Blade, Prism Edge |
-| `has_abilities(game, pokemon)` | Yes | Team Rocket's Watchtower, Flutter Mane (Ability locks) |
+| `has_abilities(game, pokemon)` | Yes, unless a `no_abilities` passive applies to it. A Pokémon without Abilities offers none, triggers none, and its Abilities' passives stop | Team Rocket's Watchtower, Flutter Mane (Ability locks) |
+| `can_play_ace_spec(game, player)` | Yes, unless the opponent has a `no_ace_spec` passive in play (with its Tool, if it says so) | Genesect's ACE Nullifier |
 | `can_use_attack(game, pokemon, attack)` | Yes, unless a lasting "can't use this attack" is on it | Impact Blow |
 | `can_play_item(game, player)` | Yes, unless a lasting Item lock is on the player | Budew, Tyranitar (Item locks) |
 | `can_play_supporter(game, player)` | Not yet this turn, and not on turn 1 | |
 | `can_play_stadium(game, player, card)` | Not yet this turn, and not the same name as the one in play | Copperajah |
 | `can_attach_tool(game, pokemon)` | It has no Tool | Rotom ex's Multi Adapter |
 | `stadium_in_play(game)` | Whichever player's Stadium is in play, or `kNoCard` | |
-| `attacks_per_turn(game, pokemon)` | 1 | Dipplin, Goldeen, Seaking (Festival Lead with Festival Grounds) |
-| `can_evolve(game, pokemon)` | Not on either player's first turn, not on the turn it was played, stack not full | Forest of Vitality |
+| `attacks_per_turn(game, pokemon)` | 1, or an `attacks_per_turn` passive's `set` | Dipplin, Goldeen, Seaking (Festival Lead with Festival Grounds) |
+| `can_evolve(game, pokemon)` | Not on either player's first turn, not on the turn it was played, stack not full | |
+| `can_evolve_into(game, pokemon, card)` | `can_evolve` and `evolves_into`, or on the turn it was played with an `evolve_same_turn` passive that matches both | Forest of Vitality |
+| `bench_counters_prevented(game)` | A `prevent_bench_counters` passive is in play: the opponent's attacks and Abilities can't choose a Benched Pokémon for damage counters | Battle Cage |
 | `evolves_into(game, pokemon, card)` | The card's "evolves from" names the top card | Rare Candy, Eevee ex |
 | `damage_prevented(game, attacker, defender)` | A Benched Tera Pokémon takes no damage from attacks | Mist Energy, Battle Cage |
+| `can_attack(game, player, first_turn_allowed)`, `can_play_supporter(game, player, first_turn_allowed)` | Not on the first player's first turn, unless the attack or Supporter has `first_turn` | |
 | `attack_damage(game, attacker, defender, base)` | See below. `base` is the attack's damage after its own formula | Maximum Belt, Full Metal Lab |
 
 `EnergyList` is a `FixedVector<EnergyType, 8>`: answers come back by value with no heap use,
@@ -63,11 +67,20 @@ Prevented damage is 0. **Weakness and Resistance apply only when the defender is
 a Benched Pokémon skips them, as the rulebook says.
 
 The attacker-side stage adds lasting damage bonuses (Black Belt's Training) and always-on
-`damage_dealt` bonuses (Binding Mochi) when the defender is Active. The defender-side stage does
-nothing yet. An attack with no damage does none.
+`damage_dealt` bonuses (Binding Mochi) when the defender is Active, and takes away `DealsLess`. The defender-side
+stage adds `damage_taken` passives and `TakesLess` / `TakesMore`, then makes the damage 0 if it's prevented: a
+`PreventDamage` lasting effect (all of it, only up to its amount, or only from a Basic attacker) or a `prevent_damage`
+passive that matches the attacker. Prevention applies only to the opponent's attacks. An attack with no damage does none.
 
-`attack_damage(…, ignore_defender_effects)` is for Shred: it uses the defender's **printed**
-Weakness and Resistance and skips the defender-side stage.
+`effects_prevented(game, pokemon)` is whether the effects of attacks on that Pokémon are prevented (a `PreventDamage`
+lasting effect with `prevent_effects`, or a `prevent_effects` passive). The interpreter asks it for the opponent's
+Pokémon during an attack: such a Pokémon can't be chosen for an effect other than damage, gets no Special Condition,
+and gets no lasting effect. Being switched isn't counted as an effect yet, a known approximation, and nor is damage
+done to itself, which stays damage counters.
+
+`attack_damage(…, options)` takes `DamageOptions`. `ignore_defender_effects` is for Shred: it uses the defender's
+**printed** Weakness and Resistance and skips the defender-side stage for an Active defender. `ignore_weakness` and `ignore_resistance` skip
+that stage ("this attack's damage isn't affected by Weakness or Resistance").
 
 ## Always-on effects
 
@@ -77,7 +90,7 @@ Two private helpers in `rules.cpp` connect them to the questions:
 - `each_modifier(game, visit)` visits every modifier in play: the Stadium's, then each Tool's and
   each Ability's for every Pokémon in play, with its owner and the Pokémon holding it.
 - `applies(game, modifier, owner, holder, target)` decides whether a modifier reaches a Pokémon,
-  from `applies_to`, the filter, and `if_poisoned`.
+  from `applies_to`, the filter, `if_poisoned`, and `if_active` / `if_benched` (where the holder is).
 
 Nothing is cached: each question looks through what's in play when it's asked, so a Tool or Stadium
 works the moment it's played and stops the moment it leaves.
@@ -87,6 +100,16 @@ works the moment it's played and stops the moment it leaves.
 These are ordinary function calls in their own file. Without inlining across files they cost
 about 15% of simulator speed, so the release preset turns on link-time optimization
 (`CMAKE_INTERPROCEDURAL_OPTIMIZATION`), which brings it back to the old speed.
+
+`attack_damage` looks through the passives in play once per call, for `damage_dealt`, `damage_taken` and
+`prevent_damage` together, and only when they can matter. The [`CardTable`](../game/game_state.md#cardtable) knows which
+kinds of passive its cards have (`has_modifier`) and whether any Special Energy has one, so the Ability lock, Energy that
+provides more, Prize changes, attacking twice and Energy passives cost nothing in a game without them. For the damage passives: `damage_dealt` when the defender is Active and
+some card has one, the other two when the game's [`CardTable`](../game/game_state.md#cardtable) has a damage passive at all.
+Effects prevention checks the same flag before looking. `max_hp`, `weakness`, `retreat_cost` and `bench_size` don't look at
+all when no card has a passive of their kind. These are the hottest calls in a search (in 16 IS-MCTS games, `attack_damage`
+260 million times, `max_hp` 224 million, `weakness` 170 million, mostly from the evaluation), so a walk that can find nothing
+is worth skipping.
 
 ## Tests
 

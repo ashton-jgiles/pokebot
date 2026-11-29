@@ -32,6 +32,10 @@ and the answers combine by comparison:
   state after it; an `Uncertain` plan's is the state before its last action together with that action.
   `keep = 0` keeps every distinct end state, which Model 3 will use.
 - The node budget B_tp is 2,000 by default.
+- **The depth limit** `max_depth` is 100 actions by default. A node that deep still scores the
+  actions that end a plan there, but none of its children are searched. The search is recursive and
+  each level copies a game state, so without it a turn with many distinct free actions (Mega Venusaur
+  ex's Solar Transfer, usable as often as you like) ran a thread out of stack within one budget.
 
 ## Search control
 

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -167,6 +168,44 @@ TEST_CASE("greedy scores an Ability by what it does, not by the choice it leads 
     }
     REQUIRE(found);
     CHECK_FALSE(is(agent.choose(view, actions), ActionKind::UseAbility));
+}
+
+TEST_CASE("greedy ends the turn rather than use an Ability as often as it likes for nothing", "[greedy]") {
+    CardDB db = sample_db();
+    CardDef mover = test::basic_pokemon("TST-7", "Mover", 100);
+    pokebot::Ability transfer;
+    transfer.name = "Transfer";
+    transfer.text = "test ability";
+    transfer.once_per_turn = false;
+    transfer.effects = nlohmann::json::parse(R"([{"op": "move_energy", "filter": {"kind": "energy", "basic": true}}])");
+    mover.abilities.push_back(transfer);
+    db.add(mover);
+    const pokebot::Decklist deck = test::deck({{4, 1}, {4, 3}, {4, 4}, {4, 5}, {4, 7}, {40, 2}});
+    const CardTable table(db, deck, deck);
+    GameState game = pokebot::new_game(table, 2);
+    test::play_setup(game);
+    test::end_turns(game, 3);
+    const int me = game.current_player;
+    test::clear_bench(game, me);
+    test::set_active(game, me, "TST-7");
+    test::add_to_bench(game, me, "TST-7");
+    test::attach_from_deck(game, me, kActiveSlot, "TST-2");
+    game.flags.energy_attached = true;
+    pokebot::detail::note_visible(game);
+
+    GreedyAgent agent(3);
+    bool offered = false;
+    int actions_taken = 0;
+    while (game.current_player == me && !game.is_over() && actions_taken < 40) {
+        const auto actions = pokebot::legal_actions(game);
+        offered = offered || std::any_of(actions.begin(), actions.end(), [](const Action& a) { return is(a, ActionKind::UseAbility); });
+        const Action action = agent.choose(observe(game, game.decision().player), actions);
+        CHECK_FALSE(is(action, ActionKind::UseAbility));
+        pokebot::apply(game, action);
+        ++actions_taken;
+    }
+    CHECK(offered);
+    CHECK(game.current_player != me);
 }
 
 TEST_CASE("during setup greedy goes first and puts down its Basics with the most HP", "[greedy]") {

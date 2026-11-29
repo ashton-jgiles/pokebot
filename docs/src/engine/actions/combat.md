@@ -40,7 +40,8 @@ counts until their effects are written (Milestone 3).
 1. Removes the `MainPhase` (or `ExtraAttack`) decision and counts the attack in `flags.attacks_used`.
 2. Records the attacker and attack in [history](../game/game_state.md#gamehistory).
 3. If the attacker is **Confused**, flips a coin. On tails the attack does nothing: the attacker gets
-   3 damage counters and it goes straight to `finish_attack` (see [conditions](conditions.md)).
+   3 damage counters and it goes straight to `finish_attack` (see [conditions](conditions.md)). Then, if an
+   `AttackFlip` [lasting effect](lasting.md) is on it, flips another; on tails the attack doesn't happen either.
    Otherwise, starts the attack's [effect program](../effects/interpreter.md) with `then = FinishAttack`. Its
    `Damage` step calls `deal_attack_damage`. The program may stop for choices.
 4. **`finish_attack`**, once the whole effect is done: raises `AttackDone`. If the same Pokémon is still Active and `rules::attacks_per_turn` allows another attack, pushes an
@@ -58,8 +59,8 @@ Runs the effect program of the attack `attack` names, with `who.self` as the att
 check or pay a cost. Copy attacks work the same way inside the interpreter (see
 [copy attacks](../effects/interpreter.md#copy-attacks)).
 
-`deal_attack_damage(game, who, base)` is the `Damage` step: `base` damage (the attack's working
-damage) to the opponent's Active, through the damage pipeline, with `who.self` as the attacker,
+`deal_attack_damage(game, who, base, options)` is the `Damage` step: `base` damage (the attack's working
+damage) to the opponent's Active, through the damage pipeline with the run's `DamageOptions`, with `who.self` as the attacker,
 raising `DamagedByAttack` when it's above 0.
 
 ## Knock Outs: `handle_knockouts(game, after_attack)`

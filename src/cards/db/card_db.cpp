@@ -64,6 +64,15 @@ namespace pokebot {
                 const auto effects_file = effects_dir / file.path().filename();
                 if (std::filesystem::exists(effects_file)) {
                     card = merge_effects(std::move(card), read_json(effects_file));
+                } else if (const std::string same_as = card.value("same_as", ""); !same_as.empty()) {
+                    const auto linked = effects_dir / (same_as + ".json");
+                    if (!std::filesystem::exists(linked)) {
+                        throw CardDataError("same_as names " + same_as + ", which has no effects file");
+                    }
+                    card = merge_effects(std::move(card), read_json(linked));
+                } else if (card.contains("translation")) {
+                    const json translation = card.at("translation");
+                    card = merge_effects(std::move(card), translation);
                 }
                 db.add(card.get<CardDef>());
             } catch (const CardDataError& e) {
@@ -90,7 +99,8 @@ namespace pokebot {
             }
         }
         try {
-            if (card.trainer_kind == TrainerKind::Item || card.trainer_kind == TrainerKind::Supporter || card.trainer_kind == TrainerKind::Stadium) {
+            if (card.trainer_kind == TrainerKind::Item || card.trainer_kind == TrainerKind::Supporter || card.trainer_kind == TrainerKind::Stadium ||
+                (card.kind == CardKind::Energy && card.trigger != Trigger::None)) {
                 card.program = compile_trainer(card.effects);
             }
             card.conditions = compile_conditions(card.requirements);
@@ -107,6 +117,16 @@ namespace pokebot {
             } catch (const CardDataError& e) {
                 throw CardDataError(card.id + " ability '" + ability.name + "': " + e.what());
             }
+        }
+        card.modifier_kinds = 0;
+        const auto note = [&card](const std::vector<Modifier>& modifiers) {
+            for (const Modifier& m : modifiers) {
+                card.modifier_kinds |= 1U << static_cast<unsigned>(m.what);
+            }
+        };
+        note(card.modifiers);
+        for (const Ability& ability : card.abilities) {
+            note(ability.modifiers);
         }
         const std::string id = card.id;
         cards_.insert_or_assign(id, std::move(card));

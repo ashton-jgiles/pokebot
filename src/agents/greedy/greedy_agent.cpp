@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <limits>
 #include <memory>
 
 #include "agents/planner/plan.hpp"
@@ -26,6 +27,14 @@ namespace pokebot {
                 default:
                     return -1;
             }
+        }
+
+        bool repeatable_ability(const Observation& observation, const Action& action) {
+            if (action.kind != ActionKind::UseAbility) {
+                return false;
+            }
+            const Ability& ability = observation.def(action.card)->abilities[action.amount];
+            return !ability.once_per_turn && !ability.one_per_name;
         }
 
     } // namespace
@@ -53,6 +62,16 @@ namespace pokebot {
         return total;
     }
 
+    double GreedyAgent::current_score(const Observation& observation) {
+        const int me = observation.decision.player;
+        double total = 0.0;
+        for (int i = 0; i < worlds_; ++i) {
+            const World world(observation, rng_);
+            total += evaluate(world.game(), me, weights_);
+        }
+        return total / static_cast<double>(worlds_);
+    }
+
     Action GreedyAgent::choose(const Observation& observation, const std::vector<Action>& actions) {
         if (actions.size() == 1) {
             return actions.front();
@@ -63,7 +82,15 @@ namespace pokebot {
             };
             return *std::max_element(actions.begin(), actions.end(), better);
         }
-        const std::vector<double> score = scores(observation, actions);
+        std::vector<double> score = scores(observation, actions);
+        if (std::any_of(actions.begin(), actions.end(), [&](const Action& action) { return repeatable_ability(observation, action); })) {
+            const double now = current_score(observation);
+            for (std::size_t i = 0; i < actions.size(); ++i) {
+                if (repeatable_ability(observation, actions[i]) && score[i] <= now + kTie) {
+                    score[i] = -std::numeric_limits<double>::infinity();
+                }
+            }
+        }
         const double best = *std::max_element(score.begin(), score.end());
         std::vector<std::size_t> tied;
         for (std::size_t i = 0; i < actions.size(); ++i) {

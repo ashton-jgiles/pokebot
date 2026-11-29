@@ -18,6 +18,8 @@ namespace pokebot {
         std::vector<double> scores(const Observation& observation, const std::vector<Action>& actions); // each action's average e, after its follow-up choices
 
     private:
+        double current_score(const Observation& observation);
+
         Rng rng_;
         int worlds_;
         Weights weights_;

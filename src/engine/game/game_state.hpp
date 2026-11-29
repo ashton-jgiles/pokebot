@@ -37,14 +37,22 @@ namespace pokebot {
         CardTable(const CardDB& db, const Decklist& deck0, const Decklist& deck1);
 
         const CardDef& def(CardIndex card) const { return *defs_[card]; }
-        explicit CardTable(const std::array<const CardDef*, kMaxCards>& defs) : defs_(defs) {}
+        explicit CardTable(const std::array<const CardDef*, kMaxCards>& defs) : defs_(defs) { find_damage_passives(); }
+        bool has_damage_passives() const { return damage_passives_; }
+        bool has_modifier(Modifies what) const { return ((modifier_kinds_ >> static_cast<unsigned>(what)) & 1U) != 0; }
+        bool has_energy_modifiers() const { return energy_modifiers_; }
 
         // A copy with each player's cards numbered in a random order (each player keeps their range).
         // Players see card numbers, so decklist order would tell them what the opponent's deck holds.
         CardTable shuffled(std::uint64_t seed) const;
 
     private:
+        void find_damage_passives();
+
         std::array<const CardDef*, kMaxCards> defs_{};
+        bool damage_passives_ = false;
+        std::uint32_t modifier_kinds_ = 0;
+        bool energy_modifiers_ = false;
     };
 
     struct SpecialConditions {
@@ -185,13 +193,15 @@ namespace pokebot {
         std::uint8_t pc = 0;
         FixedVector<CardIndex, kDeckSize> chosen;
         CardIndex chosen_pokemon = kNoCard;
-        std::int16_t damage = 0;           // the attack's damage so far
-        std::int16_t value = 0;            // heads flipped, or cards just moved
-        FixedVector<CardIndex, 6> targets; // ids of the Pokemon chosen as targets
+        std::int16_t damage = 0;                           // the attack's damage so far
+        std::int16_t value = 0;                            // heads flipped, or cards just moved
+        FixedVector<CardIndex, kMaxBenchSize + 1> targets; // ids of the Pokemon chosen as targets
         AttackRef chosen_attack;
         std::uint8_t target_index = 0;   // which target a loop over the targets is on
         bool attached_to_active = false; // this effect attached Energy to its player's Active Pokemon
         bool ignore_defender = false;    // the attack isn't affected by effects on the Defending Pokemon
+        bool ignore_weakness = false;
+        bool ignore_resistance = false;
 
         bool operator==(const EffectRun&) const = default;
     };
@@ -205,6 +215,10 @@ namespace pokebot {
         std::int16_t amount = 0;     // DamageBonus: how much
         bool only_ex = false;        // DamageBonus: only against Pokemon ex
         std::uint16_t turn = 0;
+        bool prevent_effects = false;
+        bool from_basic = false;
+        bool attacker_no_rule_box = false;
+        std::optional<EnergyType> attacker_type;
 
         bool operator==(const LastingEffect&) const = default;
     };

@@ -92,7 +92,7 @@ namespace pokebot {
                     }
                 }
                 const CardDef& top = game_.def(pokemon.top());
-                if (game_.effects.empty() && rules::is_knocked_out(game_, pokemon)) {
+                if (game_.effects.empty() && !retreat_pending() && rules::is_knocked_out(game_, pokemon)) {
                     fail(where + " (" + top.name + ") has " + std::to_string(pokemon.damage_counters * 10) + " damage on " +
                          std::to_string(rules::max_hp(game_, pokemon)) + " HP and should have been Knocked Out");
                 }
@@ -140,6 +140,10 @@ namespace pokebot {
                     }
                     check_pokemon(player.bench[i], p, who + "Bench " + std::to_string(i + 1));
                 }
+            }
+
+            bool retreat_pending() const {
+                return !game_.pending.empty() && game_.pending.back().kind == DecisionKind::RetreatDiscard;
             }
 
             bool bench_discard_pending(int player) const {

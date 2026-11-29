@@ -24,6 +24,7 @@ namespace pokebot {
         InPlay,       // the Active Pokemon and the Bench
         TargetEnergy, // Energy attached to the target being worked on (the first, or the current one in a loop)
         ChosenEnergy, // Energy attached to the chosen Pokemon (chosen_pokemon)
+        Active,
     };
 
     enum class Side : std::uint8_t {
@@ -72,6 +73,15 @@ namespace pokebot {
         NextTarget,        // the end of the loop: go back to `jump` for the next target
         ChooseDestination, // the player chooses another of their Pokemon (chosen_pokemon)
         Custom,            // a one-of-a-kind card's own C++ (engine/effects/custom.cpp)
+        HealSelf,
+        HealTargets,
+        IgnoreWeakness,
+        IgnoreResistance,
+        DrawUntil,
+        DiscardTools,
+        DiscardRandom,
+        DiscardDeckTop,
+        TargetEnergyToHand,
     };
 
     enum class StageFilter : std::uint8_t {
@@ -95,7 +105,14 @@ namespace pokebot {
         std::string not_name;
         std::optional<EnergyType> not_type;
         std::optional<bool> tera;
+        std::optional<bool> special;
+        std::string has_attack;
+        std::optional<bool> mega;
+        std::string has_ability;
+        std::optional<bool> has_any_ability;
         std::vector<CardFilter> any_of;
+
+        bool operator==(const CardFilter&) const = default;
     };
 
     enum class ConditionKind : std::uint8_t {
@@ -123,6 +140,14 @@ namespace pokebot {
         YourEnergyHas,          // an Energy attached to one of your Pokemon matches `filter`
         AttachedToActive,       // this effect attached Energy to your Active Pokemon
         Custom,                 // a one-of-a-kind card's own requirement (`custom`)
+        OpponentActiveIs,
+        OpponentActiveDamaged,
+        OpponentActiveHas,
+        SelfDamaged,
+        SelfHasTool,
+        BenchDamaged,
+        ExtraEnergyAtLeast,
+        HandBesidesAtMost,
     };
 
     // The one-of-a-kind cards with their own C++.
@@ -136,6 +161,9 @@ namespace pokebot {
         None,
         PlayedToBench, // an Ability: "when you play this Pokemon from your hand onto your Bench"
         PutOnBench,    // a Stadium: "whenever any player puts a Pokemon onto their Bench during their turn"
+        Evolved,
+        DamagedByAttack,
+        AttachedFromHand,
     };
 
     struct Condition {
@@ -143,6 +171,9 @@ namespace pokebot {
         int value = 0;
         CardFilter filter;
         CustomEffect custom = CustomEffect::RareCandy;
+        SpecialCondition special = SpecialCondition::Poisoned;
+
+        bool operator==(const Condition&) const = default;
     };
 
     enum class CountKind : std::uint8_t {
@@ -155,12 +186,19 @@ namespace pokebot {
         ActiveEnergy,
         DamageCountersOnSelf,
         TargetDamageCounters,
+        ActiveDamageCounters,
+        InPlay,
+        ToolsInPlay,
+        EnergyInPlay,
+        SelfEnergy,
     };
 
     struct Count {
         CountKind kind = CountKind::None;
         Side side = Side::You;
         CardFilter filter;
+
+        bool operator==(const Count&) const = default;
     };
 
     enum class LastingKind : std::uint8_t {
@@ -169,6 +207,11 @@ namespace pokebot {
         CantRetreat,
         NoItems,
         DamageBonus,
+        TakesLess,
+        PreventDamage,
+        DealsLess,
+        TakesMore,
+        AttackFlip,
     };
 
     enum class Until : std::uint8_t {
@@ -188,6 +231,12 @@ namespace pokebot {
         Until until = Until::ThisTurn;
         LastingOn on = LastingOn::Self;
         bool only_ex = false;
+        bool prevent_effects = false;
+        bool from_basic = false;
+        bool attacker_no_rule_box = false;
+        std::optional<EnergyType> attacker_type;
+
+        bool operator==(const LastingSpec&) const = default;
     };
 
     struct Step {
@@ -204,10 +253,15 @@ namespace pokebot {
         std::int16_t per = 0;
         Count count;
         bool needs_energy = false;
+        bool needs_damage = false;
+        bool each = false;
+        bool opponent_chooses = false;
         LastingSpec lasting;
         CustomEffect custom = CustomEffect::RareCandy;
         std::uint8_t jump = 0;
         bool reveal = false; // MoveChosen: the opponent sees the cards ("reveal them")
+
+        bool operator==(const Step&) const = default;
     };
 
     using Program = std::vector<Step>;
@@ -219,6 +273,17 @@ namespace pokebot {
         WeaknessType,
         DamageDealt, // attacks by the Pokemon do `add` more to the opponent's Active (before Weakness)
         BenchSize,   // a player's Bench can hold `set` Pokemon
+        DamageTaken,
+        PreventDamage,
+        PreventEffects,
+        PreventBenchCounters,
+        NoAbilities,
+        NoAceSpec,
+        PrizesGiven,
+        AttacksPerTurn,
+        SpecialConditionImmune,
+        EvolveSameTurn,
+        EnergyProvides,
     };
 
     enum class AppliesTo : std::uint8_t {
@@ -237,6 +302,20 @@ namespace pokebot {
         CardFilter filter;
         bool only_if_poisoned = false;
         bool only_with_tera = false; // only for a player with a Tera Pokemon in play
+        CardFilter from;
+        bool only_if_active = false;
+        bool only_if_benched = false;
+        bool only_target_active = false;
+        bool only_target_benched = false;
+        bool only_if_target_energy = false;
+        bool only_if_holder_tool = false;
+        bool only_vs_ex = false;
+        std::string only_with_stadium;
+        std::string except_ability;
+        CardFilter energy;
+        CardFilter evolution;
+
+        bool operator==(const Modifier&) const = default;
     };
 
     bool matches(const CardFilter& filter, const CardDef& card);
@@ -249,6 +328,8 @@ namespace pokebot {
     struct ConditionalProvides {
         CardFilter holder;
         std::vector<EnergyMask> provides;
+
+        bool operator==(const ConditionalProvides&) const = default;
     };
 
     std::vector<ConditionalProvides> compile_provides_when(const nlohmann::json& provides_when);

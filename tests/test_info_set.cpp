@@ -59,7 +59,7 @@ TEST_CASE("equal observations hash the same, whatever the order of the hand", "[
     if (!real) {
         SKIP("no generated card data; run pokebot-import first");
     }
-    const CardTable table = CardTable(real->db, real->decks[0], real->decks[1]).shuffled(3);
+    const CardTable table = CardTable(real->db, real->deck("basic-box"), real->deck("dragapult")).shuffled(3);
     int checked = 0;
     for (std::uint64_t seed = 0; seed < 10; ++seed) {
         const GameState game = played(table, seed, 40);
@@ -89,7 +89,7 @@ TEST_CASE("the same move in two worlds hashes the same, though the opponent's ca
     const std::filesystem::path root = POKEBOT_SOURCE_DIR;
     const ArchetypeLibrary library = ArchetypeLibrary::load(root / "data/archetypes", real->db);
     const DeckModel model(library);
-    const CardTable table = CardTable(real->db, real->decks[0], real->decks[1]).shuffled(5);
+    const CardTable table = CardTable(real->db, real->deck("basic-box"), real->deck("dragapult")).shuffled(5);
     int compared = 0;
     for (std::uint64_t seed = 0; seed < 40 && compared < 10; ++seed) {
         GameState game = played(table, seed, 30);
@@ -138,7 +138,7 @@ TEST_CASE("a change the viewer can see changes the hash", "[is_mcts]") {
     if (!real) {
         SKIP("no generated card data; run pokebot-import first");
     }
-    const CardTable table = CardTable(real->db, real->decks[0], real->decks[1]).shuffled(7);
+    const CardTable table = CardTable(real->db, real->deck("basic-box"), real->deck("dragapult")).shuffled(7);
     const GameState game = ongoing(table, 2, 40);
     const Observation view = observe(game, 0);
     const std::uint64_t base = hash_observation(view);
@@ -166,7 +166,7 @@ TEST_CASE("the hash tells different cards apart, and an unseen card from a seen 
     if (!real) {
         SKIP("no generated card data; run pokebot-import first");
     }
-    const CardTable table = CardTable(real->db, real->decks[0], real->decks[1]).shuffled(9);
+    const CardTable table = CardTable(real->db, real->deck("basic-box"), real->deck("dragapult")).shuffled(9);
     const GameState game = ongoing(table, 4, 40);
     const Observation view = observe(game, 0);
     const auto& hand = view.players[0].hand;
@@ -192,7 +192,7 @@ TEST_CASE("numbering a player's cards tells apart copies of a card the plain key
     if (!real) {
         SKIP("no generated card data; run pokebot-import first");
     }
-    const CardTable table = CardTable(real->db, real->decks[0], real->decks[1]).shuffled(11);
+    const CardTable table = CardTable(real->db, real->deck("basic-box"), real->deck("dragapult")).shuffled(11);
     int checked = 0;
     for (std::uint64_t seed = 0; seed < 20 && checked < 3; ++seed) {
         const GameState game = ongoing(table, seed, 30);

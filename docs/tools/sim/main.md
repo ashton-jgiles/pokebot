@@ -10,10 +10,10 @@ and prints [replays](../../src/harness/replay.md).
 ## Usage
 
 Run from the repository root. It reads `data/cards/generated`, `data/cards/effects` and every
-`data/decks/*.txt`, so run `pokebot-import` first.
+`data/decks/*.txt` (or the decks `--decks` names), so run `pokebot-import` first.
 
 ```bash
-./build/debug/tools/sim/pokebot-sim.exe [--games N] [--agent random|biased|greedy|planner|flatmc|ismcts|endgame] [--seed S] [--no-check]
+./build/debug/tools/sim/pokebot-sim.exe [--games N] [--agent random|biased|greedy|planner|flatmc|ismcts|endgame] [--seed S] [--no-check] [--decks D,E,...]
                                         [--print [--save-replay FILE]] [--replay FILE] [--as 0|1|all]
                                         [--agents A,B [--threads N] [--save-replays K] [--save-games FILE]]
                                         [--check-games FILE] [--evaluate FILE,FILE,... [--threads N] [--save-weights DIR] [--reference NAME]
@@ -36,6 +36,7 @@ Run from the repository root. It reads `data/cards/generated`, `data/cards/effec
 | `--agent A` | `biased` | `random`, `biased` (see [random agents](../../src/agents/random/random_agent.md)) `greedy` ([greedy agent](../../src/agents/greedy/greedy_agent.md)), `planner` ([planner](../../src/agents/planner/planner_agent.md)), `flatmc` ([flat MC](../../src/agents/flat_mc/flat_mc_agent.md)), `ismcts` ([IS-MCTS](../../src/agents/is_mcts/is_mcts_agent.md)) or `endgame` ([IS-MCTS with the endgame solver](../../src/agents/endgame/endgame_agent.md)); both players get the same kind |
 | `--seed S` | 1 | Game `i` uses seed `S + i`; agents are seeded from it too |
 | `--no-check` | | Skip the invariant check after every action (about 2.5× faster) |
+| `--decks D,E,...` | every deck in `data/decks` | Play only these decks, by name (`dragapult`, not the file). Agents that model the opponent's deck then know only these decks' [archetypes](../../data/archetypes/README.md), so a run on the first four decks plays exactly as it did before the other four were added |
 | `--print` | | Play **one** game with seed `S` and print every action |
 | `--save-replay FILE` | | With `--print`: also save that game as a replay |
 | `--check-replays` | | Save every game as replay text, load it and play it back, checking it ends in exactly the same state. A game that doesn't is saved to `replays/mismatch-seed-S.json`, and the run exits with 1 |
@@ -89,14 +90,14 @@ With `flatmc` or `ismcts`, the [archetype library](../../data/archetypes/README.
 time spent in playouts (and for `ismcts`, in each side's and-trees), so a run shows what a playout or
 an iteration costs.
 
-**Pairings:** decks are sorted by file name. Game `i` plays deck `i mod n` against deck
+**Pairings:** decks are sorted by file name, whatever order `--decks` names them in. Game `i` plays deck `i mod n` against deck
 `(i / n) mod n`, so every pairing, including mirrors, comes up equally often.
 
 ## One agent against another
 
-`--agents A,B` runs [`run_arena`](../../src/harness/arena.md): `A` against `B` on all 16 deck
-pairings (A's deck, B's deck), each seed played once with `A` in each seat, on several threads.
-`--games N` is per pairing, so `--games 1000` plays 16,000 games. `--no-check` makes it faster, as
+`--agents A,B` runs [`run_arena`](../../src/harness/arena.md): `A` against `B` on every deck
+pairing (A's deck, B's deck), 64 with the eight decks, each seed played once with `A` in each seat, on several threads.
+`--games N` is per pairing, so `--games 1000` plays 64,000 games. `--no-check` makes it faster, as
 for the stress test. It can't be combined with `--print` or `--check-replays`.
 
 ```

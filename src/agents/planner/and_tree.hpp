@@ -10,6 +10,7 @@ namespace pokebot {
 
     struct AndTreeOptions {
         int budget = 2000;
+        int max_depth = 100;
         int keep = 1;
         bool closed_set = true;
         bool bound = true;

@@ -318,7 +318,7 @@ TEST_CASE("on the real decks, a world with a deck model deals the opponent's uns
             }
         }
         const DeckModel missing(without);
-        const CardTable table = CardTable(real->db, real->decks.front(), opponent.list).shuffled(~seed);
+        const CardTable table = CardTable(real->db, real->deck("basic-box"), opponent.list).shuffled(~seed);
         pokebot::BiasedRandomAgent agent(seed);
         GameState game = pokebot::new_game(table, seed);
         for (int step = 0; step < 3000 && !game.is_over(); ++step) {

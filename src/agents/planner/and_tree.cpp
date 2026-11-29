@@ -165,6 +165,9 @@ namespace pokebot {
                         record(path, action, tried.kind, value, key);
                     }
                 }
+                if (static_cast<int>(path.size()) >= options_.max_depth) {
+                    return;
+                }
                 std::stable_sort(children.begin(), children.end(), [](const Child& a, const Child& b) {
                     if (a.e != b.e) {
                         return a.e > b.e;

@@ -46,11 +46,8 @@ namespace pokebot {
                 const PlayerState& p = game.player(player);
                 for (const Slot slot : in_play_slots(p)) {
                     const PokemonInPlay& pokemon = pokemon_at(p, slot);
-                    if (!rules::can_evolve(game, pokemon)) {
-                        continue;
-                    }
                     for (const CardIndex card : p.hand) {
-                        if (rules::evolves_into(game, pokemon, card) && first_time(game, out, ActionKind::Evolve, card, slot)) {
+                        if (rules::can_evolve_into(game, pokemon, card) && first_time(game, out, ActionKind::Evolve, card, slot)) {
                             out.push_back(Action{ActionKind::Evolve, card, slot, 0});
                         }
                     }
@@ -138,11 +135,14 @@ namespace pokebot {
 
             bool can_play_trainer(const GameState& game, int player, CardIndex card) {
                 const CardDef& def = game.def(card);
+                if (def.rules.ace_spec && !rules::can_play_ace_spec(game, player)) {
+                    return false;
+                }
                 switch (def.trainer_kind) {
                     case TrainerKind::Item:
                         return effects_written(def) && rules::can_play_item(game, player) && requirements_met(game, player, card);
                     case TrainerKind::Supporter:
-                        return effects_written(def) && rules::can_play_supporter(game, player) && requirements_met(game, player, card);
+                        return effects_written(def) && rules::can_play_supporter(game, player, def.first_turn) && requirements_met(game, player, card);
                     case TrainerKind::Stadium:
                         return rules::can_play_stadium(game, player, card);
                     default:
@@ -160,6 +160,9 @@ namespace pokebot {
                     }
                     checked.push_back(&def);
                     if (def.trainer_kind == TrainerKind::Tool) {
+                        if (def.rules.ace_spec && !rules::can_play_ace_spec(game, player)) {
+                            continue;
+                        }
                         for (const Slot slot : in_play_slots(p)) {
                             if (rules::can_attach_tool(game, pokemon_at(p, slot))) {
                                 out.push_back(Action{ActionKind::AttachTool, card, slot, 0});
@@ -201,7 +204,10 @@ namespace pokebot {
             void use_ability(GameState& game, std::uint8_t player, const Action& action) {
                 const PokemonInPlay& pokemon = pokemon_at(game.player(player), action.target);
                 const EffectContext who{player, pokemon.id(), pokemon.top()};
-                game.flags.abilities_used.push_back(AbilityUse{pokemon.id(), pokemon.top(), action.amount});
+                const Ability& ability = game.def(pokemon.top()).abilities[action.amount];
+                if (ability.once_per_turn || ability.one_per_name) {
+                    game.flags.abilities_used.push_back(AbilityUse{pokemon.id(), pokemon.top(), action.amount});
+                }
                 start_effect(game, who, ProgramRef{pokemon.top(), ProgramKind::Ability, action.amount}, AfterEffect::FinishAbility);
             }
 
@@ -219,6 +225,26 @@ namespace pokebot {
                 game.flags.stadium_played = true;
                 // "When this card leaves play, both players discard ... and the player who played this card discards first."
                 enforce_bench_limits(game, old_owner);
+            }
+
+            bool hp_may_have_fallen(const GameState& game, const Action& action) {
+                switch (action.kind) {
+                    case ActionKind::Evolve:
+                        return true;
+                    case ActionKind::AttachTool:
+                    case ActionKind::Retreat:
+                        return game.cards->has_modifier(Modifies::MaxHp);
+                    case ActionKind::PlayTrainer:
+                        return game.def(action.card).trainer_kind == TrainerKind::Stadium && game.cards->has_modifier(Modifies::MaxHp);
+                    default:
+                        return false;
+                }
+            }
+
+            void knock_out_after_action(GameState& game) {
+                if (game.effects.empty() && !game.is_over() && !game.pending.empty() && game.pending.back().kind == DecisionKind::MainPhase) {
+                    handle_knockouts(game);
+                }
             }
 
             void play_trainer(GameState& game, std::uint8_t player, CardIndex card) {
@@ -275,6 +301,9 @@ namespace pokebot {
                     PokemonInPlay& pokemon = pokemon_at(p, action.target);
                     pokemon.energy.push_back(action.card);
                     game.flags.energy_attached = true;
+                    if (pokemon.special.any() && rules::special_conditions_immune(game, pokemon)) {
+                        clear_special_conditions(pokemon);
+                    }
                     raise(game, Event{EventKind::EnergyAttached, player, pokemon.id(), action.card});
                     break;
                 }
@@ -308,6 +337,9 @@ namespace pokebot {
                 default:
                     throw std::logic_error("apply_main_phase_action: not a main-phase action");
             }
+            if (hp_may_have_fallen(game, action)) {
+                knock_out_after_action(game);
+            }
         }
 
         void add_retreat_discard_actions(const GameState& game, std::vector<Action>& out) {
@@ -330,6 +362,9 @@ namespace pokebot {
                 const int player = decision.player;
                 game.pending.pop_back();
                 finish_retreat(game, player, target);
+                if (game.cards->has_modifier(Modifies::MaxHp)) {
+                    knock_out_after_action(game);
+                }
             }
         }
     } // namespace detail

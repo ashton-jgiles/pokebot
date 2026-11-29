@@ -9,7 +9,7 @@ The milestone plan from the project proposal, with the current status of each.
 | M1 | Card data, decklist parser, deck validator | ✅ Done |
 | M2 | Basic engine | ✅ Done |
 | M3 | Effects system and every card in the four decks | ✅ Done |
-| M3b | Standard coverage: card-text translator and coverage report | ⬜ Not started |
+| M3b | Standard coverage: card-text translator and coverage report | ✅ Done |
 | M4 | Observation layer, command-line client, replays | ✅ Done |
 | M5 | Greedy agent, match harness, profiling | ✅ Done |
 | M6 | Model 1: turn planner (or-tree and and-tree modes) | ✅ Done |
@@ -127,14 +127,619 @@ damage, prevention, Abilities, evolution, Prize cards, Bench size…), the event
 history they check. M3 builds that whole vocabulary, so any Standard card can be expressed, but writes
 effects only for our four decks. Covering the rest of Standard is M3b.
 
-## M3b — Standard coverage ⬜
+## M3b — Standard coverage ✅
 
-A **translator from card text to effects files**, using the vocabulary M3 builds, plus a coverage report:
-how many Standard cards it converts, and exactly which texts still need new vocabulary or custom code.
-Hand-writing all 1,455 texts isn't realistic; the scan shows the wording is patterned enough for this to
-cover most of them. **Done when:** a target share of Standard (to be set once M3 is done) imports with
-effects and passes generated tests, and the rest is listed by what it needs. Can run alongside M4–M5,
-since the search work only needs our four decks.
+A **translator from card text to effects**, in the importer, plus a coverage report: how many Standard cards have all
+their effects, and exactly what the rest need. Hand-written effects files override what it produces.
+
+**Done when (2026-11-25, before any of it was built):**
+
+- at least 60% of the distinct cards that TCGdex marks Standard-legal, as [the coverage report](tools/import/standard.md) counts them (2,097 on
+  2026-11-25, so 1,259), have all their effects. The 60% was set against the prototype's 2,109;
+- four new decks, chosen by the end of 3b.2, are fully playable, with hand-written effects for what the translator misses;
+- a person checks a random 200 translated texts: at most 4 wrong. Each wrong one's rule is fixed, and a fresh sample must pass;
+- 100,000 random games with the invariant checks find no problems, and the old decks are at most 10% slower.
+
+**What the measurements showed (2026-11-25):** every card was downloaded again (TEF to DLR and both promo sets), and a
+prototype phrase grammar in Python, kept out of the repo, sorted every text:
+
+| | Cards, of 2,109 | |
+|---|---|---|
+| No text, or everything expressible with today's vocabulary | 846 | 40.1% |
+| Every text parsed, if all the vocabulary it needs is built | 1,540 | 73.0% |
+
+- **Both are estimates.** In a random 60 of the texts marked expressible about 1 in 10 wasn't, and the rules for passives match
+  loosely, so 73% is an upper estimate for this grammar. Against that, it parses only 57 of our own decks' 85 texts, nearly
+  all of which have working effects, so a better grammar finds more.
+- **The 97.6% of the 2026-11-16 scan isn't a share of translatable texts.** It counts texts that mention a known mechanic. The
+  1,455 texts have 1,374 different sentence templates, 230 of them used more than once, so whole sentences can't be matched.
+- **Trainers lag:** 129 of 244 parse (all 2,213 cards counted).
+- **Delta Reign is left out of the 2,109.** TCGdex doesn't mark it legal and its data is incomplete: every Pokémon ex there is a
+  Basic (Mega Golisopod ex, for one, evolves from Wimpod), and 16 of its Trainers and Energy have no text. It's reported apart.
+- **TCGdex has wrong data, and the importer copied it.** Six Pokémon ex of 30th Celebration are stored as Basic but are evolutions
+  (checked on Limitless). **One is in mega-greninja: Greninja ex (30C 21), which is a Stage 2,** so every earlier run let that
+  deck play it as a 300-HP Basic. It's one card of 60. What it changed isn't measured, except that both sides of a
+  matchup had it. Other importer problems: 10 cards of Delta Reign write `EX` and were read as not ex, 53 write Weakness as `x2`, 8 Energy are named
+  "Basic …", and 53 evolutions don't say what they evolve from.
+- **Labels TCGdex doesn't have:** Tera (159 non-Mega ex to check), Ancient and Future.
+
+**The design:** the translator must use every word of a text or it produces nothing, so a misread fails loudly. Its effects go into
+`generated/`, marked as translated, which git ignores. It must compile to the same program as our hand-written effects wherever it
+translates one. After the Greninja fix, the old decks mustn't change: each step repeats one 320-game IS-MCTS run exactly.
+
+| Step | Builds | Status |
+|---|---|---|
+| 3b.1 | **Data:** corrections to TCGdex's data, the importer's fixes, whole sets imported, reprints matched, the coverage report, the scan document restored and corrected. *[Corrections](data/cards/README.md#correctionsjson) to TCGdex's data and the importer's fixes are built. All 460 tests pass, the re-import changes only Greninja ex (30C 21), and M10's result stands after the fix: 57.8% (56.6% to 59.0%). The bulk import and the [coverage report](tools/import/standard.md) are built: all 466 tests pass, and 373 of the 2,097 distinct cards (17.8%) have all their effects. The [scan document](research/standard-scan.md) is restored and corrected. Reprints in decklists move to 3b.2* | ✅ |
+| 3b.2a | **Any deck export imports:** set codes found through TCGdex's series, reprints using their card's effects (`same_as`), and a report for each deck. Decks that aren't playable yet wait in `data/decks/incoming/`, which the sim and the tests don't read. *Done: all 470 tests pass, the four new decks import with 0 failures, 6 printings use a reprint's effects, and the reference run repeats. Results below* | ✅ |
+| 3b.2 | **Translator** for today's vocabulary, checked against the hand-written effects. *Done: the four decks are chosen, and the translator reads 81 of the 88 hand-written texts the same, completes 471 Standard cards with no effects file (844 complete in all, 40.2%), and passed its audit of 50. The design and the substeps are below* | ✅ |
+| 3b.3 | Damage, healing, counts and conditions. *Done: 1,047 of the 2,097 cards complete (49.9%, from 40.2%), the focused audit of 50 found none wrong, and the reference run repeats. The design and the substeps are below* | ✅ |
+| 3b.4 | Lasting effects and damage passives, built in one step: the engine's lasting kinds, damage passives and prevention, the translator's sentences, and the runs. *Built: all 502 tests pass, 81 hand-written texts the same with the same 7 not read, 1,132 of the 2,097 cards complete (54.0%), and the reference run repeats in what's played. The audit with the right words found none of 50 wrong. Timed back to back against 3b.3, the same games took about 6 to 8% longer, and after a speed fix they're level. Results below* | ✅ |
+| 3b.5 | **Ranked vocabulary**, 3b.5 and 3b.6 merged (2026-11-26): the sentences worth the most complete cards first, whatever their kind, until 60% or the list flattens. *Done: 1,276 of 2,097 cards complete (60.8%) after three batches. The plan and results are below* | ✅ |
+| 3b.6 | Merged into 3b.5 | — |
+| 3b.7 | The four decks: hand-written and custom cards, built in one step (2026-11-26): 31 effects files' texts on 28 cards, with the engine they need. *Done: all 526 tests pass, every card of the four decks is ready, the hand-written check finds 88 the same, 0 different and the 38 pinned texts not read, and the reference run repeats. The results and fixes are below. The decks stay in `incoming/` until a new reference run is decided* | ✅ |
+| 3b.7.1 | **The move** (2026-11-26): the four decks into `data/decks` with two variants each, `mega-venasaur` renamed `mega-venusaur`, the sim's `--decks`, tests that pick decks by name, and two reference runs. *Done: all 528 tests pass, the old reference repeats exactly with `--decks`, and the first 8-deck reference is the new baseline. The fixes and results are below* | ✅ |
+| 3b.8 | **Sign-off** (2026-11-29): the coverage recount, the audit of 200, 100,000 random games each with the biased and the uniform agent on all eight decks, and the old decks' speed against M10, back to back. *Done: coverage 1,307 (62.3%); the audit found none of 200 wrong, and the user agreed; both 100,000-game runs pass after two Knock Out fixes; and the old decks run at 0.95× (engine) and 0.92× (IS-MCTS) of M10's time on identical games, after the slowdown was bisected and profiled to its causes and fixed. The results are below* | ✅ |
+
+**Rules for the re-measurement (2026-11-25, before any run):** after the fix, IS-MCTS with the final θ plays hand θ, 6,400 games on seeds from
+3,200,001, no invariant checks. M10's result stands if the whole interval is above 50%; mega-greninja's matchups are reported. The
+weights aren't refitted. Then 320 games of the defaults (`--games 20 --seed 2000001`) are the run that later steps must repeat.
+
+**What the fix measured (2026-11-25):**
+
+- **The re-import** (`--offline data/decks data/archetypes`): 80 cards, 0 failures, 0 missing effects, all 16 lists legal. Checked
+  against the 80 raw TCGdex files, nothing else the new importer does differently touches any of them, so only Greninja ex changed.
+  The old cards, rebuilt from today's with that one put back, are in `replays/cards-m10/`, which git ignores, for replaying M10's
+  training games. That copy is a reconstruction; it hasn't been checked by playing one back.
+- **All 460 tests pass** on the new cards.
+- **M10's result stands:** the final θ against hand θ, 6,400 games from 3,200,001, scores **57.8% (56.6% to 59.0%)**: 3,697 won,
+  2,703 lost. The sign-off had 57.6%.
+- **Mega-greninja isn't measurably weaker:** its score against the other decks, both sides together, is 62.2% (± 1.9) against
+  64.1% (± 1.2) at the sign-off, on different seeds. Its matchups, both seatings averaged (± about 3.5, the sign-off's ± about
+  2.1): basic-box 54.9% (53.3%), dragapult 60.4% (63.7%), ns-zoroark 53.1% (55.1%), its mirror 55.2% (54.6%).
+- **By the deck A plays,** A less B (± about 3.8): dragapult +23.6, ns-zoroark +14.7, basic-box +12.0, mega-greninja +11.8. Each
+  is within its error of the sign-off's.
+- **The reference run** (IS-MCTS's defaults on both sides, `--agents ismcts,ismcts --games 20 --no-check --threads 16 --seed 2000001`): **158 to 162**, 18.4 turns and 140.8 actions a game,
+  ended by Prize cards 266, no Pokémon left 37, deck-out 17. Later steps must repeat it in everything but the times.
+
+**The first coverage report (2026-11-25):** `pokebot-import --standard`, 23 requests, then the same with `--offline` and 0 requests.
+
+| | Complete | Missing effects | Problems | Total |
+|---|---|---|---|---|
+| Pokémon | 329 | 1,512 | 0 | 1,841 |
+| Trainers | 34 | 196 | 1 | 231 |
+| Energy | 10 | 15 | 0 | 25 |
+| **All** | **373 (17.8%)** | 1,723 | 1 | 2,097 |
+
+- **21 sets, 3,594 printings.** Left out as not legal: Delta Reign's 141, 121 old SVP promos, 30 classic reprints of 30th
+  Celebration, 29 of Prismatic Evolutions and 21 others; and 30th Celebration's three Mew with letters for numbers.
+- **2,097, not the prototype's 2,109:** 8 Basic Energy named "Basic Grass Energy" and the like are now the same cards as "Grass
+  Energy", and 4 corrected 30th Celebration ex (Greninja, Espeon, Sylveon, Umbreon) now match their MEP promos exactly, which
+  the promos' stage and HP confirm. A Python check repeats 2,097.
+- **Complete today:** the cards with no text, our decks' cards and their reprints. The 40.1% expressible with today's vocabulary
+  is what the translator would add; none of it is written yet.
+- **One problem:** 30th Celebration's Ultra Ball has no text in TCGdex. The six corrected 30th Celebration ex no longer clash with
+  their other printings.
+- **Tera not checked: 163** Pokémon ex.
+- **The reference run repeats** 158 to 162 in everything but the times, so nothing played changed.
+
+**The four new decks (2026-11-25, chosen by the user):** `alakazam` and `festival-lead`, two popular single-Prize decks, and
+`mega-lucario` and `mega-venasaur`, two evolution decks, in [`data/decks/incoming/`](data/decks/README.md) until they're playable. Sorted by the prototype
+grammar, against the downloaded sets (distinct cards in each list):
+
+| Deck | Cards | Already complete | Need nothing new | Need new vocabulary | Not parsed |
+|---|---|---|---|---|---|
+| `alakazam` | 24 | 12 | 3 | 5 | 4 |
+| `festival-lead` | 27 | 11 | 3 | 4 | 9 |
+| `mega-lucario` | 27 | 14 | 1 | 6 | 6 |
+| `mega-venasaur` | 25 | 13 | 3 | 5 | 3, and Ultra Ball (PAF 91) |
+
+- **What they need most:** damage prevention (three decks), Abilities on evolving or when played, Ability locks, self-damage,
+  Energy counts, HP passives and next-turn damage effects (two each).
+- **The hardest:** `festival-lead`. Festival Grounds, Dipplin and Seaking attacking twice (the extra-attack flow is built, but
+  no card uses it yet), Forest of Vitality (the rule question exists), Kieran's "choose 1", and Gladion's Final Battle's "only
+  when it is the last card in your hand".
+- **Special Energy with triggers or prevention:** Telepathic, Enriching and Mist Energy in `alakazam`, Growing and Rocky
+  Energy in the others. Meganium's "each Basic {G} Energy provides {G}{G}" is a rule question (Energy provided) with no passive
+  for it yet.
+- **Printings from rotated sets:** Rare Candy (SVI 191), Switch (SVI 194), Boss's Orders (PAL 172) and Ultra Ball (PAF 91).
+  Their sets aren't in `sets.json`, so the importer can't find them yet.
+- **Variants for later:** other `basic-box` and `dragapult` lists, and `basic-box` lists with Mew ex or Mega Rayquaza ex,
+  as [archetype lists](data/archetypes/README.md). Mega Rayquaza ex is a Delta Reign card, whose data isn't trusted yet.
+
+**3b.7's design (2026-11-26, before any of it was built):** the four incoming decks need 31 texts on 28 cards, most of them engine
+work: passives on Special Energy; Ability locks (a Stadium's, and the Active facing Flutter Mane); Energy that provides two (Wild
+Growth); evolving the turn played (Forest of Vitality); immunity to Special Conditions (Festival Grounds); no counters on the Bench
+(Battle Cage); an ACE SPEC lock (ACE Nullifier); one fewer Prize (Lillie's Pearl); attacking twice (Festival Lead); a trigger on
+attaching Energy from the hand (Telepathic Psychic Energy, Enriching Energy); counters for each card in hand (Powerful Hand);
+"choose 1" (Kieran); the last card in hand and a damage bonus by attacker (Gladion's Final Battle, Premium Power Pro); healing a
+Mega and taking its Energy (Wally's Compassion); looking at the top with "up to" and a shuffle (Bug Catching Set); protection of
+Benched Pokémon (Spherical Shield, Flower Curtain); `has_ability` filters (Cornerstone Stance, Boom Boom Groove); and Brave
+Bangle's bonus against Pokémon ex. Each card's effects file keeps what the translator already read of it, so the hand-written
+check compares those parts too. Cornerstone Mask Ogerpon ex is recorded as Tera, as the other masks are.
+
+**Its rules (2026-11-26, before any of it was built):** every card of the four decks has its effects; every new engine piece has a
+test; the hand-written check passes, with the new texts it can't read added to the pinned list; random games with the four decks
+keep every card accounted for and every invariant; the reference run repeats 158 to 162 while the decks stay in `incoming/`.
+Moving them into `data/decks` changes the reference run, so it's a step of its own, with a new baseline decided first.
+
+**Known approximations:** an Ability lock is all or nothing (a Pokémon with the excepted Ability keeps all of its Abilities); a
+locked Pokémon still counts as "has an Ability" for `has_ability` filters; Festival Grounds clears a Special Condition at Pokémon
+Checkup or when Energy is attached from the hand, not the moment it's played; Wally's Compassion needs any damaged Pokémon to be
+played; Kieran's two choices are asked as yes or no.
+
+**Its results (2026-11-26):** the first test run had 3 failures, all fixed. Random games with the incoming decks overflowed
+the list of Abilities used this turn (12), because Mega Venusaur ex's Solar Transfer can be used as often as you like and each
+use was recorded; now only Abilities limited to once per turn or one per name are recorded. A card-rules test fixture swapped a
+Prize card for one both players had seen, which broke the Prize-card invariant; it now swaps in a card nobody knows the place
+of. A translator test from 3b.5.3 expected a `may` the translator rightly drops ("you may ... up to"). After the fixes all
+526 tests pass. The import reports every card of the four decks ready (19 of them by translation). The hand-written check
+finds 88 the same, 0 different and the 38 pinned texts not read. The translator still reads every text of 1,270 of Standard's
+2,097 cards, as after 3b.5.3; that count leaves out effects files, so 3b.7's own files don't add to it. The reference run
+repeats: 158–162, 18.4 turns and 140.8 actions a game, ended by Prize cards 266, no Pokémon 37, deck-out 17.
+
+**3b.7.1's design (2026-11-26, before any of it was built):** the four decks move from `incoming/` into `data/decks`, and
+`mega-venasaur` becomes `mega-venusaur`, since a deck's file name is its archetype's name everywhere. Each gets an archetype
+folder with `main.txt` and two variants of a few slots from the 139 ready cards, as the first four have. The sim plays every deck
+in `data/decks`, so it gets `--decks a,b,...`: the named decks, sorted as before, with the archetype library cut to their
+archetypes (`ArchetypeLibrary::only`), since IS-MCTS's opponent model would otherwise guess among 24 lists instead of 12. Game
+`i`'s seed and pairing depend only on `i` and the sorted decks, so `--decks` with the first four plays the old games exactly.
+Tests that took `decks[0]` and `decks[1]` (basic-box and dragapult, as the filesystem listed them) now name them, and the real
+decks load sorted. Tests that loop over every pairing now play the new decks too. The client's default decks are named
+(`basic-box` against `dragapult`) instead of "the first two".
+
+**Its rules (2026-11-26, before any run):** all tests pass, with the archetype test seeing 8 archetypes of at least 3 lists
+each. **The old reference** is the reference command with `--decks basic-box,dragapult,mega-greninja,ns-zoroark`; it must repeat
+158–162, 18.4 turns and 140.8 actions a game, endings 266/37/17, and any difference is a bug. 3b.8's speed check uses it. **The
+new reference** is the reference command with `--games 10` on all eight decks: 64 pairings, 640 games. Its first result is the
+baseline, with no target, but it must have no draws and no games ended by the action limit, as either would mean a stuck game.
+Later steps must repeat it unless they're meant to change play. Ten games a pairing is too few to read anything into a pairing's
+win rate.
+
+**Its results (2026-11-29):** the new decks found two bugs and two tests that leaned on the old deck set.
+- **A card lost:** `attach_spread` with no Pokémon to attach to (Mega Lucario ex's Aura Jab with an empty Bench) still took the
+  Energy from the discard pile. Now nothing is offered, and `move_chosen` never takes a card it has nowhere to put. It has a test.
+- **A stack overflow:** the and-tree is a depth-first recursion bounded by its node budget, not its depth, and Mega Venusaur ex's
+  Solar Transfer ("as often as you like") gives a turn hundreds of distinct free actions, so the 8-deck run died after 32 games
+  (exit code 0xC00000FD). `AndTreeOptions::max_depth` (100) stops it; it has a test, and the old reference shows it never binds there.
+- **Tests:** the endgame agent's real-deck test now names the two pairings its seeds used to give. The coverage test plays 4,000
+  games, so each deck plays about as often as before, and lists Genesect's Magnetic Blast ({M}) and Applin's Rolling Tackle ({R})
+  as unpayable in their decks.
+- **The import:** all 8 decks and 24 lists ready and legal. All 528 tests pass.
+- **The old reference** (`--decks basic-box,dragapult,mega-greninja,ns-zoroark`) repeats exactly: 158–162, 18.4 turns and 140.8
+  actions a game, endings 266/37/17.
+- **The first 8-deck run** (all eight decks, `--agents ismcts,ismcts --games 10 --no-check --threads 16 --seed 2000001`): 328–312
+  (51.2%, 47.4% to 55.1%), 18.6 turns and 171.3 actions a game, ended by Prize cards 510, no Pokémon left 106, deck-out 24, no
+  draws and none at the action limit. The greedy fix below replaced it as the baseline.
+- **Cost:** the 8-deck run took 1,195 s for 640 games, 1.87 s a game, about 5½× the old decks' time per game on the same machine that day
+  (0.34 s a game, 109 s for 320). Playout actions per game roughly tripled (65,552 and 56,042 against 21,852 and 20,991), which points at
+  playouts on the new decks running far longer, not at the search. That's for the speed goal, not a fault in play.
+- **Why (2026-11-29, measured after the fix):** the playouts' greedy policy used Solar Transfer over and over.
+  Moving an Energy leaves e unchanged (the Energy feature counts all of a side's Energy, and the learned weights put about 0 on
+  ready attackers), while ending the turn lets the opponent draw, so a pointless move scored better than ending the turn, up to a
+  playout's 2,000-action limit. Greedy now takes an Ability usable as often as you like only if it scores strictly better than
+  the position as it is. No card in the first four decks has one, so the old reference can't change; the 8-deck reference
+  changes and its baseline must be measured again.
+- **After the fix:** all 529 tests pass. The old reference repeats exactly (158–162, 18.4 turns, 140.8 actions, 266/37/17).
+  Playout actions a game fell from 65,552 and 56,042 to **19,008 and 19,304**, below the old decks' 21,852 and 20,991, and the
+  8-deck run took 566.7 s instead of 1,194.6 s, so the loop was the cause.
+- **The new reference** (all eight decks, `--agents ismcts,ismcts --games 10 --no-check --threads 16 --seed 2000001`): **328–312**
+  (51.2%, 47.4% to 55.1%), 18.4 turns and 166.1 actions a game, ended by Prize cards 515, no Pokémon left 103, deck-out 22, no
+  draws and none at the action limit. Later steps must repeat it unless they're meant to change play.
+- **What's still slower:** an 8-deck game costs 0.89 s against the old decks' 0.32 s (102.8 s for 320, the same day), and a
+  playout action about 220 µs against 73 µs (4.19 s of playouts for 19,008 actions, against 1.59 s for 21,852). The new decks'
+  rules work (Ability locks, Energy passives, more modifiers to visit) and greedy's wider choices are the likely costs; they're
+  for the speed goal, not measured further here.
+
+**3b.8's design and rules (2026-11-29, before any run):** the done-when checks still open, each with its rule.
+- **Coverage:** `pokebot-import --offline --standard` must count at least 1,259 of the 2,097 cards complete (1,276 at 3b.5.3).
+- **The audit:** `pokebot-import --offline --audit 200 --seed 38`, 200 translated texts of cards without an effects file, chosen
+  at random, so attacks, Abilities and Trainers come in their shares. Claude checks every one against its effects and what the
+  compiler adds and writes a review sheet with a verdict for each; the user reviews it and has the last word. At most 4 may be
+  wrong. With none wrong, the audit is done. Otherwise each wrong one's rule is fixed, with a test and the text pinned, and a
+  fresh 200 (`--seed 39`) must have at most 4 wrong.
+- **Random games:** `pokebot-sim --games 100000 --agent biased --seed 1`, and the same with `--agent random`, on all eight decks
+  with the invariant checks: no broken invariant and no crash. Games ended by the action limit are reported, and if there are any,
+  one is looked at before the sign-off.
+- **Speed:** M10's commit (`4bab2b9`) is checked out beside the repo (`git worktree add ..\pokebot-m10 4bab2b9`) and built for
+  release, with `replays/cards-m10` (the 80 cards as M10 had them) as its `data/cards/generated`. From that folder, so both play
+  M10's data, M10's build and today's run `--agents ismcts,ismcts --games 10 --no-check --threads 16 --seed 2000001` and
+  `--games 20000 --agent biased --no-check --seed 1`, in the order M10, today, M10, today, each build's two times added. Today's
+  must be at most 1.10× M10's in both. Every M3b change was meant to leave the old cards alone, so both builds should play the
+  same games (the same results line); if they don't, time per action is compared instead and the difference is found before the
+  sign-off. Over 10%, the cost is found and fixed before the sign-off.
+
+**3b.8's results so far (2026-11-29):**
+- **Coverage:** 1,307 of 2,097 cards complete (62.3%), above the 1,259 needed; 903 of them by translation alone.
+- **The audit** (seed 38): 200 of 1,344 translated texts, 186 attacks, 9 Abilities and 5 Trainers. Claude found none wrong;
+  the review sheet, with the judgment calls first, is [research/m3b-audit-200.md](research/m3b-audit-200.md). **The user
+  reviewed it and agreed (2026-11-29), so the audit passes** and no fresh sample is needed.
+- **The random games broke an invariant in both runs:** a Stage 2 Pokémon whose damage had reached its HP less Gravity Mountain's
+  30 wasn't Knocked Out (Dragapult ex, biased game 3691; Meganium, uniform game 566). Knock Outs were checked after damage and
+  effects, not after a Stadium, a Tool, evolving or a retreat that lowers HP with no effect running. Now every main-phase
+  action that finishes with no effect running and only the main-phase decision left checks for Knock Outs, and so does a
+  retreat that ends by choosing its Energy. With nothing Knocked Out the check changes nothing, so the old reference shouldn't
+  move. It has a test. Both runs are to be repeated.
+- **After that fix:** all 530 tests pass, and the old reference repeats exactly. **The biased run passes:** 100,000 games in
+  122.5 s, no broken invariant, 37.0 turns and 142.1 actions a game, ended by Prize cards 37,736, no Pokémon left 23,999,
+  deck-out 38,230, 35 draws, none at the action limit; the first player won 51.2% of decided games.
+- **The uniform run stopped in the middle of a retreat** (game 18844): the Active Thwackey, with 100 damage and Growing Grass
+  Energy's +20 HP, had that Energy discarded as the first of its Retreat Cost, and the check fired while the second was still to
+  be chosen. A Retreat Cost is paid at once, so nothing is Knocked Out halfway; the engine only asks for the Energy one at a time.
+  Once the retreat finishes, the check after it Knocks the Pokémon Out on the Bench, which is the right result. So the invariant
+  now waits while a retreat's Energy is being chosen, and a test plays this through. The uniform run is to be repeated.
+- **The speed check failed.** Both builds played exactly the same games on M10's data, every results line equal, so M3b
+  changes nothing the old decks play. But today's build took 61.8 + 62.3 = **124.1 s** for IS-MCTS against M10's 42.7 + 45.7 =
+  88.4 s (**1.40×**), and 8.3 + 7.8 = **16.1 s** for the plain engine against 7.1 + 7.0 = 14.1 s (**1.14×**), both over 1.10×.
+  The search lost more than the engine, so the cost is in what runs on every action. `GameState` grew only 72 bytes (2,696 to
+  2,768), and M3b's rules are each skipped by a `CardTable` flag when no card in the game uses them. What isn't is the new Knock
+  Out check, which ran `handle_knockouts` after every main-phase action: the max HP of up to 12 Pokémon, each a walk over every
+  passive in play, and the search applies actions far more often than a game does. HP can only fall outside damage and effects
+  by evolving, or by a Stadium, Tool or retreat when some card in the game changes max HP, so the check now runs only then.
+  The check is to be run again; if it still fails, the next cost is found before the sign-off.
+- **After both fixes:** all 531 tests pass. **The uniform run passes:** 100,000 games in 216.6 s, no broken invariant, 47.8 turns
+  and 205.8 actions a game, ended by Prize cards 2,909, no Pokémon left 2,976, deck-out 94,108, 7 draws, none at the action
+  limit. **The speed check still fails**, again on identical games: IS-MCTS 59.3 + 59.7 = 119.0 s against M10's 42.1 + 47.4 =
+  89.5 s (**1.33×**), the engine 8.0 + 7.6 = 15.6 s against 6.9 + 7.0 = 13.9 s (**1.12×**). So the Knock Out check was a small
+  part. Every M3b rule is gated and the hashes add only a few bits, so the rest is spread over what runs constantly (bigger
+  `Modifier`, `CardFilter` and `Step` structs, more checks in `applies` and `matches`) or in something not yet seen. It has to
+  be measured, not guessed: a profiler, or the 16 commits since M10 that touch the engine or the agents, bisected.
+- **How it's bisected (2026-11-29, before any run):** three points first, each in its own worktree beside the repo and built for
+  release: `5242999` (3b.3's vocabulary in the engine), `beebfdd` (3b.4 with its speed fix) and `fd490b8` (3b.7). A script runs
+  M10, the three and today's working tree from M10's folder, in that order, twice: 60,000 biased games without checks, then
+  IS-MCTS with `--games 5`. It adds each build's two times, gives each against M10, and warns if a build plays different games.
+  The stretch where the ratio grows is then narrowed the same way, until the commits that cost the most are known.
+- **The first bisect:** every build played M10's games. Against M10, summed over two rounds:
+
+  | Build | Engine | IS-MCTS |
+  |---|---|---|
+  | `5242999` (3b.3) | 1.04× | 1.02× |
+  | `beebfdd` (3b.4) | 1.19× | 1.18× |
+  | `fd490b8` (3b.7) | 1.11× | 1.33× |
+  | today | 1.10× | 1.36× |
+
+  The engine figures move up and down by more than the steps between them (3b.4 slower than 3b.7 can't be real), so they
+  can't be read at this size. IS-MCTS grows in two stretches: 3b.3 to 3b.4 (+27% in one round, +6% in the other, so
+  uncertain), and 3b.4 to 3b.7 (+13% in both rounds). The next round builds the commits inside them, `d669334`, `be33bf5` and
+  `b6044d0`, and times IS-MCTS alone over three rounds.
+- **The second bisect** (IS-MCTS, three rounds, every build on M10's games): M10 1.00×, `5242999` 1.04×, **`d669334` 1.16×**,
+  `beebfdd` 1.17×, `be33bf5` 1.16×, `b6044d0` 1.18×, **`fd490b8` 1.33×**. Two commits hold the cost: 3b.4's engine (+12%) and
+  3b.7 (+15%), steady in every round; the others cost nothing.
+- **The cause:** the search builds a `World` for every sampled world (greedy alone builds 3 for each decision it scores), and
+  each `World` builds a `CardTable`, whose constructor ran `find_damage_passives`: a walk over all 120 cards, their passives and
+  each of their Abilities' passives. 3b.4's speed fix added that walk to save walks over the passives in play, which is why
+  `beebfdd` came out level with `d669334`: it moved the cost rather than removing it. 3b.7 made the walk cover every kind of
+  passive and Energy. **The fix:** `CardDB::add` works out each card's `modifier_kinds` once, when it's loaded, and the
+  `CardTable` ORs the 120 masks. The flags are the same, so nothing played changes. To be measured again.
+- **After it** (three rounds, M10 against today): the engine **1.10×** (69.4 s against 63.2, 2.0 to 2.1 s slower in every round, so
+  just within the limit), IS-MCTS **1.25×** (105.0 s against 83.8), down from 1.33×. So the walk was 3b.7's part, and 3b.4's
+  +12% (`d669334`) is something else: that commit added no walk that isn't gated now, and each candidate on its hot path (two
+  more loops over the lasting effects in `attack_damage`, a `CardFilter` more in every `Modifier`, `LastingEffect` from 12 to 14
+  bytes) looks too small alone. It can't be bisected further, being one commit.
+- **The profile** (gprof, the same MinGW compiler, built with `-pg` and linked with `--disable-dynamicbase`, since gprof can't
+  match addresses under ASLR; 16 IS-MCTS games on the main thread from M10's folder, `5242999` against `d669334`): the call
+  counts match exactly, as the same games must. One function grew: **`rules::attack_damage`, 3.59 s to 4.80 s (+34%) over
+  260 million calls**, mostly from the evaluation's turns to Knock Out. `max_hp` (224 million calls, 3.54 and 3.39 s) and
+  `weakness` (170 million, 3.14 and 2.93 s) stayed level, but they're as hot. **The fix:** every passive walk on that path is
+  now skipped when no card in the game has a passive of its kind: `attack_damage` walks for `damage_dealt` only if some card
+  has one, and `max_hp`, `weakness`, `retreat_cost` and `bench_size` look only if some card changes them. The answers are the
+  same, so nothing played changes. A pairing whose two decks have no passive of a kind now skips walks M10 made too (only
+  basic-box changes max HP or Weakness, and only ns-zoroark adds damage). To be measured again.
+- **After it** (three rounds, M10 against today, identical games): the engine **0.95×** (58.2 s against 61.0, faster in every
+  round), IS-MCTS **0.92×** (71.6 s against 77.6, faster in every round). **The speed check passes,** with room: today's code is
+  faster than M10's on the old decks.
+
+**M3b's sign-off (2026-11-29):** every done-when is met.
+- **Coverage:** 1,307 of the 2,097 Standard cards complete (62.3%), against the 1,259 needed; 903 of them by translation alone.
+- **The four new decks** (alakazam, festival-lead, mega-lucario, mega-venusaur) are fully playable and in `data/decks`, with two
+  archetype variants each, and the 8-deck reference run is the baseline for later steps.
+- **The audit:** none of 200 translated texts wrong, which the user reviewed and agreed to.
+- **Random games:** 100,000 biased and 100,000 uniform random games on all eight decks with every invariant checked, no problems.
+- **Speed:** the old decks at 0.95× (engine) and 0.92× (IS-MCTS) of M10's time, on identical games.
+- **Found and fixed on the way:** a card lost by `attach_spread` with an empty Bench; a stack overflow in the and-tree from Solar
+  Transfer; greedy playouts looping on it; Pokémon not Knocked Out when a Stadium, Tool, evolution or retreat lowered their HP;
+  and the slowdown, which came from rebuilding each `CardTable`'s passive flags for every world and from passive walks that could
+  find nothing on the hottest rules calls.
+
+**Why 3b.5 and 3b.6 were merged (2026-11-26):** 3b.5's own vocabulary (triggers, Abilities with costs, locks, HP and
+Retreat Cost) is a long tail. Of Standard's 300 Ability texts, the commonest unread shapes are evolving from the hand (10),
+being damaged by an attack (11, and 2 on Tools), Knocking Out itself (3) and not being Knocked Out (4); the rest are mostly
+one-offs. Read, they might complete 15 to 30 cards, while 127 more are needed for 60%. 3b.6's attack shapes are commoner. But
+the counts so far are of the first sentence each text can't read, not of cards completed, since a card with two unread texts
+gains nothing from one.
+
+| Step | Builds | Status |
+|---|---|---|
+| 3b.5.1 | **The measurement:** `--check-translations` also counts, over cards without an effects file and with exactly one text not read, that text's first unread sentence, so shapes rank by the cards they'd complete. *Done: 883 cards without an effects file have exactly one text not read, and the list is flat: the top shape stops 13 cards, the 40th 2* | ✅ |
+| 3b.5.2 | **The first batch**, built in one step: the gust the opponent chooses and damage to the new Active, drawing up to a hand size, discarding the opponent's Tool before damage, random cards from their hand and the top of a deck, a condition on damaged Benched Pokémon, "this Pokémon can't retreat" next turn, healing the Active, and the triggers on evolving and on being damaged by an attack. At most about 80 cards by the list, perhaps 50 to 70. *Built: all 511 tests pass, 81 hand-written texts the same with the same 7 not read, 1,214 of the 2,097 cards complete (57.9%, 82 more), and the reference run repeats. The audit, with the right words, found 1 of 50 wrong, and its rule is fixed. The speed check wasn't run* | ✅ |
+| 3b.5.3 | **The second batch**, in one step: typed Energy counts and coins for each Energy, Pokémon with a named attack, "−" damage per counter, "you may do N more damage", "discard a card from your hand, if you do", no damage counters, Pokémon on the Bench, extra Energy beyond the cost, for each heads an Energy, Special Energy and Tera as nouns, Energy attached in any way you like, and the first turn. At most about 55 cards by the list. *Done: all 516 tests pass, 81 hand-written texts the same with the same 7 not read, 1,276 of the 2,097 cards complete (60.8%), so M3b's 60% is reached, the audit of 50 found none wrong, and the reference run repeats* | ✅ |
+| 3b.5.4 on | Batches from the top of that list, each as 3b.3 was: engine, translator, then audit and runs. The evolving and damaged-by-attack triggers go in the first batch whatever their rank, as they're cheap (the events exist) and open a recurring Ability shape. The one-off Abilities are left to 3b.7, which writes the four decks' cards | ⬜ |
+
+**Its rules (2026-11-26, before any of it was built):** each batch: every hand-written text read loads the same; an audit of 50
+texts using that batch's vocabulary, at most 1 wrong; the reference run repeats, 158 to 162; and timed back to back against
+3b.3's commit (`..\pokebot-base`), within noise. M3b's 60% stays the target; no batch has its own.
+
+**What 3b.5.3 measured (2026-11-26):**
+
+- **On all of Standard:** **1,276 of 2,097 cards complete (60.8%)**, against 1,214, so **62 more**, above the list's 55. **M3b's coverage
+  rule (at least 60%, 1,259) is met.** 903 complete by translation. Texts read: attacks 1,278 of 1,757 (72.7%), Abilities 75 of 300,
+  Trainers 68 of 164.
+- **The incoming decks:** mega-lucario 19 of 27 cards ready (Aura Jab now reads), mega-venasaur 22 of 25; alakazam 15 of 24 and
+  festival-lead 14 of 27 unchanged.
+- **The audit** (`--audit 50 --seed 5 --using of:self_energy,has_attack,extra_energy_at_least,first_turn,special,attach_spread,`
+  `self_damaged:false`): 50 of the 53 texts using this batch's vocabulary. Each was checked by hand; **none was wrong**. It had typed
+  Energy counts 20, Energy in any way you like 12, the first turn 4, extra Energy 4, the Round attack 4, Special Energy 4, no
+  damage counters 2. **Two approximations it showed:**
+  - Marnie's Grimmsnarl ex's "you may search … Then, shuffle your deck" shuffled even when you said no. **Fixed:** the shuffle goes
+    inside the `may` after `attach_spread` too, as it already did after a search, and a test pins it.
+  - Enhanced Hammer ("discard a Special Energy from 1 of your opponent's Pokémon") offers any of their Pokémon with Energy, so one
+    without Special Energy can be chosen and nothing happens. It doesn't stop a play the rules allow; it's left as a known
+    approximation.
+- **The reference run repeats** 158 to 162, 18.4 turns and 140.8 actions a game, in 95.3 s.
+- **The ranked list now:** 778 cards with exactly one text not read; the top shape stops 12 ("your opponent reveals their hand"),
+  then 7, 6, 5 and 4s.
+
+**What 3b.5.2 measured (2026-11-26):**
+
+- **On all of Standard:** **1,214 of 2,097 cards complete (57.9%)**, against 1,132, so **82 more**, at the top of the guess of 50 to
+  70 and near the list's 80. 841 complete by translation. Texts read: attacks 1,205 of 1,757 (from 1,128), Abilities 73 of 300
+  (from 51), Trainers 64 of 164 (from 59). **45 more are needed for 60% (1,259).**
+- **The incoming decks:** alakazam 15 of 24 cards ready (from 14), mega-lucario 18 of 27 (from 17), mega-venasaur 20 of 25 (from 19).
+- **The audit's words were wrong again:** `until` is also the key of every lasting effect, so 35 of the 50 drawn were lasting
+  effects from 3b.2 and 3b.4. All 50 were checked by hand and none was wrong, but only 15 used this batch's vocabulary (the
+  top of a deck 7, drawing until 3, the gust, a random card, the Tools, and the damage trigger twice), and none the evolve
+  trigger or the Bench condition. It's run again with `until:5` to `until:8` in place of `until`. **The lesson for `--using`:** a
+  word must be an op, or a key or `key:value` that only the new vocabulary has.
+- **The reference run repeats** 158 to 162, 18.4 turns and 140.8 actions a game, in 100.9 s.
+- **The audit again** (`until:5` to `until:8` in place of `until`): 50 of the 95 texts, every one this batch's vocabulary: the top
+  of a deck 19, the gust 9, drawing until 5, the Tools 4, the evolve trigger 5, the damage trigger 3, a random card 4, the Bench
+  condition 2 (some texts have two). **One was wrong:** Samurott's Torrential Whirlpool ("you may switch your Active Pokémon … If
+  you do, switch out your opponent's Active Pokémon") required the opponent to have a Benched Pokémon, so it couldn't be used to
+  switch your own when they had none. **The fix:** effects after "If you do" add no requirements. A test pins it.
+- **The speed check wasn't run:** the 3b.3 copy for timing back to back was removed. Speed is taken up as a goal of its own
+  ([long-term goals](#long-term-goals-back-burner)); the 10% check of M3b's sign-off stays.
+- **The ranked list now:** 823 cards have exactly one text not read; the top shape ("your opponent reveals their hand") stops
+  11, the next 7, and then 6, 4 and 3s.
+
+**3b.4's design (2026-11-25, before any of it was built):** in the cached Standard sets, lasting damage changes and prevention
+(about 80 texts: less damage next turn 28, prevention next turn about 35, the Defending Pokémon doing less 10, taking more 3, this
+Pokémon doing more next turn 4) and passives (about 20: less damage 9, prevention from Pokémon ex 2, on the Bench 3, less damage
+while Active 3, effects prevented 3), plus "the Defending Pokémon can't use attacks" (6) and the attack coin flip (4). Left for
+later: triggers when damaged (11, 3b.5), "effects of attacks and Abilities" (4), and discarding the Defending Pokémon (2).
+**A guess, to be measured:** about 110 texts, perhaps 40 to 90 more cards complete. Two rules questions are taken as
+approximations until checked against a ruling: being switched by an attack isn't counted as an effect that prevention stops,
+and "takes less damage from attacks" doesn't reduce damage a Pokémon does to itself.
+
+**Its rules (2026-11-25, before any of it was built):** every hand-written text the translator reads must load the same, and a
+text leaves the pinned list only if it's then read and loads the same; an audit of 50 texts using the new vocabulary (`--seed 3`,
+with `--using`): at most 1 wrong, each wrong one's rule fixed; the reference run repeats, 158 to 162, 18.4 turns and 140.8
+actions a game; no coverage threshold.
+
+**What 3b.4 measured (2026-11-26):**
+
+- **Against the hand-written cards:** 88 texts, 81 the same, 0 different, the same 7 not read.
+- **On all of Standard:** **1,132 of 2,097 cards complete (54.0%)**, against 1,047, so **85 more**, inside the guess of 40 to 90.
+  759 complete by translation. Texts read: attacks 1,128 of 1,757 (from 1,043), Abilities 51 of 300 (from 35).
+- **The incoming decks:** mega-lucario 17 of 27 cards ready (from 16), mega-venasaur 19 of 25 (from 18).
+- **The audit's words were wrong.** `--using` matches ops, keys and `key:value`, and the new lasting kinds and passives are values
+  (`effect:takes_less`, `modify:damage_taken`), so the words `takes_less`, `deals_less`, `takes_more`, `attack_flip`,
+  `damage_taken` and `prevent_damage` matched nothing. The 50 drawn (of 78) were prevention with effects (16), the Bench barrier
+  (2), less damage while Active (2), this Pokémon doing more next turn (3), and 27 "can't attack" texts, mostly 3b.2's vocabulary.
+  All 50 were checked by hand and none was wrong, but the sample has no texts for less damage, more damage taken, the attack flip
+  or damage passives, so it doesn't meet the rule. It's run again with `effect:` and `modify:` words.
+- **The audit again** (`--audit 50 --seed 3 --using effect:takes_less,effect:prevent_damage,effect:deals_less,effect:takes_more,`
+  `effect:attack_flip,effect:damage_bonus,modify:damage_taken,modify:prevent_damage,modify:prevent_effects,if_active,if_benched`):
+  50 of the 97 texts that use 3b.4's vocabulary. Each was checked by hand. **None was wrong**, within the rule of at most 1. The
+  sample: less damage next turn 14, prevention with effects 12, prevention of damage only 2, up to an amount 1, from Basic Pokémon
+  3, the Defending Pokémon doing less 5 or taking more 2, the attack flip 2, this Pokémon doing more next turn 2, and passives:
+  less damage 4, prevention from Pokémon ex 1, less damage while Active 2.
+- **The protection tests' deck had 8 copies of one card**, so every one of their games was refused; it has 4 now.
+- **One approximation the audit showed:** "attacks used by your opponent's Active Pokémon do N less damage" uses `damage_dealt`,
+  which applies only to damage to the Active Pokémon, so a spread attack's damage to the Bench isn't reduced.
+- **The reference run repeats** 158 to 162, 18.4 turns and 140.8 actions a game, the same endings, but took **229.3 s**, against 84 to
+  100 s. The first 112 games went about five times slower than before (16 games in 22 to 31 s), and the rest at the old pace (16
+  in 3 to 5 s). A slowdown from the code would show in every game, so this looks like the machine being busy at the start, but it
+  isn't known; the run is repeated.
+- **Repeated, it took 134.5 s,** again with a slow stretch (games 80 to 112), and search time per game went from about 2.4 s to
+  3.3 s. Repeated in the same place, that points at the code, though it isn't proven: the damage calculation, which the agents
+  call very often, now walked the Tools and Abilities in play twice, and choosing targets for an attack walked them once per
+  Pokémon. **The fix:** one walk per damage calculation for all three passives (`damage_dealt`, `damage_taken`, `prevent_damage`),
+  and choosing targets walks once to see whether any effects prevention is in play at all before checking each Pokémon.
+- **After the fix, all 502 tests pass, and the run repeats again but took 341.6 s,** slow from the first game to the last, with every
+  part of the search about three times slower, the or-tree too (0.06 s a game against 0.02), though the fix only made the code do
+  less. Single runs on this machine have now taken 84, 88, 100, 229, 134 and 342 s, so they can't show a slowdown. **Next:** the
+  same games from 3b.3's commit and from today's code, built in two folders and run one after the other.
+- **Back to back** (one run each, 3b.3 first, then 3b.4): IS-MCTS, 96 games (`--games 5`), **25.1 s against 27.1 s** (+8%), search
+  1.97 and 1.86 s a game against 2.11 and 2.00 (+7%); the plain engine, 20,000 biased games, **2,981.6 against 2,814.1 games a
+  second** (5.6% slower). Both played exactly the same games, so 3b.4 changes nothing the old decks play. The long single runs
+  were the machine, not the code. The cost is real but small: under M3b's limit of 10%, which counts all of M3b against M10, so
+  3b.5 and 3b.6 have little room left. A way to win it back: decide once, when a game's cards are loaded, whether any of them
+  has a damage passive, and skip the walk when none does.
+- **The speed fix (2026-11-26):** `CardTable::has_damage_passives()`, set when the table is built. Without a damage passive, the damage
+  calculation looks through the passives only when the defender is Active, as before 3b.4, and effects prevention doesn't look
+  at all. *Done: all 503 tests pass. Back to back again, 3b.3 first: IS-MCTS 28.0 s against 26.8 s, search 2.19 and 2.07 s a
+  game against 2.09 and 1.98; the plain engine 2,889.3 against 2,858.0 games a second (1.1% slower). 3b.3's own times moved by
+  up to 12% between the two pairs (25.1 to 28.0 s), so the remaining difference is inside the noise: the cost is won back.*
+
+**How 3b.4 is built:** prevention and reductions are effects on the defender, so `ignore_defender_effects` skips them for an Active
+defender. Effects prevention is checked as each effect happens: a shielded Pokémon can't be chosen for anything but damage, and
+gets no Special Condition or lasting effect. The new lasting fields are hashed so that an effect without them hashes as before.
+
+**3b.3's design (2026-11-25, before any of it was built):** the vocabulary most often missing, counted in the cached Standard sets
+(2,108 cards, 2,316 texts): healing (about 100 texts), damage to the attacker itself (83), "if tails, this attack does nothing" (44),
+conditions on the opponent's Active Pokémon (60) and on the attacker (67, some already read), counts (about 40 not yet expressible),
+Weakness or Resistance ignored (25), damage to each of several Pokémon (15), and discarding an Energy from the opponent's Active
+Pokémon (28). Left for later: healing "the same amount of damage you did", counts of one Energy type, "extra Energy beyond this
+attack's cost", and "if you can't discard …, this attack does nothing". **A guess, to be measured:** these shapes are in about
+300 texts, but many of them have another sentence 3b.3 doesn't read, so perhaps 100 to 250 more cards become complete.
+
+| Step | Builds | Status |
+|---|---|---|
+| 3b.3.1 | The engine's vocabulary: `heal_self` and `heal_to`, `damage_self`, `"each": true` targets, `"on": "active"`, `ignore_weakness` and `ignore_resistance`, five conditions and five counts. *Done: all 492 tests pass, and the reference run repeats 158 to 162, 18.4 turns and 140.8 actions a game, with the same endings (88.2 s against 84.4 s, one run each, so not a measured slowdown; speed is checked at sign-off)* | ✅ |
+| 3b.3.2 | The translator's sentences for them, and "if tails, this attack does nothing". *[Done](tools/import/translate.md#how-it-reads): all 493 tests pass, the 81 hand-written texts read still load the same with the same 7 not read, and 1,047 of the 2,097 cards are complete (49.9%), 674 of them by translation* | ✅ |
+| 3b.3.3 | `--audit --using`, the runs, the audit and the record. *[Done](tools/import/main.md#--audit-a-sample-of-translations): the audit of 50 found none wrong, and the reference run repeats* | ✅ |
+
+**Its rules (2026-11-25, before any of it was built):**
+
+- every hand-written text the translator reads must load the same; a text leaves the pinned list of texts not read only if it's
+  then read and loads the same;
+- an audit of 50 texts whose effects use the new vocabulary (`--seed 2`, with `--using`): at most 1 wrong, and each wrong one's rule
+  is fixed;
+- the reference run repeats, 158 to 162, 18.4 turns and 140.8 actions a game;
+- no coverage threshold; the gain is reported against the guess above.
+
+**What 3b.3.3 measured (2026-11-25):**
+
+- **The audit** (`--audit 50 --seed 2 --using` the new ops, conditions, counts, `each`, `on:active` and `damage_inside_if`): 50 of the
+  276 texts that use 3b.3's vocabulary, 49 attacks and 1 Ability. Each was checked by hand against its effects. **None was wrong**,
+  within the rule of at most 1. The sample had damage to itself (11), healing (11, one of them Potion), "if tails, this attack does
+  nothing" (5), discarding an Energy from the opponent's Active (6), conditions on the opponent's Active (8), counts (4), damage to
+  each Benched Pokémon (3) and Weakness or Resistance ignored (2).
+- **Two choices the audit leans on, as designed:** an Item or Ability that heals 1 of your Pokémon needs a damaged one, as our
+  hand-written cards leave out a card that would do nothing; and "Pokémon ex or Pokémon V" reads as a Pokémon ex, since no Pokémon V
+  is in Standard.
+- **The reference run repeats** 158 to 162, 18.4 turns and 140.8 actions a game, the same endings. It took 100.4 s, after 84.4 s and
+  88.2 s. 3b.3.2 and 3b.3.3 changed only the importer, which the sim doesn't run, so these times vary by at least 14% from run to
+  run on this machine; speed is measured at sign-off, not from single runs.
+
+**What 3b.3.2 measured (2026-11-25):**
+
+- **Against the hand-written cards:** 88 texts, 81 the same, 0 different, the same 7 not read.
+- **On all of Standard:** **1,047 of 2,097 cards complete (49.9%)**, against 844 after 3b.2, so **203 more**, inside the guess of
+  100 to 250. 674 of them are complete by translation. Texts read: attacks 1,043 of 1,757 (from 774), Abilities 35 of 300 (from
+  30), Trainers 59 of 164 (from 57); Tools, Stadiums and Special Energy unchanged.
+- **The incoming decks:** festival-lead 14 of 27 cards ready (from 13), mega-venasaur 18 of 25 (from 17); alakazam and
+  mega-lucario unchanged. The old decks and archetype lists are still ready with none by translation.
+- **The sentences now most often not read** are 3b.4's and 3b.6's: damage reduction and prevention next turn (28, 22, 10, 9, 5),
+  gusting by the opponent's choice (13), the opponent's hand (12, 9) and deck (9, 7), Abilities that trigger on evolving (10).
+
+**How 3b.3.1 is built:** damage to itself is damage counters on the attacker, which is exact while nothing reduces damage; 3b.4's
+damage passives revisit it. `heal_to` offers only damaged Pokémon. `"each"` and `"on": "active"` choose every matching Pokémon with no
+decision, so a run's targets now hold up to 9 (a Bench of 8 and the Active). The new flags are hashed so that a run without them
+hashes as before.
+
+**3b.2's design (2026-11-25, before any of it was built):** a [translator](tools/import/translate.md) in the importer, strict: it
+reads all of a text or none of it. Its effects go into `generated/`, marked `translated: true`, only for cards with no effects file
+of their own and no reprint link, so a hand-written file owns its whole card and the old decks can't change.
+
+| Step | Builds | Status |
+|---|---|---|
+| 3b.2.1 | Cleaning and splitting text, the parts of sentences, `==` for programs, attack sentences, and `--check-translations`. *Done: all 477 tests pass, all 36 hand-written attacks translate to the same program, and 561 of Standard's 1,448 attack texts are read* | ✅ |
+| 3b.2.2 | Trainers and Abilities: play conditions, once per turn, "you may"; Tools and Stadiums with today's passives; Special Energy that only provides a type. *[Done](tools/import/translate.md#cards-other-than-attacks): all 480 tests pass, 80 of the 88 hand-written texts are read and all 80 load the same, and 836 of the 2,097 cards have every text read* | ✅ |
+| 3b.2.3 | The importer writes translations, the coverage report counts them, and an audit command; the runs, the audit and the record. *[Built](tools/import/standard.md#translations): all 482 tests pass, 81 of the 88 hand-written texts are read and all 81 load the same, 471 cards are complete by translation, the audit of 50 found none wrong, and the reference run repeats* | ✅ |
+
+**Its rules (2026-11-25, before any of it was built):**
+
+- **Against the hand-written effects:** every hand-written text it reads must compile to the same program, unless the hand effect is
+  a known approximation listed here.
+- **A person checks a sample:** 50 random translated texts from all of Standard (seed 1), each checked and recorded; at most 1 wrong,
+  and every wrong one's rule fixed.
+- **The old decks repeat** the reference run, 158 to 162.
+- **No threshold for coverage** in this step; the prototype suggests 650 to 850 of the 2,097 cards complete, up from 373. On its own
+  it makes about 10 of the four new decks' cards ready.
+
+**What 3b.2.2 measured (2026-11-25):** `pokebot-import --offline --check-translations`.
+
+- **Against the hand-written cards:** 88 texts with an effects file. **80 are read, and all 80 load the same** (programs, requirements,
+  passives, Ability flags, triggers, what Energy provides); none is different. The rule is met.
+- **The 8 not read:** Rare Candy and Transformation Tome (custom code), Crispin ("of different types"), Janine's Secret Art (a
+  choice in one sentence used in the next), Area Zero Underdepths (its Bench rule), Adrena-Brain (moving up to 3 damage counters),
+  Damp (no effect), and **Crushing Hammer, which should have been read**: "If heads, discard an Energy from 1 of your opponent's
+  Pokémon" is today's vocabulary, but no sentence rule was written for it. It's added in 3b.2.3.
+- **On all of Standard:** 2,097 distinct cards, **836 with every text read (39.9%)**, cards with no text included, against 373 complete
+  today. The prototype's estimate was 846. Texts read: attacks 774 of 1,757 (44.1%), Trainers 55 of 164 (33.5%), Stadiums 4 of 31,
+  Special Energy 3 of 17, Tools 3 of 34 (plus one counted apart, under its name "Fluorite", by a bug in the report's sorting: Technical
+  Machine: Fluorite has ": " in its name), Abilities 30 of 300 (10.0%).
+- **The test against the real cards didn't catch three bugs that the made-up cards did** ("only if you discard…", "+50 HP" written as one
+  word, and a noun followed by "with"), because it only fails on texts read differently, not on texts that stop being read. Ultra Ball,
+  Secret Box, Hero's Cape and Surfing Beach were quietly skipped until then. In 3b.2.3 it gets the list of texts not read, so one that
+  stops being read fails it.
+- **The sentences most often not read** need new vocabulary: damage to the attacker (76), healing (43, and 9 and 6 more), a lasting
+  damage change on the attacker (28) or the defender (10), "If tails, this attack does nothing" (22), lasting prevention (20 and 5),
+  gusting the opponent's choice (13), the opponent's Active Pokémon's Energy (12 and 8) and type (12), the opponent's hand (12 and 9),
+  and Abilities that trigger on evolving (10).
+- **The reference run repeats** 158 to 162, so Fairy Zone's tidied filter changed nothing played.
+
+**What 3b.2.3 measured (2026-11-25):**
+
+- **Against the hand-written cards** (`--check-translations`): 88 texts, **81 read and all 81 load the same**, none different.
+  Crushing Hammer now reads; the 7 not read are exactly the ones the test pins.
+- **On all of Standard** (`--standard`): 2,097 distinct cards, **844 complete (40.2%)**, against 373 before translations were
+  stored; **471 of them complete by translation**, with no effects file. One problem: 30C-128 Ultra Ball, which TCGdex gives no
+  text. `--check-translations` counts 838 cards with every text read; the 6 more complete are hand-written cards whose texts it
+  doesn't read, such as Rare Candy. Texts read: attacks 774 of 1,757, Trainers 57 of 164, Tools 3 of 35 (Fluorite now counted
+  among them), Stadiums 4 of 31, Special Energy 3 of 17, Abilities 30 of 300.
+- **The audit** (`--audit 50 --seed 1`): 50 of the 791 translated texts, 49 attacks and 1 Ability. Each was checked by hand
+  against its effects and what the compiler adds (an attack's printed damage is placed first unless a `damage` step is
+  written; "can't use" records the attack that set it). **None was wrong**, within the rule of at most 1. The sample is all
+  short attack texts, since those are most of what's read; Trainers and Abilities get their share of the 200 in M3b's audit.
+- **The four incoming decks** stay incoming: alakazam 14 of 24 cards ready (2 by translation), festival-lead 13 of 27 (2),
+  mega-lucario 16 of 27 (2), mega-venasaur 17 of 25 (3). The rest need 3b.3 to 3b.6's vocabulary and Special Energy written by
+  hand. The four old decks and every archetype list are ready with none by translation, as designed.
+- **The reference run repeats** 158 to 162, 18.4 turns and 140.8 actions a game, ended by Prize cards 266, no Pokémon left 37,
+  deck-out 17, so the stored translations changed nothing the old decks play.
+- **3b.2's rules are met:** every hand-written text read loads the same (81 of 81), the audit of 50 found none wrong, and the
+  reference run repeats.
+
+**How 3b.2.3 was built:** the importer stores each translation in its card's `generated/` file under a `translation` key,
+rather than marking merged effects `translated: true` as the design said, so the card's own data stays as TCGdex gave it
+and a stale translation is easy to take away. `CardDB::load` merges it only when the card has no effects file and no
+`same_as`, as designed. `--standard` counts translated cards as complete, and `pokebot-import --audit N --seed S` prints a
+seeded sample of translated texts. With it: a rule for Crushing Hammer's sentence, the report's sorting of Technical
+Machine: Fluorite, and the real-card test pinned to the 7 texts it's known not to read.
+
+**3b.2.2's one data change:** Lillie's Clefairy ex's Fairy Zone (`JTG-56`) filtered its passive with `"kind": "pokemon"`, which N's
+Castle and Skyliner leave out. A passive only looks at Pokémon in play, so it changes nothing played; it's dropped, as the translator
+writes it.
+
+**3b.2.1's one data change:** Raging Bolt ex's Bellowing Thunder (`TEF-123`) filtered "Basic Energy from your Pokémon" with
+`"kind": "energy"`, which Mega Greninja ex's file leaves out for attached Energy. Everything attached there is Energy, so it changes
+nothing played; it's dropped so both files say it the same way, the way the translator does.
+
+**What 3b.2.1 measured (2026-11-25):** `pokebot-import --offline --check-translations`.
+
+- **Against the hand-written effects:** all 36 attacks with text are read, and all 36 compile to the same program as their
+  effects files. None is different and none is unread. That's every hand-written attack, so the rule is met.
+- **On all of Standard:** 561 of the 1,448 distinct attack texts are read (38.7%). The prototype estimated about a third of
+  attack texts with today's vocabulary.
+- **The reference run repeats** 158 to 162, so Bellowing Thunder's tidied filter changed nothing played. All 477 tests pass. Two
+  test names first failed with "No tests ran": CTest on Windows passes a test's name as a filter in another encoding, so names
+  with "é" match nothing. They're spelled "Pokemon", as the other tests are.
+- **The sentences most often not read** need vocabulary the engine doesn't have yet:
+
+| Texts | Sentence | Needs |
+|---|---|---|
+| 50 | This Pokémon also does # damage to itself | damage to the attacker |
+| 30 | Heal # damage from this Pokémon | healing |
+| 25 | During your opponent's next turn, this Pokémon takes # less damage from attacks | a lasting damage change on the attacker |
+| 12 | If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon | lasting prevention |
+| 12 | If your opponent's Active Pokémon is a Pokémon ex, this attack does # more damage | a condition on the defender |
+| 11 | Your opponent reveals their hand | the opponent's hand |
+| 9 + 7 | Discard the top # card(s) of your opponent's deck | milling |
+| 9 | During your opponent's next turn, attacks used by the Defending Pokémon do # less damage | a lasting damage change on the defender |
+| 8 | If tails, this attack does nothing | ending the attack |
+| 8 | If your opponent's Active Pokémon already has any damage counters on it, this attack does # more damage | a condition on the defender |
+
+  Two of the commoner ones need only grammar, the vocabulary being there: "Discard a Stadium in play" (5) and "During your opponent's
+  next turn, that Pokémon can't retreat" (5). They go into 3b.2.2.
+
+**What 3b.2a measured (2026-11-25):** `pokebot-import data/decks/incoming`, 75 requests, 82 new cards, 0 failures, 0 name mismatches,
+all four decks legal.
+
+| Deck | Cards ready | Still missing effects |
+|---|---|---|
+| `alakazam` | 12 of 24 | 12 cards, 15 effects |
+| `festival-lead` | 11 of 27 | 16 cards, 20 effects |
+| `mega-lucario` | 14 of 27 | 13 cards, 16 effects |
+| `mega-venasaur` | 14 of 25 | 11 cards, 13 effects |
+
+- **Set codes found through TCGdex:** SVI, PAL and PAF.
+- **6 printings use a reprint's effects:** the older Rare Candy (SVI 191), Switch (SVI 194), Boss's Orders (PAL 172) and Ultra Ball
+  (PAF 91), and Ultra Ball (ASC 213) and Night Stretcher (SFA 61). The old decks get no links: every one of their cards has its own
+  effects file.
+- **The ready counts match the prototype's,** and mega-venasaur's PAF Ultra Ball, which the prototype couldn't place, is ready.
+- **To check by hand:** Cornerstone Mask Ogerpon ex (TWM 112) for Tera, and what five Special Energy provide (Growing Grass,
+  Rocky Fighting, Telepathic Psychic, Enriching, Mist).
+- **The reference run repeats** 158 to 162, so nothing played changed, and all 470 tests pass with the new cards in `generated/`.
 
 ## M4 — Observation layer, client, replays ✅
 
@@ -993,6 +1598,9 @@ pairing, `--seed 2100001`, no invariant checks. **A scores 55.1% (53.9% to 56.4%
 - **C was re-checked with `fitted-nonneg`** (0.4 against 0.7), not with the final θ, and no other value was tried.
 - **Which of the two new features does it isn't known from play,** since both were always played together; their losses were
   −0.0083 for `evolved` and −0.0039 for `deck_out` (10.6).
+- **One card was wrong:** Greninja ex (30C 21) in mega-greninja was played as a Basic, though it's a Stage 2 (see M3b), in every run and all
+  the training games. After the fix the final θ scores 57.8% (56.6% to 59.0%) against hand θ over 6,400 games, so the
+  result stands; θ wasn't refitted.
 - **Not perfectly calibrated:** the player to move does better than e says, by 2.1 points on average, and before any prize is taken the loss
   (0.6415, adjusted) is not far from a coin flip's with the same terms (0.6595 in the folds).
 - **`ready_attackers`, `conditions` and `prizes_at_risk` are fitted at 0** (θ ≥ 0), so they're skipped. In 10.4's free fit
@@ -1024,6 +1632,10 @@ proposal. The table at the top lists them in order. Two changes since:
 
 Not scheduled yet; recorded 2026-11-19 so the milestones above keep them possible.
 
+- **Speed (added 2026-11-26).** Faster simulation and search, as a goal of its own apart from M3b's coverage work: more games
+  for training and arenas, and quicker agents for live play. Measured as 3b.4's fix was, two builds playing the same games
+  one after the other, since single timed runs on one machine vary by up to 3 times. M3b's sign-off check (the old decks at
+  most 10% slower than at M10) still applies.
 - **Many more decks and variants.** A much larger pool of decks, and variants of each, for the
   models to train and be tested on (M10's learned evaluation especially), so they get stronger in
   general rather than tuned to four lists. It also gives the archetype library (M7) more to tell

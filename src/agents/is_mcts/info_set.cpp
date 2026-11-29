@@ -121,7 +121,8 @@ namespace pokebot {
                 attack(r.chosen_attack);
                 add(r.target_index);
                 add(r.attached_to_active);
-                add(r.ignore_defender);
+                add(static_cast<std::uint64_t>(r.ignore_defender) | (static_cast<std::uint64_t>(r.ignore_weakness) << 1U) |
+                    (static_cast<std::uint64_t>(r.ignore_resistance) << 2U));
             }
 
         private:
@@ -188,7 +189,9 @@ namespace pokebot {
             h.card(effect.pokemon);
             h.attack(effect.attack);
             h.add(static_cast<std::uint64_t>(static_cast<std::uint16_t>(effect.amount)));
-            h.add(effect.only_ex);
+            h.add(static_cast<std::uint64_t>(effect.only_ex) | (static_cast<std::uint64_t>(effect.prevent_effects) << 1U) |
+                  (static_cast<std::uint64_t>(effect.from_basic) << 2U) | (static_cast<std::uint64_t>(effect.attacker_no_rule_box) << 3U) |
+                  (effect.attacker_type ? (static_cast<std::uint64_t>(*effect.attacker_type) + 1U) << 4U : 0U));
             h.add(effect.turn);
         }
         h.decision(o.decision);

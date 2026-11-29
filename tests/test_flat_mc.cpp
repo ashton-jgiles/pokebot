@@ -302,7 +302,7 @@ TEST_CASE("on the real decks, with search_choices flat MC plays out its decision
     const std::filesystem::path root = POKEBOT_SOURCE_DIR;
     const ArchetypeLibrary library = ArchetypeLibrary::load(root / "data/archetypes", real->db);
     const DeckModel model(library);
-    const CardTable table(real->db, real->decks[0], real->decks[1]);
+    const CardTable table(real->db, real->deck("basic-box"), real->deck("dragapult"));
     const auto play = [&](std::uint64_t seed, FlatMcAgent& agent) {
         pokebot::RandomAgent random(seed);
         return pokebot::play_game(table, seed, agent, random);

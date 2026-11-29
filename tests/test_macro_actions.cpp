@@ -112,7 +112,7 @@ TEST_CASE("on the real decks, the searcher's plans are worked out once for each 
     MacroOptions options;
     options.searcher_budget = 100;
     options.opponent_budget = 30;
-    const CardTable table = CardTable(real->db, real->decks[0], real->decks[1]).shuffled(3);
+    const CardTable table = CardTable(real->db, real->deck("basic-box"), real->deck("dragapult")).shuffled(3);
     GameState game = pokebot::new_game(table, 3);
     pokebot::BiasedRandomAgent agent(3);
     while (!game.is_over() && !(planning(game) && game.decision().player == 0)) {

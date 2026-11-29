@@ -184,7 +184,7 @@ TEST_CASE("on the real decks, IS-MCTS searches positions from both seats", "[is_
     const std::filesystem::path root = POKEBOT_SOURCE_DIR;
     const ArchetypeLibrary library = ArchetypeLibrary::load(root / "data/archetypes", real->db);
     const DeckModel model(library);
-    const CardTable table = CardTable(real->db, real->decks[0], real->decks[1]).shuffled(5);
+    const CardTable table = CardTable(real->db, real->deck("basic-box"), real->deck("dragapult")).shuffled(5);
     GameState game = pokebot::new_game(table, 5);
     pokebot::BiasedRandomAgent agent(5);
     int searched = 0;
@@ -260,7 +260,7 @@ TEST_CASE("on the real decks, IS-MCTS's root moves are distinct plans, however t
     const std::filesystem::path root = POKEBOT_SOURCE_DIR;
     const ArchetypeLibrary library = ArchetypeLibrary::load(root / "data/archetypes", real->db);
     const DeckModel model(library);
-    const CardTable table = CardTable(real->db, real->decks[1], real->decks[2]).shuffled(9);
+    const CardTable table = CardTable(real->db, real->deck("dragapult"), real->deck("mega-greninja")).shuffled(9);
     GameState game = pokebot::new_game(table, 9);
     pokebot::BiasedRandomAgent agent(9);
     int searched = 0;

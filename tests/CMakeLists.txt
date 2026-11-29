@@ -12,6 +12,8 @@ add_executable(pokebot_tests
   test_decklist.cpp
   test_tcgdex.cpp
   test_convert.cpp
+  test_standard.cpp
+  test_translate.cpp
   test_card_db.cpp
   test_deck_validator.cpp
   test_engine_state.cpp
@@ -27,6 +29,10 @@ add_executable(pokebot_tests
   test_engine_conditions.cpp
   test_engine_damage.cpp
   test_engine_targets.cpp
+  test_engine_damage_effects.cpp
+  test_engine_protection.cpp
+  test_engine_disruption.cpp
+  test_engine_card_rules.cpp
   test_engine_lasting.cpp
   test_engine_passive.cpp
   test_engine_abilities.cpp

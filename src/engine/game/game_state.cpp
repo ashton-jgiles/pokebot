@@ -1,5 +1,6 @@
 #include "engine/game/game_state.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 
@@ -32,6 +33,20 @@ namespace pokebot {
     CardTable::CardTable(const CardDB& db, const Decklist& deck0, const Decklist& deck1) {
         fill_deck(defs_, 0, db, deck0, 0);
         fill_deck(defs_, kDeckSize, db, deck1, 1);
+        find_damage_passives();
+    }
+
+    void CardTable::find_damage_passives() {
+        modifier_kinds_ = 0;
+        energy_modifiers_ = false;
+        for (const CardDef* def : defs_) {
+            if (def == nullptr) {
+                continue;
+            }
+            modifier_kinds_ |= def->modifier_kinds;
+            energy_modifiers_ = energy_modifiers_ || (def->kind == CardKind::Energy && !def->modifiers.empty());
+        }
+        damage_passives_ = has_modifier(Modifies::DamageTaken) || has_modifier(Modifies::PreventDamage) || has_modifier(Modifies::PreventEffects);
     }
 
     CardTable CardTable::shuffled(std::uint64_t seed) const {

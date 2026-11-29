@@ -176,7 +176,7 @@ TEST_CASE("on the real decks, the saved hand weights play the default's games, a
         SKIP("no generated card data; run pokebot-import first");
     }
     const Weights hand = load_weights(hand_file());
-    const pokebot::CardTable table(real->db, real->decks[0], real->decks[1]);
+    const pokebot::CardTable table(real->db, real->deck("basic-box"), real->deck("dragapult"));
     const auto play = [&](std::uint64_t seed, const Weights& weights) {
         pokebot::GreedyAgent first(seed * 2, 1, weights);
         pokebot::GreedyAgent second(seed * 2 + 1, 1, weights);

@@ -37,10 +37,12 @@ namespace {
         return card_key(c) + ": ability " + c.abilities[ability].name;
     }
 
-    // Things our decks can never do, and why. Each one's effect is still tested with a made-up card.
+    // Things our decks can never do, and why. Each one's effect is still tested with a made-up card, or it has none.
     const std::map<std::string, std::string> kCantHappen = {
         {"SSP-56 Chien-Pao: attack Icicle Loop",
          "costs {W}{W}{C}, but basic-box has 1 Water Energy; tested by \"an Energy attached to the attacker can be put into the hand\""},
+        {"SFA-40 Genesect: attack Magnetic Blast", "costs {M}{C}{C}, but alakazam has no Energy that provides {M}; it's only damage"},
+        {"TWM-126 Applin: attack Rolling Tackle", "costs {G}{R}, but festival-lead has no Energy that provides {R}; it's only damage"},
     };
 
     bool is_special_energy(const CardDef& c) {
@@ -104,9 +106,17 @@ TEST_CASE("every card in our decks has its effects written", "[coverage]") {
     if (!real) {
         SKIP("no generated card data; run pokebot-import first");
     }
+    std::set<std::string> missing;
+    for (const auto& deck : real->decks) {
+        for (const auto& entry : deck.entries) {
+            for (const auto& item : pokebot::missing_effects(real->db.at(pokebot::card_id(entry)))) {
+                missing.insert(item);
+            }
+        }
+    }
     std::string list;
-    for (const auto& missing : real->db.missing_effects()) {
-        list += "\n  " + missing;
+    for (const auto& item : missing) {
+        list += "\n  " + item;
     }
     INFO("still missing:" << list);
     CHECK(list.empty());
@@ -154,7 +164,7 @@ TEST_CASE("random games use every attack, Ability, Trainer and Special Energy in
     std::set<std::string> expected;
     std::set<std::string> used;
     const std::size_t n = real->decks.size();
-    for (std::size_t i = 0; i < 2000; ++i) {
+    for (std::size_t i = 0; i < 4000; ++i) {
         const CardTable table(real->db, real->decks[i % n], real->decks[(i / n) % n]);
         GameState game = pokebot::new_game(table, i);
         if (i < n * n) { // the first n * n games play every pairing
@@ -177,6 +187,6 @@ TEST_CASE("random games use every attack, Ability, Trainer and Special Energy in
             never += "\n  " + key;
         }
     }
-    INFO(expected.size() << " things to use; never used in 2,000 games:" << never);
+    INFO(expected.size() << " things to use; never used in 4,000 games:" << never);
     CHECK(never.empty());
 }

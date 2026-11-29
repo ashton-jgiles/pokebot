@@ -64,6 +64,7 @@ namespace {
         std::vector<std::string> agents; // --agents A,B: A against B on every pairing
         int threads = 0;                 // with --agents: games at once; 0 = one per hardware thread
         int replay_every = 0;            // with --agents: save every Nth game
+        std::vector<std::string> decks;
         PlannerOptions planner;
         FlatMcOptions flat_mc;
         IsMctsAgentOptions is_mcts;
@@ -93,7 +94,7 @@ namespace {
     };
 
     void print_usage() {
-        std::cerr << "usage: pokebot-sim [--games N] [--agent random|biased|greedy|planner|flatmc|ismcts|endgame] [--seed S] [--no-check]\n"
+        std::cerr << "usage: pokebot-sim [--games N] [--agent random|biased|greedy|planner|flatmc|ismcts|endgame] [--seed S] [--no-check] [--decks D,E,...]\n"
                      "                   [--print [--save-replay FILE]] [--replay FILE] [--as 0|1|all]\n"
                      "                   [--agents A,B [--threads N] [--save-replays K] [--save-games FILE]]\n"
                      "                   [--check-games FILE] [--evaluate FILE,FILE,... [--threads N] [--save-weights DIR] [--reference NAME]\n"
@@ -112,6 +113,8 @@ namespace {
                      "  --games N            games to play (default 1000)\n"
                      "  --agent A            random, biased, greedy, planner, flatmc, ismcts or endgame (default biased)\n"
                      "  --seed S             first game's seed; game i uses S + i (default 1)\n"
+                     "  --decks D,E,...      play only these decks from data/decks, by name; agents then know only\n"
+                     "                       their archetypes (default: every deck there)\n"
                      "  --no-check           skip the invariant check after every action (faster)\n"
                      "  --print              play one game with seed S and print every action\n"
                      "  --save-replay FILE   with --print: also save that game as a replay\n"
@@ -189,6 +192,11 @@ namespace {
                 std::stringstream names(argv[++i]);
                 for (std::string name; std::getline(names, name, ',');) {
                     options.agents.push_back(name);
+                }
+            } else if (arg == "--decks" && has_value) {
+                std::stringstream names(argv[++i]);
+                for (std::string name; std::getline(names, name, ',');) {
+                    options.decks.push_back(name);
                 }
             } else if (arg == "--threads" && has_value) {
                 options.threads = std::stoi(argv[++i]);
@@ -412,15 +420,25 @@ namespace {
         return std::make_unique<BiasedRandomAgent>(seed);
     }
 
-    // Every .txt in data/decks, sorted so deck numbering doesn't depend on the filesystem.
-    std::vector<std::filesystem::path> deck_files() {
+    // The named decks in data/decks, or every .txt there, sorted so deck numbering depends on neither the filesystem nor the order named.
+    std::vector<std::filesystem::path> deck_files(const std::vector<std::string>& names) {
         std::vector<std::filesystem::path> files;
-        for (const auto& file : std::filesystem::directory_iterator("data/decks")) {
-            if (file.path().extension() == ".txt") {
-                files.push_back(file.path());
+        for (const std::string& name : names) {
+            const std::filesystem::path file = std::filesystem::path("data/decks") / (name + ".txt");
+            if (!std::filesystem::is_regular_file(file)) {
+                throw std::runtime_error("no deck " + file.string());
+            }
+            files.push_back(file);
+        }
+        if (names.empty()) {
+            for (const auto& file : std::filesystem::directory_iterator("data/decks")) {
+                if (file.path().extension() == ".txt") {
+                    files.push_back(file.path());
+                }
             }
         }
         std::sort(files.begin(), files.end());
+        files.erase(std::unique(files.begin(), files.end()), files.end());
         return files;
     }
 
@@ -1109,7 +1127,7 @@ int main(int argc, char** argv) {
         if (!options.evaluate.empty()) {
             return options.score_weights.empty() ? run_evaluate(db, options) : run_score_weights(db, options);
         }
-        const auto files = deck_files();
+        const auto files = deck_files(options.decks);
         if (files.size() < 2) {
             std::cerr << "error: need at least 2 decklists in data/decks\n";
             return 1;
@@ -1125,6 +1143,9 @@ int main(int argc, char** argv) {
         };
         if (playing("flatmc") || playing("ismcts") || playing("endgame") || options.endgame_lab_games > 0) {
             library = std::make_unique<ArchetypeLibrary>(ArchetypeLibrary::load("data/archetypes", db));
+            if (!options.decks.empty()) {
+                library = std::make_unique<ArchetypeLibrary>(library->only(options.decks));
+            }
             model = std::make_unique<DeckModel>(*library);
             options.model = model.get();
         }

@@ -25,6 +25,13 @@ It only ever gets an [`Observation`](../../engine/observation/observation.md), s
    game ended.
 3. It takes the action with the best average score, breaking exact ties at random.
 
+**An Ability usable as often as you like** (neither once per turn nor one per name, such as Mega
+Venusaur ex's Solar Transfer) is taken only if it scores strictly better than the position as it is,
+worked out in fresh worlds the same way. Moving an Energy from one Pokémon to another usually leaves
+e unchanged, while ending the turn lets the opponent draw, so without this greedy moved Energy back
+and forth until a playout's action limit. A use that gains something is still taken, and as each
+one must raise e, it can't go on forever.
+
 **Every action is tried in the same worlds,** with the same hidden cards and the same coin flips,
 so differences between actions come from the actions, not from luck: common random numbers. An
 action that uses no chance and reveals nothing gets the same score in every world. Draws, searches,
@@ -93,6 +100,8 @@ It's about 92 games/s against Random on one thread, 856 on 16 (see the [sim](../
 - it attaches Energy rather than ending the turn, and scores attaching higher;
 - an Ability that discards and then draws, with an empty deck, scores lower than doing nothing
   (the discard, chosen after, counts) and isn't used;
+- an Ability usable as often as you like that only moves Energy between two Pokémon without attacks
+  is offered but never used, and the turn ends;
 - during setup it goes first, puts down the Basic with the most HP, and doesn't stop putting Basics
   on the Bench while any are left;
 - the same seeds play the same game;

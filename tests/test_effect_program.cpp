@@ -195,6 +195,128 @@ TEST_CASE("filters match Trainer kind, stage, Rule Box, HP and any of several", 
     CHECK_FALSE(matches(pokemon_or_energy, item));
 }
 
+TEST_CASE("healing, damage to itself, every target, the Active, and Weakness or Resistance ignored", "[effects]") {
+    const auto heal = pokebot::compile_trainer(json::parse(R"([{"op": "heal_to", "amount": 30}, {"op": "heal_self", "all": true}])"));
+    REQUIRE(ops(heal) == std::vector<Op>{Op::ChooseTargets, Op::HealTargets, Op::HealSelf});
+    CHECK(heal[0].side == pokebot::Side::You);
+    CHECK(heal[0].needs_damage);
+    CHECK(heal[1].amount == 30);
+    CHECK(heal[2].amount > 990);
+    const auto each = compile_attack(json::parse(R"([{"op": "damage_to", "each": true, "on": "bench", "amount": 20}, {"op": "damage_self", "amount": 30}])"));
+    REQUIRE(ops(each) == std::vector<Op>{Op::Damage, Op::ChooseTargets, Op::DamageTargets, Op::CountersOnSelf});
+    CHECK(each[1].each);
+    CHECK(each[1].from == Zone::Bench);
+    CHECK(each[3].max == 3);
+    const auto active = compile_attack(json::parse(R"([{"op": "discard_target_energy", "on": "active"}])"));
+    CHECK(active[1].from == Zone::Active);
+    CHECK(active[1].each);
+    CHECK(ops(compile_attack(json::parse(R"([{"op": "ignore_weakness"}, {"op": "ignore_resistance"}, {"op": "damage"}])"))) ==
+          std::vector<Op>{Op::IgnoreWeakness, Op::IgnoreResistance, Op::Damage});
+    CHECK_THROWS_AS(compile_attack(json::parse(R"([{"op": "ignore_resistance"}])")), CardDataError);
+    CHECK_THROWS_AS(compile_attack(json::parse(R"([{"op": "heal_self", "amount": 25}])")), CardDataError);
+    CHECK_THROWS_AS(compile_attack(json::parse(R"([{"op": "heal_self", "amount": 30, "all": true}])")), CardDataError);
+    CHECK_THROWS_AS(compile_attack(json::parse(R"([{"op": "damage_to", "each": true, "targets": 2, "amount": 20}])")), CardDataError);
+    CHECK_THROWS_AS(pokebot::compile_trainer(json::parse(R"([{"op": "damage_self", "amount": 30}])")), CardDataError);
+    CHECK_THROWS_AS(compile_attack(json::parse(R"([{"op": "damage_to", "on": "moon", "amount": 20}])")), CardDataError);
+}
+
+TEST_CASE("conditions and counts about the opponent's Active Pokemon and this Pokemon", "[effects]") {
+    const auto conditions = pokebot::compile_conditions(json::parse(R"([{"opponent_active_is": {"rule_box": true}}, {"opponent_active_damaged": true},
+                                                                        {"opponent_active_has": "poisoned"}, {"self_damaged": true}, {"self_has_tool": true}])"));
+    REQUIRE(conditions.size() == 5);
+    CHECK(conditions[0].kind == pokebot::ConditionKind::OpponentActiveIs);
+    CHECK(conditions[0].filter.rule_box == true);
+    CHECK(conditions[1].kind == pokebot::ConditionKind::OpponentActiveDamaged);
+    CHECK(conditions[2].kind == pokebot::ConditionKind::OpponentActiveHas);
+    CHECK(conditions[2].special == pokebot::SpecialCondition::Poisoned);
+    CHECK(conditions[3].kind == pokebot::ConditionKind::SelfDamaged);
+    CHECK(conditions[4].kind == pokebot::ConditionKind::SelfHasTool);
+    CHECK_THROWS_AS(pokebot::compile_conditions(json::parse(R"([{"opponent_active_has": "sleepy"}])")), CardDataError);
+    for (const char* of : {"active_damage_counters", "in_play", "tools_in_play", "energy_in_play", "self_energy"}) {
+        const json effects = {{{"op", "set_damage"}, {"per", 10}, {"for_each", {{"of", of}}}}, {{"op", "damage"}}};
+        CHECK(compile_attack(effects)[0].count.kind != pokebot::CountKind::None);
+    }
+}
+
+TEST_CASE("lasting damage changes and prevention, and damage passives", "[effects]") {
+    const auto lasting = compile_attack(json::parse(R"([{"op": "lasting", "effect": "prevent_damage", "until": "opponents_next_turn", "prevent_effects": true, "from_basic": true, "amount": 40}])"));
+    REQUIRE(lasting.size() == 2);
+    CHECK(lasting[1].lasting.kind == pokebot::LastingKind::PreventDamage);
+    CHECK(lasting[1].lasting.prevent_effects);
+    CHECK(lasting[1].lasting.from_basic);
+    CHECK(lasting[1].amount == 40);
+    for (const char* ok : {R"([{"op": "lasting", "effect": "takes_less", "amount": 30, "until": "opponents_next_turn"}])",
+                           R"([{"op": "lasting", "effect": "deals_less", "amount": 20, "on": "defending", "until": "opponents_next_turn"}])",
+                           R"([{"op": "lasting", "effect": "takes_more", "amount": 30, "on": "defending", "until": "your_next_turn"}])",
+                           R"([{"op": "lasting", "effect": "damage_bonus", "amount": 30, "until": "your_next_turn"}])",
+                           R"([{"op": "lasting", "effect": "attack_flip", "on": "defending", "until": "opponents_next_turn"}])"}) {
+        CHECK_NOTHROW(compile_attack(json::parse(ok)));
+    }
+    for (const char* bad : {R"([{"op": "lasting", "effect": "takes_less", "until": "opponents_next_turn"}])",
+                            R"([{"op": "lasting", "effect": "takes_less", "amount": 30, "on": "defending", "until": "opponents_next_turn"}])",
+                            R"([{"op": "lasting", "effect": "deals_less", "amount": 20, "until": "opponents_next_turn"}])",
+                            R"([{"op": "lasting", "effect": "cant_retreat", "on": "defending", "from_basic": true, "until": "opponents_next_turn"}])"}) {
+        CHECK_THROWS_AS(compile_attack(json::parse(bad)), CardDataError);
+    }
+    const auto passive = pokebot::compile_passive(json::parse(R"([{"modify": "damage_taken", "add": -30}, {"modify": "prevent_damage", "from": {"rule_box": true}},
+                                                                 {"modify": "prevent_effects", "if_benched": true}, {"modify": "damage_dealt", "add": -20, "applies_to": "opponents", "if_active": true}])"));
+    REQUIRE(passive.size() == 4);
+    CHECK(passive[0].what == pokebot::Modifies::DamageTaken);
+    CHECK(passive[1].what == pokebot::Modifies::PreventDamage);
+    CHECK(passive[1].from.rule_box == true);
+    CHECK(passive[2].only_if_benched);
+    CHECK(passive[3].only_if_active);
+    CHECK_THROWS_AS(pokebot::compile_passive(json::parse(R"([{"modify": "damage_taken"}])")), CardDataError);
+}
+
+TEST_CASE("drawing up to a hand size, a gust the opponent chooses, discards, and new triggers", "[effects]") {
+    const auto draw = pokebot::compile_trainer(json::parse(R"([{"op": "draw", "until": 6}])"));
+    REQUIRE(ops(draw) == std::vector<Op>{Op::DrawUntil});
+    CHECK(draw[0].max == 6);
+    const auto gust = pokebot::compile_trainer(json::parse(R"([{"op": "switch_active", "player": "opponent", "chooser": "opponent"}])"));
+    REQUIRE(ops(gust) == std::vector<Op>{Op::ChooseBenched, Op::SwitchWithChosen});
+    CHECK(gust[0].opponent_chooses);
+    const auto discards = compile_attack(json::parse(R"([{"op": "discard_tools"}, {"op": "damage"}, {"op": "discard_random", "for_each": {"of": "heads"}},
+                                                         {"op": "discard_deck_top", "player": "opponent", "count": 2}])"));
+    REQUIRE(ops(discards) == std::vector<Op>{Op::DiscardTools, Op::Damage, Op::DiscardRandom, Op::DiscardDeckTop});
+    CHECK(discards[2].count.kind == pokebot::CountKind::Value);
+    CHECK(discards[3].max == 2);
+    CHECK(discards[3].side == pokebot::Side::Opponent);
+    CHECK(pokebot::compile_conditions(json::parse(R"([{"bench_damaged": true}])"))[0].kind == pokebot::ConditionKind::BenchDamaged);
+    CHECK(pokebot::trigger_from_string("evolved") == pokebot::Trigger::Evolved);
+    CHECK(pokebot::trigger_from_string("damaged_by_attack") == pokebot::Trigger::DamagedByAttack);
+    CHECK_THROWS_AS(pokebot::compile_trainer(json::parse(R"([{"op": "draw", "until": 6, "count": 2}])")), CardDataError);
+    CHECK_THROWS_AS(pokebot::compile_trainer(json::parse(R"([{"op": "switch_active", "chooser": "opponent"}])")), CardDataError);
+    CHECK_THROWS_AS(compile_attack(json::parse(R"([{"op": "discard_deck_top", "count": 2, "for_each": {"of": "heads"}}])")), CardDataError);
+}
+
+TEST_CASE("Energy spread in any way you like, counted flips and discards, and new filters and conditions", "[effects]") {
+    const auto spread = compile_attack(json::parse(R"([{"op": "attach_spread", "from": "deck", "count": 2, "up_to": true, "on": "bench", "filter": {"kind": "energy", "basic": true}}])"));
+    REQUIRE(ops(spread) == std::vector<Op>{Op::Damage, Op::ChooseTargets, Op::ChooseCards, Op::MoveChosen, Op::ChooseTargets, Op::ChooseCards, Op::MoveChosen, Op::ShuffleDeck});
+    CHECK(spread[1].from == Zone::Bench);
+    CHECK(spread[2].from == Zone::Deck);
+    CHECK(spread[2].to == Zone::TargetEnergy);
+    CHECK(spread[2].min == 0);
+    const auto flips = compile_attack(json::parse(R"([{"op": "flip_coins", "for_each": {"of": "self_energy"}}, {"op": "discard_target_energy", "on": "active", "for_each": {"of": "heads"}}])"));
+    CHECK(flips[1].count.kind == pokebot::CountKind::SelfEnergy);
+    CHECK(flips[3].count.kind == pokebot::CountKind::Value);
+    const auto conditions = pokebot::compile_conditions(json::parse(R"([{"self_damaged": false}, {"extra_energy_at_least": 2}])"));
+    CHECK(conditions[0].value == 0);
+    CHECK(conditions[1].kind == pokebot::ConditionKind::ExtraEnergyAtLeast);
+    CHECK(conditions[1].value == 2);
+    pokebot::CardDef round = test::basic_pokemon("TST-1", "Roundmon");
+    round.attacks = {test::attack("Round", {pokebot::EnergyType::Colorless}, 10)};
+    CHECK(pokebot::matches(pokebot::compile_conditions(json::parse(R"([{"in_play_has": {"has_attack": "Round"}}])"))[0].filter, round));
+    CHECK_FALSE(pokebot::matches(pokebot::compile_conditions(json::parse(R"([{"in_play_has": {"has_attack": "Sing"}}])"))[0].filter, round));
+    pokebot::CardDef energy = test::basic_energy("TST-2", "Fire Energy", pokebot::EnergyType::Fire);
+    const auto special = pokebot::compile_conditions(json::parse(R"([{"discard_has": {"special": true}}])"))[0].filter;
+    CHECK_FALSE(pokebot::matches(special, energy));
+    energy.energy_kind = pokebot::EnergyKind::Special;
+    CHECK(pokebot::matches(special, energy));
+    CHECK_THROWS_AS(compile_attack(json::parse(R"([{"op": "attach_spread", "count": 7}])")), CardDataError);
+    CHECK_THROWS_AS(compile_attack(json::parse(R"([{"op": "flip_coins", "count": 2, "for_each": {"of": "heads"}}])")), CardDataError);
+}
+
 TEST_CASE("special_condition targets the opponent unless told otherwise", "[effects]") {
     const auto program = compile_attack(json::parse(
         R"([{"op": "special_condition", "condition": "asleep"}, {"op": "special_condition", "condition": "poisoned", "count": 4, "player": "you"}])"));
