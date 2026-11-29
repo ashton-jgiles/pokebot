@@ -178,7 +178,7 @@ translates one. After the Greninja fix, the old decks mustn't change: each step 
 | 3b.6 | Merged into 3b.5 | — |
 | 3b.7 | The four decks: hand-written and custom cards, built in one step (2026-11-26): 31 effects files' texts on 28 cards, with the engine they need. *Done: all 526 tests pass, every card of the four decks is ready, the hand-written check finds 88 the same, 0 different and the 38 pinned texts not read, and the reference run repeats. The results and fixes are below. The decks stay in `incoming/` until a new reference run is decided* | ✅ |
 | 3b.7.1 | **The move** (2026-11-26): the four decks into `data/decks` with two variants each, `mega-venasaur` renamed `mega-venusaur`, the sim's `--decks`, tests that pick decks by name, and two reference runs. *Done: all 528 tests pass, the old reference repeats exactly with `--decks`, and the first 8-deck reference is the new baseline. The fixes and results are below* | ✅ |
-| 3b.8 | **Sign-off** (2026-11-29): the coverage recount, the audit of 200, 100,000 random games each with the biased and the uniform agent on all eight decks, and the old decks' speed against M10, back to back. *Coverage 1,307 (62.3%); the audit found none of 200 wrong, awaiting the user's review; both 100,000-game runs found a Pokémon not Knocked Out when Gravity Mountain lowered its HP, now fixed, and are to be run again; speed not yet run* | 🔄 |
+| 3b.8 | **Sign-off** (2026-11-29): the coverage recount, the audit of 200, 100,000 random games each with the biased and the uniform agent on all eight decks, and the old decks' speed against M10, back to back. *Coverage 1,307 (62.3%); the audit found none of 200 wrong, awaiting the user's review; both 100,000-game runs found a Pokémon not Knocked Out when Gravity Mountain lowered its HP, now fixed; both runs now pass; the speed check still fails (1.33× and 1.12×), and the cost isn't found yet* | 🔄 |
 
 **Rules for the re-measurement (2026-11-25, before any run):** after the fix, IS-MCTS with the final θ plays hand θ, 6,400 games on seeds from
 3,200,001, no invariant checks. M10's result stands if the whole interval is above 50%; mega-greninja's matchups are reported. The
@@ -359,6 +359,30 @@ win rate.
   action that finishes with no effect running and only the main-phase decision left checks for Knock Outs, and so does a
   retreat that ends by choosing its Energy. With nothing Knocked Out the check changes nothing, so the old reference shouldn't
   move. It has a test. Both runs are to be repeated.
+- **After that fix:** all 530 tests pass, and the old reference repeats exactly. **The biased run passes:** 100,000 games in
+  122.5 s, no broken invariant, 37.0 turns and 142.1 actions a game, ended by Prize cards 37,736, no Pokémon left 23,999,
+  deck-out 38,230, 35 draws, none at the action limit; the first player won 51.2% of decided games.
+- **The uniform run stopped in the middle of a retreat** (game 18844): the Active Thwackey, with 100 damage and Growing Grass
+  Energy's +20 HP, had that Energy discarded as the first of its Retreat Cost, and the check fired while the second was still to
+  be chosen. A Retreat Cost is paid at once, so nothing is Knocked Out halfway; the engine only asks for the Energy one at a time.
+  Once the retreat finishes, the check after it Knocks the Pokémon Out on the Bench, which is the right result. So the invariant
+  now waits while a retreat's Energy is being chosen, and a test plays this through. The uniform run is to be repeated.
+- **The speed check failed.** Both builds played exactly the same games on M10's data, every results line equal, so M3b
+  changes nothing the old decks play. But today's build took 61.8 + 62.3 = **124.1 s** for IS-MCTS against M10's 42.7 + 45.7 =
+  88.4 s (**1.40×**), and 8.3 + 7.8 = **16.1 s** for the plain engine against 7.1 + 7.0 = 14.1 s (**1.14×**), both over 1.10×.
+  The search lost more than the engine, so the cost is in what runs on every action. `GameState` grew only 72 bytes (2,696 to
+  2,768), and M3b's rules are each skipped by a `CardTable` flag when no card in the game uses them. What isn't is the new Knock
+  Out check, which ran `handle_knockouts` after every main-phase action: the max HP of up to 12 Pokémon, each a walk over every
+  passive in play, and the search applies actions far more often than a game does. HP can only fall outside damage and effects
+  by evolving, or by a Stadium, Tool or retreat when some card in the game changes max HP, so the check now runs only then.
+  The check is to be run again; if it still fails, the next cost is found before the sign-off.
+- **After both fixes:** all 531 tests pass. **The uniform run passes:** 100,000 games in 216.6 s, no broken invariant, 47.8 turns
+  and 205.8 actions a game, ended by Prize cards 2,909, no Pokémon left 2,976, deck-out 94,108, 7 draws, none at the action
+  limit. **The speed check still fails**, again on identical games: IS-MCTS 59.3 + 59.7 = 119.0 s against M10's 42.1 + 47.4 =
+  89.5 s (**1.33×**), the engine 8.0 + 7.6 = 15.6 s against 6.9 + 7.0 = 13.9 s (**1.12×**). So the Knock Out check was a small
+  part. Every M3b rule is gated and the hashes add only a few bits, so the rest is spread over what runs constantly (bigger
+  `Modifier`, `CardFilter` and `Step` structs, more checks in `applies` and `matches`) or in something not yet seen. It has to
+  be measured, not guessed: a profiler, or the 16 commits since M10 that touch the engine or the agents, bisected.
 
 **Why 3b.5 and 3b.6 were merged (2026-11-26):** 3b.5's own vocabulary (triggers, Abilities with costs, locks, HP and
 Retreat Cost) is a long tail. Of Standard's 300 Ability texts, the commonest unread shapes are evolving from the hand (10),

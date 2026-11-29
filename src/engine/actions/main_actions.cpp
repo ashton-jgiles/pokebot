@@ -227,6 +227,20 @@ namespace pokebot {
                 enforce_bench_limits(game, old_owner);
             }
 
+            bool hp_may_have_fallen(const GameState& game, const Action& action) {
+                switch (action.kind) {
+                    case ActionKind::Evolve:
+                        return true;
+                    case ActionKind::AttachTool:
+                    case ActionKind::Retreat:
+                        return game.cards->has_modifier(Modifies::MaxHp);
+                    case ActionKind::PlayTrainer:
+                        return game.def(action.card).trainer_kind == TrainerKind::Stadium && game.cards->has_modifier(Modifies::MaxHp);
+                    default:
+                        return false;
+                }
+            }
+
             void knock_out_after_action(GameState& game) {
                 if (game.effects.empty() && !game.is_over() && !game.pending.empty() && game.pending.back().kind == DecisionKind::MainPhase) {
                     handle_knockouts(game);
@@ -323,7 +337,7 @@ namespace pokebot {
                 default:
                     throw std::logic_error("apply_main_phase_action: not a main-phase action");
             }
-            if (action.kind != ActionKind::Attack && action.kind != ActionKind::EndTurn) {
+            if (hp_may_have_fallen(game, action)) {
                 knock_out_after_action(game);
             }
         }
@@ -348,7 +362,9 @@ namespace pokebot {
                 const int player = decision.player;
                 game.pending.pop_back();
                 finish_retreat(game, player, target);
-                knock_out_after_action(game);
+                if (game.cards->has_modifier(Modifies::MaxHp)) {
+                    knock_out_after_action(game);
+                }
             }
         }
     } // namespace detail

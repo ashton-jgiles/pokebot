@@ -170,6 +170,47 @@ TEST_CASE("a Pokemon whose HP falls to its damage when a Stadium is played is Kn
     CHECK(pokebot::check_invariants(game).empty());
 }
 
+TEST_CASE("a Pokemon whose HP falls to its damage while paying its Retreat Cost is Knocked Out once it has retreated", "[passive]") {
+    CardDB db = sample_db();
+    CardDef growing;
+    growing.id = "TST-13";
+    growing.name = "Growing Energy";
+    growing.kind = pokebot::CardKind::Energy;
+    growing.energy_kind = pokebot::EnergyKind::Special;
+    growing.provides = {EnergyType::Colorless};
+    growing.text = "test card";
+    growing.passive = json::parse(R"([{"modify": "max_hp", "add": 20}])");
+    db.add(growing);
+    const pokebot::Decklist deck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {4, 5}, {4, 6}, {20, 7}, {4, 8}, {4, 9}, {4, 10}, {4, 13}});
+    const CardTable table(db, deck, deck);
+    GameState game = pokebot::new_game(table, 18);
+    test::play_setup(game);
+    test::end_turns(game, 1);
+    const int me = game.current_player;
+    const int them = pokebot::opponent_of(me);
+    test::set_active(game, me, "TST-2");
+    test::clear_bench(game, me);
+    test::add_to_bench(game, me, "TST-1");
+    test::attach_from_deck(game, me, kActiveSlot, "TST-13");
+    test::attach_from_deck(game, me, kActiveSlot, "TST-7");
+    test::attach_from_deck(game, me, kActiveSlot, "TST-7");
+    game.player(me).active->damage_counters = 10;
+    const std::size_t prizes = game.player(them).prizes.size();
+
+    pokebot::apply(game, test::find_action(game, ActionKind::Retreat));
+    REQUIRE(game.decision().kind == pokebot::DecisionKind::RetreatDiscard);
+    pokebot::apply(game, test::find_action(game, ActionKind::DiscardEnergy, "TST-13"));
+    REQUIRE(game.decision().kind == pokebot::DecisionKind::RetreatDiscard);
+    CHECK(pokebot::check_invariants(game).empty());
+    pokebot::apply(game, test::find_action(game, ActionKind::DiscardEnergy, "TST-7"));
+    CHECK(game.def(game.player(me).active->top()).id == "TST-1");
+    CHECK(game.player(me).bench.empty());
+    CHECK(game.player(them).prizes.size() == prizes - 1);
+    CHECK(test::cards_accounted_for(game.player(0)) == 60);
+    CHECK(test::cards_accounted_for(game.player(1)) == 60);
+    CHECK(pokebot::check_invariants(game).empty());
+}
+
 TEST_CASE("a passive Ability changes your Basic Pokemon, not Stage 1 or your opponent's", "[passive]") {
     Fixture f;
     test::add_to_bench(f.game, f.me, "TST-5"); // Skymon
