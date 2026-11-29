@@ -9,7 +9,7 @@ Each was checked against its effects and what the compiler adds:
 - `if` and `may` wrap the steps after them;
 - searches can always stop early.
 
-**Claude's verdict: 0 wrong**, so within the rule of at most 4, and no fresh sample is needed. The user has the last word.
+**Claude's verdict: 0 wrong**, so within the rule of at most 4, and no fresh sample is needed. **The user reviewed the sheet and agreed (2026-11-29).**
 
 ## Look at these first: judgment calls
 

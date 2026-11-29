@@ -232,6 +232,9 @@ namespace pokebot::rules {
 
     int max_hp(const GameState& game, const PokemonInPlay& pokemon) {
         int hp = game.def(pokemon.top()).hp;
+        if (!game.cards->has_modifier(Modifies::MaxHp)) {
+            return hp;
+        }
         each_modifier(game, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
             if (m.what == Modifies::MaxHp && applies(game, m, owner, holder, pokemon)) {
                 hp += m.add;
@@ -254,6 +257,9 @@ namespace pokebot::rules {
 
     std::optional<Weakness> weakness(const GameState& game, const PokemonInPlay& pokemon) {
         std::optional<Weakness> w = game.def(pokemon.top()).weakness;
+        if (!game.cards->has_modifier(Modifies::WeaknessType)) {
+            return w;
+        }
         each_modifier(game, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
             if (m.what == Modifies::WeaknessType && applies(game, m, owner, holder, pokemon)) {
                 w = Weakness{*m.type, w ? w->multiplier : 2};
@@ -268,6 +274,9 @@ namespace pokebot::rules {
 
     int retreat_cost(const GameState& game, const PokemonInPlay& pokemon) {
         int cost = game.def(pokemon.top()).retreat;
+        if (!game.cards->has_modifier(Modifies::RetreatCost)) {
+            return std::max(cost, 0);
+        }
         std::optional<int> set;
         each_modifier(game, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
             if (m.what == Modifies::RetreatCost && applies(game, m, owner, holder, pokemon)) {
@@ -366,6 +375,9 @@ namespace pokebot::rules {
     }
 
     std::size_t bench_size(const GameState& game, int player) {
+        if (!game.cards->has_modifier(Modifies::BenchSize)) {
+            return kBenchSize;
+        }
         std::size_t size = kBenchSize;
         bool has_tera = false;
         const PlayerState& p = game.player(player);
@@ -538,8 +550,8 @@ namespace pokebot::rules {
         const bool active = is_active(game, defender);
         const bool defender_effects = !options.ignore_defender_effects || !active;
         const bool damage_passives = game.cards->has_damage_passives();
-        const ModifierTotals totals =
-            active || damage_passives ? modifier_totals(game, attacker, defender, active, defender_effects && damage_passives) : ModifierTotals{};
+        const bool dealt = active && game.cards->has_modifier(Modifies::DamageDealt);
+        const ModifierTotals totals = dealt || damage_passives ? modifier_totals(game, attacker, defender, active, defender_effects && damage_passives) : ModifierTotals{};
         int damage = attacker_side(game, attacker, defender, base + totals.dealt);
         if (active) {
             if (!options.ignore_weakness) {

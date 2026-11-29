@@ -104,9 +104,12 @@ about 15% of simulator speed, so the release preset turns on link-time optimizat
 `attack_damage` looks through the passives in play once per call, for `damage_dealt`, `damage_taken` and
 `prevent_damage` together, and only when they can matter. The [`CardTable`](../game/game_state.md#cardtable) knows which
 kinds of passive its cards have (`has_modifier`) and whether any Special Energy has one, so the Ability lock, Energy that
-provides more, Prize changes, attacking twice and Energy passives cost nothing in a game without them. For the damage passives: `damage_dealt` when the defender is Active, the other two when
-the game's [`CardTable`](../game/game_state.md#cardtable) has a damage passive at all. Effects prevention checks the
-same flag before looking.
+provides more, Prize changes, attacking twice and Energy passives cost nothing in a game without them. For the damage passives: `damage_dealt` when the defender is Active and
+some card has one, the other two when the game's [`CardTable`](../game/game_state.md#cardtable) has a damage passive at all.
+Effects prevention checks the same flag before looking. `max_hp`, `weakness`, `retreat_cost` and `bench_size` don't look at
+all when no card has a passive of their kind. These are the hottest calls in a search (in 16 IS-MCTS games, `attack_damage`
+260 million times, `max_hp` 224 million, `weakness` 170 million, mostly from the evaluation), so a walk that can find nothing
+is worth skipping.
 
 ## Tests
 

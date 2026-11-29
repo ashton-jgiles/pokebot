@@ -49,7 +49,8 @@ bool has_energy_modifiers() const;
 ```
 
 `has_modifier(what)` says whether any card in the game has a passive of that kind, and `has_energy_modifiers()` whether
-any Energy has one.
+any Energy has one. Each `CardDef` carries its own `modifier_kinds`, a bit for each kind of passive it and its Abilities have,
+worked out once by `CardDB::add`, so building a table only ORs them: the search builds one for every world it deals.
 
 `has_damage_passives()` says whether any card in the game has a `damage_taken`, `prevent_damage` or `prevent_effects`
 passive, worked out once when the table is built. The damage pipeline and effects prevention skip looking through the

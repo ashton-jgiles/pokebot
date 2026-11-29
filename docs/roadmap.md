@@ -9,7 +9,7 @@ The milestone plan from the project proposal, with the current status of each.
 | M1 | Card data, decklist parser, deck validator | ✅ Done |
 | M2 | Basic engine | ✅ Done |
 | M3 | Effects system and every card in the four decks | ✅ Done |
-| M3b | Standard coverage: card-text translator and coverage report | 🔄 In progress |
+| M3b | Standard coverage: card-text translator and coverage report | ✅ Done |
 | M4 | Observation layer, command-line client, replays | ✅ Done |
 | M5 | Greedy agent, match harness, profiling | ✅ Done |
 | M6 | Model 1: turn planner (or-tree and and-tree modes) | ✅ Done |
@@ -127,7 +127,7 @@ damage, prevention, Abilities, evolution, Prize cards, Bench size…), the event
 history they check. M3 builds that whole vocabulary, so any Standard card can be expressed, but writes
 effects only for our four decks. Covering the rest of Standard is M3b.
 
-## M3b — Standard coverage 🔄
+## M3b — Standard coverage ✅
 
 A **translator from card text to effects**, in the importer, plus a coverage report: how many Standard cards have all
 their effects, and exactly what the rest need. Hand-written effects files override what it produces.
@@ -178,7 +178,7 @@ translates one. After the Greninja fix, the old decks mustn't change: each step 
 | 3b.6 | Merged into 3b.5 | — |
 | 3b.7 | The four decks: hand-written and custom cards, built in one step (2026-11-26): 31 effects files' texts on 28 cards, with the engine they need. *Done: all 526 tests pass, every card of the four decks is ready, the hand-written check finds 88 the same, 0 different and the 38 pinned texts not read, and the reference run repeats. The results and fixes are below. The decks stay in `incoming/` until a new reference run is decided* | ✅ |
 | 3b.7.1 | **The move** (2026-11-26): the four decks into `data/decks` with two variants each, `mega-venasaur` renamed `mega-venusaur`, the sim's `--decks`, tests that pick decks by name, and two reference runs. *Done: all 528 tests pass, the old reference repeats exactly with `--decks`, and the first 8-deck reference is the new baseline. The fixes and results are below* | ✅ |
-| 3b.8 | **Sign-off** (2026-11-29): the coverage recount, the audit of 200, 100,000 random games each with the biased and the uniform agent on all eight decks, and the old decks' speed against M10, back to back. *Coverage 1,307 (62.3%); the audit found none of 200 wrong, awaiting the user's review; both 100,000-game runs found a Pokémon not Knocked Out when Gravity Mountain lowered its HP, now fixed; both runs now pass; the speed check still failed (1.33× and 1.12×), and the bisect found the cost in building a `CardTable` for every world, now fixed, to be measured again* | 🔄 |
+| 3b.8 | **Sign-off** (2026-11-29): the coverage recount, the audit of 200, 100,000 random games each with the biased and the uniform agent on all eight decks, and the old decks' speed against M10, back to back. *Done: coverage 1,307 (62.3%); the audit found none of 200 wrong, and the user agreed; both 100,000-game runs pass after two Knock Out fixes; and the old decks run at 0.95× (engine) and 0.92× (IS-MCTS) of M10's time on identical games, after the slowdown was bisected and profiled to its causes and fixed. The results are below* | ✅ |
 
 **Rules for the re-measurement (2026-11-25, before any run):** after the fix, IS-MCTS with the final θ plays hand θ, 6,400 games on seeds from
 3,200,001, no invariant checks. M10's result stands if the whole interval is above 50%; mega-greninja's matchups are reported. The
@@ -351,8 +351,8 @@ win rate.
 **3b.8's results so far (2026-11-29):**
 - **Coverage:** 1,307 of 2,097 cards complete (62.3%), above the 1,259 needed; 903 of them by translation alone.
 - **The audit** (seed 38): 200 of 1,344 translated texts, 186 attacks, 9 Abilities and 5 Trainers. Claude found none wrong;
-  the review sheet, with the judgment calls first, is [research/m3b-audit-200.md](research/m3b-audit-200.md). It waits for the
-  user's review.
+  the review sheet, with the judgment calls first, is [research/m3b-audit-200.md](research/m3b-audit-200.md). **The user
+  reviewed it and agreed (2026-11-29), so the audit passes** and no fresh sample is needed.
 - **The random games broke an invariant in both runs:** a Stage 2 Pokémon whose damage had reached its HP less Gravity Mountain's
   30 wasn't Knocked Out (Dragapult ex, biased game 3691; Meganium, uniform game 566). Knock Outs were checked after damage and
   effects, not after a Stadium, a Tool, evolving or a retreat that lowers HP with no effect running. Now every main-phase
@@ -415,6 +415,30 @@ win rate.
   +12% (`d669334`) is something else: that commit added no walk that isn't gated now, and each candidate on its hot path (two
   more loops over the lasting effects in `attack_damage`, a `CardFilter` more in every `Modifier`, `LastingEffect` from 12 to 14
   bytes) looks too small alone. It can't be bisected further, being one commit.
+- **The profile** (gprof, the same MinGW compiler, built with `-pg` and linked with `--disable-dynamicbase`, since gprof can't
+  match addresses under ASLR; 16 IS-MCTS games on the main thread from M10's folder, `5242999` against `d669334`): the call
+  counts match exactly, as the same games must. One function grew: **`rules::attack_damage`, 3.59 s to 4.80 s (+34%) over
+  260 million calls**, mostly from the evaluation's turns to Knock Out. `max_hp` (224 million calls, 3.54 and 3.39 s) and
+  `weakness` (170 million, 3.14 and 2.93 s) stayed level, but they're as hot. **The fix:** every passive walk on that path is
+  now skipped when no card in the game has a passive of its kind: `attack_damage` walks for `damage_dealt` only if some card
+  has one, and `max_hp`, `weakness`, `retreat_cost` and `bench_size` look only if some card changes them. The answers are the
+  same, so nothing played changes. A pairing whose two decks have no passive of a kind now skips walks M10 made too (only
+  basic-box changes max HP or Weakness, and only ns-zoroark adds damage). To be measured again.
+- **After it** (three rounds, M10 against today, identical games): the engine **0.95×** (58.2 s against 61.0, faster in every
+  round), IS-MCTS **0.92×** (71.6 s against 77.6, faster in every round). **The speed check passes,** with room: today's code is
+  faster than M10's on the old decks.
+
+**M3b's sign-off (2026-11-29):** every done-when is met.
+- **Coverage:** 1,307 of the 2,097 Standard cards complete (62.3%), against the 1,259 needed; 903 of them by translation alone.
+- **The four new decks** (alakazam, festival-lead, mega-lucario, mega-venusaur) are fully playable and in `data/decks`, with two
+  archetype variants each, and the 8-deck reference run is the baseline for later steps.
+- **The audit:** none of 200 translated texts wrong, which the user reviewed and agreed to.
+- **Random games:** 100,000 biased and 100,000 uniform random games on all eight decks with every invariant checked, no problems.
+- **Speed:** the old decks at 0.95× (engine) and 0.92× (IS-MCTS) of M10's time, on identical games.
+- **Found and fixed on the way:** a card lost by `attach_spread` with an empty Bench; a stack overflow in the and-tree from Solar
+  Transfer; greedy playouts looping on it; Pokémon not Knocked Out when a Stadium, Tool, evolution or retreat lowered their HP;
+  and the slowdown, which came from rebuilding each `CardTable`'s passive flags for every world and from passive walks that could
+  find nothing on the hottest rules calls.
 
 **Why 3b.5 and 3b.6 were merged (2026-11-26):** 3b.5's own vocabulary (triggers, Abilities with costs, locks, HP and
 Retreat Cost) is a long tail. Of Standard's 300 Ability texts, the commonest unread shapes are evolving from the hand (10),
