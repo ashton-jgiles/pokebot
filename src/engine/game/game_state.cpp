@@ -39,20 +39,12 @@ namespace pokebot {
     void CardTable::find_damage_passives() {
         modifier_kinds_ = 0;
         energy_modifiers_ = false;
-        const auto note = [&](const std::vector<Modifier>& modifiers) {
-            for (const Modifier& m : modifiers) {
-                modifier_kinds_ |= 1U << static_cast<unsigned>(m.what);
-            }
-        };
         for (const CardDef* def : defs_) {
             if (def == nullptr) {
                 continue;
             }
-            note(def->modifiers);
+            modifier_kinds_ |= def->modifier_kinds;
             energy_modifiers_ = energy_modifiers_ || (def->kind == CardKind::Energy && !def->modifiers.empty());
-            for (const Ability& ability : def->abilities) {
-                note(ability.modifiers);
-            }
         }
         damage_passives_ = has_modifier(Modifies::DamageTaken) || has_modifier(Modifies::PreventDamage) || has_modifier(Modifies::PreventEffects);
     }

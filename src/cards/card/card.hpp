@@ -85,6 +85,7 @@ namespace pokebot {
         std::vector<Condition> conditions;
         nlohmann::json passive = nlohmann::json::array();
         std::vector<Modifier> modifiers;
+        std::uint32_t modifier_kinds = 0;
         Trigger trigger = Trigger::None; // a Stadium's effect that happens on its own
         bool first_turn = false;
 

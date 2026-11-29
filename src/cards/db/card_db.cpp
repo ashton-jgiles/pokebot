@@ -118,6 +118,16 @@ namespace pokebot {
                 throw CardDataError(card.id + " ability '" + ability.name + "': " + e.what());
             }
         }
+        card.modifier_kinds = 0;
+        const auto note = [&card](const std::vector<Modifier>& modifiers) {
+            for (const Modifier& m : modifiers) {
+                card.modifier_kinds |= 1U << static_cast<unsigned>(m.what);
+            }
+        };
+        note(card.modifiers);
+        for (const Ability& ability : card.abilities) {
+            note(ability.modifiers);
+        }
         const std::string id = card.id;
         cards_.insert_or_assign(id, std::move(card));
     }

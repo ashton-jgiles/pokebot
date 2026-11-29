@@ -178,7 +178,7 @@ translates one. After the Greninja fix, the old decks mustn't change: each step 
 | 3b.6 | Merged into 3b.5 | — |
 | 3b.7 | The four decks: hand-written and custom cards, built in one step (2026-11-26): 31 effects files' texts on 28 cards, with the engine they need. *Done: all 526 tests pass, every card of the four decks is ready, the hand-written check finds 88 the same, 0 different and the 38 pinned texts not read, and the reference run repeats. The results and fixes are below. The decks stay in `incoming/` until a new reference run is decided* | ✅ |
 | 3b.7.1 | **The move** (2026-11-26): the four decks into `data/decks` with two variants each, `mega-venasaur` renamed `mega-venusaur`, the sim's `--decks`, tests that pick decks by name, and two reference runs. *Done: all 528 tests pass, the old reference repeats exactly with `--decks`, and the first 8-deck reference is the new baseline. The fixes and results are below* | ✅ |
-| 3b.8 | **Sign-off** (2026-11-29): the coverage recount, the audit of 200, 100,000 random games each with the biased and the uniform agent on all eight decks, and the old decks' speed against M10, back to back. *Coverage 1,307 (62.3%); the audit found none of 200 wrong, awaiting the user's review; both 100,000-game runs found a Pokémon not Knocked Out when Gravity Mountain lowered its HP, now fixed; both runs now pass; the speed check still fails (1.33× and 1.12×), and the cost isn't found yet* | 🔄 |
+| 3b.8 | **Sign-off** (2026-11-29): the coverage recount, the audit of 200, 100,000 random games each with the biased and the uniform agent on all eight decks, and the old decks' speed against M10, back to back. *Coverage 1,307 (62.3%); the audit found none of 200 wrong, awaiting the user's review; both 100,000-game runs found a Pokémon not Knocked Out when Gravity Mountain lowered its HP, now fixed; both runs now pass; the speed check still failed (1.33× and 1.12×), and the bisect found the cost in building a `CardTable` for every world, now fixed, to be measured again* | 🔄 |
 
 **Rules for the re-measurement (2026-11-25, before any run):** after the fix, IS-MCTS with the final θ plays hand θ, 6,400 games on seeds from
 3,200,001, no invariant checks. M10's result stands if the whole interval is above 50%; mega-greninja's matchups are reported. The
@@ -383,6 +383,38 @@ win rate.
   part. Every M3b rule is gated and the hashes add only a few bits, so the rest is spread over what runs constantly (bigger
   `Modifier`, `CardFilter` and `Step` structs, more checks in `applies` and `matches`) or in something not yet seen. It has to
   be measured, not guessed: a profiler, or the 16 commits since M10 that touch the engine or the agents, bisected.
+- **How it's bisected (2026-11-29, before any run):** three points first, each in its own worktree beside the repo and built for
+  release: `5242999` (3b.3's vocabulary in the engine), `beebfdd` (3b.4 with its speed fix) and `fd490b8` (3b.7). A script runs
+  M10, the three and today's working tree from M10's folder, in that order, twice: 60,000 biased games without checks, then
+  IS-MCTS with `--games 5`. It adds each build's two times, gives each against M10, and warns if a build plays different games.
+  The stretch where the ratio grows is then narrowed the same way, until the commits that cost the most are known.
+- **The first bisect:** every build played M10's games. Against M10, summed over two rounds:
+
+  | Build | Engine | IS-MCTS |
+  |---|---|---|
+  | `5242999` (3b.3) | 1.04× | 1.02× |
+  | `beebfdd` (3b.4) | 1.19× | 1.18× |
+  | `fd490b8` (3b.7) | 1.11× | 1.33× |
+  | today | 1.10× | 1.36× |
+
+  The engine figures move up and down by more than the steps between them (3b.4 slower than 3b.7 can't be real), so they
+  can't be read at this size. IS-MCTS grows in two stretches: 3b.3 to 3b.4 (+27% in one round, +6% in the other, so
+  uncertain), and 3b.4 to 3b.7 (+13% in both rounds). The next round builds the commits inside them, `d669334`, `be33bf5` and
+  `b6044d0`, and times IS-MCTS alone over three rounds.
+- **The second bisect** (IS-MCTS, three rounds, every build on M10's games): M10 1.00×, `5242999` 1.04×, **`d669334` 1.16×**,
+  `beebfdd` 1.17×, `be33bf5` 1.16×, `b6044d0` 1.18×, **`fd490b8` 1.33×**. Two commits hold the cost: 3b.4's engine (+12%) and
+  3b.7 (+15%), steady in every round; the others cost nothing.
+- **The cause:** the search builds a `World` for every sampled world (greedy alone builds 3 for each decision it scores), and
+  each `World` builds a `CardTable`, whose constructor ran `find_damage_passives`: a walk over all 120 cards, their passives and
+  each of their Abilities' passives. 3b.4's speed fix added that walk to save walks over the passives in play, which is why
+  `beebfdd` came out level with `d669334`: it moved the cost rather than removing it. 3b.7 made the walk cover every kind of
+  passive and Energy. **The fix:** `CardDB::add` works out each card's `modifier_kinds` once, when it's loaded, and the
+  `CardTable` ORs the 120 masks. The flags are the same, so nothing played changes. To be measured again.
+- **After it** (three rounds, M10 against today): the engine **1.10×** (69.4 s against 63.2, 2.0 to 2.1 s slower in every round, so
+  just within the limit), IS-MCTS **1.25×** (105.0 s against 83.8), down from 1.33×. So the walk was 3b.7's part, and 3b.4's
+  +12% (`d669334`) is something else: that commit added no walk that isn't gated now, and each candidate on its hot path (two
+  more loops over the lasting effects in `attack_damage`, a `CardFilter` more in every `Modifier`, `LastingEffect` from 12 to 14
+  bytes) looks too small alone. It can't be bisected further, being one commit.
 
 **Why 3b.5 and 3b.6 were merged (2026-11-26):** 3b.5's own vocabulary (triggers, Abilities with costs, locks, HP and
 Retreat Cost) is a long tail. Of Standard's 300 Ability texts, the commonest unread shapes are evolving from the hand (10),
