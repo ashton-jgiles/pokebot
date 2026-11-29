@@ -129,6 +129,20 @@ TEST_CASE("the and-tree's best plan evolves, attaches and attacks for the Knock 
     CHECK_FALSE(result.out_of_budget);
 }
 
+TEST_CASE("the and-tree goes no deeper than max_depth, but still scores the plans that end there", "[planner]") {
+    Fixture f;
+    f.give("TST-2");
+    f.give("TST-4");
+    AndTreeOptions options;
+    options.max_depth = 1;
+    const auto result = f.search(options);
+    REQUIRE(!result.plans.empty());
+    for (const auto& ranked : result.plans) {
+        CHECK(ranked.plan.actions.size() <= 2);
+    }
+    CHECK(f.search().plans.front().plan.actions.size() > 2);
+}
+
 TEST_CASE("the and-tree's best plan is worth at least any one action that ends a plan now", "[planner]") {
     Fixture f;
     f.give("TST-2");

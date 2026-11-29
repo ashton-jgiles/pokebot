@@ -37,10 +37,12 @@ namespace {
         return card_key(c) + ": ability " + c.abilities[ability].name;
     }
 
-    // Things our decks can never do, and why. Each one's effect is still tested with a made-up card.
+    // Things our decks can never do, and why. Each one's effect is still tested with a made-up card, or it has none.
     const std::map<std::string, std::string> kCantHappen = {
         {"SSP-56 Chien-Pao: attack Icicle Loop",
          "costs {W}{W}{C}, but basic-box has 1 Water Energy; tested by \"an Energy attached to the attacker can be put into the hand\""},
+        {"SFA-40 Genesect: attack Magnetic Blast", "costs {M}{C}{C}, but alakazam has no Energy that provides {M}; it's only damage"},
+        {"TWM-126 Applin: attack Rolling Tackle", "costs {G}{R}, but festival-lead has no Energy that provides {R}; it's only damage"},
     };
 
     bool is_special_energy(const CardDef& c) {

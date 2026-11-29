@@ -95,7 +95,7 @@ List every test:
 | [`test_coverage.cpp`](../../tests/test_coverage.cpp) | `[coverage]` | 3 | Every card in our decks has its effects written (the decks directly in `data/decks/`, not every card imported), every search whose text says "reveal" sets `reveal`, and 2,000 biased random games use every attack (copied ones too), every Ability you choose to use, every Trainer, every Stadium action and every Special Energy in our decks, listing whatever was never used |
 | [`test_stress.cpp`](../../tests/test_stress.cpp) | `[stress]` | 3 | 1,000 biased and 1,000 uniform random real-deck games with invariant checks, and every state and action can be described. More than 300 of the biased games must end by Knock Out (random players burn through their decks with draw and search Trainers, so deck-outs are common) |
 
-**527 tests in total.** Tests that need the real card data skip themselves if `data/cards/generated/`
+**528 tests in total.** Tests that need the real card data skip themselves if `data/cards/generated/`
 doesn't exist yet; run `pokebot-import` first.
 
 ## Every card is tested
@@ -103,10 +103,13 @@ doesn't exist yet; run `pokebot-import` first.
 Milestone 3's sign-off asks for a test per card. It's covered three ways:
 
 - **Chosen effects** (attacks, Abilities you use, Trainers, Stadium actions, Special Energy): the
-  coverage test plays them in random games with the real decks, and the stress tests check every
-  invariant while they do. Most also have a test of their own with a made-up card. A few can't happen
-  with our decks, and the test lists them with the reason: Chien-Pao's Icicle Loop costs {W}{W}{C},
-  but `basic-box` has 1 Water Energy (Chien-Pao is there for Snow Sink).
+  coverage test plays them in 4,000 random games with the real decks (twice the 2,000 it played with four
+  decks, so each deck plays about as often), and the stress tests check every invariant while they do.
+  Most also have a test of their own with a made-up card. A few can't happen with our decks, and the
+  test lists them with the reason: Chien-Pao's Icicle Loop costs {W}{W}{C}, but `basic-box` has 1 Water
+  Energy (Chien-Pao is there for Snow Sink); Genesect's Magnetic Blast needs {M}, which `alakazam` has
+  none of (Genesect is there for ACE Nullifier); Applin's Rolling Tackle needs {R}, which
+  `festival-lead` has none of (that Applin is there for Find a Friend).
 - **Triggered and always-on effects** aren't chosen, so each has its own test: the triggers in
   `test_engine_triggers.cpp`, Tools, Stadiums and passive Abilities in `test_engine_passive.cpp`,
   Area Zero in `test_engine_custom.cpp`, and Neo Upper and Ignition in `test_engine_energy.cpp`.
