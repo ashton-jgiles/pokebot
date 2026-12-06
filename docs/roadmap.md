@@ -1851,6 +1851,25 @@ machine, so speed is a lab feature, not only a research one.
   games (−0.0051 ± 0.0021). Open: the endgame agent with it, C, Greedy and Flat MC with it, and a further round fitted on its
   own games.
 
+**A4's rules (2026-12-06, before any change):**
+- **Finding data:** one function, `data_dir()`, used by the client and the sim for cards, decks and archetypes. It takes the
+  first of: `POKEBOT_DATA` if set; `data` in the working folder; `data` next to the program, then in each folder above it. A
+  folder counts only if it has `cards/effects`, and finding none is an error naming where it looked. The working folder comes
+  first so that every command run from the repo reads exactly what it reads today, and `speed_compare` keeps every build on
+  one folder's data. Next to the program is where an installed one keeps its data, and the folders above are how a build finds
+  the repo's from anywhere.
+- **User files:** `user_dir()` is `POKEBOT_USER_DIR` if set; on Windows `%LOCALAPPDATA%\pokebot`; elsewhere
+  `$XDG_DATA_HOME/pokebot` or `~/.local/share/pokebot`. It's made only when something is written there. The first user files
+  are the player's own decks: the client finds a deck by name in `user_dir()/decks` as well as in data's `decks`, and a name in
+  both is an error. The sim keeps data's decks only, so no run depends on a user's files. Paths given on a command line stay as
+  given, and the sim and the import tool, which are tools for working in the repo, write where they do today.
+- **Static linking:** MinGW builds already link with `-static`. The release programs import only `KERNEL32.dll` and the
+  Universal C Runtime, which every Windows 10 and later has, so they run without MinGW installed. The MSVC preset gets the
+  static runtime as well.
+- **Checks:** tests of the search order and of `user_dir()` with made-up folders, and that a test build finds the repo's data;
+  all tests pass; both references repeat exactly from the repo; and the release sim, run from another folder, plays the
+  old-deck reference identically.
+
 ### B: The engine as a service
 
 | | Goal | Depends on |
