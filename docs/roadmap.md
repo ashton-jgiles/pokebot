@@ -1,7 +1,7 @@
 # Roadmap
 
 The milestone plan from the project proposal, with the current status of each.
-**Last reviewed:** 2026-11-29.
+**Last reviewed:** 2026-12-01.
 
 | # | Milestone | Status |
 |---|---|---|
@@ -17,7 +17,7 @@ The milestone plan from the project proposal, with the current status of each.
 | M8 | Model 2: IS-MCTS | ✅ Done |
 | M9 | Model 3: endgame solver (expectiminimax) | ✅ Closed: the solver ties IS-MCTS (see the sign-off) |
 | M10 | Learned evaluation function | ✅ Done |
-| M11+ | Stretch and long-term goals: foundation, engine service, card content, client, model research (see [M11+](#m11-the-stretch-and-long-term-goals)) | ⬜ Not started |
+| M11+ | Stretch and long-term goals: a deck-testing lab, and the foundation, card content and model research it needs (see [M11+](#m11-the-stretch-and-long-term-goals)) | ⬜ Not started |
 
 Each milestone from M5 on produces a new agent that must beat the previous one:
 Random → Greedy → Planner → Flat MC → IS-MCTS → IS-MCTS + endgame solver → learned evaluation.
@@ -431,8 +431,8 @@ win rate.
 **M3b's sign-off (2026-11-29):** every done-when is met.
 - **Coverage:** 1,307 of the 2,097 Standard cards complete (62.3%), against the 1,259 needed; 903 of them by translation alone.
 - **The four new decks** (alakazam, festival-lead, mega-lucario, mega-venusaur) are fully playable and in `data/decks`, with two
-  archetype variants each. The 8-deck reference (328–312) was measured before 3b.8's Knock Out fixes, which can change
-  mega-lucario's games (Gravity Mountain), so it's to be run again and recorded as the baseline before the next step.
+  archetype variants each. The 8-deck reference was measured before 3b.8's Knock Out fixes, so A1 ran it again after them and
+  recorded that run as the baseline ([A1's result](#a-foundation)).
 - **The audit:** none of 200 translated texts wrong, which the user reviewed and agreed to.
 - **Random games:** 100,000 biased and 100,000 uniform random games on all eight decks with every invariant checked, no problems.
 - **Speed:** the old decks at 0.95× (engine) and 0.92× (IS-MCTS) of M10's time, on identical games.
@@ -1631,11 +1631,31 @@ proposal. The table at the top lists them in order. Two changes since:
 
 ## M11+: the stretch and long-term goals
 
-Organized 2026-11-29, after M3b. This replaces the earlier back-burner list, which recorded the client, analysis mode, speed and
-more decks from 2026-11-19 on. Nothing here is designed yet: each goal gets its design, and its rules written before any run, when
-it starts, as every milestone has.
+Organized 2026-11-29, after M3b, and reorganized 2026-12-01 around the deck lab. This replaces the earlier back-burner list, which
+recorded the client, analysis mode, speed and more decks from 2026-11-19 on. Nothing here is designed yet: each goal gets its
+design, and its rules written before any run, when it starts, as every milestone has.
 
-**Decisions so far:**
+### The product: a deck lab
+
+TCG Live has a test mode: you play your deck against a weak bot. pokebot's aim is to grow that into a full lab for testing a deck
+against agents far stronger than that bot, which M5–M10 have built. You bring your own list, then:
+- **play it yourself** against an agent, with a chess-engine-style assistant if you want one;
+- **have the agents play it** against a gauntlet of current decks, hundreds of seeded games, and read the matchup report;
+- **compare two versions** of your list on the same games, to see whether a change is real or noise;
+- **learn from the games:** insights from the replays, a review of each game, and later, suggested changes.
+
+Every other goal serves this. It has its own name and look; it isn't a copy of TCG Live's feature.
+
+**What's already there:** a pasted list in the standard export format (`4 Dreepy TWM 128`) already parses; the agents never see
+the opponent's list; the arena already plays deck against deck in both seats with Wilson intervals; and an 8-deck IS-MCTS game
+takes about 0.9 s on one thread, so 500 games against a deck take about 30 s on 16 threads.
+
+**A caveat the lab states openly:** when the agents play your deck, the result measures how well the agent plays it, not how well
+you would. A deck that needs intricate lines can test worse than it is. Playing it yourself (D4), with the assistant (D5), covers
+that.
+
+### Decisions so far
+
 - **pokebot is a passion project.** It started from CPSC 433's ideas, but goals are no longer chosen by how they fit the course.
 - **A fully local program.** If it's ever released, people download an installer and install it like any other program. The client
   runs the agents itself, with nothing hosted and no multiplayer.
@@ -1652,13 +1672,118 @@ it starts, as every milestone has.
 
 | | Goal | Done when |
 |---|---|---|
-| A1 | Run the 8-deck reference again (it was measured before 3b.8's Knock Out fixes) | The result is recorded as the baseline |
+| A1 | Run the 8-deck reference again (it was measured before 3b.8's Knock Out fixes) | The result is recorded as the baseline. ✅ 2026-12-01 |
 | A2 | Refit θ on all 8 decks (M10's was fitted on four) | The new θ beats M10's in the arena |
-| A3 | Speed: explain why new-deck games cost about 3× the old decks' | The cause is found and fixed |
+| A3 | Speed: explain why new-deck games cost about 3× the old decks' | The cause is found and fixed. ✅ 2026-12-05 |
 | A4 | Make the engine ready to install | Data is found next to the program, user files go in `%LOCALAPPDATA%\pokebot`, release builds link statically |
 
+**A1's rules (before the runs):** the old reference must repeat exactly, or it's a bug. The 8-deck run becomes the baseline
+whatever it gives: the same as before means the new Knock Out check never fired on these seeds, and a difference is put down to
+3b.8's fixes, since the old reference shows nothing else moved for the old decks.
+
+**A1's result (2026-12-01):**
+- **The old reference repeats exactly:** 158–162, 18.4 turns and 140.8 actions a game, endings 266/37/17 (78.8 s).
+- **The 8-deck reference, the new baseline** (`--agents ismcts,ismcts --games 10 --no-check --threads 16 --seed 2000001`):
+  **328–312** (51.2%, 47.4% to 55.1%), 18.4 turns and 166.1 actions a game, ended by Prize cards **513**, no Pokémon left **105**,
+  deck-out 22, no draws and none at the action limit; ismcts-A 51.9% going first and 50.6% going second. Playout actions a game
+  19,008.36 (ismcts-A) and 19,277.16 (ismcts-B).
+- **It differs from the run before the fixes,** though the score, turns and actions match: two games ended by no Pokémon left
+  rather than by Prize cards (515/103 before), and ismcts-B's playout actions fell from 19,304. That's the kind of change a
+  newly found Knock Out makes. Which games changed isn't known, since the earlier run's per-pairing table wasn't kept; this
+  run's is saved below for later steps to compare against.
+- **Cost, for A3:** 1,280.9 s for 640 games (2.0 s a game) against 566.7 s before the fixes, while the old reference took less
+  time than its last recorded run (78.8 s against 102.8 s). Searching took 15.2 and 16.3 s a game per agent, against 1.9 s on the
+  old decks, with the same playout actions as before. One timed run can vary up to 3×, so this is only a lead: A3 first measures
+  this build against the one that gave 566.7 s, back to back on the 8 decks.
+
+<details><summary>The 8-deck baseline by pairing (ismcts-A's deck against ismcts-B's, 10 games each, ismcts-A's score)</summary>
+
+| A \ B | alakazam | basic-box | dragapult | festival-lead | mega-greninja | mega-lucario | mega-venusaur | ns-zoroark |
+|---|---|---|---|---|---|---|---|---|
+| alakazam | 70% | 10% | 30% | 80% | 60% | 50% | 30% | 70% |
+| basic-box | 100% | 50% | 60% | 90% | 50% | 60% | 60% | 50% |
+| dragapult | 70% | 30% | 30% | 70% | 30% | 40% | 40% | 40% |
+| festival-lead | 30% | 40% | 30% | 50% | 20% | 30% | 10% | 70% |
+| mega-greninja | 60% | 50% | 50% | 90% | 60% | 50% | 60% | 70% |
+| mega-lucario | 50% | 60% | 30% | 80% | 70% | 60% | 50% | 80% |
+| mega-venusaur | 70% | 70% | 50% | 80% | 60% | 40% | 30% | 80% |
+| ns-zoroark | 60% | 30% | 40% | 50% | 40% | 20% | 20% | 20% |
+
+</details>
+
+**A3's rules (2026-12-03, before any run):**
+- **First, is A1's slowdown real?** `137bceb` (the build that gave 566.7 s) and today's build, each built for release, run
+  `.vscode/speed_compare.ps1` from this repo's folder, so both read the same data: all eight decks, IS-MCTS with `--games 4`
+  (256 games) and the engine with 60,000 biased games, two rounds, alternating. The only code between them is 3b.8's Knock Out
+  checks and the `has_modifier` gates, so the games differ slightly and the script's "different games" warning is expected.
+  - **At most 1.10× of `137bceb`:** A1's 1,280.9 s was the machine, not the code, and A3 goes on to the 3× question below.
+  - **Over 1.10×:** 3b.8's commits are bisected (`020dff7`, `4bcafb4`, `50be073`) to the one that costs it, and that's fixed first.
+- **Its result (2026-12-05):** today's build is the faster one. Engine 121.6 s against 136.0 s (**0.89×**), IS-MCTS 2,027.5 s
+  against 2,587.9 s (**0.78×**), faster in all four IS-MCTS rounds; the games differ slightly, as expected. So 3b.8 cost nothing,
+  its gates saved time on the new decks too, and A1's 1,280.9 s was the machine. The machine's state moved a lot that day:
+  both builds took 917 to 1,342 s for 256 IS-MCTS games, about 4 to 5 times `137bceb`'s 0.89 s a game on 2026-11-29, and the
+  same engine run took 51.7 s and 84.3 s minutes apart. Only back-to-back ratios mean anything until that's understood (power
+  plan, heat under a long 16-thread load).
+- **Then the 3× question:** why a new-deck game costs about 3× an old-deck one, and a playout action about 220 µs against 73 µs.
+  gprof profiles of `--agent ismcts --games 16` (gprof sees only the main thread) on the old decks and on all eight, from the same
+  build, are compared function by function. Nothing is changed before the profiles say where the time goes; the target is set
+  from them.
+- **The profiles (2026-12-05,** a `-pg` build without link-time optimization, 16 games each, `--seed 2000001`): the old decks
+  took 42.8 s, all eight 175.2 s. On all eight, **53% of the time (57.7 s) was in `visit_modifiers` called from
+  `abilities_locked`**, against nothing on the old decks. Two cards lock Abilities, Team Rocket's Watchtower (mega-lucario) and
+  Flutter Mane (alakazam). When either is among a game's cards, even only in a deck or a dealt list, every `each_modifier`
+  walked each Pokémon in play and, for each, walked every passive in play again to see whether a lock applied: about a dozen
+  walks for every `max_hp`, `weakness` or `attack_damage`, hundreds of millions of times. `attack_damage` (5.45 s against
+  2.23 s), `weakness` (4.99 s against 1.83 s) and `applies` (2.31 s against 0.11 s) are also up.
+- **Fix 1, the Ability locks:** each walk collects the `no_abilities` passives in play once, then checks each Pokémon against
+  only those (none, usually). It asks `applies` the same question about the same passives in the same order, so nothing played
+  can change.
+- **Its result (2026-12-05):** ctest passes, and both references repeat exactly (158–162, 18.4 turns, 140.8 actions, 266/37/17;
+  328–312, 18.4 turns, 166.1 actions, 513/105/22, playout actions 19,008.36 and 19,277.16). Back to back against the build
+  before it (all eight decks, two rounds, no "different games" warning): engine 44.7 s against 67.6 s (**0.66×**), IS-MCTS
+  199.8 s against 357.9 s (**0.56×**), faster in every round. The 8-deck baseline took 246.6 s (2.6 games/s) against A1's
+  1,280.9 s. The old reference took 180.0 s against A1's 78.8 s, though it has no lock card and plays the same games; its
+  progress lines show a stall (16 games took 27 s mid-run, 2 to 5 s elsewhere), so that's the machine again.
+- **The second profile (2026-12-05,** the same 16 games on all eight decks): 83.0 s against 175.2 s, and the old decks' 42.8 s.
+  Leaving out gprof's own overhead (`_mcount_private`, `__fentry__`), the functions took 35.9 s against 89.5 s before Fix 1 and
+  17.9 s on the old decks. About 19.6 s of the 35.9 is still walking the passives in play: collecting the locks (5.1 s, now done
+  before every walk), then `weakness` (3.8 s), the damage passives (3.5 s), `max_hp` (3.5 s) and `applies` (1.7 s). The old
+  decks spend almost nothing there, and the rest (16.3 s) is about what they spend in total. So the walks are the whole gap.
+  Nearly all of them come from the evaluation: `turns_to_knockout` asks `attack_damage` about every attack against the other
+  side's front Pokémon (203 million times, about 15 for each of 14 million evaluations), and each answer walks the passives
+  about four times over a position that doesn't change.
+- **The target:** the 8-deck profile's functions within 1.2× of the old decks' (about 21.5 s), with play unchanged.
+- **Fix 2, the passives once per evaluation:** `rules::passives_in_play` collects the passives in play once, Ability locks
+  already applied, and `max_hp`, `remaining_hp`, `weakness` and `attack_damage` take that list as an option. The evaluation builds
+  it once for each position and passes it down. The list keeps the walk's order and its 64 places fall back to the walk when
+  full, so every answer is the same.
+- **Its result (2026-12-05):** both references repeat exactly. Back to back against Fix 1 (no "different games" warning):
+  IS-MCTS 155.1 s against 209.1 s (**0.74×**), faster in both rounds; the engine 45.8 s against 44.3 s (1.03×, noise: the
+  biased agent doesn't evaluate). The 8-deck baseline took 177.1 s (3.6 games/s), the old reference 61.6 s (5.2 games/s, against
+  78.8 s at A1). **The third profile:** 57.7 s; its functions took 21.9 s, **1.22×** the old decks' 17.9 s, so just over the
+  target. About 6.8 s of it is still walking: the lock collection (2.1 s) and `max_hp` (1.9 s) lead, and most of those
+  `max_hp` walks are the Knock Out check, which asks `is_knocked_out` of every Pokémon in play after every action (98 million
+  times in 16 games).
+- **Fix 3, the Knock Out check:** `handle_knockouts` first asks, with one `passives_in_play` list, whether anything is Knocked Out
+  at all, and only then runs its loop as before. The answers are the same, so nothing played can change.
+- **Its result (2026-12-05):** both references repeat exactly (60.3 s and 164.8 s). Back to back against Fix 2 (no "different
+  games" warning): IS-MCTS 142.5 s against 205.7 s (**0.69×**), faster in both rounds. The engine gave 1.01×, but each build
+  took about 22 s in one round and 65 s in the other, so that measures the machine, not the code. **The fourth profile:** 55.6 s;
+  its functions took **20.3 s, 1.13× the old decks' 17.9 s**, inside the target. About 4.3 s is still walking the passives
+  (collecting the locks 1.2 s, building the lists 0.7 s, `applies` 0.6 s, the damage passives 0.6 s, the rest under 0.4 s
+  each), no longer the largest cost.
+- **A3 is done (2026-12-05):** the 3× was the passive walks, 53% of all the time at first, mostly a re-walk for Ability locks
+  that only mega-lucario's and alakazam's cards set off. Three fixes, each keeping every game the same, brought the 8-deck
+  profile from 175.2 s to 55.6 s and the 8-deck reference from 1,280.9 s at A1 to 164.8 s, though the machine was slow that
+  day. ctest passed after each fix.
+- **Every fix keeps play the same:** the old reference repeats exactly (158–162, 18.4 turns, 140.8 actions, 266/37/17), and so
+  does the 8-deck baseline (328–312, 18.4 turns, 166.1 actions, 513/105/22, playout actions 19,008.36 and 19,277.16). A fix that
+  changes a game is a bug until it's explained.
+- **Done when:** the gap is explained by the profiles, and the fixes the target asks for are in, each measured back to back.
+
 Speed is measured as 3b.4's fix was: two builds playing the same games back to back, since single timed runs on one machine vary
-by up to 3 times. M3b's check (the old decks at most 10% slower than at M10) still applies.
+by up to 3 times. M3b's check (the old decks at most 10% slower than at M10) still applies. Matchup reports run on the user's
+machine, so speed is a lab feature, not only a research one.
 
 ### B: The engine as a service
 
@@ -1667,22 +1792,25 @@ by up to 3 times. M3b's check (the old decks at most 10% slower than at M10) sti
 | B1 | JSON protocol: observations, legal actions, events, analysis, and a card view (name, facts, our text) | — |
 | B2 | Anytime search with time budgets, streaming ranked candidates (IS-MCTS, the endgame solver) | — |
 | B3 | A calibrated win probability, so a shown win chance is honest | A2 |
-| B4 | A results store: arena and self-play runs, replays, ratings | — |
+| B4 | A results store: matchup runs, replays, ratings | — |
 
 The arena keeps iteration budgets, so its results repeat; time budgets are for live play. The best agents should move in a few
 seconds, on machines slower than the development one.
 
-### C: Card content
+### C: Card content and the gauntlet
 
 | | Goal | Depends on |
 |---|---|---|
 | C1 | Card text generator: rules text written from the effects files, checked locally against the real text | — |
 | C2 | More coverage: the translator's top sentence shapes, then an LLM drafting pipeline (draft, compile, cross-check with the translator, a person's review), with a report of the primitives drafts keep needing | C1 helps check |
 | C3 | Effects for every Standard card (62.3% at M3b) | C2 |
-| C4 | A deck pipeline: a decklist becomes playable cheaply; many more decks and variants | C2 |
+| C4 | A meta gauntlet: the archetypes people play now, each with variants, kept current; a decklist becomes playable cheaply | C2 |
 | C5 | The card-text layer: our text by default, official text only when imported locally | C1 |
 | C6 | The known approximations (M3b's sections): each fixed when a card needs it | ongoing |
 | C7 | Set updates: find new sets on TCGdex, import them, report and draft the new cards, and report rotation | C2 for drafting |
+
+Coverage is the lab's critical path: a deck with unsupported cards can't be tested. Gauntlet lists are entered by hand from public
+results; any automated fetching waits until the source's terms are checked.
 
 **C7 in more detail.** `data/cards/sets.json` is kept by hand today, and legality comes from TCGdex's `legal` field.
 1. Ask TCGdex for its sets, compare them with `sets.json`, and propose the new entries to confirm.
@@ -1690,51 +1818,57 @@ seconds, on machines slower than the development one.
 3. Report, for the new cards, how many the translator completes, completes in part or misses, with the sentence shapes it couldn't
    read.
 4. Send the missing cards through C2's drafting pipeline; C1 gives each finished card its text.
-5. Report the cards that left Standard, and flag any deck or archetype list that still uses them.
+5. Report the cards that left Standard, and flag any deck, archetype or gauntlet list that still uses them.
 
 Steps 1–3 and 5 need only the existing importer, so they can come before C2. New sets bring new mechanics, and a card that needs a
 new primitive shows up in C2's report. An installed copy gets new effects files with a new installer version.
 
-### D: The client
+### D: The client and the deck lab
 
 | | Goal | Depends on |
 |---|---|---|
 | D1 | The app shell: the window, the bridge between C++ and the UI, hot reload, the CMake build | B1 |
-| D2 | Watch and a replay viewer: agent against agent, with the evaluation across the game | D1 |
-| D3 | Play against an agent: choose the decks, the agent and its time budget | D2, B2 |
-| D4 | Analyze and assist, like a chess engine: the best plans for the player to move, with win chances and how sure the search is | D3, B3 |
-| D5 | The Lab: start arena runs, matchup charts, ratings across agent versions, search and belief views | D1, B4 |
-| D6 | A deck browser and builder | C4 |
-| D7 | The installer: CPack (NSIS or WiX), WebView2, first-run setup | A4 |
+| D2 | Watch and replay: agent against agent, and a game review with the evaluation across the game and the turns where it fell most | D1 |
+| D3 | Your deck: paste or build a list, check it's legal, and a readiness report ("57 of 60 supported; missing: …") | D1 |
+| D4 | Play your deck against an agent: choose its deck, its strength and its time budget | D2, D3, B2 |
+| D5 | The assistant, like a chess engine: the best plans for the player to move, with win chances and how sure the search is | D4, B3 |
+| D6 | Matchup reports: your deck against each gauntlet deck, win rates with intervals, by who went first | D3, B4 |
+| D7 | Variant comparison: two versions of a list on the same seeds, and whether the difference is real | D6 |
+| D8 | Deck insights from the replays: mulligans, opening odds, cards never played, Prize cards that hurt, turns to the first Knock Out | D6 |
+| D9 | The model lab: ratings across agent versions, search and belief views | D1, B4 |
+| D10 | Suggested changes: "−1 X, +1 Y", tested on the same games | D7, E4 |
+| D11 | The installer: CPack (NSIS or WiX), WebView2, first-run setup | A4 |
 
-Assist works from the player's own observation, as every agent does, so it gives only advice a player could really use. It shows
-visit counts and ranges, not just one verdict, since the agents' strength against people isn't measured.
+- **Two opponent modes.** *Honest:* the agent infers your deck from what it sees, which needs E2 for lists outside its library.
+  *Prepared:* the agent is told your list, like an opponent who has studied it. Prepared is an explicit choice, never the default
+  once honest mode works. Until E2, an agent facing your deck believes it's one of the library's lists.
+- **The assistant works from the player's own observation,** as every agent does, so it gives only advice a player could really
+  use. It shows visit counts and ranges, not just one verdict, since the agents' strength against people isn't measured.
 
 ### E: Model research
 
 | | Goal | Depends on |
 |---|---|---|
-| E1 | A held-out-deck benchmark: how the agents play on decks they were never tuned or tested on | C4 |
-| E2 | Opponent inference for lists outside the library | E1 |
+| E1 | A held-out-list benchmark: how the agents and the belief do on lists they were never tuned on, starting with the 24 existing lists | — |
+| E2 | Opponent inference for lists outside the library (the lab's honest mode) | E1 |
 | E3 | A policy prior for IS-MCTS: the and-tree's score as the baseline, then a learned model | A3 |
 | E4 | Model 4, the deck-building GA: an archetype's flexible slots first, then the whole pool | A3, C4 |
 
 - **E2:** while the opponent's list is always in the library, today's Bayes belief is already close to the right posterior from the
-  cards seen. The gain is in lists the library doesn't hold: held-out variants, evolved decks, a person's own list. Measure the
-  belief first (log loss, accuracy of the true archetype after N cards), from saved games. The tests that the opponent's list never
-  leaks must still hold.
+  cards seen. A user's list is usually not in the library, which is where the gain is. Measure the belief first (log loss,
+  accuracy of the true archetype after N cards), from saved games. The tests that the opponent's list never leaks must still hold.
 - **E3:** the and-tree already scores every macro-action, so a prior from that score is almost free. A learned prior has to beat
   it. Training targets from 42-iteration visit counts are noisy, and selection runs constantly, so the prior must stay cheap.
 - **E4:** fitness 1 / (1 + W·H(D) + L(D)) against a gauntlet. With cheap agents, fitness rewards decks that exploit weak play,
-  engine approximations and wrong translations, so what it finds is also a bug report.
+  engine approximations and wrong translations, so what it finds is also a bug report. In the lab it becomes D10's suggestions.
 
 ### Phases
 
 1. **Foundation:** A1, then A2, A3, A4 and B1.
-2. **A first visible app:** D1 and D2, then B2 and C1, with C7's steps 1–3 and 5.
-3. **A playable app:** D3, then B3 and D4, with B4 and D5 alongside.
-4. **Content:** C2, C3, C4 and the rest of C7, then E1.
-5. **Research and release:** E2, E3 and E4, measured in the Lab, then D6 and D7.
+2. **A first app:** D1, D2 and D3, then B2 and C1, with C7's steps 1–3 and 5.
+3. **The lab's core:** D4 (prepared mode first), B4, D6 and D7, then B3 and D5.
+4. **Coverage and the gauntlet:** C2, C3, C4 and the rest of C7; E1 and E2 (honest mode); D8.
+5. **Depth and release:** D9, E3, E4 and D10, then D11.
 
 Tracks C and D can run side by side from phase 2. The engine stays the only place the rules live.
 

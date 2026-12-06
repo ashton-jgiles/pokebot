@@ -39,28 +39,28 @@ namespace pokebot {
             }
         }
 
-        const PokemonInPlay* front(const GameState& game, const PlayerState& player) {
+        const PokemonInPlay* front(const GameState& game, const rules::Passives& passives, const PlayerState& player) {
             if (player.active) {
                 return &*player.active;
             }
             const PokemonInPlay* best = nullptr;
             for (const PokemonInPlay& pokemon : player.bench) {
-                if (best == nullptr || rules::remaining_hp(game, pokemon) > rules::remaining_hp(game, *best)) {
+                if (best == nullptr || rules::remaining_hp(game, passives, pokemon) > rules::remaining_hp(game, passives, *best)) {
                     best = &pokemon;
                 }
             }
             return best;
         }
 
-        double hp_fraction(const GameState& game, const PokemonInPlay* pokemon) {
+        double hp_fraction(const GameState& game, const rules::Passives& passives, const PokemonInPlay* pokemon) {
             if (pokemon == nullptr) {
                 return 0.0;
             }
-            const int max = rules::max_hp(game, *pokemon);
-            return max > 0 ? static_cast<double>(std::max(rules::remaining_hp(game, *pokemon), 0)) / max : 0.0;
+            const int max = rules::max_hp(game, passives, *pokemon);
+            return max > 0 ? static_cast<double>(std::max(rules::remaining_hp(game, passives, *pokemon), 0)) / max : 0.0;
         }
 
-        int turns_to_knockout(const GameState& game, const PlayerState& attacker, const PokemonInPlay* defender) {
+        int turns_to_knockout(const GameState& game, const rules::Passives& passives, const PlayerState& attacker, const PokemonInPlay* defender) {
             if (defender == nullptr) {
                 return kMaxTurns;
             }
@@ -69,13 +69,13 @@ namespace pokebot {
                 const std::size_t count = game.def(pokemon.top()).attacks.size();
                 for (std::size_t i = 0; i < count; ++i) {
                     const Attack& attack = rules::attack_text(game, AttackRef{pokemon.top(), static_cast<std::uint8_t>(i)});
-                    best = std::max(best, rules::attack_damage(game, pokemon, *defender, attack.damage));
+                    best = std::max(best, rules::attack_damage(game, passives, pokemon, *defender, attack.damage));
                 }
             });
             if (best <= 0) {
                 return kMaxTurns;
             }
-            const int hp = std::max(rules::remaining_hp(game, *defender), 1);
+            const int hp = std::max(rules::remaining_hp(game, passives, *defender), 1);
             return std::min((hp + best - 1) / best, kMaxTurns);
         }
 
@@ -196,10 +196,11 @@ namespace pokebot {
     Features features(const GameState& game, int player, const Weights& wanted) {
         const PlayerState& mine = game.player(player);
         const PlayerState& theirs = game.player(opponent_of(player));
-        const PokemonInPlay* my_front = front(game, mine);
-        const PokemonInPlay* their_front = front(game, theirs);
+        const rules::Passives passives = rules::passives_in_play(game);
+        const PokemonInPlay* my_front = front(game, passives, mine);
+        const PokemonInPlay* their_front = front(game, passives, theirs);
         const auto turns = [&](const PlayerState& attacker, const PokemonInPlay* defender) {
-            return static_cast<std::size_t>(turns_to_knockout(game, attacker, defender));
+            return static_cast<std::size_t>(turns_to_knockout(game, passives, attacker, defender));
         };
         const auto counted = [](std::size_t size, std::size_t most) {
             return std::min(size, most);
@@ -218,7 +219,7 @@ namespace pokebot {
             }
         };
         set(Feature::Prizes, [&] { return scaled(minus(theirs.prizes.size(), mine.prizes.size()), static_cast<double>(kPrizeCount)); });
-        set(Feature::ActiveHp, [&] { return hp_fraction(game, my_front) - hp_fraction(game, their_front); });
+        set(Feature::ActiveHp, [&] { return hp_fraction(game, passives, my_front) - hp_fraction(game, passives, their_front); });
         set(Feature::TurnsToKnockout, [&] { return scaled(minus(turns(theirs, my_front), turns(mine, their_front)), static_cast<double>(kMaxTurns)); });
         set(Feature::ReadyAttackers, [&] { return scaled(minus(ready_attackers(game, mine), ready_attackers(game, theirs)), 3.0); });
         set(Feature::Energy, [&] { return scaled(minus(energy_in_play(game, mine), energy_in_play(game, theirs)), 10.0); });

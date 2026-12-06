@@ -80,6 +80,22 @@ namespace pokebot {
                 take_prizes(game, opponent_of(owner), prizes);
             }
 
+            bool any_knocked_out(const GameState& game) {
+                const rules::Passives passives = rules::passives_in_play(game);
+                for (int p = 0; p < kPlayers; ++p) {
+                    const PlayerState& player = game.player(p);
+                    if (player.active && rules::remaining_hp(game, passives, *player.active) <= 0) {
+                        return true;
+                    }
+                    for (const PokemonInPlay& pokemon : player.bench) {
+                        if (rules::remaining_hp(game, passives, pokemon) <= 0) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+
         } // namespace
 
         bool can_pay_cost(const GameState& game, const PokemonInPlay& pokemon, const rules::EnergyList& cost) {
@@ -190,7 +206,8 @@ namespace pokebot {
 
         void handle_knockouts(GameState& game, bool after_attack) {
             std::array<bool, kPlayers> needs_new_active{};
-            for (int p = 0; p < kPlayers; ++p) {
+            const bool knocked_out = any_knocked_out(game);
+            for (int p = 0; p < kPlayers && knocked_out; ++p) {
                 PlayerState& player = game.player(p);
                 if (player.active && rules::is_knocked_out(game, *player.active)) {
                     knockout(game, p, *player.active, after_attack);

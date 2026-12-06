@@ -85,6 +85,10 @@ directly, without observing them first.
 Whether an attack's cost is paid comes from [`can_pay_attack`](../../engine/engine.md), the engine's
 own cost matching.
 
+The position doesn't change while it's scored, so `features` collects the passives in play once
+([`rules::passives_in_play`](../../engine/rules/rules.md#speed)) and asks HP, Weakness and damage with that list,
+instead of each question walking the passives again (A3's second fix).
+
 ## Tests
 
 [`tests/test_evaluation.cpp`](../../../../tests/test_evaluation.cpp), tag `[evaluation]`:

@@ -31,10 +31,17 @@ namespace pokebot::rules {
 
         bool abilities_locked(const GameState& game, const PokemonInPlay& pokemon);
 
+        struct Locks {
+            FixedVector<Passive, 32> found;
+            bool overflow = false;
+        };
+
+        bool locked_by(const GameState& game, const Locks& locks, const PokemonInPlay& pokemon);
+
         // Calls visit(modifier, owner, holder) for every passive modifier in play: the Stadium's, each Tool's and each
         // Ability's. holder is the Pokemon a Tool is attached to or the Pokemon with the Ability, or nullptr for a Stadium.
         template <class Visit>
-        void visit_modifiers(const GameState& game, Visit visit, bool check_locks) {
+        void visit_modifiers(const GameState& game, Visit visit, const Locks* locks) {
             const CardIndex stadium = stadium_in_play(game);
             if (stadium != kNoCard) {
                 for (const Modifier& m : game.def(stadium).modifiers) {
@@ -57,7 +64,7 @@ namespace pokebot::rules {
                             }
                         }
                     }
-                    if (check_locks && abilities_locked(game, pokemon)) {
+                    if (locks != nullptr && locked_by(game, *locks, pokemon)) {
                         return;
                     }
                     for (const Ability& ability : game.def(pokemon.top()).abilities) {
@@ -75,10 +82,58 @@ namespace pokebot::rules {
             }
         }
 
+        Locks locks_in_play(const GameState& game) {
+            Locks locks;
+            visit_modifiers(
+                game,
+                [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+                    if (m.what != Modifies::NoAbilities) {
+                        return;
+                    }
+                    if (locks.found.full()) {
+                        locks.overflow = true;
+                        return;
+                    }
+                    locks.found.push_back(Passive{&m, owner, holder});
+                },
+                nullptr);
+            return locks;
+        }
+
         template <class Visit>
         void each_modifier(const GameState& game, Visit visit) {
-            visit_modifiers(game, visit, game.cards->has_modifier(Modifies::NoAbilities));
+            if (!game.cards->has_modifier(Modifies::NoAbilities)) {
+                visit_modifiers(game, visit, nullptr);
+                return;
+            }
+            const Locks locks = locks_in_play(game);
+            visit_modifiers(game, visit, locks.found.empty() && !locks.overflow ? nullptr : &locks);
         }
+
+        struct InPlay {
+            const GameState& game;
+
+            template <class Visit>
+            void operator()(Visit visit) const {
+                each_modifier(game, visit);
+            }
+        };
+
+        struct Listed {
+            const GameState& game;
+            const Passives& passives;
+
+            template <class Visit>
+            void operator()(Visit visit) const {
+                if (!passives.complete) {
+                    each_modifier(game, visit);
+                    return;
+                }
+                for (const Passive& passive : passives.found) {
+                    visit(*passive.modifier, passive.owner, passive.holder);
+                }
+            }
+        };
 
         bool applies(const GameState& game, const Modifier& m, int owner, const PokemonInPlay* holder, const PokemonInPlay& target) {
             bool in_reach = false;
@@ -127,8 +182,16 @@ namespace pokebot::rules {
                 [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
                     locked = locked || (m.what == Modifies::NoAbilities && applies(game, m, owner, holder, pokemon));
                 },
-                false);
+                nullptr);
             return locked;
+        }
+
+        bool locked_by(const GameState& game, const Locks& locks, const PokemonInPlay& pokemon) {
+            if (locks.overflow) {
+                return abilities_locked(game, pokemon);
+            }
+            return std::any_of(locks.found.begin(), locks.found.end(),
+                               [&](const Passive& lock) { return applies(game, *lock.modifier, lock.owner, lock.holder, pokemon); });
         }
 
         template <class Test>
@@ -153,11 +216,13 @@ namespace pokebot::rules {
             bool prevented = false;
         };
 
-        ModifierTotals modifier_totals(const GameState& game, const PokemonInPlay& attacker, const PokemonInPlay& defender, bool defender_active, bool defender_effects) {
+        template <class Walk>
+        ModifierTotals modifier_totals(const GameState& game, const Walk& walk, const PokemonInPlay& attacker, const PokemonInPlay& defender, bool defender_active,
+                                       bool defender_effects) {
             ModifierTotals totals;
             const bool opponents = owner_of(attacker.id()) != owner_of(defender.id());
             const CardDef& attacking = game.def(attacker.top());
-            each_modifier(game, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+            walk([&](const Modifier& m, int owner, const PokemonInPlay* holder) {
                 if (m.what == Modifies::DamageDealt) {
                     if (defender_active && applies(game, m, owner, holder, attacker) && (!m.only_vs_ex || game.def(defender.top()).rules.ex)) {
                         totals.dealt += m.add;
@@ -193,8 +258,37 @@ namespace pokebot::rules {
             return damage;
         }
 
-        int apply_weakness(const GameState& game, const PokemonInPlay& attacker, const PokemonInPlay& defender, int damage, bool printed) {
-            const auto w = printed ? game.def(defender.top()).weakness : weakness(game, defender);
+        template <class Walk>
+        int max_hp_from(const GameState& game, const Walk& walk, const PokemonInPlay& pokemon) {
+            int hp = game.def(pokemon.top()).hp;
+            if (!game.cards->has_modifier(Modifies::MaxHp)) {
+                return hp;
+            }
+            walk([&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+                if (m.what == Modifies::MaxHp && applies(game, m, owner, holder, pokemon)) {
+                    hp += m.add;
+                }
+            });
+            return hp;
+        }
+
+        template <class Walk>
+        std::optional<Weakness> weakness_from(const GameState& game, const Walk& walk, const PokemonInPlay& pokemon) {
+            std::optional<Weakness> w = game.def(pokemon.top()).weakness;
+            if (!game.cards->has_modifier(Modifies::WeaknessType)) {
+                return w;
+            }
+            walk([&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+                if (m.what == Modifies::WeaknessType && applies(game, m, owner, holder, pokemon)) {
+                    w = Weakness{*m.type, w ? w->multiplier : 2};
+                }
+            });
+            return w;
+        }
+
+        template <class Walk>
+        int apply_weakness(const GameState& game, const Walk& walk, const PokemonInPlay& attacker, const PokemonInPlay& defender, int damage, bool printed) {
+            const auto w = printed ? game.def(defender.top()).weakness : weakness_from(game, walk, defender);
             if (w && attacker_has_type(game, attacker, w->type)) {
                 damage *= w->multiplier;
             }
@@ -231,20 +325,19 @@ namespace pokebot::rules {
     } // namespace
 
     int max_hp(const GameState& game, const PokemonInPlay& pokemon) {
-        int hp = game.def(pokemon.top()).hp;
-        if (!game.cards->has_modifier(Modifies::MaxHp)) {
-            return hp;
-        }
-        each_modifier(game, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
-            if (m.what == Modifies::MaxHp && applies(game, m, owner, holder, pokemon)) {
-                hp += m.add;
-            }
-        });
-        return hp;
+        return max_hp_from(game, InPlay{game}, pokemon);
+    }
+
+    int max_hp(const GameState& game, const Passives& passives, const PokemonInPlay& pokemon) {
+        return max_hp_from(game, Listed{game, passives}, pokemon);
     }
 
     int remaining_hp(const GameState& game, const PokemonInPlay& pokemon) {
         return max_hp(game, pokemon) - 10 * static_cast<int>(pokemon.damage_counters);
+    }
+
+    int remaining_hp(const GameState& game, const Passives& passives, const PokemonInPlay& pokemon) {
+        return max_hp(game, passives, pokemon) - 10 * static_cast<int>(pokemon.damage_counters);
     }
 
     bool is_knocked_out(const GameState& game, const PokemonInPlay& pokemon) {
@@ -256,16 +349,11 @@ namespace pokebot::rules {
     }
 
     std::optional<Weakness> weakness(const GameState& game, const PokemonInPlay& pokemon) {
-        std::optional<Weakness> w = game.def(pokemon.top()).weakness;
-        if (!game.cards->has_modifier(Modifies::WeaknessType)) {
-            return w;
-        }
-        each_modifier(game, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
-            if (m.what == Modifies::WeaknessType && applies(game, m, owner, holder, pokemon)) {
-                w = Weakness{*m.type, w ? w->multiplier : 2};
-            }
-        });
-        return w;
+        return weakness_from(game, InPlay{game}, pokemon);
+    }
+
+    std::optional<Weakness> weakness(const GameState& game, const Passives& passives, const PokemonInPlay& pokemon) {
+        return weakness_from(game, Listed{game, passives}, pokemon);
     }
 
     std::optional<Resistance> resistance(const GameState& game, const PokemonInPlay& pokemon) {
@@ -543,28 +631,60 @@ namespace pokebot::rules {
         });
     }
 
+    namespace {
+
+        template <class Walk>
+        int damage_from(const GameState& game, const Walk& walk, const PokemonInPlay& attacker, const PokemonInPlay& defender, int base, DamageOptions options) {
+            if (base <= 0 || damage_prevented(game, attacker, defender)) {
+                return 0;
+            }
+            const bool active = is_active(game, defender);
+            const bool defender_effects = !options.ignore_defender_effects || !active;
+            const bool damage_passives = game.cards->has_damage_passives();
+            const bool dealt = active && game.cards->has_modifier(Modifies::DamageDealt);
+            const ModifierTotals totals =
+                dealt || damage_passives ? modifier_totals(game, walk, attacker, defender, active, defender_effects && damage_passives) : ModifierTotals{};
+            int damage = attacker_side(game, attacker, defender, base + totals.dealt);
+            if (active) {
+                if (!options.ignore_weakness) {
+                    damage = apply_weakness(game, walk, attacker, defender, damage, options.ignore_defender_effects);
+                }
+                if (!options.ignore_resistance) {
+                    damage = apply_resistance(game, attacker, defender, damage, options.ignore_defender_effects);
+                }
+            }
+            if (defender_effects) {
+                damage = defender_side(game, attacker, defender, damage + totals.taken, totals.prevented);
+            }
+            return std::max(damage, 0);
+        }
+
+    } // namespace
+
     int attack_damage(const GameState& game, const PokemonInPlay& attacker, const PokemonInPlay& defender, int base, DamageOptions options) {
-        if (base <= 0 || damage_prevented(game, attacker, defender)) {
-            return 0;
+        return damage_from(game, InPlay{game}, attacker, defender, base, options);
+    }
+
+    Passives passives_in_play(const GameState& game) {
+        Passives passives;
+        const CardTable& cards = *game.cards;
+        if (!cards.has_modifier(Modifies::MaxHp) && !cards.has_modifier(Modifies::WeaknessType) && !cards.has_modifier(Modifies::DamageDealt) &&
+            !cards.has_damage_passives()) {
+            return passives;
         }
-        const bool active = is_active(game, defender);
-        const bool defender_effects = !options.ignore_defender_effects || !active;
-        const bool damage_passives = game.cards->has_damage_passives();
-        const bool dealt = active && game.cards->has_modifier(Modifies::DamageDealt);
-        const ModifierTotals totals = dealt || damage_passives ? modifier_totals(game, attacker, defender, active, defender_effects && damage_passives) : ModifierTotals{};
-        int damage = attacker_side(game, attacker, defender, base + totals.dealt);
-        if (active) {
-            if (!options.ignore_weakness) {
-                damage = apply_weakness(game, attacker, defender, damage, options.ignore_defender_effects);
+        each_modifier(game, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+            if (passives.found.full()) {
+                passives.complete = false;
+                return;
             }
-            if (!options.ignore_resistance) {
-                damage = apply_resistance(game, attacker, defender, damage, options.ignore_defender_effects);
-            }
-        }
-        if (defender_effects) {
-            damage = defender_side(game, attacker, defender, damage + totals.taken, totals.prevented);
-        }
-        return std::max(damage, 0);
+            passives.found.push_back(Passive{&m, owner, holder});
+        });
+        return passives;
+    }
+
+    int attack_damage(const GameState& game, const Passives& passives, const PokemonInPlay& attacker, const PokemonInPlay& defender, int base,
+                      DamageOptions options) {
+        return damage_from(game, Listed{game, passives}, attacker, defender, base, options);
     }
 
 } // namespace pokebot::rules

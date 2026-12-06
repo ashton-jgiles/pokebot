@@ -111,6 +111,20 @@ all when no card has a passive of their kind. These are the hottest calls in a s
 260 million times, `max_hp` 224 million, `weakness` 170 million, mostly from the evaluation), so a walk that can find nothing
 is worth skipping.
 
+When a game's cards include an Ability lock (Team Rocket's Watchtower, Flutter Mane), every walk over the passives in play
+must skip the Abilities of locked Pokémon. Each walk first collects the `no_abilities` passives actually in play (usually
+none), then checks each Pokémon against only those, instead of walking every passive again for each Pokémon. Before A3 it did
+the latter, which took 53% of all the time in 8-deck IS-MCTS games. More than 32 locks in play falls back to the full check,
+so the answer never changes.
+
+**Asking many questions about one position.** `passives_in_play(game)` collects the passives in play once, Ability locks
+already applied, into a `Passives` list, and `max_hp`, `remaining_hp`, `weakness` and `attack_damage` each have a version that
+takes it instead of walking. The list keeps the walk's order, so each answers exactly as without it; with more than 64 passives
+in play it's marked incomplete and those versions walk as usual. It's empty, without a walk, when no card in the game has a
+passive of a kind those four read. The list points into the game, so it's only good while that game doesn't change. The
+[evaluation](../../agents/evaluation/evaluation.md) builds one for each position it scores: it asks about 15 `attack_damage`s
+a position, and in A3's 8-deck profile walking the passives again for each took about half of all the time.
+
 ## Tests
 
 [`tests/test_rules.cpp`](../../../../tests/test_rules.cpp), tag `[rules]`: HP and Knock Outs, the

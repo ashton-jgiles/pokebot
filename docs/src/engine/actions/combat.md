@@ -86,6 +86,10 @@ Runs after every attack and after every Pokémon Checkup (rulebook p. 14):
 
 Bench Pokémon are checked too, since attacks can damage them and put damage counters on them.
 
+It runs after every action, and usually nothing is Knocked Out, so it first asks whether anything is,
+asking every HP question with one [`passives_in_play`](../rules/rules.md#speed) list instead of walking the passives
+for each Pokémon (A3's third fix). Only then does step 1 run as before; steps 3 to 5 always run.
+
 ## Winning
 
 After Knock Outs, each player's **win conditions** are counted (rulebook p. 8):
