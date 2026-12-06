@@ -175,15 +175,16 @@ namespace pokebot {
 
     Weights learned_weights() {
         Weights theta{};
-        theta[slot(Feature::Prizes)] = 1.0967029639389423;
-        theta[slot(Feature::ActiveHp)] = 0.27663085037735841;
-        theta[slot(Feature::TurnsToKnockout)] = 0.1637781499975349;
-        theta[slot(Feature::Energy)] = 1.0618131670087232;
-        theta[slot(Feature::Bench)] = 0.12461238456160043;
-        theta[slot(Feature::Hand)] = 0.27098154666535768;
-        theta[slot(Feature::Deck)] = 0.5973317118606627;
-        theta[slot(Feature::Evolved)] = 0.80795951352071971;
-        theta[slot(Feature::DeckOut)] = 1.104717986709852;
+        theta[slot(Feature::Prizes)] = 1.0812183686668528;
+        theta[slot(Feature::ActiveHp)] = 0.25615681956998954;
+        theta[slot(Feature::TurnsToKnockout)] = 0.2262767686833643;
+        theta[slot(Feature::ReadyAttackers)] = 0.15373806414863336;
+        theta[slot(Feature::Energy)] = 0.61593636877946678;
+        theta[slot(Feature::Bench)] = 0.23745209778535123;
+        theta[slot(Feature::Hand)] = 0.29115502215635647;
+        theta[slot(Feature::Deck)] = 0.38995243660250745;
+        theta[slot(Feature::Evolved)] = 0.43240772815648448;
+        theta[slot(Feature::DeckOut)] = 0.99234334712962258;
         return theta;
     }
 

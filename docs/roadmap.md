@@ -1673,7 +1673,7 @@ that.
 | | Goal | Done when |
 |---|---|---|
 | A1 | Run the 8-deck reference again (it was measured before 3b.8's Knock Out fixes) | The result is recorded as the baseline. ✅ 2026-12-01 |
-| A2 | Refit θ on all 8 decks (M10's was fitted on four) | The new θ beats M10's in the arena |
+| A2 | Refit θ on all 8 decks (M10's was fitted on four) | The new θ beats M10's in the arena. ✅ 2026-12-06 |
 | A3 | Speed: explain why new-deck games cost about 3× the old decks' | The cause is found and fixed. ✅ 2026-12-05 |
 | A4 | Make the engine ready to install | Data is found next to the program, user files go in `%LOCALAPPDATA%\pokebot`, release builds link statically |
 
@@ -1784,6 +1784,72 @@ whatever it gives: the same as before means the new Knock Out check never fired 
 Speed is measured as 3b.4's fix was: two builds playing the same games back to back, since single timed runs on one machine vary
 by up to 3 times. M3b's check (the old decks at most 10% slower than at M10) still applies. Matchup reports run on the user's
 machine, so speed is a lab feature, not only a research one.
+
+**A2's rules (2026-12-05, before any run):**
+- **The data:** IS-MCTS against itself on today's defaults (M10's final θ on both sides), all eight decks, seeds 4,000,001 to
+  4,000,250 in five parts of 50 seeds (`--games 100`, 6,400 games a part, 32,000 in all, 500 a pairing), used by no other step.
+  M10 fitted on hand-θ games; these are the agent the lab will use, and they answer M10's open question of what a fit on its
+  own games adds. Each part is checked with `--check-games`. The files go in `replays/a2/`, which git ignores: keep a copy.
+- **Fitting and choosing, on parts 1 to 4 only,** as in M10: ten folds by seed, chosen by adjusted loss. All 12 features are
+  fitted, free (`fitted`) and with θ ≥ 0 (`fitted-nonneg`); the non-negative one unless the free one is better by more than
+  twice its error, and then `upper_bound` is extended before it's played. The left-out decks are reported: how θ does on a deck
+  it wasn't fitted on is what a user's own deck will get.
+- **Prediction on part 5,** looked at once: `--score-weights` with M10's θ and the chosen fit. It's reported; it doesn't decide.
+- **The arena decides:** the chosen θ (A) against M10's (B), IS-MCTS's defaults otherwise, all eight decks, `--games 100`
+  (6,400 games), seeds from 4,100,001, no invariant checks. The new θ is kept only if its whole 95% interval is above 50%. Each
+  deck and both sides' search times are reported, and, if the new θ takes over 10% longer, what that costs at 5.5 points a
+  doubling.
+- **If it's kept:** it becomes `learned_weights()`, saved as `data/weights/a2/`, with M10's kept in `data/weights/m10/`. The
+  default then plays differently, so both references are run again and become the new ones; a run with
+  `--weights data/weights/m10/fitted-evolved-deck_out.txt` must still repeat the old ones exactly. C stays at 0.7, a known limit.
+  Greedy, the Planner and Flat MC keep the hand-set weights.
+- **If it isn't,** M10's θ stays, and the fit and the left-out decks are recorded for E1 and E2.
+- **The data (2026-12-05 to 06):** five parts of 6,400 games, each about 28 to 33 minutes, all played back to their saved
+  results, 3,200 different deals a part and none without positions. 1,119,694 positions in all (897,572 in parts 1 to 4),
+  about 35 a game against M10's 39: games on the eight decks are a little shorter. The player who went first scored 53.4%, 51.1%,
+  53.2%, 53.2% and 52.0% by part (52.6% in all, against M10's 51.7%).
+- **The fit (2026-12-06,** parts 1 to 4: 25,600 games, 200 seeds, 897,572 positions, 178 s on 16 threads; 95% by seed). Adjusted
+  loss against the hand θ scaled with terms (0.5271): `fitted` 0.5141 (−0.0131 ± 0.0013), `fitted-nonneg` 0.5145 (−0.0127 ±
+  0.0012). The free fit is better by 0.0004, well inside either error, so **`fitted-nonneg` is chosen**
+  (`data/weights/a2/fitted-nonneg.txt`). As in M10, the free fit puts `conditions` (−0.28) and `prizes_at_risk` (−0.12) below 0.
+- **Against M10's θ,** in weights: prizes 1.08 (1.10), active HP 0.26 (0.28), turns to Knock Out 0.23 (0.16), ready attackers
+  0.15 (0), Energy 0.62 (1.06), Bench 0.24 (0.12), hand 0.29 (0.27), deck 0.39 (0.60), evolved 0.43 (0.81), deck-out 0.99
+  (1.10); conditions and Prizes at risk 0 in both. Energy and evolving count for much less on the eight decks, and
+  `ready_attackers` is played again, so e costs a little more to work out. Which θ is better isn't known from these numbers:
+  M10's θ wasn't among the models, so part 5 and the arena decide.
+- **Decks it wasn't fitted on:** fitted without a deck and scored on its games, `fitted-nonneg` gains −0.0060 (mega-lucario) to
+  −0.0136 (ns-zoroark) on the reference, each outside its error and close to the −0.0127 of the folds. So θ carries to a deck
+  it hasn't seen, the case of a user's own deck, though less for mega-lucario and mega-greninja (−0.0092).
+- **Calibration** is like M10's: e is too sure in the middle (predicted 50% to 80%, 1.2 to 1.5 points fewer wins) and gives
+  too little to the player behind late (1.4 points more at 1 smaller prize, 1.7 fewer at 6). B3's calibration is for that.
+- **Part 5 (2026-12-06,** looked at once; 6,400 games, 222,122 positions): against M10's θ as played, the new θ's adjusted loss
+  is 0.5141 against 0.5192 (**−0.0051 ± 0.0021**), raw 0.5602 against 0.5719 (−0.0116 ± 0.0025), lower at every prize count and
+  on every deck's games (outside its error only on alakazam's, −0.0111). As played, M10's θ was far too sure of losing (7.5 and
+  8.3 points more wins than predicted at 10% to 30%); the new θ less so (2.3 and 5.0).
+- **The arena (2026-12-06,** seeds 4,100,001 on, 6,400 games, 1,910 s): **the new θ scores 55.2% (54.0% to 56.4%): 3,531 won,
+  2,869 lost.** 57.8% when it went first, 52.6% when M10's θ did. Its whole interval is above 50%, so **it's kept**. On each
+  deck, its score with the deck less M10's θ's with it (about ±4.9 points): basic-box +14.2, alakazam +13.4, festival-lead
+  +11.2, ns-zoroark +10.9, mega-lucario +10.4, mega-greninja +10.1, dragapult +7.6, mega-venusaur +4.9. It wins more by
+  Knocking Out the last Pokémon (411 won, 240 lost that way) and decks out less (100 won, 132 lost).
+- **Its cost:** 2.64 s of search a game against 2.08 (**27% more**), mostly in playouts (1.49 s against 1.06): 10% more playout
+  actions, and each costs more with `ready_attackers` back in e. At 5.5 points a doubling that's worth about 1.9 points, so at
+  equal time the new θ would still be about 3 points ahead. Games are a little longer, 18.7 turns and 184.3 actions against the
+  baseline's 18.4 and 166.1.
+- **The default (2026-12-06):** `learned_weights()` is now A2's θ, and the weights test checks it against
+  `data/weights/a2/fitted-nonneg.txt`. The endgame agent uses it too, and hasn't been played with it yet: a known limit, as is C
+  (still 0.7). ctest passes, and with `--weights data/weights/m10/fitted-evolved-deck_out.txt` both old references repeat
+  exactly (158–162, 18.4 turns, 140.8 actions, 266/37/17; 328–312, 18.4 turns, 166.1 actions, 513/105/22, playout actions
+  19,008.36 and 19,277.16).
+- **The references from here on** (2026-12-06, A2's θ, `--no-check --threads 16 --seed 2000001`; later steps must repeat them
+  exactly unless they mean to change play):
+  - **Old decks** (`--agents ismcts,ismcts --games 20 --decks basic-box,dragapult,mega-greninja,ns-zoroark`): **150–170**
+    (46.9%), 18.6 turns, 145.7 actions, endings 283/23/14, playout actions 22,362.33 and 22,583.99; 84.0 s.
+  - **All eight decks** (`--agents ismcts,ismcts --games 10`): **303–337** (47.3%), 18.6 turns, 184.9 actions, endings
+    524/87/29, playout actions 20,697.90 and 20,992.41; 204.6 s (3.1 games/s, against 4.0 with M10's θ in the run before,
+    the extra search time the arena measured).
+- **A2 is done (2026-12-06):** A2's θ beats M10's by 55.2% (54.0% to 56.4%) over 6,400 games, and predicts better on held-out
+  games (−0.0051 ± 0.0021). Open: the endgame agent with it, C, Greedy and Flat MC with it, and a further round fitted on its
+  own games.
 
 ### B: The engine as a service
 
