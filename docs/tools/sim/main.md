@@ -139,6 +139,10 @@ games; the reference machine has 16 hardware threads):
 | `endgame,ismcts` in 10.7 (the defaults; `--games 400`, learned θ on both sides) | about 1.2 games/s (the machine slowed during the run) | |
 | `flatmc,flatmc` in 10.5 (the defaults; `--games 400`) | about 2.2 games/s | |
 | `greedy,greedy` in 10.5 (`--games 1000`) | about 228 games/s | |
+| `ismcts,ismcts` at A1 (the defaults, all eight decks; `--games 10`, 640 games) | about 0.5 games/s (the machine was slow that day) | |
+| `ismcts,ismcts` after A3's Ability-lock fix (the same run) | about 2.6 games/s; back to back, 0.56× the time of the build before it | |
+| `ismcts,ismcts` after A3's second fix, the passives once per evaluation (the same run) | about 3.6 games/s; back to back, 0.74× the time of the first fix | |
+| `ismcts,ismcts` after A3's third fix, the Knock Out check (the same run) | about 3.9 games/s; back to back, 0.69× the time of the second fix | |
 
 Greedy builds 3 worlds per decision and tries every action in each, so it costs about 9 ms per game
 on one thread against Random. Playing out follow-up choices (step 5.6c) made it about 3.3 times

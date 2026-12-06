@@ -13,7 +13,7 @@ after each action with it; Models 1–3 use it at their leaves; M10 learns θ.
 ```cpp
 double evaluate(const GameState& game, int player, const Weights& weights = default_weights());
 Weights default_weights();                            // hand-set
-Weights learned_weights();                            // fitted in M10
+Weights learned_weights();                            // fitted in A2
 Features features(const GameState& game, int player); // phi(w, i), for M10's training data
 Features features(const GameState& game, int player, const Weights& wanted); // 0 where wanted is 0
 double utility(const GameState& game, int player);    // u_i(w); throws if the game isn't over
@@ -62,9 +62,12 @@ most HP left were Active, so the moment between a Knock Out and the promotion is
 no Active at all.
 
 There are two sets of weights. `default_weights()` is set by hand, with Prize cards far the heaviest, and
-Greedy, the Planner and Flat MC use it. `learned_weights()` is M10's, fitted by logistic regression on
-self-play, and IS-MCTS and the endgame agent use it: in IS-MCTS it scores 57.6% (56.8% to 58.4%) against the
-hand-set ones. Weights can also be read from a file and given to every agent: see [weights](weights.md).
+Greedy, the Planner and Flat MC use it. `learned_weights()` is fitted by logistic regression on self-play, and
+IS-MCTS and the endgame agent use it. M10 fitted it on four decks, and in IS-MCTS it scored 57.6% (56.8% to
+58.4%) against the hand-set ones. Since A2 it's refitted on IS-MCTS's own games on all eight decks, and scores
+55.2% (54.0% to 56.4%) against M10's, with about 27% more search time; M10's stays in
+`data/weights/m10/fitted-evolved-deck_out.txt`. Weights can also be read from a file and given to every agent:
+see [weights](weights.md).
 
 **Hand against deck (step 5.6b).** At first the hand counted in full (scale 10) and the deck only
 below 10 cards. Drawing then always looked good, so Greedy drew its deck away: in the first full
@@ -84,6 +87,10 @@ directly, without observing them first.
 
 Whether an attack's cost is paid comes from [`can_pay_attack`](../../engine/engine.md), the engine's
 own cost matching.
+
+The position doesn't change while it's scored, so `features` collects the passives in play once
+([`rules::passives_in_play`](../../engine/rules/rules.md#speed)) and asks HP, Weakness and damage with that list,
+instead of each question walking the passives again (A3's second fix).
 
 ## Tests
 

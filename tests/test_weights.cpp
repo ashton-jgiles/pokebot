@@ -70,8 +70,8 @@ TEST_CASE("the hand weights file holds the default weights", "[weights]") {
     CHECK(load_weights(hand_file()) == default_weights());
 }
 
-TEST_CASE("the learned weights are those of the file M10 signed off", "[weights]") {
-    CHECK(load_weights(std::filesystem::path(POKEBOT_SOURCE_DIR) / "data/weights/m10/fitted-evolved-deck_out.txt") == learned_weights());
+TEST_CASE("the learned weights are those of the file A2 kept", "[weights]") {
+    CHECK(load_weights(std::filesystem::path(POKEBOT_SOURCE_DIR) / "data/weights/a2/fitted-nonneg.txt") == learned_weights());
 }
 
 TEST_CASE("IS-MCTS and the endgame agent use the learned weights by default, the others the hand-set ones", "[weights]") {

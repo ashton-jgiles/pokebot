@@ -12,6 +12,17 @@ namespace pokebot::rules {
     using EnergyList = FixedVector<EnergyType, 8>;
     using EnergyUnits = FixedVector<EnergyMask, 4>;
 
+    struct Passive {
+        const Modifier* modifier = nullptr;
+        int owner = 0;
+        const PokemonInPlay* holder = nullptr;
+    };
+
+    struct Passives {
+        FixedVector<Passive, 64> found;
+        bool complete = true;
+    };
+
     // Pokemon in play
     int max_hp(const GameState& game, const PokemonInPlay& pokemon);
     int remaining_hp(const GameState& game, const PokemonInPlay& pokemon);
@@ -66,5 +77,12 @@ namespace pokebot::rules {
     };
 
     int attack_damage(const GameState& game, const PokemonInPlay& attacker, const PokemonInPlay& defender, int base, DamageOptions options = {});
+
+    Passives passives_in_play(const GameState& game);
+    int max_hp(const GameState& game, const Passives& passives, const PokemonInPlay& pokemon);
+    int remaining_hp(const GameState& game, const Passives& passives, const PokemonInPlay& pokemon);
+    std::optional<Weakness> weakness(const GameState& game, const Passives& passives, const PokemonInPlay& pokemon);
+    int attack_damage(const GameState& game, const Passives& passives, const PokemonInPlay& attacker, const PokemonInPlay& defender, int base,
+                      DamageOptions options = {});
 
 } // namespace pokebot::rules
