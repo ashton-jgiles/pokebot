@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <filesystem>
 #include <functional>
 #include <memory>
@@ -33,6 +34,7 @@ namespace pokebot::protocol {
         Session& operator=(const Session&) = delete;
 
         Json handle(const Json& request);
+        void stop();
 
     private:
         struct Game;
@@ -59,6 +61,7 @@ namespace pokebot::protocol {
         const CardTextSource& text_;
         Send send_;
         std::unique_ptr<Game> game_;
+        mutable std::atomic<bool> stop_{false};
     };
 
 } // namespace pokebot::protocol

@@ -1962,7 +1962,10 @@ seconds, on machines slower than the development one.
 - **B2.2 (2026-12-07):** the [endgame solver](src/agents/endgame/endgame_solver.md) takes `seconds`, checked as its node
   budget is; the agents take their times through their options, with no change of their own; the sim gets `--seconds`,
   `--seconds-a` and `--seconds-b`, with 1 test. An endgame agent's decision can take up to twice its time (a solve, then
-  IS-MCTS). To be checked: all tests pass, and the references repeat.
+  IS-MCTS). Checked: all 552 tests pass, and both references repeat exactly, with no time line in their output.
+- **B2.3 (2026-12-07):** the [session](src/protocol/session.md) takes `seconds` for `analyze` and for `ismcts` agents, sends
+  `analysis` messages as the search goes, and has a thread-safe `stop()`, with 2 tests. To be checked: all tests pass, and
+  the references repeat.
 
 ### C: Card content and the gauntlet
 

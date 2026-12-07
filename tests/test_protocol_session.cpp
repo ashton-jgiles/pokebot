@@ -1,3 +1,4 @@
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -6,6 +7,7 @@
 #include <set>
 #include <string>
 #include <system_error>
+#include <thread>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -116,6 +118,14 @@ namespace {
                 strings(item, found);
             }
         }
+    }
+
+    Json to_main_phase(Lab& made, Json reply, std::mt19937& rng) {
+        while (reply["ended_by"].is_null() && !(reply["view"]["turn"] >= 2 && reply["view"]["decision"]["kind"] == "main_phase")) {
+            const auto choice = static_cast<long long>(rng() % reply["actions"].size());
+            reply = made.send(Json{{"type", "act"}, {"decision", reply["decision"]}, {"choice", choice}});
+        }
+        return reply;
     }
 
     std::set<std::string> deck_names(const CardTable& table, int player, bool with_moves) {
@@ -384,4 +394,62 @@ TEST_CASE("on the real decks, no message to the person names a card of the oppon
         CHECK(analyzed);
         CHECK(checked > 50);
     }
+}
+
+TEST_CASE("analyze with seconds sends its ranked plans as it goes, then answers, and agents can take seconds", "[protocol]") {
+    const auto made = lab();
+    if (!made) {
+        SKIP("no card data");
+    }
+    Json timed = agent("ismcts");
+    timed["seconds"] = 0.05;
+    Json reply = made->send(Json{{"type", "new_game"}, {"decks", Json::array({"dragapult", "basic-box"})}, {"players", Json::array({person(), timed})}, {"seed", 41}});
+    REQUIRE(reply["ok"] == true);
+    std::mt19937 rng(41);
+    reply = to_main_phase(*made, reply, rng);
+    REQUIRE(reply["ended_by"].is_null());
+
+    CHECK(mentions(error_of(made->send(Json{{"type", "analyze"}, {"seconds", 0}})), "'seconds' must be more than 0"));
+    CHECK(mentions(error_of(made->send(Json{{"type", "analyze"}, {"seconds", 61}})), "'seconds' must be more than 0"));
+    CHECK(mentions(error_of(made->send(Json{{"type", "analyze"}, {"seconds", "1"}})), "'seconds' must be more than 0"));
+
+    made->sent.clear();
+    const Json analysis = made->send(Json{{"type", "analyze"}, {"seconds", 0.6}});
+    REQUIRE(analysis["ok"] == true);
+    CHECK(analysis["seconds"] >= 0.6);
+    CHECK(!analysis["analysis"]["plans"].empty());
+    REQUIRE(!made->sent.empty());
+    long long last = 0;
+    for (const Json& message : made->sent) {
+        CHECK(message["type"] == "analysis");
+        CHECK(message["decision"] == reply["decision"]);
+        CHECK(message["iterations"] > last);
+        last = message["iterations"].get<long long>();
+        CHECK(!message["analysis"]["plans"].empty());
+    }
+    CHECK(analysis["iterations"] >= last);
+}
+
+TEST_CASE("stop ends an analysis running on another thread", "[protocol]") {
+    const auto made = lab();
+    if (!made) {
+        SKIP("no card data");
+    }
+    Json reply = made->send(Json{{"type", "new_game"}, {"decks", Json::array({"basic-box", "dragapult"})}, {"players", Json::array({person(), agent("biased")})}, {"seed", 43}});
+    REQUIRE(reply["ok"] == true);
+    std::mt19937 rng(43);
+    reply = to_main_phase(*made, reply, rng);
+    REQUIRE(reply["ended_by"].is_null());
+
+    Json analysis;
+    const auto start = std::chrono::steady_clock::now();
+    std::thread worker([&] { analysis = made->send(Json{{"type", "analyze"}, {"seconds", 30}}); });
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    made->session->stop();
+    worker.join();
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    CHECK(seconds < 10.0);
+    REQUIRE(analysis["ok"] == true);
+    CHECK(analysis["seconds"] < 10.0);
+    CHECK(analysis["decision"] == reply["decision"]);
 }

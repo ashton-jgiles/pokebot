@@ -24,6 +24,8 @@ namespace pokebot::protocol {
 
         const long long kMaxActions = MatchOptions{}.max_actions;
         const long long kMaxIterations = 100000;
+        const int kTimedIterations = 1000000;
+        const double kMaxSeconds = 60.0;
 
         const Json& field(const Json& request, const char* name) {
             if (!request.contains(name)) {
@@ -54,6 +56,20 @@ namespace pokebot::protocol {
                 throw ProtocolError("'iterations' must be from 1 to " + std::to_string(kMaxIterations));
             }
             return static_cast<int>(count);
+        }
+
+        void use_budget(const Json& request, IsMctsOptions& options) {
+            if (request.contains("seconds")) {
+                const Json& value = request.at("seconds");
+                if (!value.is_number() || !(value.get<double>() > 0.0) || value.get<double>() > kMaxSeconds) {
+                    throw ProtocolError("'seconds' must be more than 0 and at most " + std::to_string(static_cast<int>(kMaxSeconds)));
+                }
+                options.seconds = value.get<double>();
+                options.iterations = kTimedIterations;
+            }
+            if (request.contains("iterations")) {
+                options.iterations = iterations(request);
+            }
         }
 
         std::uint64_t seed_of(const Json& request) {
@@ -123,9 +139,7 @@ namespace pokebot::protocol {
             }
             if (name == "ismcts") {
                 IsMctsAgentOptions options;
-                if (player.contains("iterations")) {
-                    options.search.iterations = iterations(player);
-                }
+                use_budget(player, options.search);
                 return std::make_unique<IsMctsAgent>(seed, model, options);
             }
             throw ProtocolError("unknown agent '" + name + "' (try random, biased, greedy, planner or ismcts)");
@@ -347,12 +361,30 @@ namespace pokebot::protocol {
             throw ProtocolError("there's no analysis during setup");
         }
         IsMctsOptions options = IsMctsAgentOptions{}.search;
-        if (request.contains("iterations")) {
-            options.iterations = iterations(request);
-        }
-        IsMcts search(model_, current.seed * 0x9E3779B97F4A7C15ULL + static_cast<std::uint64_t>(current.decision), options);
+        use_budget(request, options);
         const Observation observation = observe(current.state, current.viewer);
-        return Json{{"decision", current.decision}, {"analysis", analysis_view(observation, search.search(observation))}};
+        SearchControl control;
+        control.stop = &stop_;
+        control.on_progress = [&](const SearchProgress& progress) {
+            if (send_) {
+                send_(Json{{"type", "analysis"},
+                           {"decision", current.decision},
+                           {"iterations", progress.iterations},
+                           {"seconds", progress.seconds},
+                           {"analysis", analysis_view(observation, progress.choices)}});
+            }
+        };
+        stop_ = false;
+        IsMcts search(model_, current.seed * 0x9E3779B97F4A7C15ULL + static_cast<std::uint64_t>(current.decision), options);
+        const std::vector<RootChoice> choices = search.search(observation, control);
+        return Json{{"decision", current.decision},
+                    {"iterations", search.stats().iterations},
+                    {"seconds", search.stats().seconds},
+                    {"analysis", analysis_view(observation, choices)}};
+    }
+
+    void Session::stop() {
+        stop_ = true;
     }
 
     Json Session::close() {
