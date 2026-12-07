@@ -1967,7 +1967,28 @@ seconds, on machines slower than the development one.
   `analysis` messages as the search goes, and has a thread-safe `stop()`, with 2 tests. Checked: all 554 tests pass, and
   both references repeat exactly.
 - **B2.4 (2026-12-07):** IS-MCTS counts its searches over 0.25 s and over 1 s, since the arena adds counters up and a
-  slowest time wouldn't survive that. To be checked: all tests pass, and the references repeat; then the measurements.
+  slowest time wouldn't survive that. Checked: all 554 tests pass, and both references repeat exactly.
+- **B2.4's measurements (2026-12-07, the development machine, 16 threads unless said; they don't repeat):**
+
+  | Run | Iterations a search | Search time | Searches over 0.25 s / 1 s, a game | A's score |
+  |---|---|---|---|---|
+  | Reference agent, 1 thread, 64 games (old decks) | 42 | 0.037 s (about 1,140 iterations a second) | 0.02–0.12 / 0 | 50.0% (self-play) |
+  | Reference agent, 16 threads, 320 games (old decks) | 42 | 0.069 s (about 600 a second) | 0.24–0.32 / 0 | 46.9% (self-play) |
+  | Reference agent, 16 threads, 640 games (8 decks) | 42 | 0.091 s | 0.75 / 0.01 | 47.3% (self-play) |
+  | A at 0.1 s against 42 iterations (old decks) | 73 | 0.10 s | 0 / 0 | 50.3% (44.9% to 55.8%) |
+  | A at 0.5 s against 42 iterations (old decks) | 344 | 0.50 s | all / 0 | **67.2% (61.9% to 72.1%)** |
+
+  - **The reference agent is fast:** about 0.04 s a search on one thread, rarely over 0.25 s and almost never over 1 s, so
+    it moves at once even on a machine several times slower.
+  - **Time buys strength:** at 0.5 s a search (about 8 times the iterations) it wins 67.2% against itself at 42 iterations,
+    beyond its interval, while 0.1 s (73 iterations) is no measurably better. Under 16 threads at once a search gets about
+    600–700 iterations a second; alone it would get nearly twice that.
+  - **The time limit holds:** no 0.5 s search went over 1 s.
+  - With about 8 times the iterations, 9.15 moves a game were unplayable in the world they were tried in (none at 42), as
+    larger trees meet more worlds; the search skips them, as it was built to.
+- **B2 is done (2026-12-07).** The arena stays on 42 iterations, so its results repeat; live play can afford far more,
+  so the session's `analyze` and `ismcts` agents search 0.5 s by default (`iterations` alone still repeats exactly). To
+  be checked: all tests pass.
 
 ### C: Card content and the gauntlet
 

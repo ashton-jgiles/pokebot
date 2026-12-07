@@ -26,6 +26,7 @@ namespace pokebot::protocol {
         const long long kMaxIterations = 100000;
         const int kTimedIterations = 1000000;
         const double kMaxSeconds = 60.0;
+        const double kDefaultSeconds = 0.5;
 
         const Json& field(const Json& request, const char* name) {
             if (!request.contains(name)) {
@@ -69,6 +70,10 @@ namespace pokebot::protocol {
             }
             if (request.contains("iterations")) {
                 options.iterations = iterations(request);
+            }
+            if (!request.contains("seconds") && !request.contains("iterations")) {
+                options.seconds = kDefaultSeconds;
+                options.iterations = kTimedIterations;
             }
         }
 

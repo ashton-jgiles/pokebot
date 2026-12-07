@@ -51,7 +51,8 @@ while the game goes on).
 with `/`, `\`, `:` or `..` is refused, so a client can't reach files elsewhere.
 
 **A player** is `{"kind": "person"}` or `{"kind": "agent", "agent": a}`, with `a` one of `random`,
-`biased`, `greedy`, `planner` or `ismcts`; `ismcts` can take `seconds` and `iterations`, as `analyze` does. Player p's agent gets the seed
+`biased`, `greedy`, `planner` or `ismcts`; `ismcts` can take `seconds` and `iterations`, as `analyze` does, and
+searches 0.5 s a decision without them. Player p's agent gets the seed
 `seed * 2 + p`, and the table is shuffled as [`play_game`](../harness/match.md) shuffles it, so a seed
 plays the same game here as in the sim and the client. Without a `seed`, one is picked below 2^53, so a
 JavaScript client reads it exactly.
@@ -67,11 +68,12 @@ the latest `decision`; an answer to an older decision is an error. A game stops 
 `play_game`.
 
 **Analysis** is IS-MCTS's ranked plans for the viewer's own decision, from their observation, with the
-agent's tuned settings (42 iterations unless `iterations`, from 1 to 100,000, is given). It isn't offered
-during setup, where no world can be dealt.
+agent's tuned settings. It isn't offered during setup, where no world can be dealt.
 
-With `seconds` (more than 0, at most 60), the search runs for that long, its iterations capped at
-1,000,000 unless `iterations` is given (B2). While it runs, at most every 0.25 s, the session sends
+**Its budget:** 0.5 s by default, since B2.4 measured that 0.5 s a search wins 67% against the arena's
+42 iterations, and no 0.5 s search took over 1 s. `seconds` (more than 0, at most 60) sets another time,
+with the iterations capped at 1,000,000 unless `iterations` is also given. `iterations` alone (1 to
+100,000) searches that many with no time limit, so the same game and decision search the same. While it runs, at most every 0.25 s, the session sends
 `{"type": "analysis", "decision", "iterations", "seconds", "analysis"}` with the plans ranked so far;
 the reply then has the final ranking, with the iterations and seconds it took. A timed analysis depends
 on the machine, so it doesn't repeat.
@@ -105,8 +107,8 @@ player's decks and data's, and a name in both needs its source; two agents throu
 the game `play_game` plays, each action sent as an event with the same text; a person plays a whole game
 through `act`, and past decisions, choices out of range and acting after the end are refused; and in four
 games against greedy, with an analysis in each, no message to the person names a card of the opponent's
-they haven't yet seen in a view; a timed analysis sending its plans as it goes, and agents taking
-`seconds`; and `stop()` from another thread ending a 30 s analysis within moments.
+they haven't yet seen in a view; a timed analysis sending its plans as it goes, the 0.5 s default, and agents
+taking `seconds`; and `stop()` from another thread ending a 30 s analysis within moments.
 
 [`tests/test_protocol_serve.cpp`](../../../tests/test_protocol_serve.cpp), tag `[protocol]`: a scripted
 input gets one line for each answer, a game's events before its reply; and a message stays on one line in
