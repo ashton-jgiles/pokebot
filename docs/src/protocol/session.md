@@ -69,6 +69,22 @@ the latest `decision`; an answer to an older decision is an error. A game stops 
 agent's tuned settings (42 iterations unless `iterations`, from 1 to 100,000, is given). It isn't offered
 during setup, where no world can be dealt.
 
+## Over standard input and output
+
+[`src/protocol/serve.hpp`](../../../src/protocol/serve.hpp) runs a session over two streams, which is what
+[`pokebot serve`](../client/main.md#serve) does with standard input and output:
+
+```cpp
+std::string line(const Json& message);
+Session::Send line_writer(std::ostream& out);
+void serve(std::istream& in, std::ostream& out, Session& session);
+```
+
+Each request is one line of JSON, and each message out is one line, flushed at once: the events of a
+request come before its reply. Blank lines and a Windows `` are skipped, and a line that isn't JSON is
+answered with an error whose `id` is `null`. Output is UTF-8, with any invalid bytes replaced rather than
+stopping the session. `serve` returns when the input ends.
+
 ## Tests
 
 [`tests/test_protocol_session.cpp`](../../../tests/test_protocol_session.cpp), tag `[protocol]`:
@@ -78,3 +94,7 @@ the game `play_game` plays, each action sent as an event with the same text; a p
 through `act`, and past decisions, choices out of range and acting after the end are refused; and in four
 games against greedy, with an analysis in each, no message to the person names a card of the opponent's
 they haven't yet seen in a view.
+
+[`tests/test_protocol_serve.cpp`](../../../tests/test_protocol_serve.cpp), tag `[protocol]`: a scripted
+input gets one line for each answer, a game's events before its reply; and a message stays on one line in
+UTF-8.

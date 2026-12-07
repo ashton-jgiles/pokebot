@@ -13,6 +13,7 @@
 #include <system_error>
 #include <vector>
 
+#include "agents/flat_mc/deck_model.hpp"
 #include "agents/greedy/greedy_agent.hpp"
 #include "agents/human_agent.hpp"
 #include "agents/planner/planner_agent.hpp"
@@ -24,6 +25,8 @@
 #include "engine/observation/observation.hpp"
 #include "harness/match.hpp"
 #include "harness/replay.hpp"
+#include "protocol/serve.hpp"
+#include "protocol/session.hpp"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -49,10 +52,12 @@ namespace {
                      "  pokebot play   [--deck D] [--against D] [--agent random|biased|greedy|planner] [--seat 0|1] [--seed S] [--save-replay FILE]\n"
                      "  pokebot watch  [--deck D] [--against D] [--agent random|biased|greedy|planner] [--seed S] [--as 0|1|all] [--step] [--save-replay FILE]\n"
                      "  pokebot replay FILE [--as 0|1|all] [--step]\n"
+                     "  pokebot serve\n"
                      "\n"
                      "play     you against an agent, seeing only what your player can see\n"
                      "watch    two agents play each other\n"
                      "replay   play back a saved game\n"
+                     "serve    answer the JSON protocol on standard input and output, one message a line\n"
                      "\n"
                      "  --deck D         your deck (or player 0's when watching): a file, or a name in data/decks\n"
                      "                   such as dragapult (default: basic-box)\n"
@@ -334,6 +339,21 @@ namespace {
         return 0;
     }
 
+    int serve(int argc, char** argv) {
+        const Args args = parse(argc, argv, {}, {});
+        if (!args.positional.empty()) {
+            throw UsageError("serve takes no file");
+        }
+        const std::filesystem::path data = data_dir();
+        const CardDB db = load_cards();
+        const ArchetypeLibrary library = ArchetypeLibrary::load(data / "archetypes", db);
+        const DeckModel model(library);
+        const protocol::ImportedText text;
+        protocol::Session session(db, model, {{"user", user_dir() / "decks"}, {"data", data / "decks"}}, text, protocol::line_writer(std::cout));
+        protocol::serve(std::cin, std::cout, session);
+        return 0;
+    }
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -355,6 +375,9 @@ int main(int argc, char** argv) {
         }
         if (command == "replay") {
             return replay(argc, argv);
+        }
+        if (command == "serve") {
+            return serve(argc, argv);
         }
         if (command != "help" && command != "--help") {
             std::cerr << "error: unknown command '" << command << "'\n";

@@ -1925,7 +1925,13 @@ seconds, on machines slower than the development one.
   exactly (150 to 170 and 303 to 337, with the same turns, actions, endings and playout actions).
 - **B1.2 (2026-12-07):** the [session](src/protocol/session.md) answers every command, with 5 tests. Agents get the seeds
   play_game's callers give them, so a seed plays the same game everywhere; at most one person plays, and they are the viewer;
-  a deck is named, never given as a path. To be checked: all tests pass, and the references repeat.
+  a deck is named, never given as a path. The first run found two bugs, fixed: a seed stored as a signed JSON number was
+  refused, and the views left out the cards being played (a Trainer while it resolves), which the leak test caught as
+  names the person couldn't see. Checked: all 546 tests pass, and both references repeat exactly.
+- **B1.3 (2026-12-07):** `pokebot serve` runs the session over standard input and output, one message a line, with 2
+  tests; [session.md](src/protocol/session.md) describes every message. Checked: all 548 tests pass, both references
+  repeat exactly, and `pokebot serve` answers `hello` by hand.
+- **B1 is done (2026-12-07).** Streaming a game as agents play it, and time budgets, are B2's.
 
 ### C: Card content and the gauntlet
 

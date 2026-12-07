@@ -11,6 +11,7 @@ so run `pokebot-import` first. Decks can also be the player's own, in `decks` in
 pokebot play   [--deck D] [--against D] [--agent random|biased|greedy|planner] [--seat 0|1] [--seed S] [--save-replay FILE]
 pokebot watch  [--deck D] [--against D] [--agent random|biased|greedy|planner] [--seed S] [--as 0|1|all] [--step] [--save-replay FILE]
 pokebot replay FILE [--as 0|1|all] [--step]
+pokebot serve
 ```
 
 | Option | Default | Meaning |
@@ -63,6 +64,18 @@ waits for Enter before each turn.
 ## `replay`
 
 Plays back a saved replay, like `pokebot-sim --replay`, with `--as` and `--step`.
+
+## `serve`
+
+Answers the [JSON protocol](../protocol/session.md) on standard input and output, one message a line,
+until the input ends: for trying it by hand, and for the app (D1) to start from. It loads the cards, the
+archetypes for the [deck model](../agents/flat_mc/deck_model.md), and offers your decks and data's.
+Nothing but protocol messages goes to standard output; a failure to load goes to standard error.
+
+```
+> {"id": 1, "type": "hello"}
+< {"id":1,"ok":true,"version":1,"engine":"pokebot","text_source":"imported"}
+```
 
 ## Errors
 
