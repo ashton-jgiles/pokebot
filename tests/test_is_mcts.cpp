@@ -1,4 +1,6 @@
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -26,6 +28,8 @@ using pokebot::GameState;
 using pokebot::IsMcts;
 using pokebot::IsMctsOptions;
 using pokebot::RootChoice;
+using pokebot::SearchControl;
+using pokebot::SearchProgress;
 
 namespace {
 
@@ -323,4 +327,86 @@ TEST_CASE("with final_by_mean, IS-MCTS's first move has the best mean among thos
             CHECK(choices.front().mean >= choice.mean);
         }
     }
+}
+
+TEST_CASE("progress reports and an unset stop flag change nothing in an IS-MCTS search, and the last report is its answer", "[is_mcts]") {
+    Fixture f;
+    f.give("TST-2");
+    f.give("TST-4");
+    const DeckModel model(f.library);
+    IsMctsOptions options = small(40);
+    options.matched_worlds = true;
+    IsMcts plain(model, 5, options);
+    const std::vector<RootChoice> expected = plain.search(pokebot::observe(f.game, f.me));
+
+    std::atomic<bool> stop{false};
+    std::vector<SearchProgress> reports;
+    SearchControl control;
+    control.stop = &stop;
+    control.report_seconds = 0.0;
+    control.on_progress = [&](const SearchProgress& progress) {
+        reports.push_back(progress);
+    };
+    IsMcts watched(model, 5, options);
+    same_search(expected, watched.search(pokebot::observe(f.game, f.me), control));
+    REQUIRE(static_cast<long long>(reports.size()) == watched.stats().iterations);
+    for (std::size_t i = 0; i < reports.size(); ++i) {
+        CHECK(reports[i].iterations == static_cast<long long>(i) + 1);
+    }
+    same_search(expected, reports.back().choices);
+}
+
+TEST_CASE("a time limit stops IS-MCTS near its time, with every root plan tried", "[is_mcts]") {
+    Fixture f;
+    f.give("TST-2");
+    f.give("TST-4");
+    const DeckModel model(f.library);
+    IsMctsOptions options = small(1000000);
+    options.matched_worlds = true;
+    options.seconds = 0.2;
+    IsMcts search(model, 5, options);
+    const auto start = std::chrono::steady_clock::now();
+    const std::vector<RootChoice> choices = search.search(pokebot::observe(f.game, f.me));
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    CHECK(seconds >= 0.2);
+    CHECK(seconds < 5.0);
+    CHECK(search.stats().iterations < 1000000);
+
+    REQUIRE(choices.size() > 1);
+    long long visits = 0;
+    for (const RootChoice& choice : choices) {
+        CHECK(choice.visits >= 1);
+        visits += choice.visits;
+    }
+    CHECK(visits == search.stats().iterations);
+}
+
+TEST_CASE("a stop flag ends an IS-MCTS search with what it has", "[is_mcts]") {
+    Fixture f;
+    f.give("TST-2");
+    f.give("TST-4");
+    const DeckModel model(f.library);
+    IsMctsOptions options = small(40);
+    options.matched_worlds = true;
+    std::atomic<bool> stop{false};
+    SearchControl control;
+    control.stop = &stop;
+    control.report_seconds = 0.0;
+    control.on_progress = [&](const SearchProgress& progress) {
+        if (progress.iterations == 5) {
+            stop = true;
+        }
+    };
+    IsMcts search(model, 5, options);
+    const std::vector<RootChoice> choices = search.search(pokebot::observe(f.game, f.me), control);
+    CHECK(search.stats().iterations == 5);
+    long long visits = 0;
+    for (const RootChoice& choice : choices) {
+        visits += choice.visits;
+    }
+    CHECK(visits == 5);
+
+    IsMcts stopped(model, 5, options);
+    CHECK(stopped.search(pokebot::observe(f.game, f.me), control).empty());
+    CHECK(stopped.stats().iterations == 0);
 }

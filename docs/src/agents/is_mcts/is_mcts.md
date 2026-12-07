@@ -84,6 +84,26 @@ times (3), the rest of the list keeping its order; with none visited that often,
 | `matched_worlds` | false | The n-th visit to every root move sees the same world and playout seed |
 | `final_by_mean` | false | Play the best mean among the moves visited often enough, not the most visited |
 | `final_min_visits` | 3 | How often a move must be visited for `final_by_mean` to pick it |
+| `seconds` | 0 | A time limit for each search; 0 is none, and `iterations` stays the cap (B2) |
+
+## Time, progress and stopping (B2)
+
+```cpp
+std::vector<RootChoice> search(const Observation& observation, const SearchControl& control = {});
+```
+
+- **A time limit** (`seconds`) stops the search when it's reached or when `iterations` are done, whichever
+  comes first. It's checked before each iteration, but not until every root move has had its turn, so
+  the ranking covers them all. A timed search depends on the machine and its load, so it doesn't repeat;
+  the arena keeps iteration budgets.
+- **Progress:** `SearchControl::on_progress`, if set, is called after an iteration at most every
+  `report_seconds` (0.25; 0 reports every iteration) with a `SearchProgress`: the iterations so far, the
+  seconds, and the root's plans ranked as the answer ranks them. It only reads the tree.
+- **Stopping:** `SearchControl::stop`, if set, is read before each iteration; once it's true the search
+  answers with what it has, which is nothing if it was true from the start.
+
+With no time limit, no callback and no flag, a search is exactly what it was: the clock isn't read, and
+the references repeat.
 
 ## Counters
 
@@ -107,4 +127,8 @@ unplayable in the world they were tried in.
 - on the real decks, the root's moves being distinct plans however their outcomes fall;
 - with matched worlds, the visits and skipped iterations adding up to the iterations, and the same
   seed searching the same;
-- with `final_by_mean`, the first move having the best mean among those visited often enough.
+- with `final_by_mean`, the first move having the best mean among those visited often enough;
+- progress reports, one an iteration, and an unset stop flag changing nothing in the search, the last
+  report being its answer;
+- a 0.2 s limit stopping the search after 0.2 s and well before 5, with every root plan visited;
+- a stop flag set after 5 iterations ending the search at 5, and one set before giving nothing.

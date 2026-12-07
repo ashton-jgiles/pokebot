@@ -1931,7 +1931,34 @@ seconds, on machines slower than the development one.
 - **B1.3 (2026-12-07):** `pokebot serve` runs the session over standard input and output, one message a line, with 2
   tests; [session.md](src/protocol/session.md) describes every message. Checked: all 548 tests pass, both references
   repeat exactly, and `pokebot serve` answers `hello` by hand.
-- **B1 is done (2026-12-07).** Streaming a game as agents play it, and time budgets, are B2's.
+- **B1 is done (2026-12-07).** A game's actions already reach the client as they're played (each is sent, and `serve`
+  flushes it); time budgets and streamed analysis are B2's.
+
+**B2's rules (2026-12-07, before any code):**
+- **What it is:** a search can stop by its iterations (the arena, which must repeat) or by time (live play), whichever comes
+  first, and can say how it's going while it runs. With no time set, nothing changes: the same seed searches the same, and
+  the references repeat exactly.
+- **The budget:** IS-MCTS's options gain `seconds` (0, the default, is no time limit); its `iterations` stay the cap. A time
+  limit never stops the search before every root plan has been tried once, so the ranking covers them all. The endgame
+  solver gains `seconds` too, checked as its node budget is: a depth it can't finish is dropped, as now.
+- **Progress:** a search can be given a callback, called at most every `report_seconds` (0.25 by default) with the
+  iterations so far, the time, and the root plans ranked as the final answer ranks them. The callback only reads, so it
+  changes nothing in the search.
+- **Stopping:** a search can be given a stop flag, read before each iteration, so a client can end an analysis it no longer
+  wants; the search answers with what it has.
+- **Agents:** the IS-MCTS and endgame agents take a time for each search; the sim gets `--seconds` for them. A timed run
+  doesn't repeat, since it depends on the machine and its load, so the arena's references stay on iterations.
+- **The protocol:** `analyze` takes `seconds` or `iterations`, and sends `{"type": "analysis", ...}` messages with the ranked
+  plans as the search goes, before its reply with the final ones. An agent in `new_game` can take `seconds`. The session
+  gets a thread-safe `stop()` for the app's bridge (D1); over `serve`, one request at a time, nothing can arrive mid-search.
+- **Slices:** B2.1 IS-MCTS's time budget, progress and stop flag, with tests; B2.2 the endgame solver's time budget, the
+  agents' times and the sim's `--seconds`; B2.3 the protocol; B2.4 a measurement: how many iterations a second the search
+  makes, how a timed agent plays against the 42-iteration one, and how long the reference agent's searches take at worst.
+- **Checks:** every test passes, and the references repeat exactly. B2.4's timed runs are recorded with the machine they ran
+  on, as measurements, not references.
+- **B2.1 (2026-12-07):** [IS-MCTS](src/agents/is_mcts/is_mcts.md#time-progress-and-stopping-b2) takes `seconds`, a progress
+  callback and a stop flag, with 3 tests; the final ranking and the reports' are one function. Checked: all 551 tests pass,
+  and both references repeat exactly.
 
 ### C: Card content and the gauntlet
 
