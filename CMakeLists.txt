@@ -13,6 +13,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 if(MINGW)
   add_link_options(-static)
 endif()
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 option(POKEBOT_BUILD_TESTS "Build the test suite" ON)
 option(POKEBOT_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)

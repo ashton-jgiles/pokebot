@@ -2,6 +2,7 @@
 # Engine, cards, agents and harness sources get added here as milestones land.
 add_library(pokebot_lib
   core/decklist.cpp
+  core/paths.cpp
   cards/card/card.cpp
   cards/effects/program.cpp
   cards/db/card_db.cpp

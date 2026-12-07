@@ -1675,7 +1675,7 @@ that.
 | A1 | Run the 8-deck reference again (it was measured before 3b.8's Knock Out fixes) | The result is recorded as the baseline. ✅ 2026-12-01 |
 | A2 | Refit θ on all 8 decks (M10's was fitted on four) | The new θ beats M10's in the arena. ✅ 2026-12-06 |
 | A3 | Speed: explain why new-deck games cost about 3× the old decks' | The cause is found and fixed. ✅ 2026-12-05 |
-| A4 | Make the engine ready to install | Data is found next to the program, user files go in `%LOCALAPPDATA%\pokebot`, release builds link statically |
+| A4 | Make the engine ready to install | Data is found next to the program, user files go in `%LOCALAPPDATA%\pokebot`, release builds link statically. ✅ 2026-12-07 |
 
 **A1's rules (before the runs):** the old reference must repeat exactly, or it's a bug. The 8-deck run becomes the baseline
 whatever it gives: the same as before means the new Knock Out check never fired on these seeds, and a difference is put down to
@@ -1869,6 +1869,15 @@ machine, so speed is a lab feature, not only a research one.
 - **Checks:** tests of the search order and of `user_dir()` with made-up folders, and that a test build finds the repo's data;
   all tests pass; both references repeat exactly from the repo; and the release sim, run from another folder, plays the
   old-deck reference identically.
+- **The change (2026-12-07):** [`paths`](src/core/paths.md) is built (`data_dir`, `user_dir`, `program_dir`), the client and
+  the sim read through it, the client also finds the player's decks, and the MSVC preset uses the static runtime. 6 tests are
+  added.
+- **Its checks (2026-12-07):** all tests pass. Both references repeat exactly from the repo (150–170, 18.6 turns, 145.7
+  actions, 283/23/14; 303–337, 18.6 turns, 184.9 actions, 524/87/29), and the old-deck reference repeats exactly run from the
+  folder above the repo, which has no `data`: the sim found the repo's by looking above itself. The client found a deck by name in
+  the user folder: `pokebot watch --deck my-dragapult` played `my-dragapult.txt` from `%LOCALAPPDATA%\pokebot\decks`. No
+  test covers that lookup.
+- **A4 is done (2026-12-07).** Bundling the data with the program is D11's installer.
 
 ### B: The engine as a service
 

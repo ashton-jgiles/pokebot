@@ -28,6 +28,7 @@
 #include "agents/set_weights.hpp"
 #include "cards/db/card_db.hpp"
 #include "core/decklist.hpp"
+#include "core/paths.hpp"
 #include "harness/arena.hpp"
 #include "harness/budget_lab.hpp"
 #include "harness/endgame_lab.hpp"
@@ -420,18 +421,18 @@ namespace {
         return std::make_unique<BiasedRandomAgent>(seed);
     }
 
-    // The named decks in data/decks, or every .txt there, sorted so deck numbering depends on neither the filesystem nor the order named.
-    std::vector<std::filesystem::path> deck_files(const std::vector<std::string>& names) {
+    // The named decks in `decks`, or every .txt there, sorted so deck numbering depends on neither the filesystem nor the order named.
+    std::vector<std::filesystem::path> deck_files(const std::filesystem::path& decks, const std::vector<std::string>& names) {
         std::vector<std::filesystem::path> files;
         for (const std::string& name : names) {
-            const std::filesystem::path file = std::filesystem::path("data/decks") / (name + ".txt");
+            const std::filesystem::path file = decks / (name + ".txt");
             if (!std::filesystem::is_regular_file(file)) {
                 throw std::runtime_error("no deck " + file.string());
             }
             files.push_back(file);
         }
         if (names.empty()) {
-            for (const auto& file : std::filesystem::directory_iterator("data/decks")) {
+            for (const auto& file : std::filesystem::directory_iterator(decks)) {
                 if (file.path().extension() == ".txt") {
                     files.push_back(file.path());
                 }
@@ -1115,7 +1116,8 @@ int main(int argc, char** argv) {
         if (!options.weights_file.empty()) {
             use_weights(options, load_weights(options.weights_file));
         }
-        const CardDB db = CardDB::load("data/cards/generated", "data/cards/effects");
+        const std::filesystem::path data = data_dir();
+        const CardDB db = CardDB::load(data / "cards" / "generated", data / "cards" / "effects");
         if (!options.replay.empty()) {
             const Replay replay = load_replay(options.replay);
             print_replay(std::cout, replay_table(db, replay), replay, options.as);
@@ -1127,9 +1129,9 @@ int main(int argc, char** argv) {
         if (!options.evaluate.empty()) {
             return options.score_weights.empty() ? run_evaluate(db, options) : run_score_weights(db, options);
         }
-        const auto files = deck_files(options.decks);
+        const auto files = deck_files(data / "decks", options.decks);
         if (files.size() < 2) {
-            std::cerr << "error: need at least 2 decklists in data/decks\n";
+            std::cerr << "error: need at least 2 decklists in " << (data / "decks").string() << "\n";
             return 1;
         }
         std::vector<Decklist> decks;
@@ -1142,7 +1144,7 @@ int main(int argc, char** argv) {
             return options.agent == name || std::find(options.agents.begin(), options.agents.end(), name) != options.agents.end();
         };
         if (playing("flatmc") || playing("ismcts") || playing("endgame") || options.endgame_lab_games > 0) {
-            library = std::make_unique<ArchetypeLibrary>(ArchetypeLibrary::load("data/archetypes", db));
+            library = std::make_unique<ArchetypeLibrary>(ArchetypeLibrary::load(data / "archetypes", db));
             if (!options.decks.empty()) {
                 library = std::make_unique<ArchetypeLibrary>(library->only(options.decks));
             }

@@ -2,8 +2,10 @@
 
 **File:** [`src/client/main.cpp`](../../../src/client/main.cpp) · **Executable:** `pokebot`
 
-Play against an agent, watch two agents play, or play back a saved game. Run it from the repository
-root, after `pokebot-import`: it reads `data/cards/generated`, `data/cards/effects` and `data/decks`.
+Play against an agent, watch two agents play, or play back a saved game. It reads cards and decks from
+the [data folder](../core/paths.md) (`data` in the working folder, or next to the program or above it),
+so run `pokebot-import` first. Decks can also be the player's own, in `decks` in the
+[user folder](../core/paths.md#the-user-folder) (`%LOCALAPPDATA%\pokebot\decks` on Windows).
 
 ```
 pokebot play   [--deck D] [--against D] [--agent random|biased|greedy|planner] [--seat 0|1] [--seed S] [--save-replay FILE]
@@ -13,7 +15,7 @@ pokebot replay FILE [--as 0|1|all] [--step]
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--deck D` | `basic-box` | Your deck (player 0's when watching): a file, or a name in `data/decks` such as `dragapult` |
+| `--deck D` | `basic-box` | Your deck (player 0's when watching): a file, or a name such as `dragapult` in your decks or data's. A name in both is an error: give the file |
 | `--against D` | `dragapult` | The other deck |
 | `--agent A` | `biased` | The agent to play: `random` or `biased` ([random agents](../agents/random/random_agent.md)), `greedy` ([greedy agent](../agents/greedy/greedy_agent.md)), or `planner` ([planner](../agents/planner/planner_agent.md)) |
 | `--seat P` | 0 | Play as player 0 or 1 |

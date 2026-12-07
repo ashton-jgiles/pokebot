@@ -32,6 +32,7 @@ legal actions.
 |---|---|---|
 | Project | [roadmap.md](roadmap.md) | Milestones and current status |
 | `src/core` | [decklist.md](src/core/decklist.md) | Decklist parser |
+| `src/core` | [paths.md](src/core/paths.md) | Where data and user files are |
 | `src/cards` | [card.md](src/cards/card/card.md) | `CardDef`, enums, card JSON |
 | | [card_db.md](src/cards/db/card_db.md) | Card database, effects-file merging |
 | | [program.md](src/cards/effects/program.md) | The effect language: building blocks, filters, steps |

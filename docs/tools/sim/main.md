@@ -9,8 +9,11 @@ and prints [replays](../../src/harness/replay.md).
 
 ## Usage
 
-Run from the repository root. It reads `data/cards/generated`, `data/cards/effects` and every
-`data/decks/*.txt` (or the decks `--decks` names), so run `pokebot-import` first.
+It reads `cards/generated`, `cards/effects`, `archetypes` and every `decks/*.txt` (or the decks
+`--decks` names) from the [data folder](../../src/core/paths.md): `data` in the working folder, or
+next to the program or above it, so a build finds the repository's from anywhere. Run
+`pokebot-import` first. It never reads the player's own decks. Files it writes on its own (in
+`replays/`) and paths given to it are relative to the working folder.
 
 ```bash
 ./build/debug/tools/sim/pokebot-sim.exe [--games N] [--agent random|biased|greedy|planner|flatmc|ismcts|endgame] [--seed S] [--no-check] [--decks D,E,...]

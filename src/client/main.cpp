@@ -10,6 +10,7 @@
 #include <random>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "agents/greedy/greedy_agent.hpp"
@@ -18,6 +19,7 @@
 #include "agents/random/random_agent.hpp"
 #include "cards/db/card_db.hpp"
 #include "core/decklist.hpp"
+#include "core/paths.hpp"
 #include "engine/describe/describe.hpp"
 #include "engine/observation/observation.hpp"
 #include "harness/match.hpp"
@@ -139,10 +141,18 @@ namespace {
         throw UsageError("unknown agent '" + name + "' (try random, biased, greedy or planner)");
     }
 
+    std::vector<std::filesystem::path> deck_folders() {
+        return {user_dir() / "decks", data_dir() / "decks"};
+    }
+
     std::vector<std::filesystem::path> deck_files() {
         std::vector<std::filesystem::path> files;
-        if (std::filesystem::exists("data/decks")) {
-            for (const auto& file : std::filesystem::directory_iterator("data/decks")) {
+        for (const std::filesystem::path& folder : deck_folders()) {
+            std::error_code error;
+            if (!std::filesystem::is_directory(folder, error)) {
+                continue;
+            }
+            for (const auto& file : std::filesystem::directory_iterator(folder)) {
                 if (file.path().extension() == ".txt") {
                     files.push_back(file.path());
                 }
@@ -152,25 +162,37 @@ namespace {
         return files;
     }
 
-    // A deck given as a file, or by name from data/decks; otherwise the deck named `fallback` there.
+    // A deck given as a file, or by name from the player's decks or data's; otherwise the deck named `fallback`.
     std::filesystem::path find_deck(const std::optional<std::string>& name, const std::string& fallback) {
-        const auto files = deck_files();
         const std::string wanted = name.value_or(fallback);
-        const std::filesystem::path decks = "data/decks";
-        for (const std::filesystem::path& path : {std::filesystem::path(wanted), decks / wanted, decks / (wanted + ".txt")}) {
-            if (std::filesystem::is_regular_file(path)) {
-                return path;
+        if (std::filesystem::is_regular_file(wanted)) {
+            return wanted;
+        }
+        std::vector<std::filesystem::path> found;
+        for (const std::filesystem::path& folder : deck_folders()) {
+            for (const std::filesystem::path& path : {folder / wanted, folder / (wanted + ".txt")}) {
+                if (std::filesystem::is_regular_file(path)) {
+                    found.push_back(path);
+                    break;
+                }
             }
         }
+        if (found.size() > 1) {
+            throw UsageError("deck '" + wanted + "' is both " + found[0].string() + " and " + found[1].string() + "; give the file instead");
+        }
+        if (!found.empty()) {
+            return found.front();
+        }
         std::string known;
-        for (const auto& file : files) {
+        for (const auto& file : deck_files()) {
             known += " " + file.stem().string();
         }
-        throw UsageError("no deck '" + wanted + "'; decks in data/decks:" + known);
+        throw UsageError("no deck '" + wanted + "'; decks:" + known);
     }
 
     CardDB load_cards() {
-        return CardDB::load("data/cards/generated", "data/cards/effects");
+        const std::filesystem::path data = data_dir();
+        return CardDB::load(data / "cards" / "generated", data / "cards" / "effects");
     }
 
     // Waits for Enter before each turn; q stops. Stops waiting if the input ends.

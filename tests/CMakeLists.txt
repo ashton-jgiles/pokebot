@@ -10,6 +10,7 @@ FetchContent_MakeAvailable(Catch2)
 
 add_executable(pokebot_tests
   test_decklist.cpp
+  test_paths.cpp
   test_tcgdex.cpp
   test_convert.cpp
   test_standard.cpp
