@@ -21,6 +21,7 @@ next to the program or above it, so a build finds the repository's from anywhere
                                         [--agents A,B [--threads N] [--save-replays K] [--save-games FILE]]
                                         [--check-games FILE] [--evaluate FILE,FILE,... [--threads N] [--save-weights DIR] [--reference NAME]
                                          [--score-weights FILE,FILE,...]]
+                                        [--calibrate FILE,FILE,... [--threads N] [--calibration A,B]]
                                         [--planner-samples M] [--planner-or-budget N] [--planner-and-budget N]
                                         [--mc-plans K] [--mc-playouts N] [--mc-depth R] [--mc-policy P] [--mc-greedy-worlds W] [--mc-greedy-choices]
                                         [--mcts-iterations N] [--mcts-c C] [--mcts-c-a C] [--mcts-c-b C] [--mcts-depth R] [--mcts-plans K]
@@ -51,6 +52,8 @@ next to the program or above it, so a build finds the repository's from anywhere
 | `--save-games FILE` | | With `--agents`: save every game to `FILE`, one [replay](../../src/harness/self_play.md) a line; `FILE` must not exist. Not with `--save-replays` |
 | `--check-games FILE` | | Play back every game in `FILE` and count its [positions](../../src/harness/self_play.md) |
 | `--evaluate FILE,FILE,...` | | Measure how well the evaluation predicts the results of the [saved games](../../src/harness/self_play.md) in the files: the [evaluation lab](../../src/harness/evaluation_lab.md), with [fitted weights](../../src/harness/weight_fit.md) among its models. `--threads N` sets how many games and fits run at once |
+| `--calibrate FILE,FILE,...` | | Search each [saved game](../../src/harness/self_play.md)'s positions with IS-MCTS (`--mcts-iterations` and the other `--mcts-*` settings) and measure how well its mean predicts the results, raw and through a fitted map: the [calibration lab](../../src/harness/calibration.md) (B3). `--threads N` sets how many games run at once. Not with `--seconds`, so a run repeats |
+| `--calibration A,B` | | With `--calibrate`: also score the map with slope `A` and offset `B`, as it is |
 | `--reference NAME` | `hand-scaled-terms` | With `--evaluate`: the [model](../../src/harness/evaluation_lab.md#in-the-sim) the others are compared with |
 | `--score-weights FILE,FILE,...` | | With `--evaluate`: score the [weights in these files](../../src/harness/evaluation_lab.md#saved-weights) as they are, against the first, instead of the usual models. Not with `--reference` or `--save-weights` |
 | `--save-weights DIR` | | With `--evaluate`: save each fitted model's weights, fitted on every seed in the files, to `DIR/NAME.txt`. Those files must not exist |

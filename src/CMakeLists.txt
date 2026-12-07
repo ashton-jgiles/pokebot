@@ -55,6 +55,7 @@ add_library(pokebot_lib
   harness/self_play.cpp
   harness/weight_fit.cpp
   harness/evaluation_lab.cpp
+  harness/calibration.cpp
   harness/arena.cpp
   harness/planner_lab.cpp
   harness/budget_lab.cpp

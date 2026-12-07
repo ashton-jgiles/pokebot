@@ -31,6 +31,7 @@
 #include "core/paths.hpp"
 #include "harness/arena.hpp"
 #include "harness/budget_lab.hpp"
+#include "harness/calibration.hpp"
 #include "harness/endgame_lab.hpp"
 #include "harness/evaluation_lab.hpp"
 #include "harness/match.hpp"
@@ -76,6 +77,8 @@ namespace {
         std::string save_games;
         std::string check_games;
         std::vector<std::filesystem::path> evaluate;
+        std::vector<std::filesystem::path> calibrate;
+        std::optional<CalibrationMap> calibration;
         std::string save_weights_to;
         std::string reference;
         std::vector<std::filesystem::path> score_weights;
@@ -150,6 +153,9 @@ namespace {
                      "  --save-games FILE    with --agents: save every game to FILE, one a line; FILE must not exist\n"
                      "  --check-games FILE   play back every game in FILE and count its positions\n"
                      "  --evaluate FILE,...  measure how well the evaluation predicts the results of the saved games in the files\n"
+                     "  --calibrate FILE,... search the saved games' positions with ismcts (--mcts-iterations, the --mcts-* settings)\n"
+                     "                       and measure how well its mean predicts the results, raw and through a fitted map\n"
+                     "  --calibration A,B    with --calibrate: also score the map with slope A and offset B\n"
                      "  --planner-samples M      the planner's sampled worlds for a plan that ends in chance (default 1)\n"
                      "  --planner-or-budget N    the planner's nodes for its win search (default 200)\n"
                      "  --planner-and-budget N   the planner's nodes for its best-plan search (default 300)\n"
@@ -225,6 +231,23 @@ namespace {
                 options.save_games = argv[++i];
             } else if (arg == "--check-games" && has_value) {
                 options.check_games = argv[++i];
+            } else if (arg == "--calibrate" && has_value) {
+                std::stringstream names(argv[++i]);
+                for (std::string name; std::getline(names, name, ',');) {
+                    options.calibrate.emplace_back(name);
+                }
+            } else if (arg == "--calibration" && has_value) {
+                std::stringstream numbers(argv[++i]);
+                std::string slope;
+                std::string offset;
+                if (!std::getline(numbers, slope, ',') || !std::getline(numbers, offset, ',')) {
+                    return false;
+                }
+                try {
+                    options.calibration = CalibrationMap{std::stod(slope), std::stod(offset)};
+                } catch (const std::exception&) {
+                    return false;
+                }
             } else if (arg == "--evaluate" && has_value) {
                 std::stringstream names(argv[++i]);
                 for (std::string name; std::getline(names, name, ',');) {
@@ -408,12 +431,22 @@ namespace {
         if (!options.score_weights.empty() && (!options.reference.empty() || !options.save_weights_to.empty())) {
             return false;
         }
-        const bool lab = options.lab_games > 0 || options.budget_lab_games > 0 || options.endgame_lab_games > 0 || !options.evaluate.empty();
+        if (!options.calibrate.empty() &&
+            (!options.agents.empty() || options.print || options.check_replays || !options.check_games.empty() || !options.evaluate.empty() ||
+             options.lab_games > 0 || options.budget_lab_games > 0 || options.endgame_lab_games > 0 || options.threads < 0 || options.seconds ||
+             options.seconds_a || options.seconds_b)) {
+            return false;
+        }
+        if (options.calibrate.empty() && options.calibration) {
+            return false;
+        }
+        const bool lab =
+            options.lab_games > 0 || options.budget_lab_games > 0 || options.endgame_lab_games > 0 || !options.evaluate.empty() || !options.calibrate.empty();
         if (lab && !options.weights_file.empty()) {
             return false;
         }
         if (options.agents.empty()) {
-            if ((options.threads != 0 && options.evaluate.empty()) || options.replay_every != 0 || !options.weights_a_file.empty() || !options.weights_b_file.empty() ||
+            if ((options.threads != 0 && options.evaluate.empty() && options.calibrate.empty()) || options.replay_every != 0 || !options.weights_a_file.empty() || !options.weights_b_file.empty() ||
                 !options.save_games.empty() || options.mcts_c_a || options.mcts_c_b || !options.playout_weights_a_file.empty() ||
                 !options.playout_weights_b_file.empty()) {
                 return false;
@@ -889,6 +922,55 @@ namespace {
         return result.ends[static_cast<std::size_t>(GameEnd::ActionLimit)] == 0 ? 0 : 1;
     }
 
+    void print_calibration(const char* name, const CalibrationScore& score) {
+        std::cout << "  " << std::left << std::setw(24) << name << std::right << std::setprecision(4) << std::setw(10) << score.log_loss << std::setw(9) << score.brier
+                  << std::setprecision(1) << std::setw(9) << score.error * 100.0 << "%\n";
+    }
+
+    int run_calibrate(const CardDB& db, const std::filesystem::path& data, const Options& options) {
+        const int threads = options.threads > 0 ? options.threads : static_cast<int>(std::max(std::thread::hardware_concurrency(), 1U));
+        const auto start = std::chrono::steady_clock::now();
+        std::vector<Replay> games;
+        for (const std::filesystem::path& file : options.calibrate) {
+            const std::vector<Replay> more = load_games(file);
+            games.insert(games.end(), more.begin(), more.end());
+        }
+        const ArchetypeLibrary library = ArchetypeLibrary::load(data / "archetypes", db);
+        const DeckModel model(library);
+        const std::vector<CalibrationPoint> points = calibration_points(db, model, games, options.is_mcts.search, threads);
+        if (points.empty()) {
+            std::cout << "No positions in the files\n";
+            return 1;
+        }
+        const CalibrationReport report = calibrate(points);
+        const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+        std::cout << std::fixed << std::setprecision(1) << "Calibration: " << games.size() << " games, " << report.positions << " positions, IS-MCTS at "
+                  << options.is_mcts.search.iterations << " iterations, " << threads << " threads, " << seconds << " s\n";
+        std::cout << "                            log loss    Brier    error\n";
+        print_calibration("raw (1 + mean) / 2", report.raw);
+        print_calibration("fitted (10 folds)", report.fitted);
+        print_calibration("e now (1 + e) / 2", report.evaluation);
+        if (options.calibration) {
+            CalibrationRefs all;
+            for (const CalibrationPoint& point : points) {
+                all.push_back(&point);
+            }
+            const CalibrationMap given = *options.calibration;
+            print_calibration("given map", score_calibration(all, [&](const CalibrationPoint& point) { return given.chance(point.mean); }));
+        }
+        std::cout << std::setprecision(4) << "  fitted minus raw: " << report.loss_change << " +/- " << report.loss_change_error << " a position\n";
+        std::cout << std::setprecision(6) << "Map fitted on every position: slope " << report.map.slope << ", offset " << report.map.offset << '\n';
+        std::cout << "By shown chance:      raw: positions  shown    won     fitted: positions  shown    won\n";
+        for (std::size_t b = 0; b < report.raw.bins.size(); ++b) {
+            const CalibrationBin& raw = report.raw.bins[b];
+            const CalibrationBin& fitted = report.fitted.bins[b];
+            std::cout << "  " << std::setw(3) << b * 10 << "-" << std::left << std::setw(4) << std::to_string((b + 1) * 10) + "%" << std::right << std::setprecision(1)
+                      << std::setw(20) << raw.positions << std::setw(7) << raw.shown * 100.0 << std::setw(7) << raw.won * 100.0 << std::setw(21) << fitted.positions
+                      << std::setw(7) << fitted.shown * 100.0 << std::setw(7) << fitted.won * 100.0 << '\n';
+        }
+        return 0;
+    }
+
     int run_check_games(const CardDB& db, const std::string& file) {
         const std::vector<Replay> games = load_games(file);
         std::set<std::uint64_t> seeds;
@@ -1178,6 +1260,9 @@ int main(int argc, char** argv) {
         }
         if (!options.check_games.empty()) {
             return run_check_games(db, options.check_games);
+        }
+        if (!options.calibrate.empty()) {
+            return run_calibrate(db, data, options);
         }
         if (!options.evaluate.empty()) {
             return options.score_weights.empty() ? run_evaluate(db, options) : run_score_weights(db, options);

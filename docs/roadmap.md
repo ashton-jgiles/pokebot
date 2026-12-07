@@ -1987,8 +1987,33 @@ seconds, on machines slower than the development one.
   - With about 8 times the iterations, 9.15 moves a game were unplayable in the world they were tried in (none at 42), as
     larger trees meet more worlds; the search skips them, as it was built to.
 - **B2 is done (2026-12-07).** The arena stays on 42 iterations, so its results repeat; live play can afford far more,
-  so the session's `analyze` and `ismcts` agents search 0.5 s by default (`iterations` alone still repeats exactly). To
-  be checked: all tests pass.
+  so the session's `analyze` and `ismcts` agents search 0.5 s by default (`iterations` alone still repeats exactly).
+  Checked: all 554 tests pass.
+
+**B3's rules (2026-12-07, before any code or run):**
+- **What it is:** the chance of winning shown beside each plan of an analysis, honest in the sense that of the positions
+  shown 70%, about 70% are won. What analysis shows today is IS-MCTS's mean, an average of e (`tanh(θ·f)`) at its playouts'
+  ends and ±1 at games' ends. A2 fitted θ so that `(1 + e) / 2` is a win chance for a position as it stands, but the
+  search's mean is e further on, for the best plan of several, so it can be too sure, or not sure enough. B3 measures that
+  and fits a map from the mean to a chance.
+- **The data:** new self-play games of the reference agent (IS-MCTS at 42 iterations, the learned θ), all eight decks,
+  `--games 20` (1,280 games) a part. Part 1, seeds from 4,200,001, is for fitting; part 2, seeds from 4,200,101, is looked at
+  once, to check. Both are saved with `--save-games` and checked with `--check-games`. In each game, the positions are A2's:
+  each turn's first main phase and one later. At each, a fresh IS-MCTS search from that player's observation, seeded by the
+  game and the action, gives the mean of its first plan; the result is the game's for that player, a draw counting a half.
+- **The budget searched:** 344 iterations, what a 0.5 s search made in B2.4, as the stand-in for live analysis; and 42, the
+  arena's, to see whether one map serves both. Iteration budgets, so the measurements repeat.
+- **The map:** `chance = σ(2 (a · atanh(mean) + b))`, which is `(1 + mean) / 2` at a = 1, b = 0 (the mean clamped to
+  ±0.999 first). Fitted by log loss with ten folds by seed, as A2 was; scored against the raw `(1 + mean) / 2` on log loss,
+  Brier score and calibration error (the gap between shown and won, over ten bins of the shown chance, weighted by the
+  positions in each). The fitted map is kept unless the raw one is within its error. A plan the search proves won (a win the
+  or-tree finds) is shown as certain, outside the map.
+- **Slices:** B3.1 the calibration lab: the positions' searches, the map's fit and the scores, with tests and a sim command;
+  B3.2 the runs and the chosen map; B3.3 `win_chance` beside each plan in the protocol's analysis, and in its progress
+  messages, with the map's numbers kept in a file a test reads, as A2's θ is.
+- **Checks:** every test passes, and the references repeat exactly, since no agent changes.
+- **B3.1 (2026-12-07):** the [calibration lab](src/harness/calibration.md) is built, with 5 tests, and the sim's
+  `--calibrate` and `--calibration`. To be checked: all tests pass, and the references repeat.
 
 ### C: Card content and the gauntlet
 
