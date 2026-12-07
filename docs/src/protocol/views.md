@@ -4,7 +4,7 @@
 **Library:** `pokebot_lib` · **Namespace:** `pokebot::protocol`
 
 The first part of B1 (see the [roadmap](../../roadmap.md#b-the-engine-as-a-service)): functions that turn
-what a player can see into JSON for the client. The `Session` that answers the client's requests (B1.2)
+what a player can see into JSON for the client. The [`Session`](session.md) that answers the client's requests (B1.2)
 sends these. JSON is `nlohmann::ordered_json` (`Json`), so keys come out in the order written.
 
 ```cpp
@@ -41,8 +41,8 @@ of git; C1's own text will be another source.
 **The game** (`observation_view`): the viewer, turn, current and first player, phase, result; the decision
 (its kind, whose it is, and its text from `describe_decision`); what's been done this turn (Energy
 attached, Supporter, Stadium, retreat); and each player's side: Prize cards, deck size, hand size, the hand
-cards the viewer knows (all of their own, the known ones of the opponent's), discard, Lost Zone, Active,
-Bench, Stadium and mulligans. A Pokémon in play has its card, its evolution stack, HP and max HP, damage
+cards the viewer knows (all of their own, the known ones of the opponent's), discard, Lost Zone, the cards
+being played (a Trainer while its effect resolves), Active, Bench, Stadium and mulligans. A Pokémon in play has its card, its evolution stack, HP and max HP, damage
 counters, Energy, Tool and Special Conditions.
 
 **Legal actions** (`actions_view`): `[{"kind", "text"}]`, in the order the engine lists them. The client

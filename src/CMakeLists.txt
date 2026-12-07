@@ -60,6 +60,7 @@ add_library(pokebot_lib
   harness/budget_lab.cpp
   harness/endgame_lab.cpp
   protocol/views.cpp
+  protocol/session.cpp
 )
 target_include_directories(pokebot_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # card.hpp includes nlohmann/json, so anything using pokebot_lib needs it too.

@@ -79,6 +79,7 @@ legal actions.
 | | [macro_actions.md](src/agents/is_mcts/macro_actions.md) | The moves at an IS-MCTS node: and-tree plans, cached for the searcher, or single actions |
 | `src/harness` | [match.md](src/harness/match.md) | `play_game`, how games end |
 | `src/protocol` | [views.md](src/protocol/views.md) | What the client is shown, as JSON (B1) |
+| `src/protocol` | [session.md](src/protocol/session.md) | The session: the requests a client sends and what it gets back (B1) |
 | | [replay.md](src/harness/replay.md) | Saving games and playing them back, as either player |
 | | [arena.md](src/harness/arena.md) | The match harness: one agent against another, in parallel, with confidence intervals |
 | | [budget_lab.md](src/harness/budget_lab.md) | Timing the and-tree at cheap budgets against the full one, for IS-MCTS's opponent nodes |

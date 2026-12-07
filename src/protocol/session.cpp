@@ -1,0 +1,405 @@
+#include "protocol/session.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <random>
+#include <string_view>
+#include <system_error>
+#include <utility>
+
+#include "agents/greedy/greedy_agent.hpp"
+#include "agents/is_mcts/is_mcts.hpp"
+#include "agents/is_mcts/is_mcts_agent.hpp"
+#include "agents/planner/planner_agent.hpp"
+#include "agents/random/random_agent.hpp"
+#include "core/decklist.hpp"
+#include "engine/engine.hpp"
+#include "engine/observation/observation.hpp"
+#include "harness/match.hpp"
+
+namespace pokebot::protocol {
+
+    namespace {
+
+        const long long kMaxActions = MatchOptions{}.max_actions;
+        const long long kMaxIterations = 100000;
+
+        const Json& field(const Json& request, const char* name) {
+            if (!request.contains(name)) {
+                throw ProtocolError(std::string("missing '") + name + "'");
+            }
+            return request.at(name);
+        }
+
+        std::string text(const Json& request, const char* name) {
+            const Json& value = field(request, name);
+            if (!value.is_string()) {
+                throw ProtocolError(std::string("'") + name + "' must be a string");
+            }
+            return value.get<std::string>();
+        }
+
+        long long integer(const Json& request, const char* name) {
+            const Json& value = field(request, name);
+            if (!value.is_number_integer()) {
+                throw ProtocolError(std::string("'") + name + "' must be a whole number");
+            }
+            return value.get<long long>();
+        }
+
+        int iterations(const Json& request) {
+            const long long count = integer(request, "iterations");
+            if (count < 1 || count > kMaxIterations) {
+                throw ProtocolError("'iterations' must be from 1 to " + std::to_string(kMaxIterations));
+            }
+            return static_cast<int>(count);
+        }
+
+        std::uint64_t seed_of(const Json& request) {
+            if (!request.contains("seed")) {
+                std::random_device device;
+                const std::uint64_t seed = (static_cast<std::uint64_t>(device()) << 32) ^ device();
+                return seed & ((std::uint64_t{1} << 53) - 1);
+            }
+            const Json& seed = request.at("seed");
+            if (seed.is_number_unsigned()) {
+                return seed.get<std::uint64_t>();
+            }
+            if (!seed.is_number_integer() || seed.get<long long>() < 0) {
+                throw ProtocolError("'seed' must be a whole number from 0 up");
+            }
+            return static_cast<std::uint64_t>(seed.get<long long>());
+        }
+
+        std::string utf8(const std::filesystem::path& path) {
+            const std::u8string name = path.u8string();
+            return std::string(name.begin(), name.end());
+        }
+
+        std::filesystem::path from_utf8(const std::string& name) {
+            return std::filesystem::path(std::u8string(name.begin(), name.end()));
+        }
+
+        std::string_view end_name(GameEnd end) {
+            switch (end) {
+                case GameEnd::PrizeCards:
+                    return "prize_cards";
+                case GameEnd::NoPokemon:
+                    return "no_pokemon";
+                case GameEnd::DeckOut:
+                    return "deck_out";
+                case GameEnd::Draw:
+                    return "draw";
+                case GameEnd::ActionLimit:
+                    return "action_limit";
+            }
+            return "unknown";
+        }
+
+        std::unique_ptr<Agent> make_agent(const Json& player, std::uint64_t seed, const DeckModel& model) {
+            if (!player.is_object()) {
+                throw ProtocolError("a player is an object with a 'kind'");
+            }
+            const std::string kind = text(player, "kind");
+            if (kind == "person") {
+                return nullptr;
+            }
+            if (kind != "agent") {
+                throw ProtocolError("a player's kind is person or agent, not '" + kind + "'");
+            }
+            const std::string name = text(player, "agent");
+            if (name == "random") {
+                return std::make_unique<RandomAgent>(seed);
+            }
+            if (name == "biased") {
+                return std::make_unique<BiasedRandomAgent>(seed);
+            }
+            if (name == "greedy") {
+                return std::make_unique<GreedyAgent>(seed);
+            }
+            if (name == "planner") {
+                return std::make_unique<PlannerAgent>(seed);
+            }
+            if (name == "ismcts") {
+                IsMctsAgentOptions options;
+                if (player.contains("iterations")) {
+                    options.search.iterations = iterations(player);
+                }
+                return std::make_unique<IsMctsAgent>(seed, model, options);
+            }
+            throw ProtocolError("unknown agent '" + name + "' (try random, biased, greedy, planner or ismcts)");
+        }
+
+        bool plain_name(const std::string& name) {
+            return !name.empty() && name.find_first_of("/\\:") == std::string::npos && name.find("..") == std::string::npos;
+        }
+
+    } // namespace
+
+    struct Session::Game {
+        Game(const CardTable& cards, std::uint64_t game_seed) : table(cards.shuffled(~game_seed)), state(pokebot::new_game(table, game_seed)), seed(game_seed) {}
+
+        CardTable table;
+        GameState state;
+        std::uint64_t seed = 0;
+        std::array<std::unique_ptr<Agent>, kPlayers> agents;
+        int viewer = 0;
+        long long decision = 0;
+
+        bool finished() const { return state.is_over() || decision >= kMaxActions; }
+        bool persons_turn() const { return !finished() && agents[state.decision().player] == nullptr; }
+    };
+
+    Session::Session(const CardDB& db, const DeckModel& model, std::vector<DeckFolder> decks, const CardTextSource& text, Send send)
+        : db_(db), model_(model), decks_(std::move(decks)), text_(text), send_(std::move(send)) {}
+
+    Session::~Session() = default;
+
+    Json Session::handle(const Json& request) {
+        Json reply{{"id", request.is_object() && request.contains("id") ? request.at("id") : Json(nullptr)}};
+        try {
+            if (!request.is_object()) {
+                throw ProtocolError("a request is a JSON object");
+            }
+            const Json fields = answer(text(request, "type"), request);
+            reply["ok"] = true;
+            for (const auto& item : fields.items()) {
+                reply[item.key()] = item.value();
+            }
+        } catch (const std::exception& error) {
+            reply["ok"] = false;
+            reply["error"] = error.what();
+        }
+        return reply;
+    }
+
+    Json Session::answer(const std::string& type, const Json& request) {
+        if (type == "hello") {
+            return hello();
+        }
+        if (type == "decks") {
+            return decks();
+        }
+        if (type == "card") {
+            return card(request);
+        }
+        if (type == "new_game") {
+            return new_game(request);
+        }
+        if (type == "view") {
+            return view();
+        }
+        if (type == "act") {
+            return act(request);
+        }
+        if (type == "analyze") {
+            return analyze(request);
+        }
+        if (type == "close") {
+            return close();
+        }
+        throw ProtocolError("unknown type '" + type + "'");
+    }
+
+    Json Session::hello() const {
+        return Json{{"version", kVersion}, {"engine", "pokebot"}, {"text_source", text_.name()}};
+    }
+
+    Json Session::decks() const {
+        Json list = Json::array();
+        for (const DeckFolder& folder : decks_) {
+            std::error_code error;
+            if (!std::filesystem::is_directory(folder.path, error)) {
+                continue;
+            }
+            std::vector<std::string> names;
+            for (const auto& file : std::filesystem::directory_iterator(folder.path)) {
+                if (file.path().extension() == ".txt") {
+                    names.push_back(utf8(file.path().stem()));
+                }
+            }
+            std::sort(names.begin(), names.end());
+            for (const std::string& name : names) {
+                list.push_back(Json{{"name", name}, {"source", folder.source}});
+            }
+        }
+        return Json{{"decks", list}};
+    }
+
+    Json Session::card(const Json& request) const {
+        const std::string id = text(request, "card");
+        const CardDef* def = db_.find(id);
+        if (def == nullptr) {
+            throw ProtocolError("no card '" + id + "'");
+        }
+        return Json{{"card", card_view(*def, text_)}};
+    }
+
+    std::filesystem::path Session::find_deck(const Json& deck) const {
+        const bool named = deck.is_string();
+        if (!named && !deck.is_object()) {
+            throw ProtocolError("a deck is a name, or an object with a 'name' and a 'source'");
+        }
+        const std::string name = named ? deck.get<std::string>() : text(deck, "name");
+        const std::string source = named ? std::string() : text(deck, "source");
+        if (!plain_name(name)) {
+            throw ProtocolError("'" + name + "' isn't a deck name");
+        }
+        std::vector<const DeckFolder*> found;
+        std::filesystem::path path;
+        for (const DeckFolder& folder : decks_) {
+            if (!source.empty() && folder.source != source) {
+                continue;
+            }
+            const std::filesystem::path file = folder.path / from_utf8(name + ".txt");
+            std::error_code error;
+            if (std::filesystem::is_regular_file(file, error)) {
+                found.push_back(&folder);
+                path = file;
+            }
+        }
+        if (found.size() > 1) {
+            throw ProtocolError("deck '" + name + "' is in both " + found[0]->source + " and " + found[1]->source + "; give its source");
+        }
+        if (found.empty()) {
+            throw ProtocolError("no deck '" + name + "'" + (source.empty() ? std::string() : " in " + source));
+        }
+        return path;
+    }
+
+    Json Session::new_game(const Json& request) {
+        const Json& decks = field(request, "decks");
+        const Json& players = field(request, "players");
+        if (!decks.is_array() || decks.size() != kPlayers || !players.is_array() || players.size() != kPlayers) {
+            throw ProtocolError("a game needs two decks and two players");
+        }
+        const std::uint64_t seed = seed_of(request);
+        const Decklist first = load_decklist(find_deck(decks[0]));
+        const Decklist second = load_decklist(find_deck(decks[1]));
+        auto game = std::make_unique<Game>(CardTable(db_, first, second), seed);
+        int person = -1;
+        for (std::size_t p = 0; p < game->agents.size(); ++p) {
+            game->agents[p] = make_agent(players[p], seed * 2 + p, model_);
+            if (game->agents[p] == nullptr) {
+                if (person >= 0) {
+                    throw ProtocolError("only one person can play: each would see the other's hand");
+                }
+                person = static_cast<int>(p);
+            }
+        }
+        game->viewer = person >= 0 ? person : 0;
+        if (request.contains("viewer")) {
+            const long long viewer = integer(request, "viewer");
+            if (viewer != 0 && viewer != 1) {
+                throw ProtocolError("'viewer' must be 0 or 1");
+            }
+            if (person >= 0 && viewer != person) {
+                throw ProtocolError("the viewer is the person playing, player " + std::to_string(person));
+            }
+            game->viewer = static_cast<int>(viewer);
+        }
+        game_ = std::move(game);
+        play_agents();
+        Json reply{{"seed", seed}, {"viewer", game_->viewer}};
+        const Json current = state();
+        for (const auto& item : current.items()) {
+            reply[item.key()] = item.value();
+        }
+        return reply;
+    }
+
+    Json Session::view() const {
+        return state();
+    }
+
+    Json Session::act(const Json& request) {
+        Game& current = game();
+        if (current.finished()) {
+            throw ProtocolError("the game is over");
+        }
+        if (!current.persons_turn()) {
+            throw ProtocolError("this decision isn't yours");
+        }
+        const long long decision = integer(request, "decision");
+        if (decision != current.decision) {
+            throw ProtocolError("decision " + std::to_string(decision) + " is past; this is decision " + std::to_string(current.decision));
+        }
+        const long long choice = integer(request, "choice");
+        const std::vector<Action> legal = legal_actions(current.state);
+        if (choice < 0 || choice >= static_cast<long long>(legal.size())) {
+            throw ProtocolError("'choice' must be from 0 to " + std::to_string(legal.size() - 1));
+        }
+        play(legal[static_cast<std::size_t>(choice)]);
+        play_agents();
+        return state();
+    }
+
+    Json Session::analyze(const Json& request) const {
+        const Game& current = game();
+        if (current.finished()) {
+            throw ProtocolError("the game is over");
+        }
+        if (current.state.decision().player != current.viewer) {
+            throw ProtocolError("analysis is only of the viewer's own decision");
+        }
+        if (current.state.turn == 0) {
+            throw ProtocolError("there's no analysis during setup");
+        }
+        IsMctsOptions options = IsMctsAgentOptions{}.search;
+        if (request.contains("iterations")) {
+            options.iterations = iterations(request);
+        }
+        IsMcts search(model_, current.seed * 0x9E3779B97F4A7C15ULL + static_cast<std::uint64_t>(current.decision), options);
+        const Observation observation = observe(current.state, current.viewer);
+        return Json{{"decision", current.decision}, {"analysis", analysis_view(observation, search.search(observation))}};
+    }
+
+    Json Session::close() {
+        game_.reset();
+        return Json::object();
+    }
+
+    Session::Game& Session::game() const {
+        if (game_ == nullptr) {
+            throw ProtocolError("there's no game; start one with new_game");
+        }
+        return *game_;
+    }
+
+    void Session::play_agents() {
+        Game& current = game();
+        while (!current.finished() && !current.persons_turn()) {
+            Agent& agent = *current.agents[current.state.decision().player];
+            const std::vector<Action> legal = legal_actions(current.state);
+            const Action action = ask(agent, current.state, legal);
+            if (std::find(legal.begin(), legal.end(), action) == legal.end()) {
+                throw std::logic_error("the " + agent.name() + " agent chose an action that isn't legal");
+            }
+            play(action);
+        }
+    }
+
+    void Session::play(const Action& action) {
+        Game& current = game();
+        const GameState before = current.state;
+        apply_legal(current.state, action);
+        ++current.decision;
+        Json event = event_view(before, action, current.state, current.viewer);
+        event["decision"] = current.decision;
+        event["view"] = observation_view(observe(current.state, current.viewer));
+        if (send_) {
+            send_(event);
+        }
+    }
+
+    Json Session::state() const {
+        const Game& current = game();
+        const Observation observation = observe(current.state, current.viewer);
+        Json reply{{"decision", current.decision}, {"view", observation_view(observation)}};
+        reply["actions"] = current.persons_turn() ? actions_view(observation, legal_actions(current.state)) : Json::array();
+        reply["ended_by"] = current.finished() ? Json(end_name(how_game_ended(current.state))) : Json(nullptr);
+        return reply;
+    }
+
+} // namespace pokebot::protocol

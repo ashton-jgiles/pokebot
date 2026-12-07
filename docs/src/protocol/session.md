@@ -1,0 +1,80 @@
+# `src/protocol/session` — the requests a client sends, and what it gets back
+
+**Files:** [`src/protocol/session.hpp`](../../../src/protocol/session.hpp), [`src/protocol/session.cpp`](../../../src/protocol/session.cpp)
+**Library:** `pokebot_lib` · **Namespace:** `pokebot::protocol`
+
+The second part of B1 (see the [roadmap](../../roadmap.md#b-the-engine-as-a-service)). A `Session` answers
+one request at a time, and knows nothing of how messages travel: the client's bridge, a pipe or a test all
+hand it a JSON object and get one back. What it sends on its own (each action of the game) goes through a
+callback. Everything it shows of a game is one of the [views](views.md), so it names only what the viewer
+can see.
+
+```cpp
+struct DeckFolder {
+    std::string source;          // such as "user" or "data"
+    std::filesystem::path path;
+};
+
+Session(const CardDB& db, const DeckModel& model, std::vector<DeckFolder> decks, const CardTextSource& text, Send send);
+Json handle(const Json& request);
+```
+
+The card data, the [deck model](../agents/flat_mc/deck_model.md) and the text source belong to the caller,
+and must outlive the session. Deck folders are searched in the order given.
+
+## The envelope
+
+A request is `{"id": ..., "type": "...", ...}`. Its reply has the same `id` (`null` if it had none) and
+`"ok": true` with the answer's fields beside it, or `"ok": false` with an `error`. A message the session
+sends on its own has no `id`.
+
+## The commands
+
+| `type` | Takes | Answers |
+|---|---|---|
+| `hello` | | `version` (`kVersion`), `engine`, `text_source` |
+| `decks` | | `decks`: `[{"name", "source"}]`, folder by folder, by name |
+| `card` | `card`: a card id | `card`: its [card view](views.md#the-views) |
+| `new_game` | `decks`, `players`, and `seed` and `viewer` if wanted | `seed`, `viewer`, then the game's state |
+| `view` | | the game's state |
+| `act` | `decision`, `choice` | the game's state, after the agents have played |
+| `analyze` | `iterations` if wanted | `decision`, `analysis`: the [analysis view](views.md#the-views) |
+| `close` | | nothing; the game is gone |
+
+**The game's state** is `decision` (how many actions have been taken), `view` (the
+[observation view](views.md#the-views)), `actions` (the person's choices, or `[]` when it isn't their
+decision) and `ended_by` (`prize_cards`, `no_pokemon`, `deck_out`, `draw` or `action_limit`, or `null`
+while the game goes on).
+
+**A deck** is a name from `decks`, or `{"name", "source"}` when the same name is in two folders. A name
+with `/`, `\`, `:` or `..` is refused, so a client can't reach files elsewhere.
+
+**A player** is `{"kind": "person"}` or `{"kind": "agent", "agent": a}`, with `a` one of `random`,
+`biased`, `greedy`, `planner` or `ismcts`; `ismcts` can take `iterations`. Player p's agent gets the seed
+`seed * 2 + p`, and the table is shuffled as [`play_game`](../harness/match.md) shuffles it, so a seed
+plays the same game here as in the sim and the client. Without a `seed`, one is picked below 2^53, so a
+JavaScript client reads it exactly.
+
+**At most one person plays**, and the viewer is that person: two would each see the other's hand. With no
+person, the viewer is `viewer` (0 unless given), and the agents play the whole game inside `new_game`.
+
+**Playing:** after `new_game` and after each `act`, agents play until the person must decide or the game
+ends. Each action, the person's included, is sent before the reply as
+`{"type": "action", "player", "kind", "text", "decision", "view"}`: the [event view](views.md#the-views)
+with the decision count after it and the new view. `act` answers with a place in the latest `actions`, for
+the latest `decision`; an answer to an older decision is an error. A game stops at 20,000 actions, as in
+`play_game`.
+
+**Analysis** is IS-MCTS's ranked plans for the viewer's own decision, from their observation, with the
+agent's tuned settings (42 iterations unless `iterations`, from 1 to 100,000, is given). It isn't offered
+during setup, where no world can be dealt.
+
+## Tests
+
+[`tests/test_protocol_session.cpp`](../../../tests/test_protocol_session.cpp), tag `[protocol]`:
+`hello` gives the version, and a bad request is answered with an error and its id; `decks` lists the
+player's decks and data's, and a name in both needs its source; two agents through `new_game` play exactly
+the game `play_game` plays, each action sent as an event with the same text; a person plays a whole game
+through `act`, and past decisions, choices out of range and acting after the end are refused; and in four
+games against greedy, with an analysis in each, no message to the person names a card of the opponent's
+they haven't yet seen in a view.

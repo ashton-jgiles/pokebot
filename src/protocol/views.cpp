@@ -98,6 +98,7 @@ namespace pokebot::protocol {
                         {"hand", cards(observation, view.hand)},
                         {"discard", cards(observation, view.discard)},
                         {"lost_zone", cards(observation, view.lost_zone)},
+                        {"resolving", cards(observation, view.resolving)},
                         {"active", view.active ? pokemon_view(observation, *view.active) : Json(nullptr)},
                         {"bench", bench},
                         {"stadium", view.stadium == kNoCard ? Json(nullptr) : card_ref(observation, view.stadium)},

@@ -1923,6 +1923,9 @@ seconds, on machines slower than the development one.
 - **B1.1 (2026-12-07):** the [views](src/protocol/views.md) are built, with 4 tests. A card is sent as `{id, name}`, or `null`
   when the viewer can't see it, and never by the engine's number. Checked: all 541 tests pass, and both references repeat
   exactly (150 to 170 and 303 to 337, with the same turns, actions, endings and playout actions).
+- **B1.2 (2026-12-07):** the [session](src/protocol/session.md) answers every command, with 5 tests. Agents get the seeds
+  play_game's callers give them, so a seed plays the same game everywhere; at most one person plays, and they are the viewer;
+  a deck is named, never given as a path. To be checked: all tests pass, and the references repeat.
 
 ### C: Card content and the gauntlet
 
