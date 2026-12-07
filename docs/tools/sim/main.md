@@ -25,6 +25,7 @@ next to the program or above it, so a build finds the repository's from anywhere
                                         [--mc-plans K] [--mc-playouts N] [--mc-depth R] [--mc-policy P] [--mc-greedy-worlds W] [--mc-greedy-choices]
                                         [--mcts-iterations N] [--mcts-c C] [--mcts-c-a C] [--mcts-c-b C] [--mcts-depth R] [--mcts-plans K]
                                         [--mcts-opponent-budget B] [--mcts-opponent-plans K] [--mcts-fresh-worlds] [--mcts-final-mean [--mcts-min-visits N]]
+                                        [--seconds S] [--seconds-a S] [--seconds-b S]
                                         [--weights FILE] [--weights-a FILE] [--weights-b FILE]
                                         [--playout-weights-a FILE] [--playout-weights-b FILE]
                                         [--planner-lab N [--every K]] [--budget-lab N [--every K]]
@@ -74,6 +75,8 @@ next to the program or above it, so a build finds the repository's from anywhere
 | `--mcts-fresh-worlds` | off | Deal every iteration a fresh world, instead of the [matched worlds](../../src/agents/is_mcts/is_mcts.md#matched-worlds-matched_worlds) the agent uses by default |
 | `--mcts-final-mean` | off | Play the best mean among the root moves visited often enough, not the most visited |
 | `--mcts-min-visits N` | 3 | With `--mcts-final-mean`: the visits a move needs (at least 1) |
+| `--seconds S` | none | A time limit for each IS-MCTS search and endgame solve, of `ismcts` and `endgame` (B2). Iterations are then capped at `--mcts-iterations` if it's given, else 1,000,000. A timed run depends on the machine and its load, so it doesn't repeat; the header says so |
+| `--seconds-a S`, `--seconds-b S` | `--seconds` | With `--agents A,B`: one side's time limit, so a timed agent can play an untimed one |
 | `--weights FILE` | learned for `ismcts` and `endgame`, hand-set for the others | The [evaluation's weights](../../src/agents/evaluation/weights.md) for every agent, from a file such as `data/weights/hand.txt`. Not with the labs, which use the hand-set weights |
 | `--weights-a FILE`, `--weights-b FILE` | `--weights` | With `--agents A,B`: one side's weights, so an agent can play itself on different ones |
 | `--playout-weights-a FILE`, `--playout-weights-b FILE` | that side's weights | With `--agents A,B`: the weights one side's [playouts](../../src/agents/flat_mc/playout.md) are played with; their ends are still scored with the side's weights |

@@ -73,7 +73,8 @@ namespace pokebot {
             }
 
             double value(const GameState& game, int depth, double alpha, double beta) {
-                if (aborted_ || (options_.max_nodes > 0 && visited(stats_) >= options_.max_nodes)) {
+                if (aborted_ || (options_.max_nodes > 0 && visited(stats_) >= options_.max_nodes) ||
+                    (options_.deadline && std::chrono::steady_clock::now() >= *options_.deadline)) {
                     aborted_ = true;
                     return 0.0;
                 }

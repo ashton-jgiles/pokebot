@@ -52,6 +52,8 @@ namespace {
 
     using namespace pokebot;
 
+    constexpr int kTimedIterations = 1000000;
+
     struct Options {
         long long games = 1000;
         std::string agent = "biased";
@@ -84,6 +86,10 @@ namespace {
         std::string playout_weights_b_file;
         std::optional<double> mcts_c_a;
         std::optional<double> mcts_c_b;
+        std::optional<double> seconds;
+        std::optional<double> seconds_a;
+        std::optional<double> seconds_b;
+        bool iterations_given = false;
         const DeckModel* model = nullptr;
         int lab_games = 0;
         int budget_lab_games = 0;
@@ -93,6 +99,16 @@ namespace {
         int endgame_depth = 2;
         int every = 5;
     };
+
+    void use_seconds(Options& options, double seconds) {
+        options.is_mcts.search.seconds = seconds;
+        options.endgame.is_mcts.search.seconds = seconds;
+        options.endgame.solver.seconds = seconds;
+        if (!options.iterations_given) {
+            options.is_mcts.search.iterations = kTimedIterations;
+            options.endgame.is_mcts.search.iterations = kTimedIterations;
+        }
+    }
 
     void print_usage() {
         std::cerr << "usage: pokebot-sim [--games N] [--agent random|biased|greedy|planner|flatmc|ismcts|endgame] [--seed S] [--no-check] [--decks D,E,...]\n"
@@ -104,7 +120,7 @@ namespace {
                      "                   [--mc-plans K] [--mc-playouts N] [--mc-depth R] [--mc-policy P] [--mc-greedy-worlds W] [--mc-greedy-choices]\n"
                      "                   [--mcts-iterations N] [--mcts-c C] [--mcts-c-a C] [--mcts-c-b C] [--mcts-depth R] [--mcts-plans K]\n"
                      "                   [--mcts-opponent-budget B] [--mcts-opponent-plans K] [--mcts-fresh-worlds]\n"
-                     "                   [--mcts-final-mean [--mcts-min-visits N]]\n"
+                     "                   [--mcts-final-mean [--mcts-min-visits N]] [--seconds S] [--seconds-a S] [--seconds-b S]\n"
                      "                   [--weights FILE] [--weights-a FILE] [--weights-b FILE]\n"
                      "                   [--playout-weights-a FILE] [--playout-weights-b FILE]\n"
                      "                   [--planner-lab N [--every K]] [--budget-lab N [--every K]]\n"
@@ -155,6 +171,10 @@ namespace {
                      "  --mcts-fresh-worlds      deal every iteration a fresh world, not the k-th world shared by every root move\n"
                      "  --mcts-final-mean        play the root move with the best mean among those visited often enough\n"
                      "  --mcts-min-visits N      with --mcts-final-mean: visits a root move needs (default 3)\n"
+                     "  --seconds S              ismcts and endgame: a time limit for each search, with the iterations capped\n"
+                     "                           at --mcts-iterations if given, else 1000000; a timed run doesn't repeat\n"
+                     "  --seconds-a S            with --agents A,B: A's time limit (default: --seconds')\n"
+                     "  --seconds-b S            with --agents A,B: B's time limit (default: --seconds')\n"
                      "  --weights FILE           the evaluation's weights for every agent (default: the learned ones for\n"
                      "                           ismcts and endgame, the hand-set ones for the others)\n"
                      "  --weights-a FILE         with --agents A,B: A's weights\n"
@@ -245,6 +265,13 @@ namespace {
                 options.flat_mc.search_choices = false;
             } else if (arg == "--mcts-iterations" && has_value) {
                 options.is_mcts.search.iterations = std::stoi(argv[++i]);
+                options.iterations_given = true;
+            } else if (arg == "--seconds" && has_value) {
+                options.seconds = std::stod(argv[++i]);
+            } else if (arg == "--seconds-a" && has_value) {
+                options.seconds_a = std::stod(argv[++i]);
+            } else if (arg == "--seconds-b" && has_value) {
+                options.seconds_b = std::stod(argv[++i]);
             } else if (arg == "--mcts-c" && has_value) {
                 options.is_mcts.search.exploration = std::stod(argv[++i]);
             } else if (arg == "--mcts-c-a" && has_value) {
@@ -341,8 +368,16 @@ namespace {
         if (options.endgame.solver.max_nodes < 0 || options.endgame.min_depth < 0) {
             return false;
         }
+        for (const std::optional<double>& seconds : {options.seconds, options.seconds_a, options.seconds_b}) {
+            if (seconds && !(*seconds > 0.0)) {
+                return false;
+            }
+        }
         options.endgame.prizes = options.endgame_prizes;
         options.endgame.is_mcts = options.is_mcts;
+        if (options.seconds) {
+            use_seconds(options, *options.seconds);
+        }
         options.endgame.solver.worlds = options.endgame_worlds;
         options.endgame.solver.max_depth = options.endgame_depth;
         options.endgame.solver.search.root_budget = options.planner.and_budget;
@@ -691,8 +726,11 @@ namespace {
         // The same agent on both sides is labelled with its side, such as random-A and random-B.
         const bool same = options.agents[0] == options.agents[1];
         const auto contestant = [&](const std::string& name, const char* side, const std::string& weights_file, const std::string& playout_file,
-                                    const std::optional<double>& c) {
+                                    const std::optional<double>& c, const std::optional<double>& seconds) {
             Options mine = options;
+            if (seconds) {
+                use_seconds(mine, *seconds);
+            }
             if (!weights_file.empty()) {
                 use_weights(mine, load_weights(weights_file));
             }
@@ -708,8 +746,8 @@ namespace {
             }
             return Contestant{same ? name + "-" + side : name, [name, mine](std::uint64_t seed) { return make_agent(name, seed, mine); }};
         };
-        const Contestant a = contestant(options.agents[0], "A", options.weights_a_file, options.playout_weights_a_file, options.mcts_c_a);
-        const Contestant b = contestant(options.agents[1], "B", options.weights_b_file, options.playout_weights_b_file, options.mcts_c_b);
+        const Contestant a = contestant(options.agents[0], "A", options.weights_a_file, options.playout_weights_a_file, options.mcts_c_a, options.seconds_a);
+        const Contestant b = contestant(options.agents[1], "B", options.weights_b_file, options.playout_weights_b_file, options.mcts_c_b, options.seconds_b);
         ArenaOptions arena;
         arena.games = static_cast<int>(options.games);
         arena.seed = options.seed;
@@ -747,6 +785,21 @@ namespace {
                       << " and " << options.mcts_c_b.value_or(m.exploration) << " for " << b.name << std::setprecision(1) << ", depth " << m.playout.depth << ", " << m.macros.searcher_plans
                       << " plans, opponent and-tree " << m.macros.opponent_budget << " nodes keeping " << m.macros.opponent_plans
                       << (m.matched_worlds ? ", matched worlds" : "") << (m.final_by_mean ? ", final by mean" : "") << '\n';
+        }
+        if (options.seconds || options.seconds_a || options.seconds_b) {
+            const auto timing = [&](const std::optional<double>& side) {
+                const std::optional<double> seconds = side ? side : options.seconds;
+                std::ostringstream text;
+                text << std::fixed << std::setprecision(2);
+                if (seconds) {
+                    text << *seconds << " s a search, up to " << (options.iterations_given ? options.is_mcts.search.iterations : kTimedIterations) << " iterations";
+                } else {
+                    text << options.is_mcts.search.iterations << " iterations";
+                }
+                return text.str();
+            };
+            std::cout << "  time: " << a.name << " " << timing(options.seconds_a) << ", " << b.name << " " << timing(options.seconds_b)
+                      << " (a timed run doesn't repeat)\n";
         }
         if (options.agents[0] == "endgame" || options.agents[1] == "endgame") {
             const EndgameOptions& e = options.endgame.solver;

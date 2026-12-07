@@ -38,6 +38,10 @@ Depth 1, then 2, up to `max_depth`, sharing `max_nodes` (0 = no budget). Each de
 root plans in the order the last one ranked them, so alpha-beta and Star1 cut more. The answer is the
 deepest depth that finished: a depth that runs out of budget is thrown away.
 
+With `seconds` (B2), the solve also stops at its time: no new depth starts once it has passed, and the
+depth under way stops as it does on the node budget and is thrown away. A timed solve depends on the
+machine, so it doesn't repeat.
+
 - One playable plan: it is returned without searching (depth 0).
 - No depth finished: no plans and depth 0, so the agent falls back on something else (IS-MCTS in 9.5).
 
@@ -46,7 +50,8 @@ deepest depth that finished: a depth that runs out of budget is thrown away.
 | `worlds` | 4 | Worlds sampled at the root (M) |
 | `max_depth` | 2 | The deepest depth tried |
 | `max_nodes` | 10,000 | Nodes (decisions, chance nodes and leaves) over all depths; 0 = no budget. At about 0.1 ms a node, about 1 s: the [endgame lab](../../harness/endgame_lab.md)'s full depth-2 solves took 39,000 nodes on average and 1.2 s at the median, so about half reach depth 2 and the rest stop at depth 1. Tuned in 9.6 |
-| `search` | `ExpectiminimaxOptions` | The search in each world (its `depth` and `max_nodes` are set by the solver) |
+| `seconds` | 0 | A time limit for the whole solve, with `max_nodes`; 0 = none (B2) |
+| `search` | `ExpectiminimaxOptions` | The search in each world (its `depth`, `max_nodes` and `deadline` are set by the solver) |
 
 `EndgameResult`: the plans with their values (exact for the best, bounds for the rest, as in
 [expectiminimax](expectiminimax.md)), the best, its value, the depth reached and the nodes visited.

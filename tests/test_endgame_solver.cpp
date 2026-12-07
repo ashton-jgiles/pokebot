@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -210,6 +211,29 @@ TEST_CASE("the solver deepens to its depth without a budget, and stops sooner wi
     const EndgameResult partial = limited.solve(view);
     CHECK(partial.depth < 2);
     CHECK(partial.visited <= 50);
+}
+
+TEST_CASE("a time limit stops the solver, which keeps only the depths it finished", "[endgame]") {
+    Fixture f;
+    const pokebot::Observation view = pokebot::observe(f.game, f.me);
+    EndgameOptions options = solver_options(2, 30, 0);
+    options.seconds = 0.1;
+    EndgameSolver timed(nullptr, 1, options);
+    const auto start = std::chrono::steady_clock::now();
+    const EndgameResult result = timed.solve(view);
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    CHECK(seconds < 5.0);
+    CHECK(result.depth < 30);
+    if (result.depth > 0) {
+        REQUIRE(!result.plans.empty());
+        CHECK(result.plans[result.best].value == result.value);
+    }
+
+    options.seconds = 1e-9;
+    EndgameSolver instant(nullptr, 1, options);
+    const EndgameResult none = instant.solve(view);
+    CHECK(none.depth == 0);
+    CHECK(none.plans.empty());
 }
 
 TEST_CASE("the solver takes a Knock Out of the last Pokemon", "[endgame]") {

@@ -1959,6 +1959,10 @@ seconds, on machines slower than the development one.
 - **B2.1 (2026-12-07):** [IS-MCTS](src/agents/is_mcts/is_mcts.md#time-progress-and-stopping-b2) takes `seconds`, a progress
   callback and a stop flag, with 3 tests; the final ranking and the reports' are one function. Checked: all 551 tests pass,
   and both references repeat exactly.
+- **B2.2 (2026-12-07):** the [endgame solver](src/agents/endgame/endgame_solver.md) takes `seconds`, checked as its node
+  budget is; the agents take their times through their options, with no change of their own; the sim gets `--seconds`,
+  `--seconds-a` and `--seconds-b`, with 1 test. An endgame agent's decision can take up to twice its time (a solve, then
+  IS-MCTS). To be checked: all tests pass, and the references repeat.
 
 ### C: Card content and the gauntlet
 

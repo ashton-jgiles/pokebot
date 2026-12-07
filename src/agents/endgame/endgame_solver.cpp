@@ -4,6 +4,7 @@
 #include <chrono>
 #include <memory>
 #include <numeric>
+#include <optional>
 
 #include "agents/world.hpp"
 
@@ -57,9 +58,17 @@ namespace pokebot {
         if (plans.size() == 1) {
             result.plans.push_back(SolvedPlan{plans.front(), 0.0, false});
         }
+        std::optional<std::chrono::steady_clock::time_point> deadline;
+        if (options_.seconds > 0.0) {
+            deadline = start + std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::duration<double>(options_.seconds));
+        }
         for (int depth = 1; depth <= options_.max_depth && plans.size() > 1; ++depth) {
+            if (deadline && std::chrono::steady_clock::now() >= *deadline) {
+                break;
+            }
             ExpectiminimaxOptions search = options_.search;
             search.depth = depth;
+            search.deadline = deadline;
             if (options_.max_nodes > 0) {
                 if (result.visited >= options_.max_nodes) {
                     break;
