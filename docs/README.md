@@ -78,6 +78,7 @@ legal actions.
 | | [is_mcts_agent.md](src/agents/is_mcts/is_mcts_agent.md) | The IS-MCTS agent: Model 2 playing a game |
 | | [macro_actions.md](src/agents/is_mcts/macro_actions.md) | The moves at an IS-MCTS node: and-tree plans, cached for the searcher, or single actions |
 | `src/harness` | [match.md](src/harness/match.md) | `play_game`, how games end |
+| `src/protocol` | [views.md](src/protocol/views.md) | What the client is shown, as JSON (B1) |
 | | [replay.md](src/harness/replay.md) | Saving games and playing them back, as either player |
 | | [arena.md](src/harness/arena.md) | The match harness: one agent against another, in parallel, with confidence intervals |
 | | [budget_lab.md](src/harness/budget_lab.md) | Timing the and-tree at cheap budgets against the full one, for IS-MCTS's opponent nodes |
@@ -100,7 +101,7 @@ legal actions.
 
 | Target | Kind | Contents |
 |---|---|---|
-| `pokebot_lib` | static library | `src/core`, `src/cards`, `src/engine`, `src/agents`, `src/harness` |
+| `pokebot_lib` | static library | `src/core`, `src/cards`, `src/engine`, `src/agents`, `src/harness`, `src/protocol` |
 | `pokebot_import_lib` | static library | `tools/import` except `main.cpp`, so tests can use it |
 | `pokebot` | executable | `src/client/main.cpp` |
 | `pokebot-import` | executable | `tools/import/main.cpp` |

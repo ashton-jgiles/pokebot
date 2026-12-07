@@ -1891,6 +1891,39 @@ machine, so speed is a lab feature, not only a research one.
 The arena keeps iteration budgets, so its results repeat; time budgets are for live play. The best agents should move in a few
 seconds, on machines slower than the development one.
 
+**B1's rules (2026-12-07, before any code):**
+- **What it is:** the messages the client and the engine exchange, as JSON, and a `Session` that answers them. It knows nothing
+  of how messages travel: the client's `webview` bridge (D1), a pipe or a test all hand it one request and get back its reply,
+  plus any messages it sends on its own (the game's progress) through a callback. One message is one JSON object.
+- **The envelope:** a request is `{"id": n, "type": "...", ...}`; its reply has the same `id` and `"ok": true` with the
+  answer, or `"ok": false` with an `error` message. Messages the engine sends on its own have no `id`. The first exchange,
+  `hello`, gives the protocol's version, so the client can refuse an engine it doesn't understand.
+- **Views, not engine structs:** everything sent is built for showing, from what the viewer can see (an `Observation`, never
+  the `GameState`), so the protocol can't leak a hidden card. A card in a game is sent as its id and name, never by the
+  engine's number for it; a card id's facts come once from `card`. The client never needs the
+  engine's enums: each action, decision and event comes with its own text (from `describe`), and its kind as a name.
+- **The card view:** name, kind, stage, HP, types, Weakness, Resistance, Retreat Cost, attacks (name, cost, damage, text) and
+  Abilities (name, text), Trainer and Energy kinds, and the rule flags (ex, Mega, Tera, ACE SPEC). Its text comes through one
+  swappable source, marked with where it's from. Until C1 writes our own, that's the text imported locally from TCGdex, which
+  stays out of git and out of any installer.
+- **Legal actions:** a list, each with its text and kind, and the client answers with the action's place in the list, so it
+  never builds an action itself. A list is good only for the decision it was made for, and an answer to an older one is an
+  error.
+- **Events:** after every action, each viewer gets what they saw of it (`describe` as that player), and the new view.
+- **Analysis:** IS-MCTS's ranked plans for the viewer's decision: each plan's actions as text, its visits and its mean e. A
+  win chance waits for B3's calibration, and a time budget for B2; until then analysis takes an iteration count.
+- **The commands:** `hello`; `decks` (data's and the player's, as A4 finds them); `card`; `new_game` (two decks, who plays each
+  side: a person or an agent and its settings, the seed, and whose view is shown); `view`; `act` (the person's answer, after
+  which agents play until a person must decide or the game ends, each action sent as an event); `analyze`; and `close`.
+- **Slices:** B1.1 the views (card, observation, actions, events, analysis) as functions to JSON, with tests; B1.2 the
+  `Session` and its commands, with tests that play whole games through it, including one that checks no message to a viewer
+  names a card that viewer can't see; B1.3 `pokebot serve`, the same session over standard input and output, one message a
+  line, for trying it by hand and for D1 to start from; then [`docs/src/protocol`](src/protocol) describes every message.
+- **Checks:** every test passes, and the references repeat exactly, since nothing in the engine or the agents changes.
+- **B1.1 (2026-12-07):** the [views](src/protocol/views.md) are built, with 4 tests. A card is sent as `{id, name}`, or `null`
+  when the viewer can't see it, and never by the engine's number. Checked: all 541 tests pass, and both references repeat
+  exactly (150 to 170 and 303 to 337, with the same turns, actions, endings and playout actions).
+
 ### C: Card content and the gauntlet
 
 | | Goal | Depends on |

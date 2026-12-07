@@ -77,6 +77,7 @@ add_executable(pokebot_tests
   test_self_play.cpp
   test_weight_fit.cpp
   test_evaluation_lab.cpp
+  test_protocol_views.cpp
 )
 target_link_libraries(pokebot_tests PRIVATE
   pokebot_lib pokebot_import_lib pokebot_warnings Catch2::Catch2WithMain)
