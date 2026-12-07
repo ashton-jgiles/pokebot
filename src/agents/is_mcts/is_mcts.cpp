@@ -264,7 +264,10 @@ namespace pokebot {
         ++stats_.searches;
         stats_.nodes += static_cast<long long>(tree.size());
         add(stats_.macros, macros.stats());
-        stats_.seconds += seconds_since(start);
+        const double took = seconds_since(start);
+        stats_.seconds += took;
+        stats_.over_quarter_second += took > 0.25 ? 1 : 0;
+        stats_.over_second += took > 1.0 ? 1 : 0;
         return choices;
     }
 

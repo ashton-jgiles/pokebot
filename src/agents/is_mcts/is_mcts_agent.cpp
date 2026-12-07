@@ -112,6 +112,8 @@ namespace pokebot {
             {"of it playouts s", s.playout_seconds},
             {"of it searcher and-trees s", s.macros.searcher_seconds},
             {"of it opponent and-trees s", s.macros.opponent_seconds},
+            {"searches over 0.25 s", static_cast<double>(s.over_quarter_second)},
+            {"searches over 1 s", static_cast<double>(s.over_second)},
         };
     }
 

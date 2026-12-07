@@ -59,7 +59,8 @@ the [endgame agent](../endgame/endgame_agent.md) checks before solving.
 The agent's (plans followed, wins found, plan actions, Greedy decisions, or-tree nodes and seconds) and
 its search's: searches, iterations, tree nodes, playout actions, moves unplayable in a world, outcome nodes, matched iterations skipped, the searcher's and-trees and cache
 hits, the opponent's and-trees, single-action nodes, and the seconds in the search, its playouts and
-each side's and-trees. `search s` over `iterations` is what an iteration costs.
+each side's and-trees, and the searches that took over 0.25 s and over 1 s. `search s` over `iterations` is what an
+iteration costs.
 
 ## Tests
 

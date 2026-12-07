@@ -1964,8 +1964,10 @@ seconds, on machines slower than the development one.
   `--seconds-a` and `--seconds-b`, with 1 test. An endgame agent's decision can take up to twice its time (a solve, then
   IS-MCTS). Checked: all 552 tests pass, and both references repeat exactly, with no time line in their output.
 - **B2.3 (2026-12-07):** the [session](src/protocol/session.md) takes `seconds` for `analyze` and for `ismcts` agents, sends
-  `analysis` messages as the search goes, and has a thread-safe `stop()`, with 2 tests. To be checked: all tests pass, and
-  the references repeat.
+  `analysis` messages as the search goes, and has a thread-safe `stop()`, with 2 tests. Checked: all 554 tests pass, and
+  both references repeat exactly.
+- **B2.4 (2026-12-07):** IS-MCTS counts its searches over 0.25 s and over 1 s, since the arena adds counters up and a
+  slowest time wouldn't survive that. To be checked: all tests pass, and the references repeat; then the measurements.
 
 ### C: Card content and the gauntlet
 

@@ -36,6 +36,8 @@ namespace pokebot {
         long long skipped = 0;
         double seconds = 0.0;
         double playout_seconds = 0.0;
+        long long over_quarter_second = 0;
+        long long over_second = 0;
         MacroStats macros;
     };
 

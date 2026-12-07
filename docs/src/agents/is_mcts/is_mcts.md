@@ -108,7 +108,8 @@ the references repeat.
 ## Counters
 
 `stats()`: searches, iterations, tree nodes, playout actions, moves unplayable in a world, outcome
-nodes added, matched iterations skipped, seconds in all and in playouts, and the macro-action counters added up over the searches. In the game that
+nodes added, matched iterations skipped, seconds in all and in playouts, the searches that took over 0.25 s and over 1 s (B2.4: a
+maximum wouldn't survive the arena's adding up), and the macro-action counters added up over the searches. In the game that
 first showed the problem (seed 18, basic-box against dragapult), 42 moves in 2,496 iterations were
 unplayable in the world they were tried in.
 
