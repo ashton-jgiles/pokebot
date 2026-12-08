@@ -65,6 +65,7 @@ add_library(pokebot_lib
   protocol/views.cpp
   protocol/session.cpp
   protocol/serve.cpp
+  app/bridge.cpp
 )
 target_include_directories(pokebot_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # card.hpp includes nlohmann/json, so anything using pokebot_lib needs it too.
@@ -80,6 +81,6 @@ target_link_libraries(pokebot PRIVATE pokebot_lib pokebot_warnings)
 
 if(POKEBOT_BUILD_APP)
   add_executable(pokebot-app WIN32 app/main.cpp)
-  target_link_libraries(pokebot-app PRIVATE webview::core pokebot_warnings)
+  target_link_libraries(pokebot-app PRIVATE pokebot_lib webview::core pokebot_warnings)
   target_compile_definitions(pokebot-app PRIVATE POKEBOT_VERSION="${PROJECT_VERSION}")
 endif()

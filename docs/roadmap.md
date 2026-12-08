@@ -1967,6 +1967,10 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
   (`POKEBOT_BUILD_APP`), and CMake 3.25 is now the minimum, for `SYSTEM`. Checked: it builds with the MinGW presets, so the
   MSVC fallback isn't needed, and the window opens on the placeholder page; all 570 tests pass and both references
   repeat exactly.
+- **D1.2 (2026-12-08):** the [bridge](src/app/bridge.md), with 5 tests: the window's calls go to the session one at a
+  time on a thread of their own, `stop` is answered at once, and closing stops a running analysis and waits for it.
+  `pokebot-app` now loads what `pokebot serve` does and its placeholder page asks the engine for `hello` and `decks`.
+  Checked: all 575 tests pass, and the window shows the engine's replies.
 
 ### E: Model research
 

@@ -89,6 +89,7 @@ legal actions.
 | | [ratings.md](src/harness/ratings.md) | Bradley–Terry ratings of the stored agents, on the Elo scale with 95% intervals (B4) |
 | `src/client` | [main.md](src/client/main.md) | The `pokebot` command: `play`, `watch`, `replay` |
 | `src/app` | [main.md](src/app/main.md) | The `pokebot-app` window: the deck lab's app (D1) |
+| | [bridge.md](src/app/bridge.md) | Between the window and the session: requests in order on a thread of their own, `stop` at once |
 | Research | [standard-scan.md](research/standard-scan.md) | Every Standard card's mechanics, the rules cards change, events, history |
 | `tools/import` | [main.md](tools/import/main.md) | The `pokebot-import` command |
 | | [tcgdex.md](tools/import/tcgdex.md) | TCGdex lookup, cache, retries |

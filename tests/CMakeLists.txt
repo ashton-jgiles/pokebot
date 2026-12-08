@@ -83,6 +83,7 @@ add_executable(pokebot_tests
   test_protocol_views.cpp
   test_protocol_session.cpp
   test_protocol_serve.cpp
+  test_app_bridge.cpp
 )
 target_link_libraries(pokebot_tests PRIVATE
   pokebot_lib pokebot_import_lib pokebot_warnings Catch2::Catch2WithMain)

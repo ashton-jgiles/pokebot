@@ -2,9 +2,18 @@
 
 **File:** [`src/app/main.cpp`](../../../src/app/main.cpp) · **Executable:** `pokebot-app`
 
-The deck lab's app: a window that shows the web UI and, from D1.2 on, answers it through the
-protocol's [session](../protocol/session.md). For now (D1.1) it opens on a placeholder page with the
-program's version, to show that the window and its build work.
+The deck lab's app: a window that shows the web UI and answers it through the protocol's
+[session](../protocol/session.md), by way of the [bridge](bridge.md). For now it shows a placeholder page with
+the program's version, which asks the engine for `hello` and `decks` and shows the replies, to show the
+round trip works. The UI itself comes in D1.3.
+
+## Starting
+
+It loads what `pokebot serve` loads: the cards and archetypes from the [data folder](../core/paths.md), the
+imported card text, and the decks in the [user folder](../core/paths.md#the-user-folder) and the data folder.
+Then it opens the window and binds `pokebot` to the bridge. What the session sends on its own is handed to the
+window's thread and passed to `window.pokebot.receive(message)`, if the page has set it. When the window
+closes, the bridge is closed before anything else goes away.
 
 ## Building
 
@@ -21,5 +30,5 @@ The WebView2 runtime comes with Windows 11; on older Windows it has to be instal
 
 ## Errors
 
-If the window can't open (no WebView2 runtime, for example), the app shows the error in a message box
-and exits with 1.
+If the app can't start (no data folder, or no WebView2 runtime, for example), it shows the error in a
+message box and exits with 1.
