@@ -2086,6 +2086,29 @@ seconds, on machines slower than the development one.
   or only lost against the rated group are listed with their score instead, as the rule now says. Checked: all 570 tests
   pass and both references repeat exactly; on the greedy-against-random store, greedy (the most played, tied) sat alone at
   0 and random, which lost every game, was listed unrated.
+- **B4.4 (2026-12-08):** the sim's `--mcts-iterations-a` and `--mcts-iterations-b`, so IS-MCTS at 8 and 344 iterations
+  can meet the reference at 42. The ladder is six runs in `replays/b4-ladder`, 3,840 games, as the rule says. The first
+  run's games were written but Windows refused the folder's rename (a scanner holding the new file, most likely); it was
+  renamed by hand, and `store_run` now tries the rename up to 10 times before giving up. All six runs play back to their
+  totals. The ratings (Elo, 95% intervals, the reference at 0), with each agent's score against the reference:
+
+  | Agent | Elo | Score |
+  |---|---|---|
+  | IS-MCTS, 344 iterations | +72 ± 27 | 60.2% |
+  | IS-MCTS, 42 iterations (the reference) | 0 | |
+  | IS-MCTS, 8 iterations | −106 ± 28 | 35.2% |
+  | flatmc | −108 ± 28 | 35.0% |
+  | planner | −273 ± 36 | 17.2% |
+  | greedy | −490 ± 58 | 5.6% |
+  | random | −673 ± 95 | 2.0% |
+
+  Eight times the reference's iterations is worth about 70 Elo, and a fifth of them costs about 105, so more search keeps
+  paying but less each time. Flatmc plays as well as IS-MCTS at 8 iterations. Random won 13 of 640, 12 of them by its
+  opponent's deck running out. With each agent playing only the reference, each rating is just its one score on the Elo
+  scale; games between the other agents would test whether the ratings agree with each other. Checked: all 570 tests
+  pass and both references repeat exactly.
+- **B4 is done (2026-12-08).** Runs are stored whole, counted once and checked by playing them back, and agents are rated
+  from every game in a store. D6's matchup reports and D9's model lab can read from it.
 
 ### C: Card content and the gauntlet
 

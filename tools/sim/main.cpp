@@ -91,6 +91,8 @@ namespace {
         std::string playout_weights_a_file;
         std::string playout_weights_b_file;
         std::optional<double> mcts_c_a;
+        std::optional<int> mcts_iterations_a;
+        std::optional<int> mcts_iterations_b;
         std::optional<double> mcts_c_b;
         std::optional<double> seconds;
         std::optional<double> seconds_a;
@@ -131,7 +133,8 @@ namespace {
                      "                    [--score-weights FILE,FILE,...]]\n"
                      "                   [--planner-samples M] [--planner-or-budget N] [--planner-and-budget N]\n"
                      "                   [--mc-plans K] [--mc-playouts N] [--mc-depth R] [--mc-policy P] [--mc-greedy-worlds W] [--mc-greedy-choices]\n"
-                     "                   [--mcts-iterations N] [--mcts-c C] [--mcts-c-a C] [--mcts-c-b C] [--mcts-depth R] [--mcts-plans K]\n"
+                     "                   [--mcts-iterations N] [--mcts-iterations-a N] [--mcts-iterations-b N]\n"
+                     "                   [--mcts-c C] [--mcts-c-a C] [--mcts-c-b C] [--mcts-depth R] [--mcts-plans K]\n"
                      "                   [--mcts-opponent-budget B] [--mcts-opponent-plans K] [--mcts-fresh-worlds]\n"
                      "                   [--mcts-final-mean [--mcts-min-visits N]] [--seconds S] [--seconds-a S] [--seconds-b S]\n"
                      "                   [--weights FILE] [--weights-a FILE] [--weights-b FILE]\n"
@@ -184,6 +187,8 @@ namespace {
                      "  --mc-greedy-worlds W     worlds for a greedy playout's decisions (default 1)\n"
                      "  --mc-greedy-choices      flat MC leaves its decisions outside the main phase to Greedy (default: plays them out)\n"
                      "  --mcts-iterations N      IS-MCTS's iterations each decision (default 42)\n"
+                     "  --mcts-iterations-a N    with --agents A,B: A's iterations (default: --mcts-iterations')\n"
+                     "  --mcts-iterations-b N    with --agents A,B: B's iterations (default: --mcts-iterations')\n"
                      "  --mcts-c C               IS-MCTS's exploration constant (default 0.7)\n"
                      "  --mcts-c-a C             with --agents A,B: A's exploration constant (default: --mcts-c's)\n"
                      "  --mcts-c-b C             with --agents A,B: B's exploration constant (default: --mcts-c's)\n"
@@ -326,6 +331,10 @@ namespace {
                 options.seconds_b = std::stod(argv[++i]);
             } else if (arg == "--mcts-c" && has_value) {
                 options.is_mcts.search.exploration = std::stod(argv[++i]);
+            } else if (arg == "--mcts-iterations-a" && has_value) {
+                options.mcts_iterations_a = std::stoi(argv[++i]);
+            } else if (arg == "--mcts-iterations-b" && has_value) {
+                options.mcts_iterations_b = std::stoi(argv[++i]);
             } else if (arg == "--mcts-c-a" && has_value) {
                 options.mcts_c_a = std::stod(argv[++i]);
             } else if (arg == "--mcts-c-b" && has_value) {
@@ -411,7 +420,8 @@ namespace {
         options.flat_mc.samples = options.planner.samples;
         const IsMctsOptions& mcts = options.is_mcts.search;
         if (mcts.iterations < 1 || mcts.exploration < 0.0 || mcts.playout.depth < 0 || mcts.macros.searcher_plans < 1 || mcts.macros.opponent_budget < 1 ||
-            mcts.macros.opponent_plans < 1 || mcts.final_min_visits < 1 || options.mcts_c_a.value_or(0.0) < 0.0 || options.mcts_c_b.value_or(0.0) < 0.0) {
+            mcts.macros.opponent_plans < 1 || mcts.final_min_visits < 1 || options.mcts_c_a.value_or(0.0) < 0.0 || options.mcts_c_b.value_or(0.0) < 0.0 ||
+            options.mcts_iterations_a.value_or(1) < 1 || options.mcts_iterations_b.value_or(1) < 1) {
             return false;
         }
         options.is_mcts.or_budget = options.planner.or_budget;
@@ -486,7 +496,7 @@ namespace {
         }
         if (options.agents.empty()) {
             if ((options.threads != 0 && options.evaluate.empty() && options.calibrate.empty()) || options.replay_every != 0 || !options.weights_a_file.empty() || !options.weights_b_file.empty() ||
-                !options.save_games.empty() || options.mcts_c_a || options.mcts_c_b || !options.playout_weights_a_file.empty() ||
+                !options.save_games.empty() || options.mcts_c_a || options.mcts_c_b || options.mcts_iterations_a || options.mcts_iterations_b || !options.playout_weights_a_file.empty() ||
                 !options.playout_weights_b_file.empty()) {
                 return false;
             }
@@ -857,10 +867,14 @@ namespace {
         // The same agent on both sides is labelled with its side, such as random-A and random-B.
         const bool same = options.agents[0] == options.agents[1];
         const auto side_options = [&](const std::string& weights_file, const std::string& playout_file, const std::optional<double>& c,
-                                      const std::optional<double>& seconds) {
+                                      const std::optional<double>& seconds, const std::optional<int>& iterations) {
             Options mine = options;
             if (seconds) {
                 use_seconds(mine, *seconds);
+            }
+            if (iterations) {
+                mine.is_mcts.search.iterations = *iterations;
+                mine.endgame.is_mcts.search.iterations = *iterations;
             }
             if (!weights_file.empty()) {
                 use_weights(mine, load_weights(weights_file));
@@ -877,8 +891,8 @@ namespace {
             }
             return mine;
         };
-        const Options mine_a = side_options(options.weights_a_file, options.playout_weights_a_file, options.mcts_c_a, options.seconds_a);
-        const Options mine_b = side_options(options.weights_b_file, options.playout_weights_b_file, options.mcts_c_b, options.seconds_b);
+        const Options mine_a = side_options(options.weights_a_file, options.playout_weights_a_file, options.mcts_c_a, options.seconds_a, options.mcts_iterations_a);
+        const Options mine_b = side_options(options.weights_b_file, options.playout_weights_b_file, options.mcts_c_b, options.seconds_b, options.mcts_iterations_b);
         const auto contestant = [&](const std::string& name, const char* side, const Options& mine) {
             return Contestant{same ? name + "-" + side : name, [name, mine](std::uint64_t seed) { return make_agent(name, seed, mine); }};
         };
@@ -917,7 +931,13 @@ namespace {
                   << " games each (every seed once with " << a.name << " in each seat), " << result.threads << " threads\n";
         if (options.agents[0] == "ismcts" || options.agents[1] == "ismcts" || options.agents[0] == "endgame" || options.agents[1] == "endgame") {
             const IsMctsOptions& m = options.is_mcts.search;
-            std::cout << "  ismcts: " << m.iterations << " iterations, C " << std::setprecision(2) << options.mcts_c_a.value_or(m.exploration) << " for " << a.name
+            const int iterations_a = options.mcts_iterations_a.value_or(m.iterations);
+            const int iterations_b = options.mcts_iterations_b.value_or(m.iterations);
+            std::cout << "  ismcts: " << iterations_a << " iterations";
+            if (iterations_a != iterations_b) {
+                std::cout << " for " << a.name << " and " << iterations_b << " for " << b.name;
+            }
+            std::cout << ", C " << std::setprecision(2) << options.mcts_c_a.value_or(m.exploration) << " for " << a.name
                       << " and " << options.mcts_c_b.value_or(m.exploration) << " for " << b.name << std::setprecision(1) << ", depth " << m.playout.depth << ", " << m.macros.searcher_plans
                       << " plans, opponent and-tree " << m.macros.opponent_budget << " nodes keeping " << m.macros.opponent_plans
                       << (m.matched_worlds ? ", matched worlds" : "") << (m.final_by_mean ? ", final by mean" : "") << '\n';

@@ -25,7 +25,8 @@ next to the program or above it, so a build finds the repository's from anywhere
                                         [--calibrate FILE,FILE,... [--threads N] [--calibration A,B]]
                                         [--planner-samples M] [--planner-or-budget N] [--planner-and-budget N]
                                         [--mc-plans K] [--mc-playouts N] [--mc-depth R] [--mc-policy P] [--mc-greedy-worlds W] [--mc-greedy-choices]
-                                        [--mcts-iterations N] [--mcts-c C] [--mcts-c-a C] [--mcts-c-b C] [--mcts-depth R] [--mcts-plans K]
+                                        [--mcts-iterations N] [--mcts-iterations-a N] [--mcts-iterations-b N]
+                                        [--mcts-c C] [--mcts-c-a C] [--mcts-c-b C] [--mcts-depth R] [--mcts-plans K]
                                         [--mcts-opponent-budget B] [--mcts-opponent-plans K] [--mcts-fresh-worlds] [--mcts-final-mean [--mcts-min-visits N]]
                                         [--seconds S] [--seconds-a S] [--seconds-b S]
                                         [--weights FILE] [--weights-a FILE] [--weights-b FILE]
@@ -76,6 +77,7 @@ next to the program or above it, so a build finds the repository's from anywhere
 | `--mc-greedy-choices` | | Flat MC leaves its decisions outside the main phase to Greedy, as the Planner does. By default it plays them out like its plans |
 | `--mcts-iterations N` | 42 | [IS-MCTS](../../src/agents/is_mcts/is_mcts_agent.md)'s iterations each decision |
 | `--mcts-c C` | 0.7 | Its exploration constant |
+| `--mcts-iterations-a N`, `--mcts-iterations-b N` | `--mcts-iterations`' | With `--agents A,B`: A's or B's IS-MCTS iterations, for `ismcts` and `endgame`; with `--seconds`, the cap. The header shows both when they differ (B4.4) |
 | `--mcts-c-a C`, `--mcts-c-b C` | `--mcts-c`'s | With `--agents A,B`: A's or B's exploration constant, for `ismcts` and `endgame` |
 | `--mcts-depth R` | 2 | How far its playouts run past a leaf, as `--mc-depth` |
 | `--mcts-plans K` | 16 | Plans at the searcher's nodes |

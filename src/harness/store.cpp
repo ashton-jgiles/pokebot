@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <fstream>
 #include <iterator>
 #include <set>
 #include <sstream>
+#include <thread>
 #include <utility>
 
 #include "harness/match.hpp"
@@ -180,6 +182,21 @@ namespace pokebot {
                 throw StoreError("cannot open " + path.string());
             }
             return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        }
+
+        void rename_run(const std::filesystem::path& from, const std::filesystem::path& to) {
+            for (int attempt = 1;; ++attempt) {
+                std::error_code error;
+                std::filesystem::rename(from, to, error);
+                if (!error) {
+                    return;
+                }
+                if (attempt == 10) {
+                    throw StoreError("cannot rename " + from.string() + " to " + to.string() + ": " + error.message() +
+                                     "; the run is kept in " + from.string());
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(100 * attempt));
+            }
         }
 
     } // namespace
@@ -400,7 +417,7 @@ namespace pokebot {
             }
         }
         save_games(partial / "games.jsonl", games);
-        std::filesystem::rename(partial, dir);
+        rename_run(partial, dir);
         return run.id;
     }
 

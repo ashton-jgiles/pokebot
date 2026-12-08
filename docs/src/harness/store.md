@@ -22,7 +22,10 @@ void check_run(const CardDB& db, const std::filesystem::path& store, const RunRe
 ```
 
 `store_run` writes a run to `runs/.<id>.partial` first and renames it when both files are written, so a run is there in
-full or not at all; `stored_runs` skips folders whose names start with a dot. The id is the run's time
+full or not at all; `stored_runs` skips folders whose names start with a dot. On Windows a virus scanner or the search
+indexer can hold a new file open for a moment, so the rename is tried up to 10 times, waiting 0.1 s longer each time
+(about 5.5 s in all); if it still fails, the error says the run is kept in its partial folder, which can be renamed by
+hand. The id is the run's time
 (`20261207-153012`), its agents' kinds and 8 hex digits of what it ran: `20261207-153012-ismcts-vs-greedy-1a2b3c4d`.
 
 ## A run
