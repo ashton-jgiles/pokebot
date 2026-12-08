@@ -2082,6 +2082,10 @@ seconds, on machines slower than the development one.
   its path. The fingerprint is of `data/cards/generated`, `data/cards/effects` and `data/archetypes`. Checked: all 566
   tests pass and both references repeat exactly; a small greedy-against-random run was stored, the same run again was
   refused, `--runs` listed it, and `--check-store` played its 8 games back to their totals.
+- **B4.3 (2026-12-08):** [ratings](src/harness/ratings.md), with 4 tests, and the sim's `--ratings`. Agents that only won
+  or only lost against the rated group are listed with their score instead, as the rule now says. Checked: all 570 tests
+  pass and both references repeat exactly; on the greedy-against-random store, greedy (the most played, tied) sat alone at
+  0 and random, which lost every game, was listed unrated.
 
 ### C: Card content and the gauntlet
 

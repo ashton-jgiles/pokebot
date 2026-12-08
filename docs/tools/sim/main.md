@@ -19,7 +19,7 @@ next to the program or above it, so a build finds the repository's from anywhere
 ./build/debug/tools/sim/pokebot-sim.exe [--games N] [--agent random|biased|greedy|planner|flatmc|ismcts|endgame] [--seed S] [--no-check] [--decks D,E,...]
                                         [--print [--save-replay FILE]] [--replay FILE] [--as 0|1|all]
                                         [--agents A,B [--threads N] [--save-replays K] [--save-games FILE] [--store DIR [--label-a L] [--label-b L]]]
-                                        [--runs DIR] [--check-store DIR]
+                                        [--runs DIR] [--check-store DIR] [--ratings DIR]
                                         [--check-games FILE] [--evaluate FILE,FILE,... [--threads N] [--save-weights DIR] [--reference NAME]
                                          [--score-weights FILE,FILE,...]]
                                         [--calibrate FILE,FILE,... [--threads N] [--calibration A,B]]
@@ -56,6 +56,7 @@ next to the program or above it, so a build finds the repository's from anywhere
 | `--label-a L`, `--label-b L` | the program version | With `--store`: the agents' labels, to tell apart an agent changed in code |
 | `--runs DIR` | | List the runs in the store `DIR`: each one's agents, labels, settings, decks and scores, marking runs on older data, and how many different games it holds on the data now |
 | `--check-store DIR` | | Play back every game in the store `DIR` and check each run's totals; exits 1 if any run fails |
+| `--ratings DIR` | | [Rate](../../src/harness/ratings.md) the agents of the store `DIR`'s games on the data now: Bradley–Terry on the Elo scale with 95% intervals, the reference IS-MCTS (default settings, the learned weights) at 0 if it played, and the agents that can't be rated with their reasons |
 | `--evaluate FILE,FILE,...` | | Measure how well the evaluation predicts the results of the [saved games](../../src/harness/self_play.md) in the files: the [evaluation lab](../../src/harness/evaluation_lab.md), with [fitted weights](../../src/harness/weight_fit.md) among its models. `--threads N` sets how many games and fits run at once |
 | `--calibrate FILE,FILE,...` | | Search each [saved game](../../src/harness/self_play.md)'s positions with IS-MCTS (`--mcts-iterations` and the other `--mcts-*` settings) and measure how well its mean predicts the results, raw and through a fitted map: the [calibration lab](../../src/harness/calibration.md) (B3). `--threads N` sets how many games run at once. Not with `--seconds`, so a run repeats |
 | `--calibration A,B` | | With `--calibrate`: also score the map with slope `A` and offset `B`, as it is |

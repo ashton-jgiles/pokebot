@@ -67,7 +67,7 @@ that's how a game's seats are matched to them.
 ## The sim
 
 `--store DIR` keeps an `--agents` run; `--label-a` and `--label-b` set the labels; `--runs DIR` lists the runs and
-`--check-store DIR` checks them all ([sim](../../tools/sim/main.md)). An agent's settings there are one line of
+`--check-store DIR` checks them all ([sim](../../tools/sim/main.md)); `--ratings DIR` [rates](ratings.md) their agents. An agent's settings there are one line of
 everything that changes its play, such as `ismcts: 42 iterations, C 0.70, depth 2, ...; weights the learned ones`. A
 weights file is named by its path, so one changed in place needs a new label. `data_dir_fingerprint(data)` is the
 fingerprint of `data/cards/generated`, `data/cards/effects` and `data/archetypes`.

@@ -61,6 +61,7 @@ add_library(pokebot_lib
   harness/budget_lab.cpp
   harness/endgame_lab.cpp
   harness/store.cpp
+  harness/ratings.cpp
   protocol/views.cpp
   protocol/session.cpp
   protocol/serve.cpp
