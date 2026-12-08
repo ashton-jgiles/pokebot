@@ -40,6 +40,9 @@ or-tree still looks for a win first.
 | `is_mcts` | `IsMctsAgentOptions` | The IS-MCTS agent outside the endgame and on fallbacks |
 | `solver` | `EndgameOptions` with `learned_weights()` | The solver: 4 worlds, depth 2, 10,000 nodes |
 
+With a time limit (`solver.seconds` and `is_mcts.search.seconds`, B2), a decision can take up to both:
+a solve that doesn't reach `min_depth` is followed by an IS-MCTS search.
+
 ## Counters
 
 Its own first (endgame decisions, solver plans played, fallbacks, solver plan actions, solves

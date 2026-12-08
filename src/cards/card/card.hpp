@@ -98,6 +98,10 @@ namespace pokebot {
     };
 
     std::string_view to_string(EnergyType type);
+    std::string_view to_string(CardKind kind);
+    std::string_view to_string(Stage stage);
+    std::string_view to_string(TrainerKind kind);
+    std::string_view to_string(EnergyKind kind);
     EnergyType energy_type_from_string(std::string_view name);
     CardKind card_kind_from_string(std::string_view name);
 

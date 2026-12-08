@@ -2,6 +2,7 @@
 #include <array>
 #include <chrono>
 #include <cstdint>
+#include <ctime>
 #include <exception>
 #include <filesystem>
 #include <iomanip>
@@ -28,14 +29,18 @@
 #include "agents/set_weights.hpp"
 #include "cards/db/card_db.hpp"
 #include "core/decklist.hpp"
+#include "core/paths.hpp"
 #include "harness/arena.hpp"
 #include "harness/budget_lab.hpp"
+#include "harness/calibration.hpp"
 #include "harness/endgame_lab.hpp"
 #include "harness/evaluation_lab.hpp"
 #include "harness/match.hpp"
 #include "harness/planner_lab.hpp"
+#include "harness/ratings.hpp"
 #include "harness/replay.hpp"
 #include "harness/self_play.hpp"
+#include "harness/store.hpp"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -50,6 +55,8 @@
 namespace {
 
     using namespace pokebot;
+
+    constexpr int kTimedIterations = 1000000;
 
     struct Options {
         long long games = 1000;
@@ -73,6 +80,8 @@ namespace {
         std::string save_games;
         std::string check_games;
         std::vector<std::filesystem::path> evaluate;
+        std::vector<std::filesystem::path> calibrate;
+        std::optional<CalibrationMap> calibration;
         std::string save_weights_to;
         std::string reference;
         std::vector<std::filesystem::path> score_weights;
@@ -82,7 +91,19 @@ namespace {
         std::string playout_weights_a_file;
         std::string playout_weights_b_file;
         std::optional<double> mcts_c_a;
+        std::optional<int> mcts_iterations_a;
+        std::optional<int> mcts_iterations_b;
         std::optional<double> mcts_c_b;
+        std::optional<double> seconds;
+        std::optional<double> seconds_a;
+        std::optional<double> seconds_b;
+        bool iterations_given = false;
+        std::string store;
+        std::string label_a;
+        std::string label_b;
+        std::string runs;
+        std::string check_store;
+        std::string ratings;
         const DeckModel* model = nullptr;
         int lab_games = 0;
         int budget_lab_games = 0;
@@ -93,17 +114,29 @@ namespace {
         int every = 5;
     };
 
+    void use_seconds(Options& options, double seconds) {
+        options.is_mcts.search.seconds = seconds;
+        options.endgame.is_mcts.search.seconds = seconds;
+        options.endgame.solver.seconds = seconds;
+        if (!options.iterations_given) {
+            options.is_mcts.search.iterations = kTimedIterations;
+            options.endgame.is_mcts.search.iterations = kTimedIterations;
+        }
+    }
+
     void print_usage() {
         std::cerr << "usage: pokebot-sim [--games N] [--agent random|biased|greedy|planner|flatmc|ismcts|endgame] [--seed S] [--no-check] [--decks D,E,...]\n"
                      "                   [--print [--save-replay FILE]] [--replay FILE] [--as 0|1|all]\n"
-                     "                   [--agents A,B [--threads N] [--save-replays K] [--save-games FILE]]\n"
+                     "                   [--agents A,B [--threads N] [--save-replays K] [--save-games FILE] [--store DIR [--label-a L] [--label-b L]]]\n"
+                     "                   [--runs DIR] [--check-store DIR] [--ratings DIR]\n"
                      "                   [--check-games FILE] [--evaluate FILE,FILE,... [--threads N] [--save-weights DIR] [--reference NAME]\n"
                      "                    [--score-weights FILE,FILE,...]]\n"
                      "                   [--planner-samples M] [--planner-or-budget N] [--planner-and-budget N]\n"
                      "                   [--mc-plans K] [--mc-playouts N] [--mc-depth R] [--mc-policy P] [--mc-greedy-worlds W] [--mc-greedy-choices]\n"
-                     "                   [--mcts-iterations N] [--mcts-c C] [--mcts-c-a C] [--mcts-c-b C] [--mcts-depth R] [--mcts-plans K]\n"
+                     "                   [--mcts-iterations N] [--mcts-iterations-a N] [--mcts-iterations-b N]\n"
+                     "                   [--mcts-c C] [--mcts-c-a C] [--mcts-c-b C] [--mcts-depth R] [--mcts-plans K]\n"
                      "                   [--mcts-opponent-budget B] [--mcts-opponent-plans K] [--mcts-fresh-worlds]\n"
-                     "                   [--mcts-final-mean [--mcts-min-visits N]]\n"
+                     "                   [--mcts-final-mean [--mcts-min-visits N]] [--seconds S] [--seconds-a S] [--seconds-b S]\n"
                      "                   [--weights FILE] [--weights-a FILE] [--weights-b FILE]\n"
                      "                   [--playout-weights-a FILE] [--playout-weights-b FILE]\n"
                      "                   [--planner-lab N [--every K]] [--budget-lab N [--every K]]\n"
@@ -132,7 +165,17 @@ namespace {
                      "  --save-replays K     with --agents: save every Kth game to replays/arena/\n"
                      "  --save-games FILE    with --agents: save every game to FILE, one a line; FILE must not exist\n"
                      "  --check-games FILE   play back every game in FILE and count its positions\n"
+                     "  --store DIR          with --agents: keep the run and every game in the results store DIR\n"
+                     "  --label-a L, --label-b L  with --store: the agents' labels, to tell apart an agent changed in code\n"
+                     "                       (default the program version)\n"
+                     "  --runs DIR           list the runs in the results store DIR, with their totals\n"
+                     "  --check-store DIR    play back every stored game in DIR and check each run's totals\n"
+                     "  --ratings DIR        rate the agents of the stored games on the data now (Bradley-Terry, Elo scale),\n"
+                     "                       with the reference ismcts at 0 if it played\n"
                      "  --evaluate FILE,...  measure how well the evaluation predicts the results of the saved games in the files\n"
+                     "  --calibrate FILE,... search the saved games' positions with ismcts (--mcts-iterations, the --mcts-* settings)\n"
+                     "                       and measure how well its mean predicts the results, raw and through a fitted map\n"
+                     "  --calibration A,B    with --calibrate: also score the map with slope A and offset B\n"
                      "  --planner-samples M      the planner's sampled worlds for a plan that ends in chance (default 1)\n"
                      "  --planner-or-budget N    the planner's nodes for its win search (default 200)\n"
                      "  --planner-and-budget N   the planner's nodes for its best-plan search (default 300)\n"
@@ -144,6 +187,8 @@ namespace {
                      "  --mc-greedy-worlds W     worlds for a greedy playout's decisions (default 1)\n"
                      "  --mc-greedy-choices      flat MC leaves its decisions outside the main phase to Greedy (default: plays them out)\n"
                      "  --mcts-iterations N      IS-MCTS's iterations each decision (default 42)\n"
+                     "  --mcts-iterations-a N    with --agents A,B: A's iterations (default: --mcts-iterations')\n"
+                     "  --mcts-iterations-b N    with --agents A,B: B's iterations (default: --mcts-iterations')\n"
                      "  --mcts-c C               IS-MCTS's exploration constant (default 0.7)\n"
                      "  --mcts-c-a C             with --agents A,B: A's exploration constant (default: --mcts-c's)\n"
                      "  --mcts-c-b C             with --agents A,B: B's exploration constant (default: --mcts-c's)\n"
@@ -154,6 +199,10 @@ namespace {
                      "  --mcts-fresh-worlds      deal every iteration a fresh world, not the k-th world shared by every root move\n"
                      "  --mcts-final-mean        play the root move with the best mean among those visited often enough\n"
                      "  --mcts-min-visits N      with --mcts-final-mean: visits a root move needs (default 3)\n"
+                     "  --seconds S              ismcts and endgame: a time limit for each search, with the iterations capped\n"
+                     "                           at --mcts-iterations if given, else 1000000; a timed run doesn't repeat\n"
+                     "  --seconds-a S            with --agents A,B: A's time limit (default: --seconds')\n"
+                     "  --seconds-b S            with --agents A,B: B's time limit (default: --seconds')\n"
                      "  --weights FILE           the evaluation's weights for every agent (default: the learned ones for\n"
                      "                           ismcts and endgame, the hand-set ones for the others)\n"
                      "  --weights-a FILE         with --agents A,B: A's weights\n"
@@ -204,6 +253,35 @@ namespace {
                 options.save_games = argv[++i];
             } else if (arg == "--check-games" && has_value) {
                 options.check_games = argv[++i];
+            } else if (arg == "--store" && has_value) {
+                options.store = argv[++i];
+            } else if (arg == "--label-a" && has_value) {
+                options.label_a = argv[++i];
+            } else if (arg == "--label-b" && has_value) {
+                options.label_b = argv[++i];
+            } else if (arg == "--runs" && has_value) {
+                options.runs = argv[++i];
+            } else if (arg == "--check-store" && has_value) {
+                options.check_store = argv[++i];
+            } else if (arg == "--ratings" && has_value) {
+                options.ratings = argv[++i];
+            } else if (arg == "--calibrate" && has_value) {
+                std::stringstream names(argv[++i]);
+                for (std::string name; std::getline(names, name, ',');) {
+                    options.calibrate.emplace_back(name);
+                }
+            } else if (arg == "--calibration" && has_value) {
+                std::stringstream numbers(argv[++i]);
+                std::string slope;
+                std::string offset;
+                if (!std::getline(numbers, slope, ',') || !std::getline(numbers, offset, ',')) {
+                    return false;
+                }
+                try {
+                    options.calibration = CalibrationMap{std::stod(slope), std::stod(offset)};
+                } catch (const std::exception&) {
+                    return false;
+                }
             } else if (arg == "--evaluate" && has_value) {
                 std::stringstream names(argv[++i]);
                 for (std::string name; std::getline(names, name, ',');) {
@@ -244,8 +322,19 @@ namespace {
                 options.flat_mc.search_choices = false;
             } else if (arg == "--mcts-iterations" && has_value) {
                 options.is_mcts.search.iterations = std::stoi(argv[++i]);
+                options.iterations_given = true;
+            } else if (arg == "--seconds" && has_value) {
+                options.seconds = std::stod(argv[++i]);
+            } else if (arg == "--seconds-a" && has_value) {
+                options.seconds_a = std::stod(argv[++i]);
+            } else if (arg == "--seconds-b" && has_value) {
+                options.seconds_b = std::stod(argv[++i]);
             } else if (arg == "--mcts-c" && has_value) {
                 options.is_mcts.search.exploration = std::stod(argv[++i]);
+            } else if (arg == "--mcts-iterations-a" && has_value) {
+                options.mcts_iterations_a = std::stoi(argv[++i]);
+            } else if (arg == "--mcts-iterations-b" && has_value) {
+                options.mcts_iterations_b = std::stoi(argv[++i]);
             } else if (arg == "--mcts-c-a" && has_value) {
                 options.mcts_c_a = std::stod(argv[++i]);
             } else if (arg == "--mcts-c-b" && has_value) {
@@ -331,7 +420,8 @@ namespace {
         options.flat_mc.samples = options.planner.samples;
         const IsMctsOptions& mcts = options.is_mcts.search;
         if (mcts.iterations < 1 || mcts.exploration < 0.0 || mcts.playout.depth < 0 || mcts.macros.searcher_plans < 1 || mcts.macros.opponent_budget < 1 ||
-            mcts.macros.opponent_plans < 1 || mcts.final_min_visits < 1 || options.mcts_c_a.value_or(0.0) < 0.0 || options.mcts_c_b.value_or(0.0) < 0.0) {
+            mcts.macros.opponent_plans < 1 || mcts.final_min_visits < 1 || options.mcts_c_a.value_or(0.0) < 0.0 || options.mcts_c_b.value_or(0.0) < 0.0 ||
+            options.mcts_iterations_a.value_or(1) < 1 || options.mcts_iterations_b.value_or(1) < 1) {
             return false;
         }
         options.is_mcts.or_budget = options.planner.or_budget;
@@ -340,8 +430,16 @@ namespace {
         if (options.endgame.solver.max_nodes < 0 || options.endgame.min_depth < 0) {
             return false;
         }
+        for (const std::optional<double>& seconds : {options.seconds, options.seconds_a, options.seconds_b}) {
+            if (seconds && !(*seconds > 0.0)) {
+                return false;
+            }
+        }
         options.endgame.prizes = options.endgame_prizes;
         options.endgame.is_mcts = options.is_mcts;
+        if (options.seconds) {
+            use_seconds(options, *options.seconds);
+        }
         options.endgame.solver.worlds = options.endgame_worlds;
         options.endgame.solver.max_depth = options.endgame_depth;
         options.endgame.solver.search.root_budget = options.planner.and_budget;
@@ -372,13 +470,33 @@ namespace {
         if (!options.score_weights.empty() && (!options.reference.empty() || !options.save_weights_to.empty())) {
             return false;
         }
-        const bool lab = options.lab_games > 0 || options.budget_lab_games > 0 || options.endgame_lab_games > 0 || !options.evaluate.empty();
+        if (!options.calibrate.empty() &&
+            (!options.agents.empty() || options.print || options.check_replays || !options.check_games.empty() || !options.evaluate.empty() ||
+             options.lab_games > 0 || options.budget_lab_games > 0 || options.endgame_lab_games > 0 || options.threads < 0 || options.seconds ||
+             options.seconds_a || options.seconds_b)) {
+            return false;
+        }
+        if (options.calibrate.empty() && options.calibration) {
+            return false;
+        }
+        if ((!options.store.empty() && (options.agents.empty() || options.replay_every > 0)) ||
+            ((!options.label_a.empty() || !options.label_b.empty()) && options.store.empty())) {
+            return false;
+        }
+        const int store_modes = static_cast<int>(!options.runs.empty()) + static_cast<int>(!options.check_store.empty()) + static_cast<int>(!options.ratings.empty());
+        if (store_modes > 0 && (store_modes > 1 || !options.agents.empty() || options.print || options.check_replays ||
+                                !options.replay.empty() || !options.check_games.empty() || !options.evaluate.empty() || !options.calibrate.empty() || options.lab_games > 0 ||
+                                options.budget_lab_games > 0 || options.endgame_lab_games > 0)) {
+            return false;
+        }
+        const bool lab =
+            options.lab_games > 0 || options.budget_lab_games > 0 || options.endgame_lab_games > 0 || !options.evaluate.empty() || !options.calibrate.empty();
         if (lab && !options.weights_file.empty()) {
             return false;
         }
         if (options.agents.empty()) {
-            if ((options.threads != 0 && options.evaluate.empty()) || options.replay_every != 0 || !options.weights_a_file.empty() || !options.weights_b_file.empty() ||
-                !options.save_games.empty() || options.mcts_c_a || options.mcts_c_b || !options.playout_weights_a_file.empty() ||
+            if ((options.threads != 0 && options.evaluate.empty() && options.calibrate.empty()) || options.replay_every != 0 || !options.weights_a_file.empty() || !options.weights_b_file.empty() ||
+                !options.save_games.empty() || options.mcts_c_a || options.mcts_c_b || options.mcts_iterations_a || options.mcts_iterations_b || !options.playout_weights_a_file.empty() ||
                 !options.playout_weights_b_file.empty()) {
                 return false;
             }
@@ -420,18 +538,77 @@ namespace {
         return std::make_unique<BiasedRandomAgent>(seed);
     }
 
-    // The named decks in data/decks, or every .txt there, sorted so deck numbering depends on neither the filesystem nor the order named.
-    std::vector<std::filesystem::path> deck_files(const std::vector<std::string>& names) {
+    std::string mcts_settings(const IsMctsAgentOptions& options) {
+        const IsMctsOptions& m = options.search;
+        std::ostringstream text;
+        text << std::fixed << std::setprecision(2);
+        if (m.seconds > 0.0) {
+            text << m.seconds << " s a search, up to " << m.iterations << " iterations";
+        } else {
+            text << m.iterations << " iterations";
+        }
+        text << ", C " << m.exploration << ", depth " << m.playout.depth << ", " << m.macros.searcher_plans << " plans, searcher and-tree "
+             << m.macros.searcher_budget << " nodes, opponent and-tree " << m.macros.opponent_budget << " nodes keeping " << m.macros.opponent_plans << ", "
+             << m.macros.samples << " sampled worlds, or-tree " << options.or_budget << " nodes" << (m.matched_worlds ? ", matched worlds" : "")
+             << (m.final_by_mean ? ", final by mean from " + std::to_string(m.final_min_visits) + " visits" : "");
+        return text.str();
+    }
+
+    std::string agent_settings(const std::string& kind, const Options& mine, const std::string& weights) {
+        std::ostringstream text;
+        if (kind == "ismcts") {
+            text << "ismcts: " << mcts_settings(mine.is_mcts);
+        } else if (kind == "endgame") {
+            const EndgameOptions& e = mine.endgame.solver;
+            text << "endgame: the solver at " << mine.endgame.prizes << " or fewer Prize cards, " << e.worlds << " worlds, depth up to " << e.max_depth << ", "
+                 << e.max_nodes << " nodes, plans " << e.search.root_plans << " at the root and " << e.search.plans << " below, played from depth "
+                 << mine.endgame.min_depth;
+            if (e.seconds > 0.0) {
+                text << ", " << std::fixed << std::setprecision(2) << e.seconds << " s a solve";
+            }
+            text << "; otherwise ismcts: " << mcts_settings(mine.endgame.is_mcts);
+        } else if (kind == "flatmc") {
+            const FlatMcOptions& f = mine.flat_mc;
+            text << "flatmc: " << f.plans << " plans, " << f.playouts << " playouts, depth " << f.playout.depth << ", " << to_string(f.playout.policy)
+                 << " playouts with " << f.playout.greedy_worlds << " world(s)" << (f.search_choices ? ", choices played out" : "") << ", " << f.samples
+                 << " sampled worlds, or-tree " << f.or_budget << " nodes, and-tree " << f.and_budget << " nodes";
+        } else if (kind == "planner") {
+            text << "planner: " << mine.planner.samples << " sampled worlds, or-tree " << mine.planner.or_budget << " nodes, and-tree " << mine.planner.and_budget
+                 << " nodes";
+        } else if (kind == "greedy") {
+            text << "greedy: depth 3";
+        } else {
+            return kind;
+        }
+        text << "; weights " << weights;
+        return text.str();
+    }
+
+    std::string utc_now() {
+        const std::time_t now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
+        std::tm parts{};
+#ifdef _WIN32
+        gmtime_s(&parts, &now);
+#else
+        gmtime_r(&now, &parts);
+#endif
+        char text[32];
+        std::strftime(text, sizeof text, "%Y-%m-%dT%H:%M:%SZ", &parts);
+        return text;
+    }
+
+    // The named decks in `decks`, or every .txt there, sorted so deck numbering depends on neither the filesystem nor the order named.
+    std::vector<std::filesystem::path> deck_files(const std::filesystem::path& decks, const std::vector<std::string>& names) {
         std::vector<std::filesystem::path> files;
         for (const std::string& name : names) {
-            const std::filesystem::path file = std::filesystem::path("data/decks") / (name + ".txt");
+            const std::filesystem::path file = decks / (name + ".txt");
             if (!std::filesystem::is_regular_file(file)) {
                 throw std::runtime_error("no deck " + file.string());
             }
             files.push_back(file);
         }
         if (names.empty()) {
-            for (const auto& file : std::filesystem::directory_iterator("data/decks")) {
+            for (const auto& file : std::filesystem::directory_iterator(decks)) {
                 if (file.path().extension() == ".txt") {
                     files.push_back(file.path());
                 }
@@ -678,7 +855,7 @@ namespace {
     }
 
     // --agents A,B: A against B on every deck pairing, with win rates and their confidence intervals.
-    int run_match(const CardDB& db, const std::vector<std::filesystem::path>& files, const std::vector<Decklist>& decks,
+    int run_match(const CardDB& db, const std::filesystem::path& data, const std::vector<std::filesystem::path>& files, const std::vector<Decklist>& decks,
                   const Options& options) {
         if (!options.save_games.empty() && std::filesystem::exists(options.save_games)) {
             throw std::runtime_error(options.save_games + " already exists");
@@ -689,9 +866,16 @@ namespace {
         }
         // The same agent on both sides is labelled with its side, such as random-A and random-B.
         const bool same = options.agents[0] == options.agents[1];
-        const auto contestant = [&](const std::string& name, const char* side, const std::string& weights_file, const std::string& playout_file,
-                                    const std::optional<double>& c) {
+        const auto side_options = [&](const std::string& weights_file, const std::string& playout_file, const std::optional<double>& c,
+                                      const std::optional<double>& seconds, const std::optional<int>& iterations) {
             Options mine = options;
+            if (seconds) {
+                use_seconds(mine, *seconds);
+            }
+            if (iterations) {
+                mine.is_mcts.search.iterations = *iterations;
+                mine.endgame.is_mcts.search.iterations = *iterations;
+            }
             if (!weights_file.empty()) {
                 use_weights(mine, load_weights(weights_file));
             }
@@ -705,16 +889,21 @@ namespace {
                 mine.is_mcts.search.exploration = *c;
                 mine.endgame.is_mcts.search.exploration = *c;
             }
+            return mine;
+        };
+        const Options mine_a = side_options(options.weights_a_file, options.playout_weights_a_file, options.mcts_c_a, options.seconds_a, options.mcts_iterations_a);
+        const Options mine_b = side_options(options.weights_b_file, options.playout_weights_b_file, options.mcts_c_b, options.seconds_b, options.mcts_iterations_b);
+        const auto contestant = [&](const std::string& name, const char* side, const Options& mine) {
             return Contestant{same ? name + "-" + side : name, [name, mine](std::uint64_t seed) { return make_agent(name, seed, mine); }};
         };
-        const Contestant a = contestant(options.agents[0], "A", options.weights_a_file, options.playout_weights_a_file, options.mcts_c_a);
-        const Contestant b = contestant(options.agents[1], "B", options.weights_b_file, options.playout_weights_b_file, options.mcts_c_b);
+        const Contestant a = contestant(options.agents[0], "A", mine_a);
+        const Contestant b = contestant(options.agents[1], "B", mine_b);
         ArenaOptions arena;
         arena.games = static_cast<int>(options.games);
         arena.seed = options.seed;
         arena.threads = options.threads;
         arena.check_invariants = options.check;
-        arena.replay_every = options.save_games.empty() ? options.replay_every : 1;
+        arena.replay_every = options.save_games.empty() && options.store.empty() ? options.replay_every : 1;
         const auto started = std::chrono::steady_clock::now();
         arena.on_progress = [started](long long done, long long total) {
             const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
@@ -742,10 +931,31 @@ namespace {
                   << " games each (every seed once with " << a.name << " in each seat), " << result.threads << " threads\n";
         if (options.agents[0] == "ismcts" || options.agents[1] == "ismcts" || options.agents[0] == "endgame" || options.agents[1] == "endgame") {
             const IsMctsOptions& m = options.is_mcts.search;
-            std::cout << "  ismcts: " << m.iterations << " iterations, C " << std::setprecision(2) << options.mcts_c_a.value_or(m.exploration) << " for " << a.name
+            const int iterations_a = options.mcts_iterations_a.value_or(m.iterations);
+            const int iterations_b = options.mcts_iterations_b.value_or(m.iterations);
+            std::cout << "  ismcts: " << iterations_a << " iterations";
+            if (iterations_a != iterations_b) {
+                std::cout << " for " << a.name << " and " << iterations_b << " for " << b.name;
+            }
+            std::cout << ", C " << std::setprecision(2) << options.mcts_c_a.value_or(m.exploration) << " for " << a.name
                       << " and " << options.mcts_c_b.value_or(m.exploration) << " for " << b.name << std::setprecision(1) << ", depth " << m.playout.depth << ", " << m.macros.searcher_plans
                       << " plans, opponent and-tree " << m.macros.opponent_budget << " nodes keeping " << m.macros.opponent_plans
                       << (m.matched_worlds ? ", matched worlds" : "") << (m.final_by_mean ? ", final by mean" : "") << '\n';
+        }
+        if (options.seconds || options.seconds_a || options.seconds_b) {
+            const auto timing = [&](const std::optional<double>& side) {
+                const std::optional<double> seconds = side ? side : options.seconds;
+                std::ostringstream text;
+                text << std::fixed << std::setprecision(2);
+                if (seconds) {
+                    text << *seconds << " s a search, up to " << (options.iterations_given ? options.is_mcts.search.iterations : kTimedIterations) << " iterations";
+                } else {
+                    text << options.is_mcts.search.iterations << " iterations";
+                }
+                return text.str();
+            };
+            std::cout << "  time: " << a.name << " " << timing(options.seconds_a) << ", " << b.name << " " << timing(options.seconds_b)
+                      << " (a timed run doesn't repeat)\n";
         }
         if (options.agents[0] == "endgame" || options.agents[1] == "endgame") {
             const EndgameOptions& e = options.endgame.solver;
@@ -813,6 +1023,27 @@ namespace {
         print_counters(b.name, result.b_counters);
         std::cout << (options.check ? "Invariants checked after every action: no problems found\n"
                                     : "Invariant checks were off (--no-check)\n");
+        if (!options.store.empty()) {
+            RunRecord run;
+            run.agents = {RunAgent{a.name, options.agents[0], agent_settings(options.agents[0], mine_a, weights_of(options.agents[0], options.weights_a_file, options.playout_weights_a_file)),
+                                   options.label_a.empty() ? POKEBOT_VERSION : options.label_a},
+                          RunAgent{b.name, options.agents[1], agent_settings(options.agents[1], mine_b, weights_of(options.agents[1], options.weights_b_file, options.playout_weights_b_file)),
+                                   options.label_b.empty() ? POKEBOT_VERSION : options.label_b}};
+            run.decks = arena_decks;
+            run.seed = options.seed;
+            run.games = static_cast<int>(per_pairing);
+            run.threads = result.threads;
+            run.program = POKEBOT_VERSION;
+            run.data = data_dir_fingerprint(data);
+            run.time = utc_now();
+            run.seconds = result.seconds;
+            run.totals = run_totals(result);
+            const std::string id = store_run(options.store, run, result.replays);
+            std::cout << "Stored the run in " << options.store << " as " << id << '\n';
+            if (options.save_games.empty()) {
+                result.replays.clear();
+            }
+        }
         if (!options.save_games.empty()) {
             for (Replay& game : result.replays) {
                 game.note = a.name + " with " + weights_of(options.agents[0], options.weights_a_file, options.playout_weights_a_file) + ", " + b.name + " with " + weights_of(options.agents[1], options.weights_b_file, options.playout_weights_b_file);
@@ -833,6 +1064,144 @@ namespace {
             std::cout << "Saved " << result.replays.size() << " replays to replays/arena/\n";
         }
         return result.ends[static_cast<std::size_t>(GameEnd::ActionLimit)] == 0 ? 0 : 1;
+    }
+
+    int run_runs(const std::filesystem::path& store, const std::string& data) {
+        const std::vector<RunRecord> runs = stored_runs(store);
+        std::cout << std::fixed << std::setprecision(1) << store.string() << ": " << runs.size() << (runs.size() == 1 ? " run" : " runs") << "; the data now is " << data << '\n';
+        long long older = 0;
+        for (const RunRecord& run : runs) {
+            const bool current = run.data == data;
+            older += current ? 0 : 1;
+            std::cout << run.id << (current ? "" : "  (older data)") << '\n';
+            std::cout << "  " << run.time << ", program " << run.program << ": " << run.totals.games << " games in " << run.seconds << " s on " << run.threads
+                      << " threads, " << run.games << " a pairing, seeds from " << run.seed << '\n';
+            std::cout << "  decks:";
+            const char* separator = " ";
+            for (const ArenaDeck& deck : run.decks) {
+                std::cout << separator << std::filesystem::path(deck.name).stem().string();
+                separator = ", ";
+            }
+            std::cout << '\n';
+            for (const RunAgent& agent : run.agents) {
+                std::cout << "  " << agent.name << " (" << agent.label << "): " << agent.settings << '\n';
+            }
+            std::cout << "  " << run.agents[0].name << "'s score: " << score_text(run.totals.overall) << "; first " << score_text(run.totals.a_first)
+                      << ", second " << score_text(run.totals.b_first) << '\n';
+        }
+        std::cout << stored_games(store, data).size() << " different games on the data now";
+        if (older > 0) {
+            std::cout << "; " << older << " run(s) on older data left out";
+        }
+        std::cout << '\n';
+        return 0;
+    }
+
+    int run_check_store(const CardDB& db, const std::filesystem::path& store, const std::string& data) {
+        const std::vector<RunRecord> runs = stored_runs(store);
+        std::size_t failed = 0;
+        for (const RunRecord& run : runs) {
+            const char* older = run.data == data ? "" : " (older data)";
+            try {
+                check_run(db, store, run);
+                std::cout << run.id << older << ": " << run.totals.games << " games play back to its totals\n";
+            } catch (const std::exception& e) {
+                ++failed;
+                std::cout << run.id << older << ": " << e.what() << '\n';
+            }
+        }
+        std::cout << runs.size() - failed << " of " << runs.size() << " runs check out\n";
+        return failed == 0 ? 0 : 1;
+    }
+
+    int run_ratings(const std::filesystem::path& store, const std::string& data) {
+        Options reference;
+        char program[] = "pokebot-sim";
+        char* args[] = {program};
+        parse(1, args, reference);
+        const RatingTable table = rate_agents(stored_games(store, data), agent_settings("ismcts", reference, "the learned ones"));
+        std::cout << std::fixed << std::setprecision(0) << "Ratings from " << table.games << " games between different agents in " << store.string()
+                  << ", on the data now (Elo, with 95% intervals):\n";
+        const auto describe_agent = [](const AgentRating& rating) {
+            std::cout << rating.agent.kind << " (" << rating.agent.label << "), " << rating.games << " games, score "
+                      << percent_text(rating.games == 0 ? 0.0 : rating.points / static_cast<double>(rating.games));
+        };
+        for (const AgentRating& rating : table.agents) {
+            if (!rating.rated) {
+                continue;
+            }
+            std::cout << "  " << std::showpos << std::setw(6) << rating.elo << std::noshowpos;
+            if (rating.anchor) {
+                std::cout << "  (at 0)    ";
+            } else {
+                std::cout << " +/- " << std::left << std::setw(6) << rating.error << std::right;
+            }
+            describe_agent(rating);
+            std::cout << "\n      " << rating.agent.settings << '\n';
+        }
+        bool heading = false;
+        for (const AgentRating& rating : table.agents) {
+            if (rating.rated) {
+                continue;
+            }
+            if (!heading) {
+                std::cout << "Not rated:\n";
+                heading = true;
+            }
+            std::cout << "  ";
+            describe_agent(rating);
+            std::cout << ": " << rating.why << "\n      " << rating.agent.settings << '\n';
+        }
+        return 0;
+    }
+
+    void print_calibration(const char* name, const CalibrationScore& score) {
+        std::cout << "  " << std::left << std::setw(24) << name << std::right << std::setprecision(4) << std::setw(10) << score.log_loss << std::setw(9) << score.brier
+                  << std::setprecision(1) << std::setw(9) << score.error * 100.0 << "%\n";
+    }
+
+    int run_calibrate(const CardDB& db, const std::filesystem::path& data, const Options& options) {
+        const int threads = options.threads > 0 ? options.threads : static_cast<int>(std::max(std::thread::hardware_concurrency(), 1U));
+        const auto start = std::chrono::steady_clock::now();
+        std::vector<Replay> games;
+        for (const std::filesystem::path& file : options.calibrate) {
+            const std::vector<Replay> more = load_games(file);
+            games.insert(games.end(), more.begin(), more.end());
+        }
+        const ArchetypeLibrary library = ArchetypeLibrary::load(data / "archetypes", db);
+        const DeckModel model(library);
+        const std::vector<CalibrationPoint> points = calibration_points(db, model, games, options.is_mcts.search, threads);
+        if (points.empty()) {
+            std::cout << "No positions in the files\n";
+            return 1;
+        }
+        const CalibrationReport report = calibrate(points);
+        const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+        std::cout << std::fixed << std::setprecision(1) << "Calibration: " << games.size() << " games, " << report.positions << " positions, IS-MCTS at "
+                  << options.is_mcts.search.iterations << " iterations, " << threads << " threads, " << seconds << " s\n";
+        std::cout << "                            log loss    Brier    error\n";
+        print_calibration("raw (1 + mean) / 2", report.raw);
+        print_calibration("fitted (10 folds)", report.fitted);
+        print_calibration("e now (1 + e) / 2", report.evaluation);
+        if (options.calibration) {
+            CalibrationRefs all;
+            for (const CalibrationPoint& point : points) {
+                all.push_back(&point);
+            }
+            const CalibrationMap given = *options.calibration;
+            print_calibration("given map", score_calibration(all, [&](const CalibrationPoint& point) { return given.chance(point.mean); }));
+        }
+        std::cout << std::setprecision(4) << "  fitted minus raw: " << report.loss_change << " +/- " << report.loss_change_error << " a position\n";
+        std::cout << std::setprecision(6) << "Map fitted on every position: slope " << report.map.slope << ", offset " << report.map.offset << '\n';
+        std::cout << "By shown chance:      raw: positions  shown    won     fitted: positions  shown    won\n";
+        for (std::size_t b = 0; b < report.raw.bins.size(); ++b) {
+            const CalibrationBin& raw = report.raw.bins[b];
+            const CalibrationBin& fitted = report.fitted.bins[b];
+            std::cout << "  " << std::setw(3) << b * 10 << "-" << std::left << std::setw(4) << std::to_string((b + 1) * 10) + "%" << std::right << std::setprecision(1)
+                      << std::setw(20) << raw.positions << std::setw(7) << raw.shown * 100.0 << std::setw(7) << raw.won * 100.0 << std::setw(21) << fitted.positions
+                      << std::setw(7) << fitted.shown * 100.0 << std::setw(7) << fitted.won * 100.0 << '\n';
+        }
+        return 0;
     }
 
     int run_check_games(const CardDB& db, const std::string& file) {
@@ -1115,7 +1484,8 @@ int main(int argc, char** argv) {
         if (!options.weights_file.empty()) {
             use_weights(options, load_weights(options.weights_file));
         }
-        const CardDB db = CardDB::load("data/cards/generated", "data/cards/effects");
+        const std::filesystem::path data = data_dir();
+        const CardDB db = CardDB::load(data / "cards" / "generated", data / "cards" / "effects");
         if (!options.replay.empty()) {
             const Replay replay = load_replay(options.replay);
             print_replay(std::cout, replay_table(db, replay), replay, options.as);
@@ -1124,12 +1494,24 @@ int main(int argc, char** argv) {
         if (!options.check_games.empty()) {
             return run_check_games(db, options.check_games);
         }
+        if (!options.runs.empty()) {
+            return run_runs(options.runs, data_dir_fingerprint(data));
+        }
+        if (!options.check_store.empty()) {
+            return run_check_store(db, options.check_store, data_dir_fingerprint(data));
+        }
+        if (!options.ratings.empty()) {
+            return run_ratings(options.ratings, data_dir_fingerprint(data));
+        }
+        if (!options.calibrate.empty()) {
+            return run_calibrate(db, data, options);
+        }
         if (!options.evaluate.empty()) {
             return options.score_weights.empty() ? run_evaluate(db, options) : run_score_weights(db, options);
         }
-        const auto files = deck_files(options.decks);
+        const auto files = deck_files(data / "decks", options.decks);
         if (files.size() < 2) {
-            std::cerr << "error: need at least 2 decklists in data/decks\n";
+            std::cerr << "error: need at least 2 decklists in " << (data / "decks").string() << "\n";
             return 1;
         }
         std::vector<Decklist> decks;
@@ -1142,7 +1524,7 @@ int main(int argc, char** argv) {
             return options.agent == name || std::find(options.agents.begin(), options.agents.end(), name) != options.agents.end();
         };
         if (playing("flatmc") || playing("ismcts") || playing("endgame") || options.endgame_lab_games > 0) {
-            library = std::make_unique<ArchetypeLibrary>(ArchetypeLibrary::load("data/archetypes", db));
+            library = std::make_unique<ArchetypeLibrary>(ArchetypeLibrary::load(data / "archetypes", db));
             if (!options.decks.empty()) {
                 library = std::make_unique<ArchetypeLibrary>(library->only(options.decks));
             }
@@ -1150,7 +1532,7 @@ int main(int argc, char** argv) {
             options.model = model.get();
         }
         if (!options.agents.empty()) {
-            return run_match(db, files, decks, options);
+            return run_match(db, data, files, decks, options);
         }
         if (options.lab_games > 0) {
             return run_lab(db, files, decks, options);

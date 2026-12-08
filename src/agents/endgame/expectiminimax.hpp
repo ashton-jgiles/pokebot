@@ -1,5 +1,7 @@
 #pragma once
 
+#include <chrono>
+#include <optional>
 #include <vector>
 
 #include "agents/endgame/chance.hpp"
@@ -18,6 +20,7 @@ namespace pokebot {
         int samples = 1;
         bool prune = true;
         long long max_nodes = 0;
+        std::optional<std::chrono::steady_clock::time_point> deadline{};
         ChanceOptions chance{};
         Weights weights = default_weights();
     };

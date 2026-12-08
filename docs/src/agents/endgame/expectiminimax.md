@@ -54,6 +54,7 @@ search without it.
 | `samples` | 1 | The plan scorer's sampled worlds |
 | `prune` | true | Alpha-beta and Star1; false is the brute-force reference |
 | `max_nodes` | 0 | Stop once this many nodes (decisions, chance nodes and leaves) are visited; 0 = no limit |
+| `deadline` | none | Stop at this time, as at `max_nodes` (B2); the clock is read only when it's set |
 | `chance` | `ChanceOptions` | How chance outcomes are enumerated or sampled |
 | `weights` | `default_weights()` | θ for e |
 
@@ -61,7 +62,7 @@ search without it.
 `root_moves(game, options)`) and scores each by its average over the worlds, equally weighted: a
 chance node over the worlds under the OR node over the plans, with Star1 against the best plan so
 far. `expectiminimax(game)` is `solve_worlds({&game}, root_moves(game))`. Each plan must be playable in
-every world. With `max_nodes`, a search that reaches it stops, returns the plans it finished and is
+every world. With `max_nodes` or `deadline`, a search that reaches it stops, returns the plans it finished and is
 marked `complete = false`. `visited(stats)` counts decisions, chance nodes and leaves.
 
 `ExpectiminimaxStats`: decision nodes, chance nodes, leaves, and-tree searches, moves cut by

@@ -32,6 +32,7 @@ legal actions.
 |---|---|---|
 | Project | [roadmap.md](roadmap.md) | Milestones and current status |
 | `src/core` | [decklist.md](src/core/decklist.md) | Decklist parser |
+| `src/core` | [paths.md](src/core/paths.md) | Where data and user files are |
 | `src/cards` | [card.md](src/cards/card/card.md) | `CardDef`, enums, card JSON |
 | | [card_db.md](src/cards/db/card_db.md) | Card database, effects-file merging |
 | | [program.md](src/cards/effects/program.md) | The effect language: building blocks, filters, steps |
@@ -77,10 +78,15 @@ legal actions.
 | | [is_mcts_agent.md](src/agents/is_mcts/is_mcts_agent.md) | The IS-MCTS agent: Model 2 playing a game |
 | | [macro_actions.md](src/agents/is_mcts/macro_actions.md) | The moves at an IS-MCTS node: and-tree plans, cached for the searcher, or single actions |
 | `src/harness` | [match.md](src/harness/match.md) | `play_game`, how games end |
+| `src/protocol` | [views.md](src/protocol/views.md) | What the client is shown, as JSON (B1) |
+| `src/protocol` | [session.md](src/protocol/session.md) | The session: the requests a client sends and what it gets back (B1) |
 | | [replay.md](src/harness/replay.md) | Saving games and playing them back, as either player |
 | | [arena.md](src/harness/arena.md) | The match harness: one agent against another, in parallel, with confidence intervals |
 | | [budget_lab.md](src/harness/budget_lab.md) | Timing the and-tree at cheap budgets against the full one, for IS-MCTS's opponent nodes |
 | | [planner_lab.md](src/harness/planner_lab.md) | Measuring the turn planner: wins found, and nodes with and without the closed set and f_bound |
+| | [calibration.md](src/harness/calibration.md) | How well the search's mean predicts the result, and the map that turns it into a win chance (B3) |
+| | [store.md](src/harness/store.md) | The results store: arena runs kept as files, checked, and each game counted once (B4) |
+| | [ratings.md](src/harness/ratings.md) | Bradley–Terry ratings of the stored agents, on the Elo scale with 95% intervals (B4) |
 | `src/client` | [main.md](src/client/main.md) | The `pokebot` command: `play`, `watch`, `replay` |
 | Research | [standard-scan.md](research/standard-scan.md) | Every Standard card's mechanics, the rules cards change, events, history |
 | `tools/import` | [main.md](tools/import/main.md) | The `pokebot-import` command |
@@ -99,7 +105,7 @@ legal actions.
 
 | Target | Kind | Contents |
 |---|---|---|
-| `pokebot_lib` | static library | `src/core`, `src/cards`, `src/engine`, `src/agents`, `src/harness` |
+| `pokebot_lib` | static library | `src/core`, `src/cards`, `src/engine`, `src/agents`, `src/harness`, `src/protocol` |
 | `pokebot_import_lib` | static library | `tools/import` except `main.cpp`, so tests can use it |
 | `pokebot` | executable | `src/client/main.cpp` |
 | `pokebot-import` | executable | `tools/import/main.cpp` |

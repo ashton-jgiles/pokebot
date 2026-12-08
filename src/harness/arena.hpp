@@ -61,6 +61,8 @@ namespace pokebot {
         std::size_t deck_a = 0;
         std::size_t deck_b = 0;
         Tally tally;
+
+        bool operator==(const PairingResult&) const = default;
     };
 
     struct ArenaResult {

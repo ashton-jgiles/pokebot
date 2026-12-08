@@ -2,6 +2,7 @@
 # Engine, cards, agents and harness sources get added here as milestones land.
 add_library(pokebot_lib
   core/decklist.cpp
+  core/paths.cpp
   cards/card/card.cpp
   cards/effects/program.cpp
   cards/db/card_db.cpp
@@ -54,10 +55,16 @@ add_library(pokebot_lib
   harness/self_play.cpp
   harness/weight_fit.cpp
   harness/evaluation_lab.cpp
+  harness/calibration.cpp
   harness/arena.cpp
   harness/planner_lab.cpp
   harness/budget_lab.cpp
   harness/endgame_lab.cpp
+  harness/store.cpp
+  harness/ratings.cpp
+  protocol/views.cpp
+  protocol/session.cpp
+  protocol/serve.cpp
 )
 target_include_directories(pokebot_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # card.hpp includes nlohmann/json, so anything using pokebot_lib needs it too.

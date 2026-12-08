@@ -192,4 +192,6 @@ TEST_CASE("the IS-MCTS agent counts its searches and their time", "[is_mcts]") {
     CHECK(counters.front() == std::pair<std::string, double>{"plans", 1.0});
     CHECK(agent.search_stats().nodes > 1);
     CHECK(agent.search_stats().seconds >= agent.search_stats().playout_seconds);
+    CHECK(agent.search_stats().over_second <= agent.search_stats().over_quarter_second);
+    CHECK(agent.search_stats().over_quarter_second <= agent.search_stats().searches);
 }

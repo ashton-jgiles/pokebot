@@ -1,6 +1,8 @@
 #pragma once
 
+#include <atomic>
 #include <cstdint>
+#include <functional>
 #include <vector>
 
 #include "agents/flat_mc/deck_model.hpp"
@@ -21,6 +23,7 @@ namespace pokebot {
         bool matched_worlds = false;
         bool final_by_mean = false;
         int final_min_visits = 3;
+        double seconds = 0.0;
     };
 
     struct IsMctsStats {
@@ -33,6 +36,8 @@ namespace pokebot {
         long long skipped = 0;
         double seconds = 0.0;
         double playout_seconds = 0.0;
+        long long over_quarter_second = 0;
+        long long over_second = 0;
         MacroStats macros;
     };
 
@@ -42,11 +47,23 @@ namespace pokebot {
         double mean = 0.0;
     };
 
+    struct SearchProgress {
+        long long iterations = 0;
+        double seconds = 0.0;
+        std::vector<RootChoice> choices;
+    };
+
+    struct SearchControl {
+        const std::atomic<bool>* stop = nullptr;
+        double report_seconds = 0.25;
+        std::function<void(const SearchProgress&)> on_progress;
+    };
+
     class IsMcts {
     public:
         IsMcts(const DeckModel& model, std::uint64_t seed, const IsMctsOptions& options = {});
 
-        std::vector<RootChoice> search(const Observation& observation);
+        std::vector<RootChoice> search(const Observation& observation, const SearchControl& control = {});
         const IsMctsStats& stats() const { return stats_; }
 
     private:

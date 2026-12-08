@@ -1675,7 +1675,7 @@ that.
 | A1 | Run the 8-deck reference again (it was measured before 3b.8's Knock Out fixes) | The result is recorded as the baseline. ✅ 2026-12-01 |
 | A2 | Refit θ on all 8 decks (M10's was fitted on four) | The new θ beats M10's in the arena. ✅ 2026-12-06 |
 | A3 | Speed: explain why new-deck games cost about 3× the old decks' | The cause is found and fixed. ✅ 2026-12-05 |
-| A4 | Make the engine ready to install | Data is found next to the program, user files go in `%LOCALAPPDATA%\pokebot`, release builds link statically |
+| A4 | Make the engine ready to install | Data is found next to the program, user files go in `%LOCALAPPDATA%\pokebot`, release builds link statically. ✅ 2026-12-07 |
 
 **A1's rules (before the runs):** the old reference must repeat exactly, or it's a bug. The 8-deck run becomes the baseline
 whatever it gives: the same as before means the new Knock Out check never fired on these seeds, and a difference is put down to
@@ -1869,6 +1869,15 @@ machine, so speed is a lab feature, not only a research one.
 - **Checks:** tests of the search order and of `user_dir()` with made-up folders, and that a test build finds the repo's data;
   all tests pass; both references repeat exactly from the repo; and the release sim, run from another folder, plays the
   old-deck reference identically.
+- **The change (2026-12-07):** [`paths`](src/core/paths.md) is built (`data_dir`, `user_dir`, `program_dir`), the client and
+  the sim read through it, the client also finds the player's decks, and the MSVC preset uses the static runtime. 6 tests are
+  added.
+- **Its checks (2026-12-07):** all tests pass. Both references repeat exactly from the repo (150–170, 18.6 turns, 145.7
+  actions, 283/23/14; 303–337, 18.6 turns, 184.9 actions, 524/87/29), and the old-deck reference repeats exactly run from the
+  folder above the repo, which has no `data`: the sim found the repo's by looking above itself. The client found a deck by name in
+  the user folder: `pokebot watch --deck my-dragapult` played `my-dragapult.txt` from `%LOCALAPPDATA%\pokebot\decks`. No
+  test covers that lookup.
+- **A4 is done (2026-12-07).** Bundling the data with the program is D11's installer.
 
 ### B: The engine as a service
 
@@ -1881,6 +1890,225 @@ machine, so speed is a lab feature, not only a research one.
 
 The arena keeps iteration budgets, so its results repeat; time budgets are for live play. The best agents should move in a few
 seconds, on machines slower than the development one.
+
+**B1's rules (2026-12-07, before any code):**
+- **What it is:** the messages the client and the engine exchange, as JSON, and a `Session` that answers them. It knows nothing
+  of how messages travel: the client's `webview` bridge (D1), a pipe or a test all hand it one request and get back its reply,
+  plus any messages it sends on its own (the game's progress) through a callback. One message is one JSON object.
+- **The envelope:** a request is `{"id": n, "type": "...", ...}`; its reply has the same `id` and `"ok": true` with the
+  answer, or `"ok": false` with an `error` message. Messages the engine sends on its own have no `id`. The first exchange,
+  `hello`, gives the protocol's version, so the client can refuse an engine it doesn't understand.
+- **Views, not engine structs:** everything sent is built for showing, from what the viewer can see (an `Observation`, never
+  the `GameState`), so the protocol can't leak a hidden card. A card in a game is sent as its id and name, never by the
+  engine's number for it; a card id's facts come once from `card`. The client never needs the
+  engine's enums: each action, decision and event comes with its own text (from `describe`), and its kind as a name.
+- **The card view:** name, kind, stage, HP, types, Weakness, Resistance, Retreat Cost, attacks (name, cost, damage, text) and
+  Abilities (name, text), Trainer and Energy kinds, and the rule flags (ex, Mega, Tera, ACE SPEC). Its text comes through one
+  swappable source, marked with where it's from. Until C1 writes our own, that's the text imported locally from TCGdex, which
+  stays out of git and out of any installer.
+- **Legal actions:** a list, each with its text and kind, and the client answers with the action's place in the list, so it
+  never builds an action itself. A list is good only for the decision it was made for, and an answer to an older one is an
+  error.
+- **Events:** after every action, each viewer gets what they saw of it (`describe` as that player), and the new view.
+- **Analysis:** IS-MCTS's ranked plans for the viewer's decision: each plan's actions as text, its visits and its mean e. A
+  win chance waits for B3's calibration, and a time budget for B2; until then analysis takes an iteration count.
+- **The commands:** `hello`; `decks` (data's and the player's, as A4 finds them); `card`; `new_game` (two decks, who plays each
+  side: a person or an agent and its settings, the seed, and whose view is shown); `view`; `act` (the person's answer, after
+  which agents play until a person must decide or the game ends, each action sent as an event); `analyze`; and `close`.
+- **Slices:** B1.1 the views (card, observation, actions, events, analysis) as functions to JSON, with tests; B1.2 the
+  `Session` and its commands, with tests that play whole games through it, including one that checks no message to a viewer
+  names a card that viewer can't see; B1.3 `pokebot serve`, the same session over standard input and output, one message a
+  line, for trying it by hand and for D1 to start from; then [`docs/src/protocol`](src/protocol) describes every message.
+- **Checks:** every test passes, and the references repeat exactly, since nothing in the engine or the agents changes.
+- **B1.1 (2026-12-07):** the [views](src/protocol/views.md) are built, with 4 tests. A card is sent as `{id, name}`, or `null`
+  when the viewer can't see it, and never by the engine's number. Checked: all 541 tests pass, and both references repeat
+  exactly (150 to 170 and 303 to 337, with the same turns, actions, endings and playout actions).
+- **B1.2 (2026-12-07):** the [session](src/protocol/session.md) answers every command, with 5 tests. Agents get the seeds
+  play_game's callers give them, so a seed plays the same game everywhere; at most one person plays, and they are the viewer;
+  a deck is named, never given as a path. The first run found two bugs, fixed: a seed stored as a signed JSON number was
+  refused, and the views left out the cards being played (a Trainer while it resolves), which the leak test caught as
+  names the person couldn't see. Checked: all 546 tests pass, and both references repeat exactly.
+- **B1.3 (2026-12-07):** `pokebot serve` runs the session over standard input and output, one message a line, with 2
+  tests; [session.md](src/protocol/session.md) describes every message. Checked: all 548 tests pass, both references
+  repeat exactly, and `pokebot serve` answers `hello` by hand.
+- **B1 is done (2026-12-07).** A game's actions already reach the client as they're played (each is sent, and `serve`
+  flushes it); time budgets and streamed analysis are B2's.
+
+**B2's rules (2026-12-07, before any code):**
+- **What it is:** a search can stop by its iterations (the arena, which must repeat) or by time (live play), whichever comes
+  first, and can say how it's going while it runs. With no time set, nothing changes: the same seed searches the same, and
+  the references repeat exactly.
+- **The budget:** IS-MCTS's options gain `seconds` (0, the default, is no time limit); its `iterations` stay the cap. A time
+  limit never stops the search before every root plan has been tried once, so the ranking covers them all. The endgame
+  solver gains `seconds` too, checked as its node budget is: a depth it can't finish is dropped, as now.
+- **Progress:** a search can be given a callback, called at most every `report_seconds` (0.25 by default) with the
+  iterations so far, the time, and the root plans ranked as the final answer ranks them. The callback only reads, so it
+  changes nothing in the search.
+- **Stopping:** a search can be given a stop flag, read before each iteration, so a client can end an analysis it no longer
+  wants; the search answers with what it has.
+- **Agents:** the IS-MCTS and endgame agents take a time for each search; the sim gets `--seconds` for them. A timed run
+  doesn't repeat, since it depends on the machine and its load, so the arena's references stay on iterations.
+- **The protocol:** `analyze` takes `seconds` or `iterations`, and sends `{"type": "analysis", ...}` messages with the ranked
+  plans as the search goes, before its reply with the final ones. An agent in `new_game` can take `seconds`. The session
+  gets a thread-safe `stop()` for the app's bridge (D1); over `serve`, one request at a time, nothing can arrive mid-search.
+- **Slices:** B2.1 IS-MCTS's time budget, progress and stop flag, with tests; B2.2 the endgame solver's time budget, the
+  agents' times and the sim's `--seconds`; B2.3 the protocol; B2.4 a measurement: how many iterations a second the search
+  makes, how a timed agent plays against the 42-iteration one, and how long the reference agent's searches take at worst.
+- **Checks:** every test passes, and the references repeat exactly. B2.4's timed runs are recorded with the machine they ran
+  on, as measurements, not references.
+- **B2.1 (2026-12-07):** [IS-MCTS](src/agents/is_mcts/is_mcts.md#time-progress-and-stopping-b2) takes `seconds`, a progress
+  callback and a stop flag, with 3 tests; the final ranking and the reports' are one function. Checked: all 551 tests pass,
+  and both references repeat exactly.
+- **B2.2 (2026-12-07):** the [endgame solver](src/agents/endgame/endgame_solver.md) takes `seconds`, checked as its node
+  budget is; the agents take their times through their options, with no change of their own; the sim gets `--seconds`,
+  `--seconds-a` and `--seconds-b`, with 1 test. An endgame agent's decision can take up to twice its time (a solve, then
+  IS-MCTS). Checked: all 552 tests pass, and both references repeat exactly, with no time line in their output.
+- **B2.3 (2026-12-07):** the [session](src/protocol/session.md) takes `seconds` for `analyze` and for `ismcts` agents, sends
+  `analysis` messages as the search goes, and has a thread-safe `stop()`, with 2 tests. Checked: all 554 tests pass, and
+  both references repeat exactly.
+- **B2.4 (2026-12-07):** IS-MCTS counts its searches over 0.25 s and over 1 s, since the arena adds counters up and a
+  slowest time wouldn't survive that. Checked: all 554 tests pass, and both references repeat exactly.
+- **B2.4's measurements (2026-12-07, the development machine, 16 threads unless said; they don't repeat):**
+
+  | Run | Iterations a search | Search time | Searches over 0.25 s / 1 s, a game | A's score |
+  |---|---|---|---|---|
+  | Reference agent, 1 thread, 64 games (old decks) | 42 | 0.037 s (about 1,140 iterations a second) | 0.02–0.12 / 0 | 50.0% (self-play) |
+  | Reference agent, 16 threads, 320 games (old decks) | 42 | 0.069 s (about 600 a second) | 0.24–0.32 / 0 | 46.9% (self-play) |
+  | Reference agent, 16 threads, 640 games (8 decks) | 42 | 0.091 s | 0.75 / 0.01 | 47.3% (self-play) |
+  | A at 0.1 s against 42 iterations (old decks) | 73 | 0.10 s | 0 / 0 | 50.3% (44.9% to 55.8%) |
+  | A at 0.5 s against 42 iterations (old decks) | 344 | 0.50 s | all / 0 | **67.2% (61.9% to 72.1%)** |
+
+  - **The reference agent is fast:** about 0.04 s a search on one thread, rarely over 0.25 s and almost never over 1 s, so
+    it moves at once even on a machine several times slower.
+  - **Time buys strength:** at 0.5 s a search (about 8 times the iterations) it wins 67.2% against itself at 42 iterations,
+    beyond its interval, while 0.1 s (73 iterations) is no measurably better. Under 16 threads at once a search gets about
+    600–700 iterations a second; alone it would get nearly twice that.
+  - **The time limit holds:** no 0.5 s search went over 1 s.
+  - With about 8 times the iterations, 9.15 moves a game were unplayable in the world they were tried in (none at 42), as
+    larger trees meet more worlds; the search skips them, as it was built to.
+- **B2 is done (2026-12-07).** The arena stays on 42 iterations, so its results repeat; live play can afford far more,
+  so the session's `analyze` and `ismcts` agents search 0.5 s by default (`iterations` alone still repeats exactly).
+  Checked: all 554 tests pass.
+
+**B3's rules (2026-12-07, before any code or run):**
+- **What it is:** the chance of winning shown beside each plan of an analysis, honest in the sense that of the positions
+  shown 70%, about 70% are won. What analysis shows today is IS-MCTS's mean, an average of e (`tanh(θ·f)`) at its playouts'
+  ends and ±1 at games' ends. A2 fitted θ so that `(1 + e) / 2` is a win chance for a position as it stands, but the
+  search's mean is e further on, for the best plan of several, so it can be too sure, or not sure enough. B3 measures that
+  and fits a map from the mean to a chance.
+- **The data:** new self-play games of the reference agent (IS-MCTS at 42 iterations, the learned θ), all eight decks,
+  `--games 20` (1,280 games) a part. Part 1, seeds from 4,200,001, is for fitting; part 2, seeds from 4,200,101, is looked at
+  once, to check. Both are saved with `--save-games` and checked with `--check-games`. In each game, the positions are A2's:
+  each turn's first main phase and one later. At each, a fresh IS-MCTS search from that player's observation, seeded by the
+  game and the action, gives the mean of its first plan; the result is the game's for that player, a draw counting a half.
+- **The budget searched:** 344 iterations, what a 0.5 s search made in B2.4, as the stand-in for live analysis; and 42, the
+  arena's, to see whether one map serves both. Iteration budgets, so the measurements repeat.
+- **The map:** `chance = σ(2 (a · atanh(mean) + b))`, which is `(1 + mean) / 2` at a = 1, b = 0 (the mean clamped to
+  ±0.999 first). Fitted by log loss with ten folds by seed, as A2 was; scored against the raw `(1 + mean) / 2` on log loss,
+  Brier score and calibration error (the gap between shown and won, over ten bins of the shown chance, weighted by the
+  positions in each). The fitted map is kept unless the raw one is within its error. A plan the search proves won (a win the
+  or-tree finds) is shown as certain, outside the map.
+- **Slices:** B3.1 the calibration lab: the positions' searches, the map's fit and the scores, with tests and a sim command;
+  B3.2 the runs and the chosen map; B3.3 `win_chance` beside each plan in the protocol's analysis, and in its progress
+  messages, with the map's numbers kept in a file a test reads, as A2's θ is.
+- **Checks:** every test passes, and the references repeat exactly, since no agent changes.
+- **B3.1 (2026-12-07):** the [calibration lab](src/harness/calibration.md) is built, with 5 tests, and the sim's
+  `--calibrate` and `--calibration`. Checked: all 559 tests pass, and both references repeat exactly.
+- **B3.2 (2026-12-07), part 1:** both parts saved and played back to their results, 1,280 games each (part 1: 45,043
+  positions, 43,711 searched with a visited first plan; part 2: 42,553, 41,413). On part 1:
+
+  | Budget | Raw log loss | Fitted (10 folds) | Fitted minus raw | Raw Brier | Raw error | Map on every position | Time |
+  |---|---|---|---|---|---|---|---|
+  | 42 | 0.5009 | 0.5000 | -0.0008 ± 0.0010 | 0.1661 | 0.9% | a 0.893, b -0.018 | 230 s |
+  | 344 | 0.4908 | 0.4911 | +0.0003 ± 0.0003 | 0.1641 | 0.7% | a 0.978, b 0.005 | 2,075 s |
+
+  `(1 + e) / 2` at the position itself scores 0.5556, Brier 0.1901, error 3.3%: the search's mean is the better chance at
+  both budgets. At both, the raw map is within the fitted one's error, so by the rule the raw one is kept:
+  **a = 1, b = 0**, `chance = (1 + mean) / 2`, one map for both budgets. Its worst bins at 344 are 10-30% (shown up to 1.3
+  points above won) and 90-100% (shown 97.2%, won 96.3%).
+- **B3.2, part 2 (looked at once, at 344 iterations, with a = 1, b = 0):** log loss 0.4941, Brier 0.1671, error 1.0%,
+  against `(1 + e) / 2`'s 0.5611, 0.1927 and 3.5%. A map fitted on part 2 alone would be worse than raw by
+  0.0004 ± 0.0002 a position (on every position: a 0.966, b -0.004), so the raw map holds. The widest bins are 0-10%
+  (shown 4.0%, won 2.8%) and 20-40% (shown up to 2.0 points below won); 90-100% is exact (97.2% and 97.2%). B3.2 is done:
+  the shown chance is `(1 + mean) / 2`, honest to about a point at 344 iterations.
+- **B3.3 (2026-12-07):** each plan of the protocol's analysis, and of its progress messages, has `win_chance`: the
+  [chosen map](src/harness/calibration.md#the-chosen-map) of its mean, null for a plan with no visits. The map's numbers
+  are in `data/calibration/b3/map.txt`, which a test checks against the code's. The rule's proven win doesn't arise:
+  `analyze` runs IS-MCTS only, not the agent's or-tree, so nothing is shown certain; the clamp keeps a mean of ±1 at
+  0.05% or 99.95%. Showing the or-tree's win in analysis is left for D5, the assistant. Checked: all 561 tests pass, and
+  both references repeat exactly.
+- **B3 is done (2026-12-07).** A plan's shown chance of winning is `(1 + mean) / 2`, within about a point of the share won
+  at 344 iterations on games it wasn't chosen on. The map is checked at 42 and 344 iterations; a time budget far past
+  0.5 s may need it measured again.
+
+**B4's rules (2026-12-07, before any code or run):**
+- **What it is:** a place where arena runs are kept, so a result is measured once and then looked up: D6's matchup reports
+  read their games from it, and D9's ratings are fitted on it. Today a run's numbers live only in the sim's printout, and
+  its games in a file passed to `--save-games`.
+- **The store is a folder of plain files,** with no database: `runs/<id>/run.json` (what was run, and its totals) and
+  `runs/<id>/games.jsonl` (every game, one saved replay a line, as `--save-games` writes). The sim takes `--store DIR`;
+  the app's store will be `results/` in the user folder ([paths](src/core/paths.md)). A run is written in full or not at
+  all: to a temporary folder first, renamed when done.
+- **What a run records:** each agent's name, its settings as the sim prints them and a label (`--label-a`, `--label-b`,
+  default the program version, 0.1.0), so an agent changed in code is told apart by its label; each deck's name and list;
+  the first seed, the games a pairing and the threads; the program version; a fingerprint of the data (a hash of the card
+  files the card database loads and of the archetypes the agents know, line endings aside); the time and seconds taken; and the totals the sim prints (overall, by who went first,
+  by pairing, how games ended). The totals that need no play-back (overall, by pairing, the games and actions) are
+  recomputed from `games.jsonl` whenever its games are read, and must match; checking a run plays them back for the rest.
+- **A game is counted once.** A game is fixed by its two agents (name, settings, label), its two decks' lists, its seed and
+  which agent sat first; a second run holding the same game adds nothing to a total or a rating. A run whose agents and
+  decks are another's, with the same seeds and on the same data, is refused; the same run on new data is a new run.
+- **Stale runs:** a run whose card fingerprint differs from the current data is listed as on older data and left out of
+  totals and ratings unless asked for. `--check-store DIR` plays back every stored game, as `--check-games` does.
+- **Ratings:** Bradley–Terry over agents (name, settings and label), from every current game in the store, a draw counting
+  a half each way; shown on the Elo scale (400 · log10 of the odds), with the reference agent (IS-MCTS at 42 iterations,
+  the learned weights) at 0 when it's there, otherwise the most-played agent. A 95% interval comes from the fit's
+  curvature, with the agent at 0 held fixed. An agent isn't rated if it played none of the rated agents, or only won or only lost against them (its rating
+  would be infinite), which is the same as rating the anchor's group of agents that have each won and lost against the
+  rest; its score is shown instead. Decks aren't rated:
+  their results are matchups (D6), and every run plays every pairing with both seats, so an agent's rating isn't skewed by
+  the decks it drew.
+- **Slices:** B4.1 the store: writing, reading and checking runs, the fingerprint, and counting each game once, with tests;
+  B4.2 the sim's `--store`, `--label-a`, `--label-b`, `--runs DIR` (a list of runs and their totals) and `--check-store`;
+  B4.3 the ratings, with tests and `--ratings DIR`; B4.4 a first ladder in a store: random, greedy, planner, flatmc and
+  IS-MCTS at 8 and 344 iterations, each against the reference on all eight decks, `--games 10` (640 games a run), seeds
+  from 4,300,001, and its ratings recorded here.
+- **Checks:** every test passes, and the references repeat exactly, since storing a run doesn't change it.
+- **B4.1 (2026-12-07):** the [store](src/harness/store.md) is built, with 5 tests: runs written whole and read back, their
+  totals checked against their games (quickly on reading, in full by playing them back), the data fingerprint, and each game
+  counted once across runs. Checked: all 566 tests pass, and both references repeat exactly.
+- **B4.2 (2026-12-07):** the sim's `--store`, `--label-a`, `--label-b`, `--runs` and `--check-store`. A stored agent's
+  settings are one line of everything that changes its play, fuller than the sim's printout; a weights file is named by
+  its path. The fingerprint is of `data/cards/generated`, `data/cards/effects` and `data/archetypes`. Checked: all 566
+  tests pass and both references repeat exactly; a small greedy-against-random run was stored, the same run again was
+  refused, `--runs` listed it, and `--check-store` played its 8 games back to their totals.
+- **B4.3 (2026-12-08):** [ratings](src/harness/ratings.md), with 4 tests, and the sim's `--ratings`. Agents that only won
+  or only lost against the rated group are listed with their score instead, as the rule now says. Checked: all 570 tests
+  pass and both references repeat exactly; on the greedy-against-random store, greedy (the most played, tied) sat alone at
+  0 and random, which lost every game, was listed unrated.
+- **B4.4 (2026-12-08):** the sim's `--mcts-iterations-a` and `--mcts-iterations-b`, so IS-MCTS at 8 and 344 iterations
+  can meet the reference at 42. The ladder is six runs in `replays/b4-ladder`, 3,840 games, as the rule says. The first
+  run's games were written but Windows refused the folder's rename (a scanner holding the new file, most likely); it was
+  renamed by hand, and `store_run` now tries the rename up to 10 times before giving up. All six runs play back to their
+  totals. The ratings (Elo, 95% intervals, the reference at 0), with each agent's score against the reference:
+
+  | Agent | Elo | Score |
+  |---|---|---|
+  | IS-MCTS, 344 iterations | +72 ± 27 | 60.2% |
+  | IS-MCTS, 42 iterations (the reference) | 0 | |
+  | IS-MCTS, 8 iterations | −106 ± 28 | 35.2% |
+  | flatmc | −108 ± 28 | 35.0% |
+  | planner | −273 ± 36 | 17.2% |
+  | greedy | −490 ± 58 | 5.6% |
+  | random | −673 ± 95 | 2.0% |
+
+  Eight times the reference's iterations is worth about 70 Elo, and a fifth of them costs about 105, so more search keeps
+  paying but less each time. Flatmc plays as well as IS-MCTS at 8 iterations. Random won 13 of 640, 12 of them by its
+  opponent's deck running out. With each agent playing only the reference, each rating is just its one score on the Elo
+  scale; games between the other agents would test whether the ratings agree with each other. Checked: all 570 tests
+  pass and both references repeat exactly.
+- **B4 is done (2026-12-08).** Runs are stored whole, counted once and checked by playing them back, and agents are rated
+  from every game in a store. D6's matchup reports and D9's model lab can read from it.
 
 ### C: Card content and the gauntlet
 

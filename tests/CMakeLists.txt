@@ -10,6 +10,7 @@ FetchContent_MakeAvailable(Catch2)
 
 add_executable(pokebot_tests
   test_decklist.cpp
+  test_paths.cpp
   test_tcgdex.cpp
   test_convert.cpp
   test_standard.cpp
@@ -76,6 +77,12 @@ add_executable(pokebot_tests
   test_self_play.cpp
   test_weight_fit.cpp
   test_evaluation_lab.cpp
+  test_calibration.cpp
+  test_store.cpp
+  test_ratings.cpp
+  test_protocol_views.cpp
+  test_protocol_session.cpp
+  test_protocol_serve.cpp
 )
 target_link_libraries(pokebot_tests PRIVATE
   pokebot_lib pokebot_import_lib pokebot_warnings Catch2::Catch2WithMain)

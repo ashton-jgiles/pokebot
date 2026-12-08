@@ -9,19 +9,26 @@ and prints [replays](../../src/harness/replay.md).
 
 ## Usage
 
-Run from the repository root. It reads `data/cards/generated`, `data/cards/effects` and every
-`data/decks/*.txt` (or the decks `--decks` names), so run `pokebot-import` first.
+It reads `cards/generated`, `cards/effects`, `archetypes` and every `decks/*.txt` (or the decks
+`--decks` names) from the [data folder](../../src/core/paths.md): `data` in the working folder, or
+next to the program or above it, so a build finds the repository's from anywhere. Run
+`pokebot-import` first. It never reads the player's own decks. Files it writes on its own (in
+`replays/`) and paths given to it are relative to the working folder.
 
 ```bash
 ./build/debug/tools/sim/pokebot-sim.exe [--games N] [--agent random|biased|greedy|planner|flatmc|ismcts|endgame] [--seed S] [--no-check] [--decks D,E,...]
                                         [--print [--save-replay FILE]] [--replay FILE] [--as 0|1|all]
-                                        [--agents A,B [--threads N] [--save-replays K] [--save-games FILE]]
+                                        [--agents A,B [--threads N] [--save-replays K] [--save-games FILE] [--store DIR [--label-a L] [--label-b L]]]
+                                        [--runs DIR] [--check-store DIR] [--ratings DIR]
                                         [--check-games FILE] [--evaluate FILE,FILE,... [--threads N] [--save-weights DIR] [--reference NAME]
                                          [--score-weights FILE,FILE,...]]
+                                        [--calibrate FILE,FILE,... [--threads N] [--calibration A,B]]
                                         [--planner-samples M] [--planner-or-budget N] [--planner-and-budget N]
                                         [--mc-plans K] [--mc-playouts N] [--mc-depth R] [--mc-policy P] [--mc-greedy-worlds W] [--mc-greedy-choices]
-                                        [--mcts-iterations N] [--mcts-c C] [--mcts-c-a C] [--mcts-c-b C] [--mcts-depth R] [--mcts-plans K]
+                                        [--mcts-iterations N] [--mcts-iterations-a N] [--mcts-iterations-b N]
+                                        [--mcts-c C] [--mcts-c-a C] [--mcts-c-b C] [--mcts-depth R] [--mcts-plans K]
                                         [--mcts-opponent-budget B] [--mcts-opponent-plans K] [--mcts-fresh-worlds] [--mcts-final-mean [--mcts-min-visits N]]
+                                        [--seconds S] [--seconds-a S] [--seconds-b S]
                                         [--weights FILE] [--weights-a FILE] [--weights-b FILE]
                                         [--playout-weights-a FILE] [--playout-weights-b FILE]
                                         [--planner-lab N [--every K]] [--budget-lab N [--every K]]
@@ -46,7 +53,14 @@ Run from the repository root. It reads `data/cards/generated`, `data/cards/effec
 | `--threads N` | one per hardware thread | With `--agents`: games played at once |
 | `--save-games FILE` | | With `--agents`: save every game to `FILE`, one [replay](../../src/harness/self_play.md) a line; `FILE` must not exist. Not with `--save-replays` |
 | `--check-games FILE` | | Play back every game in `FILE` and count its [positions](../../src/harness/self_play.md) |
+| `--store DIR` | | With `--agents`: keep the run and every game in the [results store](../../src/harness/store.md) `DIR` (B4), with each agent's settings as one line, the data's fingerprint, the program version and the time, and print its id. Not with `--save-replays` |
+| `--label-a L`, `--label-b L` | the program version | With `--store`: the agents' labels, to tell apart an agent changed in code |
+| `--runs DIR` | | List the runs in the store `DIR`: each one's agents, labels, settings, decks and scores, marking runs on older data, and how many different games it holds on the data now |
+| `--check-store DIR` | | Play back every game in the store `DIR` and check each run's totals; exits 1 if any run fails |
+| `--ratings DIR` | | [Rate](../../src/harness/ratings.md) the agents of the store `DIR`'s games on the data now: Bradley–Terry on the Elo scale with 95% intervals, the reference IS-MCTS (default settings, the learned weights) at 0 if it played, and the agents that can't be rated with their reasons |
 | `--evaluate FILE,FILE,...` | | Measure how well the evaluation predicts the results of the [saved games](../../src/harness/self_play.md) in the files: the [evaluation lab](../../src/harness/evaluation_lab.md), with [fitted weights](../../src/harness/weight_fit.md) among its models. `--threads N` sets how many games and fits run at once |
+| `--calibrate FILE,FILE,...` | | Search each [saved game](../../src/harness/self_play.md)'s positions with IS-MCTS (`--mcts-iterations` and the other `--mcts-*` settings) and measure how well its mean predicts the results, raw and through a fitted map: the [calibration lab](../../src/harness/calibration.md) (B3). `--threads N` sets how many games run at once. Not with `--seconds`, so a run repeats |
+| `--calibration A,B` | | With `--calibrate`: also score the map with slope `A` and offset `B`, as it is |
 | `--reference NAME` | `hand-scaled-terms` | With `--evaluate`: the [model](../../src/harness/evaluation_lab.md#in-the-sim) the others are compared with |
 | `--score-weights FILE,FILE,...` | | With `--evaluate`: score the [weights in these files](../../src/harness/evaluation_lab.md#saved-weights) as they are, against the first, instead of the usual models. Not with `--reference` or `--save-weights` |
 | `--save-weights DIR` | | With `--evaluate`: save each fitted model's weights, fitted on every seed in the files, to `DIR/NAME.txt`. Those files must not exist |
@@ -63,6 +77,7 @@ Run from the repository root. It reads `data/cards/generated`, `data/cards/effec
 | `--mc-greedy-choices` | | Flat MC leaves its decisions outside the main phase to Greedy, as the Planner does. By default it plays them out like its plans |
 | `--mcts-iterations N` | 42 | [IS-MCTS](../../src/agents/is_mcts/is_mcts_agent.md)'s iterations each decision |
 | `--mcts-c C` | 0.7 | Its exploration constant |
+| `--mcts-iterations-a N`, `--mcts-iterations-b N` | `--mcts-iterations`' | With `--agents A,B`: A's or B's IS-MCTS iterations, for `ismcts` and `endgame`; with `--seconds`, the cap. The header shows both when they differ (B4.4) |
 | `--mcts-c-a C`, `--mcts-c-b C` | `--mcts-c`'s | With `--agents A,B`: A's or B's exploration constant, for `ismcts` and `endgame` |
 | `--mcts-depth R` | 2 | How far its playouts run past a leaf, as `--mc-depth` |
 | `--mcts-plans K` | 16 | Plans at the searcher's nodes |
@@ -71,6 +86,8 @@ Run from the repository root. It reads `data/cards/generated`, `data/cards/effec
 | `--mcts-fresh-worlds` | off | Deal every iteration a fresh world, instead of the [matched worlds](../../src/agents/is_mcts/is_mcts.md#matched-worlds-matched_worlds) the agent uses by default |
 | `--mcts-final-mean` | off | Play the best mean among the root moves visited often enough, not the most visited |
 | `--mcts-min-visits N` | 3 | With `--mcts-final-mean`: the visits a move needs (at least 1) |
+| `--seconds S` | none | A time limit for each IS-MCTS search and endgame solve, of `ismcts` and `endgame` (B2). Iterations are then capped at `--mcts-iterations` if it's given, else 1,000,000. A timed run depends on the machine and its load, so it doesn't repeat; the header says so |
+| `--seconds-a S`, `--seconds-b S` | `--seconds` | With `--agents A,B`: one side's time limit, so a timed agent can play an untimed one |
 | `--weights FILE` | learned for `ismcts` and `endgame`, hand-set for the others | The [evaluation's weights](../../src/agents/evaluation/weights.md) for every agent, from a file such as `data/weights/hand.txt`. Not with the labs, which use the hand-set weights |
 | `--weights-a FILE`, `--weights-b FILE` | `--weights` | With `--agents A,B`: one side's weights, so an agent can play itself on different ones |
 | `--playout-weights-a FILE`, `--playout-weights-b FILE` | that side's weights | With `--agents A,B`: the weights one side's [playouts](../../src/agents/flat_mc/playout.md) are played with; their ends are still scored with the side's weights |

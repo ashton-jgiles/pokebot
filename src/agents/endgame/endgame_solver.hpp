@@ -16,6 +16,7 @@ namespace pokebot {
         int worlds = 4;
         int max_depth = 2;
         long long max_nodes = 10000;
+        double seconds = 0.0;
         ExpectiminimaxOptions search{};
     };
 

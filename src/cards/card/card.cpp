@@ -63,6 +63,22 @@ namespace pokebot {
         return name_of(kEnergyTypes, type);
     }
 
+    std::string_view to_string(CardKind kind) {
+        return name_of(kCardKinds, kind);
+    }
+
+    std::string_view to_string(Stage stage) {
+        return name_of(kStages, stage);
+    }
+
+    std::string_view to_string(TrainerKind kind) {
+        return name_of(kTrainerKinds, kind);
+    }
+
+    std::string_view to_string(EnergyKind kind) {
+        return name_of(kEnergyKinds, kind);
+    }
+
     EnergyType energy_type_from_string(std::string_view name) {
         return parse_enum<EnergyType>(kEnergyTypes, name, "energy type");
     }

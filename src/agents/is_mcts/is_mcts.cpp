@@ -44,6 +44,32 @@ namespace pokebot {
             return after.is_over() ? me : after.decision().player;
         }
 
+        std::chrono::steady_clock::duration after_seconds(double seconds) {
+            return std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::duration<double>(seconds));
+        }
+
+        std::vector<RootChoice> ranked(const SearchTree& tree, int me, const IsMctsOptions& options) {
+            std::vector<RootChoice> choices;
+            for (const std::size_t child : tree.node(tree.root()).children) {
+                const TreeNode& c = tree.node(child);
+                choices.push_back(RootChoice{c.move, c.visits, c.mean(me)});
+            }
+            std::stable_sort(choices.begin(), choices.end(), [](const RootChoice& a, const RootChoice& b) {
+                return a.visits > b.visits || (a.visits == b.visits && a.mean > b.mean);
+            });
+            if (options.final_by_mean && !choices.empty()) {
+                const long long enough = std::max(1, options.final_min_visits);
+                std::size_t best = 0;
+                for (std::size_t c = 1; c < choices.size(); ++c) {
+                    if (choices[c].visits >= enough && (choices[best].visits < enough || choices[c].mean > choices[best].mean)) {
+                        best = c;
+                    }
+                }
+                std::rotate(choices.begin(), choices.begin() + static_cast<std::ptrdiff_t>(best), choices.begin() + static_cast<std::ptrdiff_t>(best) + 1);
+            }
+            return choices;
+        }
+
         void add(MacroStats& total, const MacroStats& more) {
             total.searcher_searches += more.searcher_searches;
             total.cache_hits += more.cache_hits;
@@ -57,7 +83,7 @@ namespace pokebot {
 
     IsMcts::IsMcts(const DeckModel& model, std::uint64_t seed, const IsMctsOptions& options) : model_(model), options_(options), rng_(seed) {}
 
-    std::vector<RootChoice> IsMcts::search(const Observation& observation) {
+    std::vector<RootChoice> IsMcts::search(const Observation& observation, const SearchControl& control) {
         const auto start = std::chrono::steady_clock::now();
         const int me = observation.decision.player;
         SearchTree tree(hash_observation(observation), me);
@@ -87,8 +113,18 @@ namespace pokebot {
             return mix(world_base ^ (static_cast<std::uint64_t>(k) * 0xD1B54A32D192ED03ULL + 2));
         };
 
+        const bool timed = options_.seconds > 0.0;
+        const auto deadline = start + after_seconds(options_.seconds);
+        auto next_report = start + after_seconds(control.report_seconds);
+        long long done = 0;
         std::vector<Successor> steps;
         for (int i = 0; i < options_.iterations; ++i) {
+            if (control.stop != nullptr && control.stop->load(std::memory_order_relaxed)) {
+                break;
+            }
+            if (timed && static_cast<std::size_t>(i) >= root_moves.size() && std::chrono::steady_clock::now() >= deadline) {
+                break;
+            }
             std::vector<std::size_t> path{tree.root()};
             std::size_t node = tree.root();
             Rng deal(0);
@@ -214,29 +250,24 @@ namespace pokebot {
             stats_.playout_actions += result.actions;
             tree.backpropagate(path, me == 0 ? result.value : -result.value);
             ++stats_.iterations;
-        }
-
-        for (const std::size_t child : tree.node(tree.root()).children) {
-            const TreeNode& c = tree.node(child);
-            choices.push_back(RootChoice{c.move, c.visits, c.mean(me)});
-        }
-        std::stable_sort(choices.begin(), choices.end(), [](const RootChoice& a, const RootChoice& b) {
-            return a.visits > b.visits || (a.visits == b.visits && a.mean > b.mean);
-        });
-        if (options_.final_by_mean && !choices.empty()) {
-            const long long enough = std::max(1, options_.final_min_visits);
-            std::size_t best = 0;
-            for (std::size_t c = 1; c < choices.size(); ++c) {
-                if (choices[c].visits >= enough && (choices[best].visits < enough || choices[c].mean > choices[best].mean)) {
-                    best = c;
+            ++done;
+            if (control.on_progress) {
+                const auto now = std::chrono::steady_clock::now();
+                if (now >= next_report) {
+                    control.on_progress(SearchProgress{done, seconds_since(start), ranked(tree, me, options_)});
+                    next_report = now + after_seconds(control.report_seconds);
                 }
             }
-            std::rotate(choices.begin(), choices.begin() + static_cast<std::ptrdiff_t>(best), choices.begin() + static_cast<std::ptrdiff_t>(best) + 1);
         }
+
+        choices = ranked(tree, me, options_);
         ++stats_.searches;
         stats_.nodes += static_cast<long long>(tree.size());
         add(stats_.macros, macros.stats());
-        stats_.seconds += seconds_since(start);
+        const double took = seconds_since(start);
+        stats_.seconds += took;
+        stats_.over_quarter_second += took > 0.25 ? 1 : 0;
+        stats_.over_second += took > 1.0 ? 1 : 0;
         return choices;
     }
 
