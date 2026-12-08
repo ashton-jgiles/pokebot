@@ -86,7 +86,7 @@ namespace {
 
 } // namespace
 
-TEST_CASE("the data fingerprint follows the files' contents, not their line endings", "[store]") {
+TEST_CASE("the data fingerprint follows the files' contents, not their line endings, and covers cards and archetypes", "[store]") {
     const TempDir dir;
     write(dir.path / "cards/a.json", "{\n\"x\": 1\n}\n");
     write(dir.path / "cards/sub/b.json", "{}\n");
@@ -107,6 +107,12 @@ TEST_CASE("the data fingerprint follows the files' contents, not their line endi
     std::filesystem::remove(dir.path / "cards/c.json");
     CHECK(pokebot::data_fingerprint(dirs) == first);
     CHECK(pokebot::data_fingerprint({dir.path / "cards", dir.path / "none"}) != first);
+
+    write(dir.path / "data/cards/generated/a.json", "{}\n");
+    write(dir.path / "data/cards/effects/a.json", "{}\n");
+    write(dir.path / "data/archetypes/x.json", "{}\n");
+    const std::filesystem::path data = dir.path / "data";
+    CHECK(pokebot::data_dir_fingerprint(data) == pokebot::data_fingerprint({data / "cards/generated", data / "cards/effects", data / "archetypes"}));
 }
 
 TEST_CASE("a run is stored whole and read back as it was", "[store]") {

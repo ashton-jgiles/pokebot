@@ -68,6 +68,7 @@ namespace pokebot {
     std::uint64_t fnv1a(const std::string& text, std::uint64_t hash = 0xCBF29CE484222325ULL);
     std::string hex(std::uint64_t value);
     std::string data_fingerprint(const std::vector<std::filesystem::path>& dirs);
+    std::string data_dir_fingerprint(const std::filesystem::path& data);
 
     RunTotals run_totals(const ArenaResult& result);
     RunTotals quick_totals(const RunRecord& run, const std::vector<Replay>& games);

@@ -64,6 +64,14 @@ that's how a game's seats are matched to them.
 - **The data:** `data_fingerprint(dirs)` hashes every file under the folders (FNV-1a, 64 bits, as 16 hex digits), in
   order of their paths, with `\r` removed, so a checkout's line endings don't matter. A run on other data is stale.
 
+## The sim
+
+`--store DIR` keeps an `--agents` run; `--label-a` and `--label-b` set the labels; `--runs DIR` lists the runs and
+`--check-store DIR` checks them all ([sim](../../tools/sim/main.md)). An agent's settings there are one line of
+everything that changes its play, such as `ismcts: 42 iterations, C 0.70, depth 2, ...; weights the learned ones`. A
+weights file is named by its path, so one changed in place needs a new label. `data_dir_fingerprint(data)` is the
+fingerprint of `data/cards/generated`, `data/cards/effects` and `data/archetypes`.
+
 ## Counting a game once
 
 A game is fixed by the data, its seed, and in each seat the agent (kind, settings, label) and the deck's list: that's
@@ -74,7 +82,7 @@ stored run's; runs that overlap only in part are kept, and their shared games co
 ## Tests
 
 [`tests/test_store.cpp`](../../../tests/test_store.cpp), tag `[store]`: the fingerprint follows files' contents and
-paths, not their line endings; a run stored and read back as it was, with a left-over partial folder ignored; a repeated
+paths, not their line endings, and the data folder's covers its cards and archetypes; a run stored and read back as it was, with a left-over partial folder ignored; a repeated
 run, totals that don't match, a missing game and agents with one name refused, the same run on new data kept, and a game
 added to a stored run found when it's read; a game in two runs counted once, and runs on other data left out; and on the
 real decks, an arena run's totals equal to its played-back ones, checked from the store, and changed totals caught.

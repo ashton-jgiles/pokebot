@@ -2063,7 +2063,9 @@ seconds, on machines slower than the development one.
 - **Ratings:** Bradley–Terry over agents (name, settings and label), from every current game in the store, a draw counting
   a half each way; shown on the Elo scale (400 · log10 of the odds), with the reference agent (IS-MCTS at 42 iterations,
   the learned weights) at 0 when it's there, otherwise the most-played agent. A 95% interval comes from the fit's
-  curvature, with the agent at 0 held fixed. An agent connected to the rest by no game isn't rated. Decks aren't rated:
+  curvature, with the agent at 0 held fixed. An agent isn't rated if it played none of the rated agents, or only won or only lost against them (its rating
+  would be infinite), which is the same as rating the anchor's group of agents that have each won and lost against the
+  rest; its score is shown instead. Decks aren't rated:
   their results are matchups (D6), and every run plays every pairing with both seats, so an agent's rating isn't skewed by
   the decks it drew.
 - **Slices:** B4.1 the store: writing, reading and checking runs, the fingerprint, and counting each game once, with tests;
@@ -2075,6 +2077,11 @@ seconds, on machines slower than the development one.
 - **B4.1 (2026-12-07):** the [store](src/harness/store.md) is built, with 5 tests: runs written whole and read back, their
   totals checked against their games (quickly on reading, in full by playing them back), the data fingerprint, and each game
   counted once across runs. Checked: all 566 tests pass, and both references repeat exactly.
+- **B4.2 (2026-12-07):** the sim's `--store`, `--label-a`, `--label-b`, `--runs` and `--check-store`. A stored agent's
+  settings are one line of everything that changes its play, fuller than the sim's printout; a weights file is named by
+  its path. The fingerprint is of `data/cards/generated`, `data/cards/effects` and `data/archetypes`. Checked: all 566
+  tests pass and both references repeat exactly; a small greedy-against-random run was stored, the same run again was
+  refused, `--runs` listed it, and `--check-store` played its 8 games back to their totals.
 
 ### C: Card content and the gauntlet
 

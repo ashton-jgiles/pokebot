@@ -229,6 +229,10 @@ namespace pokebot {
         return hex(hash);
     }
 
+    std::string data_dir_fingerprint(const std::filesystem::path& data) {
+        return data_fingerprint({data / "cards" / "generated", data / "cards" / "effects", data / "archetypes"});
+    }
+
     RunTotals run_totals(const ArenaResult& result) {
         RunTotals totals;
         totals.overall = result.overall;
