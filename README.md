@@ -24,8 +24,9 @@ Information-Set MCTS for looking several turns ahead, and an expectiminimax solv
 
 ## Building
 
-Requires CMake 3.24+ and a C++20 compiler. The default presets use MinGW g++.
-The test framework (Catch2) is downloaded automatically on the first configure.
+Requires CMake 3.25+ and a C++20 compiler. The default presets use MinGW g++.
+The test framework (Catch2) is downloaded automatically on the first configure, and on Windows so are
+the app's window library (webview) and Microsoft's WebView2 headers.
 
 ```bash
 cmake --preset debug

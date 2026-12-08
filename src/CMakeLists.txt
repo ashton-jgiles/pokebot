@@ -77,3 +77,9 @@ target_link_libraries(pokebot_lib
 # Command-line client (play against the bot, run matches).
 add_executable(pokebot client/main.cpp)
 target_link_libraries(pokebot PRIVATE pokebot_lib pokebot_warnings)
+
+if(POKEBOT_BUILD_APP)
+  add_executable(pokebot-app WIN32 app/main.cpp)
+  target_link_libraries(pokebot-app PRIVATE webview::core pokebot_warnings)
+  target_compile_definitions(pokebot-app PRIVATE POKEBOT_VERSION="${PROJECT_VERSION}")
+endif()

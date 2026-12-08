@@ -88,6 +88,7 @@ legal actions.
 | | [store.md](src/harness/store.md) | The results store: arena runs kept as files, checked, and each game counted once (B4) |
 | | [ratings.md](src/harness/ratings.md) | Bradley–Terry ratings of the stored agents, on the Elo scale with 95% intervals (B4) |
 | `src/client` | [main.md](src/client/main.md) | The `pokebot` command: `play`, `watch`, `replay` |
+| `src/app` | [main.md](src/app/main.md) | The `pokebot-app` window: the deck lab's app (D1) |
 | Research | [standard-scan.md](research/standard-scan.md) | Every Standard card's mechanics, the rules cards change, events, history |
 | `tools/import` | [main.md](tools/import/main.md) | The `pokebot-import` command |
 | | [tcgdex.md](tools/import/tcgdex.md) | TCGdex lookup, cache, retries |

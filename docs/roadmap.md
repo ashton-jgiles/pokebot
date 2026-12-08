@@ -1962,6 +1962,11 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
   dev and built loading, and the docs (`docs/src/app`, `ui/README.md`, the README's build steps).
 - **Checks:** every C++ and UI test passes; the references repeat exactly, since nothing they run changes; the app opens
   with `--dev` and a UI change shows without a restart, and opens from `ui/dist` with no dev server running.
+- **D1.1 (2026-12-08):** [`pokebot-app`](src/app/main.md) opens a window on a placeholder page. CMake fetches webview
+  0.12.0, used header-only with its MinGW compatibility header, both as system headers; the app is built on Windows only
+  (`POKEBOT_BUILD_APP`), and CMake 3.25 is now the minimum, for `SYSTEM`. Checked: it builds with the MinGW presets, so the
+  MSVC fallback isn't needed, and the window opens on the placeholder page; all 570 tests pass and both references
+  repeat exactly.
 
 ### E: Model research
 
