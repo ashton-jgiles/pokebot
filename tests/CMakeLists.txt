@@ -78,6 +78,7 @@ add_executable(pokebot_tests
   test_weight_fit.cpp
   test_evaluation_lab.cpp
   test_calibration.cpp
+  test_store.cpp
   test_protocol_views.cpp
   test_protocol_session.cpp
   test_protocol_serve.cpp

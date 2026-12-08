@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <vector>
 
@@ -34,6 +35,7 @@ namespace pokebot {
         double offset = 0.0;
 
         double chance(double mean) const;
+        bool operator==(const CalibrationMap&) const = default;
     };
 
     struct CalibrationBin {
@@ -72,5 +74,8 @@ namespace pokebot {
     CalibrationMap fit_calibration(const CalibrationRefs& points);
     CalibrationScore score_calibration(const CalibrationRefs& points, const ShownChance& chance);
     CalibrationReport calibrate(const std::vector<CalibrationPoint>& points);
+
+    CalibrationMap chosen_calibration();
+    CalibrationMap load_calibration(const std::filesystem::path& path);
 
 } // namespace pokebot

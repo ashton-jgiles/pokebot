@@ -5,6 +5,7 @@
 
 #include "engine/describe/describe.hpp"
 #include "engine/observation/observation.hpp"
+#include "harness/calibration.hpp"
 
 namespace pokebot::protocol {
 
@@ -208,13 +209,15 @@ namespace pokebot::protocol {
     }
 
     Json analysis_view(const Observation& observation, const std::vector<RootChoice>& choices) {
+        const CalibrationMap map = chosen_calibration();
         Json plans = Json::array();
         for (const RootChoice& choice : choices) {
             Json actions = Json::array();
             for (const Action& action : choice.plan.actions) {
                 actions.push_back(describe(observation, action));
             }
-            plans.push_back(Json{{"actions", actions}, {"visits", choice.visits}, {"mean", choice.mean}});
+            const Json chance = choice.visits > 0 ? Json(map.chance(choice.mean)) : Json(nullptr);
+            plans.push_back(Json{{"actions", actions}, {"visits", choice.visits}, {"mean", choice.mean}, {"win_chance", chance}});
         }
         return Json{{"plans", plans}};
     }

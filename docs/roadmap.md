@@ -2013,7 +2013,68 @@ seconds, on machines slower than the development one.
   messages, with the map's numbers kept in a file a test reads, as A2's θ is.
 - **Checks:** every test passes, and the references repeat exactly, since no agent changes.
 - **B3.1 (2026-12-07):** the [calibration lab](src/harness/calibration.md) is built, with 5 tests, and the sim's
-  `--calibrate` and `--calibration`. To be checked: all tests pass, and the references repeat.
+  `--calibrate` and `--calibration`. Checked: all 559 tests pass, and both references repeat exactly.
+- **B3.2 (2026-12-07), part 1:** both parts saved and played back to their results, 1,280 games each (part 1: 45,043
+  positions, 43,711 searched with a visited first plan; part 2: 42,553, 41,413). On part 1:
+
+  | Budget | Raw log loss | Fitted (10 folds) | Fitted minus raw | Raw Brier | Raw error | Map on every position | Time |
+  |---|---|---|---|---|---|---|---|
+  | 42 | 0.5009 | 0.5000 | -0.0008 ± 0.0010 | 0.1661 | 0.9% | a 0.893, b -0.018 | 230 s |
+  | 344 | 0.4908 | 0.4911 | +0.0003 ± 0.0003 | 0.1641 | 0.7% | a 0.978, b 0.005 | 2,075 s |
+
+  `(1 + e) / 2` at the position itself scores 0.5556, Brier 0.1901, error 3.3%: the search's mean is the better chance at
+  both budgets. At both, the raw map is within the fitted one's error, so by the rule the raw one is kept:
+  **a = 1, b = 0**, `chance = (1 + mean) / 2`, one map for both budgets. Its worst bins at 344 are 10-30% (shown up to 1.3
+  points above won) and 90-100% (shown 97.2%, won 96.3%).
+- **B3.2, part 2 (looked at once, at 344 iterations, with a = 1, b = 0):** log loss 0.4941, Brier 0.1671, error 1.0%,
+  against `(1 + e) / 2`'s 0.5611, 0.1927 and 3.5%. A map fitted on part 2 alone would be worse than raw by
+  0.0004 ± 0.0002 a position (on every position: a 0.966, b -0.004), so the raw map holds. The widest bins are 0-10%
+  (shown 4.0%, won 2.8%) and 20-40% (shown up to 2.0 points below won); 90-100% is exact (97.2% and 97.2%). B3.2 is done:
+  the shown chance is `(1 + mean) / 2`, honest to about a point at 344 iterations.
+- **B3.3 (2026-12-07):** each plan of the protocol's analysis, and of its progress messages, has `win_chance`: the
+  [chosen map](src/harness/calibration.md#the-chosen-map) of its mean, null for a plan with no visits. The map's numbers
+  are in `data/calibration/b3/map.txt`, which a test checks against the code's. The rule's proven win doesn't arise:
+  `analyze` runs IS-MCTS only, not the agent's or-tree, so nothing is shown certain; the clamp keeps a mean of ±1 at
+  0.05% or 99.95%. Showing the or-tree's win in analysis is left for D5, the assistant. Checked: all 561 tests pass, and
+  both references repeat exactly.
+- **B3 is done (2026-12-07).** A plan's shown chance of winning is `(1 + mean) / 2`, within about a point of the share won
+  at 344 iterations on games it wasn't chosen on. The map is checked at 42 and 344 iterations; a time budget far past
+  0.5 s may need it measured again.
+
+**B4's rules (2026-12-07, before any code or run):**
+- **What it is:** a place where arena runs are kept, so a result is measured once and then looked up: D6's matchup reports
+  read their games from it, and D9's ratings are fitted on it. Today a run's numbers live only in the sim's printout, and
+  its games in a file passed to `--save-games`.
+- **The store is a folder of plain files,** with no database: `runs/<id>/run.json` (what was run, and its totals) and
+  `runs/<id>/games.jsonl` (every game, one saved replay a line, as `--save-games` writes). The sim takes `--store DIR`;
+  the app's store will be `results/` in the user folder ([paths](src/core/paths.md)). A run is written in full or not at
+  all: to a temporary folder first, renamed when done.
+- **What a run records:** each agent's name, its settings as the sim prints them and a label (`--label-a`, `--label-b`,
+  default the program version, 0.1.0), so an agent changed in code is told apart by its label; each deck's name and list;
+  the first seed, the games a pairing and the threads; the program version; a fingerprint of the data (a hash of the card
+  files the card database loads and of the archetypes the agents know, line endings aside); the time and seconds taken; and the totals the sim prints (overall, by who went first,
+  by pairing, how games ended). The totals that need no play-back (overall, by pairing, the games and actions) are
+  recomputed from `games.jsonl` whenever its games are read, and must match; checking a run plays them back for the rest.
+- **A game is counted once.** A game is fixed by its two agents (name, settings, label), its two decks' lists, its seed and
+  which agent sat first; a second run holding the same game adds nothing to a total or a rating. A run whose agents and
+  decks are another's, with the same seeds and on the same data, is refused; the same run on new data is a new run.
+- **Stale runs:** a run whose card fingerprint differs from the current data is listed as on older data and left out of
+  totals and ratings unless asked for. `--check-store DIR` plays back every stored game, as `--check-games` does.
+- **Ratings:** Bradley–Terry over agents (name, settings and label), from every current game in the store, a draw counting
+  a half each way; shown on the Elo scale (400 · log10 of the odds), with the reference agent (IS-MCTS at 42 iterations,
+  the learned weights) at 0 when it's there, otherwise the most-played agent. A 95% interval comes from the fit's
+  curvature, with the agent at 0 held fixed. An agent connected to the rest by no game isn't rated. Decks aren't rated:
+  their results are matchups (D6), and every run plays every pairing with both seats, so an agent's rating isn't skewed by
+  the decks it drew.
+- **Slices:** B4.1 the store: writing, reading and checking runs, the fingerprint, and counting each game once, with tests;
+  B4.2 the sim's `--store`, `--label-a`, `--label-b`, `--runs DIR` (a list of runs and their totals) and `--check-store`;
+  B4.3 the ratings, with tests and `--ratings DIR`; B4.4 a first ladder in a store: random, greedy, planner, flatmc and
+  IS-MCTS at 8 and 344 iterations, each against the reference on all eight decks, `--games 10` (640 games a run), seeds
+  from 4,300,001, and its ratings recorded here.
+- **Checks:** every test passes, and the references repeat exactly, since storing a run doesn't change it.
+- **B4.1 (2026-12-07):** the [store](src/harness/store.md) is built, with 5 tests: runs written whole and read back, their
+  totals checked against their games (quickly on reading, in full by playing them back), the data fingerprint, and each game
+  counted once across runs. Checked: all 566 tests pass, and both references repeat exactly.
 
 ### C: Card content and the gauntlet
 

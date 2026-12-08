@@ -3,8 +3,12 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <fstream>
 #include <future>
 #include <map>
+#include <sstream>
+#include <stdexcept>
+#include <string>
 
 #include "agents/evaluation/evaluation.hpp"
 #include "engine/observation/observation.hpp"
@@ -234,6 +238,48 @@ namespace pokebot {
             report.loss_change_error = std::sqrt(seeds / (seeds - 1.0) * spread) / n;
         }
         return report;
+    }
+
+    CalibrationMap chosen_calibration() {
+        return CalibrationMap{.slope = 1.0, .offset = 0.0};
+    }
+
+    CalibrationMap load_calibration(const std::filesystem::path& path) {
+        std::ifstream in(path);
+        if (!in) {
+            throw std::runtime_error("cannot open calibration " + path.string());
+        }
+        CalibrationMap map;
+        bool slope = false;
+        bool offset = false;
+        std::string line;
+        for (int number = 1; std::getline(in, line); ++number) {
+            const auto fail = [&](const std::string& why) {
+                throw std::runtime_error(path.string() + " line " + std::to_string(number) + ": " + why);
+            };
+            std::istringstream words(line);
+            std::string name;
+            if (!(words >> name)) {
+                continue;
+            }
+            if (name != "slope" && name != "offset") {
+                fail("no value is called " + name);
+            }
+            bool& given = name == "slope" ? slope : offset;
+            double& value = name == "slope" ? map.slope : map.offset;
+            if (given) {
+                fail(name + " is given twice");
+            }
+            std::string extra;
+            if (!(words >> value) || !std::isfinite(value) || (words >> extra)) {
+                fail("expected a name and one number");
+            }
+            given = true;
+        }
+        if (!slope || !offset) {
+            throw std::runtime_error(path.string() + ": needs a slope and an offset");
+        }
+        return map;
     }
 
 } // namespace pokebot

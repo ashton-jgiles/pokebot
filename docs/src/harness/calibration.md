@@ -13,6 +13,8 @@ std::vector<CalibrationPoint> calibration_points(const CardDB& db, const DeckMod
 CalibrationMap fit_calibration(const CalibrationRefs& points);
 CalibrationScore score_calibration(const CalibrationRefs& points, const ShownChance& chance);
 CalibrationReport calibrate(const std::vector<CalibrationPoint>& points);
+CalibrationMap chosen_calibration();
+CalibrationMap load_calibration(const std::filesystem::path& path);
 ```
 
 ## The points
@@ -51,9 +53,19 @@ game seed, and the map fitted on every position.
 The sim's `--calibrate FILE,...` runs it, with `--mcts-iterations` as the budget and `--calibration A,B` to score a given
 map ([sim](../../tools/sim/main.md)).
 
+## The chosen map
+
+`chosen_calibration()` is the map B3.2 kept: the raw one, slope 1 and offset 0, since at 42 and 344 iterations a fitted
+map was no better than raw within its error, and on the held-out part it was 1.0% from honest. The
+[protocol's analysis](../protocol/views.md) shows it as each plan's `win_chance`. The same numbers are in
+`data/calibration/b3/map.txt`, which `load_calibration` reads: one `slope` and one `offset` line, each a name and one
+number, in any order, with blank lines and Windows line endings allowed.
+
 ## Tests
 
 [`tests/test_calibration.cpp`](../../../tests/test_calibration.cpp), tag `[calibration]`: the raw map is
 `(1 + mean) / 2`, and a fitted map rises with the mean; a fit recovers the map that made the results; a hand-made set's
 log loss, Brier score and calibration error; held-out seeds find the raw map too sure when the results come from a less
-sure one; and on the real decks, the same points on one thread and two, in range.
+sure one; on the real decks, the same points on one thread and two, in range; the chosen map is the raw one and
+the file's; and a map file with a value missing, given twice, unknown, not a number or with more than one, or no file,
+is rejected.

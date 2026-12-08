@@ -51,9 +51,10 @@ answers with a place in this list.
 **An event** (`event_view`): `{"type": "action", "player", "kind", "text"}`, the text being how `viewer`
 saw the action.
 
-**Analysis** (`analysis_view`): `{"plans": [{"actions": [text, ...], "visits", "mean"}]}`, IS-MCTS's
-ranked plans with their visits and mean e. Each action is described from the current view, so a card the
-plan would first draw shows as "an unseen card". A win chance waits for B3.
+**Analysis** (`analysis_view`): `{"plans": [{"actions": [text, ...], "visits", "mean", "win_chance"}]}`,
+IS-MCTS's ranked plans with their visits, mean e and chance of winning: B3's
+[chosen map](../harness/calibration.md#the-chosen-map) of the mean, null for a plan with no visits. Each action is
+described from the current view, so a card the plan would first draw shows as "an unseen card".
 
 Kinds are names in `snake_case` (`to_string` for `ActionKind`, `DecisionKind`, `TurnPhase` and
 `GameResult` here; for `CardKind`, `Stage`, `TrainerKind` and `EnergyKind` in [`card`](../cards/card/card.md)).
@@ -63,4 +64,5 @@ Kinds are names in `snake_case` (`to_string` for `ActionKind`, `DecisionKind`, `
 [`tests/test_protocol_views.cpp`](../../../tests/test_protocol_views.cpp), tag `[protocol]`: every kind
 has a name; a Pokémon's and a Trainer's views have their facts and imported text; after 40 actions each
 viewer sees their own hand in full and only the known part of the opponent's, with its size; and actions,
-events and analysis carry the engine's own descriptions.
+events and analysis carry the engine's own descriptions, and a plan's win chance is the chosen map's, null
+without visits.

@@ -2,6 +2,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <fstream>
+#include <string>
 #include <vector>
 
 #include <catch2/catch_approx.hpp>
@@ -142,4 +144,26 @@ TEST_CASE("on the real decks, the lab searches each position from its player's v
         CHECK(one[i].evaluation <= 1.0);
         CHECK(one[i].seed == games[one[i].game].seed);
     }
+}
+
+TEST_CASE("the chosen map is the raw one, kept in B3's file", "[calibration]") {
+    const CalibrationMap chosen = pokebot::chosen_calibration();
+    CHECK(chosen == CalibrationMap{});
+    CHECK(pokebot::load_calibration(std::filesystem::path(POKEBOT_SOURCE_DIR) / "data/calibration/b3/map.txt") == chosen);
+}
+
+TEST_CASE("a map file needs a slope and an offset, each once with one number", "[calibration]") {
+    const std::filesystem::path path = std::filesystem::temp_directory_path() / "pokebot-calibration-map.txt";
+    const auto with = [&](const std::string& text) {
+        std::ofstream(path, std::ios::binary) << text;
+        return path;
+    };
+    CHECK(pokebot::load_calibration(with("offset -0.5\r\n\r\nslope 0.75\r\n")) == CalibrationMap{.slope = 0.75, .offset = -0.5});
+    CHECK_THROWS(pokebot::load_calibration(with("slope 1\n")));
+    CHECK_THROWS(pokebot::load_calibration(with("slope 1\noffset 0\nslope 2\n")));
+    CHECK_THROWS(pokebot::load_calibration(with("slope 1\noffset 0 0\n")));
+    CHECK_THROWS(pokebot::load_calibration(with("slope 1\noffset x\n")));
+    CHECK_THROWS(pokebot::load_calibration(with("slope 1\noffset 0\nscale 2\n")));
+    std::filesystem::remove(path);
+    CHECK_THROWS(pokebot::load_calibration(path));
 }

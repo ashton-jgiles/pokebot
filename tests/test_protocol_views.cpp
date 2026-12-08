@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 #include "agents/random/random_agent.hpp"
@@ -107,7 +108,7 @@ TEST_CASE("the view shows the opponent's hand only as far as the viewer knows it
     }
 }
 
-TEST_CASE("actions, events and analysis carry the engine's own descriptions", "[protocol]") {
+TEST_CASE("actions, events and analysis carry the engine's own descriptions, and analysis a win chance", "[protocol]") {
     const auto real = test::load_real_decks();
     if (!real) {
         SKIP("no card data");
@@ -135,10 +136,12 @@ TEST_CASE("actions, events and analysis carry the engine's own descriptions", "[
         CHECK(event["text"] == pokebot::describe(game, legal.front(), after, viewer));
     }
 
-    const std::vector<RootChoice> choices{RootChoice{pokebot::Plan{{legal.front()}}, 12, 0.25}};
+    const std::vector<RootChoice> choices{RootChoice{pokebot::Plan{{legal.front()}}, 12, 0.25}, RootChoice{pokebot::Plan{{legal.back()}}, 0, 0.0}};
     const Json analysis = pokebot::protocol::analysis_view(observation, choices);
-    REQUIRE(analysis["plans"].size() == 1);
+    REQUIRE(analysis["plans"].size() == 2);
     CHECK(analysis["plans"][0]["visits"] == 12);
     CHECK(analysis["plans"][0]["mean"] == 0.25);
+    CHECK(analysis["plans"][0]["win_chance"].get<double>() == Catch::Approx(0.625));
+    CHECK(analysis["plans"][1]["win_chance"].is_null());
     CHECK(analysis["plans"][0]["actions"][0] == pokebot::describe(observation, legal.front()));
 }
