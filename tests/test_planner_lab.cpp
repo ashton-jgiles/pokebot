@@ -2,7 +2,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "harness/planner_lab.hpp"
+#include "harness/labs/planner_lab.hpp"
 #include "support/real_decks.hpp"
 #include "support/test_cards.hpp"
 

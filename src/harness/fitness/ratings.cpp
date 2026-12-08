@@ -1,4 +1,4 @@
-#include "harness/ratings.hpp"
+#include "harness/fitness/ratings.hpp"
 
 #include <algorithm>
 #include <cmath>

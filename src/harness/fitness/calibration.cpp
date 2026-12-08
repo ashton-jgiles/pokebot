@@ -1,4 +1,4 @@
-#include "harness/calibration.hpp"
+#include "harness/fitness/calibration.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -12,7 +12,7 @@
 
 #include "agents/evaluation/evaluation.hpp"
 #include "engine/observation/observation.hpp"
-#include "harness/self_play.hpp"
+#include "harness/labs/self_play.hpp"
 
 namespace pokebot {
 

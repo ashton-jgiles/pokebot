@@ -1,4 +1,4 @@
-#include "harness/store.hpp"
+#include "harness/replay/store.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -11,7 +11,7 @@
 #include <utility>
 
 #include "harness/match.hpp"
-#include "harness/self_play.hpp"
+#include "harness/labs/self_play.hpp"
 
 namespace pokebot {
 

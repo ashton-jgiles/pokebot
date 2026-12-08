@@ -1,4 +1,4 @@
-#include "harness/budget_lab.hpp"
+#include "harness/labs/budget_lab.hpp"
 
 #include <chrono>
 #include <cstddef>

@@ -5,7 +5,7 @@
 
 #include "engine/describe/describe.hpp"
 #include "engine/observation/observation.hpp"
-#include "harness/calibration.hpp"
+#include "harness/fitness/calibration.hpp"
 
 namespace pokebot::protocol {
 

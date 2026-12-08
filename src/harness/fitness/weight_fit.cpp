@@ -1,4 +1,4 @@
-#include "harness/weight_fit.hpp"
+#include "harness/fitness/weight_fit.hpp"
 
 #include <algorithm>
 #include <cmath>

@@ -1,4 +1,4 @@
-#include "harness/self_play.hpp"
+#include "harness/labs/self_play.hpp"
 
 #include <fstream>
 #include <optional>

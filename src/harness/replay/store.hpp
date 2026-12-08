@@ -12,7 +12,7 @@
 #include "cards/db/card_db.hpp"
 #include "core/decklist.hpp"
 #include "harness/arena.hpp"
-#include "harness/replay.hpp"
+#include "harness/replay/replay.hpp"
 
 namespace pokebot {
 

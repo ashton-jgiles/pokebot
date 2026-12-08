@@ -4,7 +4,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "harness/endgame_lab.hpp"
+#include "harness/labs/endgame_lab.hpp"
 #include "support/real_decks.hpp"
 
 using pokebot::count_placements;

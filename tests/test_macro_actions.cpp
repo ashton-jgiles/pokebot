@@ -9,7 +9,7 @@
 #include "agents/random/random_agent.hpp"
 #include "engine/engine.hpp"
 #include "engine/observation/observation.hpp"
-#include "harness/budget_lab.hpp"
+#include "harness/labs/budget_lab.hpp"
 #include "support/real_decks.hpp"
 #include "support/test_cards.hpp"
 

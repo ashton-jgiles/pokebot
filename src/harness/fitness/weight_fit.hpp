@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "agents/evaluation/evaluation.hpp"
-#include "harness/self_play.hpp"
+#include "harness/labs/self_play.hpp"
 
 namespace pokebot {
 

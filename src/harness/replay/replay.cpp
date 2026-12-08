@@ -1,4 +1,4 @@
-#include "harness/replay.hpp"
+#include "harness/replay/replay.hpp"
 
 #include <algorithm>
 #include <fstream>

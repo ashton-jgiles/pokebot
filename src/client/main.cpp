@@ -24,7 +24,7 @@
 #include "engine/describe/describe.hpp"
 #include "engine/observation/observation.hpp"
 #include "harness/match.hpp"
-#include "harness/replay.hpp"
+#include "harness/replay/replay.hpp"
 #include "protocol/serve.hpp"
 #include "protocol/session.hpp"
 

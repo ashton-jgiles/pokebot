@@ -8,7 +8,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "engine/shared/rng.hpp"
-#include "harness/weight_fit.hpp"
+#include "harness/fitness/weight_fit.hpp"
 
 using pokebot::Fit;
 using pokebot::FitOptions;

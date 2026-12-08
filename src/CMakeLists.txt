@@ -51,17 +51,17 @@ add_library(pokebot_lib
   agents/endgame/endgame_agent.cpp
   agents/set_weights.cpp
   harness/match.cpp
-  harness/replay.cpp
-  harness/self_play.cpp
-  harness/weight_fit.cpp
-  harness/evaluation_lab.cpp
-  harness/calibration.cpp
+  harness/replay/replay.cpp
+  harness/labs/self_play.cpp
+  harness/fitness/weight_fit.cpp
+  harness/labs/evaluation_lab.cpp
+  harness/fitness/calibration.cpp
   harness/arena.cpp
-  harness/planner_lab.cpp
-  harness/budget_lab.cpp
-  harness/endgame_lab.cpp
-  harness/store.cpp
-  harness/ratings.cpp
+  harness/labs/planner_lab.cpp
+  harness/labs/budget_lab.cpp
+  harness/labs/endgame_lab.cpp
+  harness/replay/store.cpp
+  harness/fitness/ratings.cpp
   protocol/views.cpp
   protocol/session.cpp
   protocol/serve.cpp

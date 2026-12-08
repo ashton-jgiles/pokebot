@@ -10,7 +10,7 @@
 #include "agents/flat_mc/deck_model.hpp"
 #include "agents/is_mcts/is_mcts.hpp"
 #include "cards/db/card_db.hpp"
-#include "harness/replay.hpp"
+#include "harness/replay/replay.hpp"
 
 namespace pokebot {
 

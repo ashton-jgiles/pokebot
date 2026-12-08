@@ -14,7 +14,7 @@
 
 #include "agents/random/random_agent.hpp"
 #include "engine/shared/rng.hpp"
-#include "harness/evaluation_lab.hpp"
+#include "harness/labs/evaluation_lab.hpp"
 #include "harness/match.hpp"
 #include "support/test_cards.hpp"
 

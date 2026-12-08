@@ -7,7 +7,7 @@
 
 #include "agents/evaluation/evaluation.hpp"
 #include "cards/db/card_db.hpp"
-#include "harness/replay.hpp"
+#include "harness/replay/replay.hpp"
 
 namespace pokebot {
 

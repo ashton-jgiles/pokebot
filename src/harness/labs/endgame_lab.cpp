@@ -1,4 +1,4 @@
-#include "harness/endgame_lab.hpp"
+#include "harness/labs/endgame_lab.hpp"
 
 #include <algorithm>
 #include <chrono>

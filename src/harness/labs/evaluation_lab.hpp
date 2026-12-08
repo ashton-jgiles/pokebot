@@ -10,7 +10,7 @@
 
 #include "agents/evaluation/evaluation.hpp"
 #include "cards/db/card_db.hpp"
-#include "harness/weight_fit.hpp"
+#include "harness/fitness/weight_fit.hpp"
 
 namespace pokebot {
 

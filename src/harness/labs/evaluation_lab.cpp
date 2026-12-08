@@ -1,4 +1,4 @@
-#include "harness/evaluation_lab.hpp"
+#include "harness/labs/evaluation_lab.hpp"
 
 #include <algorithm>
 #include <atomic>

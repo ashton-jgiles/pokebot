@@ -7,7 +7,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-#include "harness/ratings.hpp"
+#include "harness/fitness/ratings.hpp"
 
 using Catch::Approx;
 using pokebot::AgentRating;
