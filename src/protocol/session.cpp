@@ -27,12 +27,21 @@ namespace pokebot::protocol {
         const int kTimedIterations = 1000000;
         const double kMaxSeconds = 60.0;
         const double kDefaultSeconds = 0.5;
+        constexpr int kBoth = -1;
 
         const Json& field(const Json& request, const char* name) {
             if (!request.contains(name)) {
                 throw ProtocolError(std::string("missing '") + name + "'");
             }
             return request.at(name);
+        }
+
+        bool flag(const Json& request, const char* name) {
+            const Json& value = field(request, name);
+            if (!value.is_boolean()) {
+                throw ProtocolError(std::string("'") + name + "' must be true or false");
+            }
+            return value.get<bool>();
         }
 
         std::string text(const Json& request, const char* name) {
@@ -150,6 +159,23 @@ namespace pokebot::protocol {
             throw ProtocolError("unknown agent '" + name + "' (try random, biased, greedy, planner or ismcts)");
         }
 
+        Json viewer_json(int viewer) {
+            return viewer == kBoth ? Json("both") : Json(viewer);
+        }
+
+        Json both_view(const GameState& state) {
+            const int decider = state.is_over() ? 0 : state.decision().player;
+            const int other = 1 - decider;
+            Json view = observation_view(observe(state, decider));
+            view["players"][static_cast<std::size_t>(other)] = observation_view(observe(state, other))["players"][static_cast<std::size_t>(other)];
+            view["viewer"] = "both";
+            return view;
+        }
+
+        Json view_of(const GameState& state, int viewer) {
+            return viewer == kBoth ? both_view(state) : observation_view(observe(state, viewer));
+        }
+
         bool plain_name(const std::string& name) {
             return !name.empty() && name.find_first_of("/\\:") == std::string::npos && name.find("..") == std::string::npos;
         }
@@ -211,6 +237,9 @@ namespace pokebot::protocol {
         }
         if (type == "act") {
             return act(request);
+        }
+        if (type == "advance") {
+            return advance(request);
         }
         if (type == "analyze") {
             return analyze(request);
@@ -309,18 +338,27 @@ namespace pokebot::protocol {
         }
         game->viewer = person >= 0 ? person : 0;
         if (request.contains("viewer")) {
-            const long long viewer = integer(request, "viewer");
-            if (viewer != 0 && viewer != 1) {
-                throw ProtocolError("'viewer' must be 0 or 1");
+            const Json& viewer = request.at("viewer");
+            if (viewer == "both") {
+                if (person >= 0) {
+                    throw ProtocolError("the viewer can be \"both\" only when no person plays");
+                }
+                game->viewer = kBoth;
+            } else {
+                if (!viewer.is_number_integer() || (viewer.get<long long>() != 0 && viewer.get<long long>() != 1)) {
+                    throw ProtocolError("'viewer' must be 0, 1 or \"both\"");
+                }
+                if (person >= 0 && viewer.get<long long>() != person) {
+                    throw ProtocolError("the viewer is the person playing, player " + std::to_string(person));
+                }
+                game->viewer = static_cast<int>(viewer.get<long long>());
             }
-            if (person >= 0 && viewer != person) {
-                throw ProtocolError("the viewer is the person playing, player " + std::to_string(person));
-            }
-            game->viewer = static_cast<int>(viewer);
         }
         game_ = std::move(game);
-        play_agents();
-        Json reply{{"seed", seed}, {"viewer", game_->viewer}};
+        if (person >= 0) {
+            play_agents();
+        }
+        Json reply{{"seed", seed}, {"viewer", viewer_json(game_->viewer)}};
         const Json current = state();
         for (const auto& item : current.items()) {
             reply[item.key()] = item.value();
@@ -351,6 +389,36 @@ namespace pokebot::protocol {
         }
         play(legal[static_cast<std::size_t>(choice)]);
         play_agents();
+        return state();
+    }
+
+    Json Session::advance(const Json& request) {
+        Game& current = game();
+        if (current.finished()) {
+            throw ProtocolError("the game is over");
+        }
+        if (current.persons_turn()) {
+            throw ProtocolError("this decision is yours; answer it with act");
+        }
+        const bool to_turn_end = request.contains("turn") && flag(request, "turn");
+        if (to_turn_end && request.contains("actions")) {
+            throw ProtocolError("give 'actions' or 'turn', not both");
+        }
+        long long actions = 1;
+        if (request.contains("actions")) {
+            actions = integer(request, "actions");
+            if (actions < 1 || actions > kMaxActions) {
+                throw ProtocolError("'actions' must be from 1 to " + std::to_string(kMaxActions));
+            }
+        }
+        stop_ = false;
+        const auto turn = current.state.turn;
+        for (long long played = 0; !current.finished() && !current.persons_turn() && !stop_; ++played) {
+            if (to_turn_end ? current.state.turn != turn : played == actions) {
+                break;
+            }
+            play_agent();
+        }
         return state();
     }
 
@@ -407,14 +475,19 @@ namespace pokebot::protocol {
     void Session::play_agents() {
         Game& current = game();
         while (!current.finished() && !current.persons_turn()) {
-            Agent& agent = *current.agents[current.state.decision().player];
-            const std::vector<Action> legal = legal_actions(current.state);
-            const Action action = ask(agent, current.state, legal);
-            if (std::find(legal.begin(), legal.end(), action) == legal.end()) {
-                throw std::logic_error("the " + agent.name() + " agent chose an action that isn't legal");
-            }
-            play(action);
+            play_agent();
         }
+    }
+
+    void Session::play_agent() {
+        Game& current = game();
+        Agent& agent = *current.agents[current.state.decision().player];
+        const std::vector<Action> legal = legal_actions(current.state);
+        const Action action = ask(agent, current.state, legal);
+        if (std::find(legal.begin(), legal.end(), action) == legal.end()) {
+            throw std::logic_error("the " + agent.name() + " agent chose an action that isn't legal");
+        }
+        play(action);
     }
 
     void Session::play(const Action& action) {
@@ -422,9 +495,9 @@ namespace pokebot::protocol {
         const GameState before = current.state;
         apply_legal(current.state, action);
         ++current.decision;
-        Json event = event_view(before, action, current.state, current.viewer);
+        Json event = event_view(before, action, current.state, current.viewer == kBoth ? before.decision().player : current.viewer);
         event["decision"] = current.decision;
-        event["view"] = observation_view(observe(current.state, current.viewer));
+        event["view"] = view_of(current.state, current.viewer);
         if (send_) {
             send_(event);
         }
@@ -432,9 +505,8 @@ namespace pokebot::protocol {
 
     Json Session::state() const {
         const Game& current = game();
-        const Observation observation = observe(current.state, current.viewer);
-        Json reply{{"decision", current.decision}, {"view", observation_view(observation)}};
-        reply["actions"] = current.persons_turn() ? actions_view(observation, legal_actions(current.state)) : Json::array();
+        Json reply{{"decision", current.decision}, {"view", view_of(current.state, current.viewer)}};
+        reply["actions"] = current.persons_turn() ? actions_view(observe(current.state, current.viewer), legal_actions(current.state)) : Json::array();
         reply["ended_by"] = current.finished() ? Json(end_name(how_game_ended(current.state))) : Json(nullptr);
         return reply;
     }

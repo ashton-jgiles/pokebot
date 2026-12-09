@@ -36,7 +36,8 @@ TEST_CASE("serve answers each line with one line, after the messages the session
         "not json\n"
         "{\"id\": 2, \"type\": \"new_game\", \"decks\": [\"dragapult\", \"basic-box\"], \"seed\": 3, "
         "\"players\": [{\"kind\": \"agent\", \"agent\": \"biased\"}, {\"kind\": \"agent\", \"agent\": \"biased\"}]}\n"
-        "{\"id\": 3, \"type\": \"close\"}");
+        "{\"id\": 3, \"type\": \"advance\", \"actions\": 20000}\n"
+        "{\"id\": 4, \"type\": \"close\"}");
     pokebot::protocol::serve(in, out, session);
 
     std::vector<Json> lines;
@@ -50,17 +51,20 @@ TEST_CASE("serve answers each line with one line, after the messages the session
     CHECK(lines[0]["version"] == pokebot::protocol::kVersion);
     CHECK(lines[1]["id"].is_null());
     CHECK(lines[1]["ok"] == false);
+    CHECK(lines[2]["id"] == 2);
+    CHECK(lines[2]["ok"] == true);
+    CHECK(lines[2]["decision"] == 0);
     const Json& game = lines[lines.size() - 2];
-    CHECK(game["id"] == 2);
+    CHECK(game["id"] == 3);
     CHECK(game["ok"] == true);
     CHECK(game["ended_by"].is_string());
-    REQUIRE(game["decision"] == lines.size() - 4);
-    for (std::size_t i = 2; i + 2 < lines.size(); ++i) {
+    REQUIRE(game["decision"] == lines.size() - 5);
+    for (std::size_t i = 3; i + 2 < lines.size(); ++i) {
         CHECK(!lines[i].contains("id"));
         CHECK(lines[i]["type"] == "action");
-        CHECK(lines[i]["decision"] == i - 1);
+        CHECK(lines[i]["decision"] == i - 2);
     }
-    CHECK(lines.back()["id"] == 3);
+    CHECK(lines.back()["id"] == 4);
     CHECK(lines.back()["ok"] == true);
 }
 

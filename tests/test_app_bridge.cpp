@@ -188,17 +188,18 @@ TEST_CASE("the game's messages reach the window before the answer to the request
     if (!made) {
         SKIP("no card data");
     }
-    const Json reply = made->ask(Json{{"type", "new_game"},
-                                      {"decks", Json::array({"dragapult", "basic-box"})},
-                                      {"players", Json::array({Json{{"kind", "agent"}, {"agent", "biased"}}, Json{{"kind", "agent"}, {"agent", "biased"}}})},
-                                      {"seed", 11}});
+    REQUIRE(made->ask(Json{{"type", "new_game"},
+                           {"decks", Json::array({"dragapult", "basic-box"})},
+                           {"players", Json::array({Json{{"kind", "agent"}, {"agent", "biased"}}, Json{{"kind", "agent"}, {"agent", "biased"}}})},
+                           {"seed", 11}})["ok"] == true);
+    const Json reply = made->ask(Json{{"type", "advance"}, {"actions", 20000}});
     REQUIRE(reply["ok"] == true);
     CHECK(!reply["ended_by"].is_null());
 
     const std::lock_guard lock(made->window.mutex);
     CHECK(!made->window.messages.empty());
     REQUIRE(!made->window.order.empty());
-    CHECK(made->window.order.back() == "answer call 1");
+    CHECK(made->window.order.back() == "answer call 2");
     CHECK(std::count(made->window.order.begin(), made->window.order.end(), "message") ==
           static_cast<std::ptrdiff_t>(made->window.messages.size()));
 }

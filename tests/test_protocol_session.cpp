@@ -207,7 +207,7 @@ TEST_CASE("decks lists the player's decks and data's, and a name in both needs i
     CHECK(mentions(error_of(start(Json{{"name", "mine"}, {"source", "data"}})), "no deck 'mine' in data"));
 }
 
-TEST_CASE("two agents through new_game play the same game as play_game, and each action is sent as an event", "[protocol]") {
+TEST_CASE("two agents through new_game and advance play the same game as play_game, and each action is sent as an event", "[protocol]") {
     const auto made = lab();
     if (!made) {
         SKIP("no card data");
@@ -216,12 +216,16 @@ TEST_CASE("two agents through new_game play the same game as play_game, and each
     for (std::uint64_t seed = 11; seed < 13; ++seed) {
         INFO("seed " << seed);
         made->sent.clear();
-        const Json reply = made->send(Json{{"id", 1},
-                                           {"type", "new_game"},
-                                           {"decks", Json::array({"dragapult", "basic-box"})},
-                                           {"players", Json::array({agent("biased"), agent("biased")})},
-                                           {"seed", seed},
-                                           {"viewer", 1}});
+        const Json started = made->send(Json{{"id", 1},
+                                             {"type", "new_game"},
+                                             {"decks", Json::array({"dragapult", "basic-box"})},
+                                             {"players", Json::array({agent("biased"), agent("biased")})},
+                                             {"seed", seed},
+                                             {"viewer", 1}});
+        REQUIRE(started["ok"] == true);
+        CHECK(started["decision"] == 0);
+        CHECK(made->sent.empty());
+        const Json reply = made->send(Json{{"type", "advance"}, {"actions", 20000}});
         REQUIRE(reply["ok"] == true);
 
         pokebot::BiasedRandomAgent first(seed * 2);
@@ -233,8 +237,8 @@ TEST_CASE("two agents through new_game play the same game as play_game, and each
         };
         const pokebot::GameRecord record = pokebot::play_game(table, seed, first, second, options);
 
-        CHECK(reply["seed"] == seed);
-        CHECK(reply["viewer"] == 1);
+        CHECK(started["seed"] == seed);
+        CHECK(started["viewer"] == 1);
         CHECK(reply["decision"] == record.actions);
         CHECK(reply["actions"].empty());
         CHECK(reply["view"]["result"] == pokebot::protocol::to_string(record.result));
@@ -457,4 +461,116 @@ TEST_CASE("stop ends an analysis running on another thread", "[protocol]") {
     REQUIRE(analysis["ok"] == true);
     CHECK(analysis["seconds"] < 10.0);
     CHECK(analysis["decision"] == reply["decision"]);
+}
+
+TEST_CASE("advance plays the agents' actions one at a time, a number of them, or to the end of the turn", "[protocol]") {
+    const auto made = lab();
+    if (!made) {
+        SKIP("no card data");
+    }
+    const Json started = made->send(Json{{"type", "new_game"},
+                                         {"decks", Json::array({"dragapult", "basic-box"})},
+                                         {"players", Json::array({agent("biased"), agent("biased")})},
+                                         {"seed", 21}});
+    REQUIRE(started["ok"] == true);
+    CHECK(started["decision"] == 0);
+    CHECK(started["ended_by"].is_null());
+    CHECK(made->sent.empty());
+
+    Json reply = made->send(Json{{"type", "advance"}});
+    REQUIRE(reply["ok"] == true);
+    CHECK(reply["decision"] == 1);
+    CHECK(made->sent.size() == 1);
+    reply = made->send(Json{{"type", "advance"}, {"actions", 5}});
+    CHECK(reply["decision"] == 6);
+    CHECK(made->sent.size() == 6);
+
+    CHECK(mentions(error_of(made->send(Json{{"type", "advance"}, {"actions", 0}})), "'actions' must be from 1"));
+    CHECK(mentions(error_of(made->send(Json{{"type", "advance"}, {"actions", 3}, {"turn", true}})), "not both"));
+    CHECK(mentions(error_of(made->send(Json{{"type", "advance"}, {"turn", "yes"}})), "true or false"));
+
+    for (int i = 0; i < 4 && reply["ended_by"].is_null(); ++i) {
+        const int turn = reply["view"]["turn"].get<int>();
+        const long long before = reply["decision"].get<long long>();
+        reply = made->send(Json{{"type", "advance"}, {"turn", true}});
+        REQUIRE(reply["ok"] == true);
+        CHECK(reply["decision"].get<long long>() > before);
+        if (reply["ended_by"].is_null()) {
+            CHECK(reply["view"]["turn"] == turn + 1);
+        }
+    }
+
+    reply = made->send(Json{{"type", "advance"}, {"actions", 20000}});
+    REQUIRE(reply["ok"] == true);
+    CHECK(!reply["ended_by"].is_null());
+    CHECK(reply["decision"] == static_cast<long long>(made->sent.size()));
+    CHECK(mentions(error_of(made->send(Json{{"type", "advance"}})), "the game is over"));
+
+    const Json mine = made->send(Json{{"type", "new_game"},
+                                      {"decks", Json::array({"dragapult", "basic-box"})},
+                                      {"players", Json::array({person(), agent("biased")})},
+                                      {"seed", 22}});
+    REQUIRE(mine["ok"] == true);
+    REQUIRE(!mine["actions"].empty());
+    CHECK(mentions(error_of(made->send(Json{{"type", "advance"}})), "answer it with act"));
+}
+
+TEST_CASE("the viewer both shows each side as its own player sees it, and each action as the player who took it saw it", "[protocol]") {
+    const auto made = lab();
+    if (!made) {
+        SKIP("no card data");
+    }
+    const auto watch = [&](const Json& viewer) {
+        made->sent.clear();
+        const Json started = made->send(Json{{"type", "new_game"},
+                                             {"decks", Json::array({"dragapult", "basic-box"})},
+                                             {"players", Json::array({agent("greedy"), agent("biased")})},
+                                             {"seed", 23},
+                                             {"viewer", viewer}});
+        REQUIRE(started["ok"] == true);
+        CHECK(started["viewer"] == viewer);
+        REQUIRE(!made->send(Json{{"type", "advance"}, {"actions", 20000}})["ended_by"].is_null());
+        return made->sent;
+    };
+    const std::vector<Json> first = watch(0);
+    const std::vector<Json> second = watch(1);
+    const std::vector<Json> both = watch("both");
+    REQUIRE(both.size() == first.size());
+    REQUIRE(both.size() == second.size());
+    for (std::size_t i = 0; i < both.size(); ++i) {
+        INFO("action " << i + 1);
+        const bool firsts = both[i]["player"] == 0;
+        CHECK(both[i]["text"] == (firsts ? first[i] : second[i])["text"]);
+        CHECK(both[i]["view"]["viewer"] == "both");
+        CHECK(both[i]["view"]["players"].at(0) == first[i]["view"]["players"].at(0));
+        CHECK(both[i]["view"]["players"].at(1) == second[i]["view"]["players"].at(1));
+    }
+
+    const Json decks = Json::array({"dragapult", "basic-box"});
+    CHECK(mentions(error_of(made->send(Json{{"type", "new_game"}, {"decks", decks}, {"players", Json::array({person(), agent("biased")})}, {"viewer", "both"}})),
+                   "only when no person plays"));
+    CHECK(mentions(error_of(made->send(Json{{"type", "new_game"}, {"decks", decks}, {"players", Json::array({agent("biased"), agent("biased")})}, {"viewer", "all"}})),
+                   "'viewer' must be 0, 1 or \"both\""));
+}
+
+TEST_CASE("stop ends an advance between actions", "[protocol]") {
+    const auto made = lab();
+    if (!made) {
+        SKIP("no card data");
+    }
+    Json timed = agent("ismcts");
+    timed["seconds"] = 0.3;
+    REQUIRE(made->send(Json{{"type", "new_game"}, {"decks", Json::array({"basic-box", "dragapult"})}, {"players", Json::array({timed, timed})}, {"seed", 44}})["ok"] == true);
+
+    Json reply;
+    const auto start = std::chrono::steady_clock::now();
+    std::thread worker([&] { reply = made->send(Json{{"type", "advance"}, {"actions", 20000}}); });
+    std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+    made->session->stop();
+    worker.join();
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    CHECK(seconds < 10.0);
+    REQUIRE(reply["ok"] == true);
+    CHECK(reply["ended_by"].is_null());
+    CHECK(reply["decision"] > 0);
 }

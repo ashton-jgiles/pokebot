@@ -40,8 +40,9 @@ call from either; webview's `resolve` is. The session must outlive the bridge.
 ## Closing
 
 `close()` drops the requests still queued, takes no more, and waits for the one being answered. While it
-waits it keeps asking the session to stop, so a running analysis ends at once; agents playing their turns
-aren't stopped, and are waited for. The destructor closes. `json_text` writes JSON on one line, with any
+waits it keeps asking the session to stop, so a running analysis ends at once and an `advance` after the
+action under way; agents playing against a person in `new_game` or `act` aren't stopped, and are waited for.
+The destructor closes. `json_text` writes JSON on one line, with any
 invalid UTF-8 replaced rather than thrown.
 
 ## Testing

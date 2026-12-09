@@ -1985,6 +1985,49 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
   talks to the engine through the bridge, with a dev loop that reloads the UI as it changes. Closing the window waits
   for agents playing their turns, since only a search can be stopped; D2's watch mode should play agents in steps.
 
+**D2's rules (2026-12-08, before any code):**
+- **What it is:** in the app, two agents play a game you can follow (paused, stepped or at a chosen speed), and any
+  finished game, watched or saved, can be reviewed: the board at any action, the evaluation across the game, and the
+  turns where it fell most. Saved games are the [replays](src/harness/replay.md) the sim and the client already write.
+- **Agents play in steps.** With no person playing, `new_game` no longer plays the whole game; a new request,
+  `advance`, plays the next agent action (or `actions` of them, or to the end of the turn with `"turn": true`), sending
+  each as an event as now, and answers with the game's state. The session checks its stop flag between actions, so
+  `stop` ends an `advance` after the action under way, and closing the window waits for one agent decision at most.
+  With a person playing, `new_game` and `act` play the agents' turns as now. This changes what `new_game` does, so the
+  protocol becomes version 2.
+- **Watching both sides.** With no person, the viewer may be `"both"`: each player's side is shown as that player
+  sees it (their own hand in full, the other's as they know it), and each action as the player who took it saw it.
+  Nothing either player couldn't see is shown: deck order and face-down Prize cards stay hidden. Views of one player
+  stay as they are, and the no-leak test covers `"both"` too.
+- **The evaluation:** e, from player 0's side, with the learned weights the agents use (A2's θ). Every feature is a
+  count or a card in play, which both players can see, so e is sent beside any view without leaking a card. It's
+  shown as e, from −1 to 1, not as a win chance: B3's map calibrates a search's mean, not e itself.
+- **Review:** a new request, `review`, answers with the whole game so far for the current viewer: its seed, decks and
+  players, then every action with its turn, player, text, the view after it and e. The UI works out, for each
+  player, the turns where e fell most for them (from the start of a turn to the start of the next), lists the three
+  biggest with the actions taken, and draws e across the game with Observable Plot, the turns marked.
+- **Replays in the app:** `save_replay` writes the current game to `replays/` in the user folder under a name (the
+  same rules as a deck's name, and never over an existing file); `replays` lists them; `open_replay` loads one as a
+  finished game, with the viewer `"both"` unless asked, for `review`. A replay that no longer plays back (the cards or
+  the engine changed) is refused with the replay's own error.
+- **The UI:** a bar to move between the screens: Decks (D1's list), Watch, Replays and the developer panel. Watch picks
+  both decks, both agents (an IS-MCTS agent's time a decision too), a seed if wanted, and the viewer, then shows the
+  board, the actions as they come, and the controls: play and pause, one action, to the end of the turn, the speed,
+  and stop. The board draws each side from its view (Prize cards left, deck and hand sizes, the hand as names or face
+  down, discard, Active and Bench with HP, damage, Energy, Tool and Special Conditions, the Stadium); clicking a card
+  shows its card view. When the game ends, or from Replays, the review shows the chart, the biggest falls (each a
+  link to that turn), a slider through every action, and a button to save the game.
+- **Slices:** D2.1 the protocol's `advance`, the stop between actions and the viewer `"both"`, with tests; D2.2
+  `review` and the replay requests, with tests; D2.3 the UI's screens bar, board and Watch, with the protocol
+  module's new types and tests; D2.4 the review and Replays screens, with the falls worked out in a tested function.
+- **Checks:** every C++ and UI test passes; the references repeat exactly, since no agent or engine code changes; a
+  watched IS-MCTS game can be paused, stepped and stopped, and closing the window mid-game is quick; a watched game
+  saved and opened again reviews the same, and a replay saved by the sim opens in the app.
+- **D2.1 (2026-12-08):** the [session](src/protocol/session.md)'s `advance`, which plays agents one action, a number of
+  actions or a turn at a time and is stopped between actions, and the viewer `"both"`; protocol version 2, since a
+  `new_game` with no person no longer plays the game. 3 new tests, and the 3 that played agent games in `new_game`
+  now `advance` them. Checked: all 579 tests pass, and both references repeat exactly.
+
 ### E: Model research
 
 | | Goal | Depends on |

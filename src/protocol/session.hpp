@@ -46,12 +46,14 @@ namespace pokebot::protocol {
         Json new_game(const Json& request);
         Json view() const;
         Json act(const Json& request);
+        Json advance(const Json& request);
         Json analyze(const Json& request) const;
         Json close();
 
         std::filesystem::path find_deck(const Json& deck) const;
         Game& game() const;
         void play_agents();
+        void play_agent();
         void play(const Action& action);
         Json state() const;
 
