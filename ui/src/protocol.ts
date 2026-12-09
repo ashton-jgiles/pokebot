@@ -1,0 +1,219 @@
+export const kProtocolVersion = 1;
+
+export interface CardRef {
+    id: string;
+    name: string;
+}
+
+export type SeenCard = CardRef | null;
+
+export interface PokemonView {
+    card: SeenCard;
+    stack: SeenCard[];
+    hp: number;
+    max_hp: number;
+    damage_counters: number;
+    energy: SeenCard[];
+    tool: SeenCard;
+    conditions: string[];
+}
+
+export interface PlayerView {
+    prizes: number;
+    deck: number;
+    hand_size: number;
+    hand: SeenCard[];
+    discard: SeenCard[];
+    lost_zone: SeenCard[];
+    resolving: SeenCard[];
+    active: PokemonView | null;
+    bench: PokemonView[];
+    stadium: SeenCard;
+    mulligans: number;
+}
+
+export interface GameView {
+    viewer: number;
+    turn: number;
+    current_player: number;
+    first_player: number;
+    phase: string;
+    result: string;
+    decision: { kind: string; player: number; text: string };
+    this_turn: { energy_attached: boolean; supporter_played: boolean; stadium_played: boolean; retreated: boolean };
+    players: [PlayerView, PlayerView];
+}
+
+export interface ActionChoice {
+    kind: string;
+    text: string;
+}
+
+export interface Plan {
+    actions: string[];
+    visits: number;
+    mean: number;
+    win_chance: number | null;
+}
+
+export interface Analysis {
+    plans: Plan[];
+}
+
+export interface Attack {
+    name: string;
+    cost: string[];
+    damage: number;
+    text: string;
+}
+
+export interface CardView {
+    id: string;
+    name: string;
+    kind: string;
+    stage?: string;
+    evolves_from?: string | null;
+    hp?: number;
+    types?: string[];
+    weakness?: { type: string; multiplier: number } | null;
+    resistance?: { type: string; amount: number } | null;
+    retreat?: number;
+    abilities?: { name: string; text: string }[];
+    attacks?: Attack[];
+    trainer_kind?: string;
+    energy_kind?: string;
+    provides?: string[];
+    rules: { ex: boolean; mega: boolean; tera: boolean; ace_spec: boolean };
+    text: string;
+    text_source: string;
+}
+
+export interface Deck {
+    name: string;
+    source: string;
+}
+
+export type DeckChoice = string | Deck;
+
+export type AgentName = "random" | "biased" | "greedy" | "planner" | "ismcts";
+
+export type Player = { kind: "person" } | { kind: "agent"; agent: AgentName; seconds?: number; iterations?: number };
+
+export type EndedBy = "prize_cards" | "no_pokemon" | "deck_out" | "draw" | "action_limit";
+
+export interface GameState {
+    decision: number;
+    view: GameView;
+    actions: ActionChoice[];
+    ended_by: EndedBy | null;
+}
+
+export type Request =
+    | { type: "hello" }
+    | { type: "decks" }
+    | { type: "card"; card: string }
+    | { type: "new_game"; decks: [DeckChoice, DeckChoice]; players: [Player, Player]; seed?: number; viewer?: number }
+    | { type: "view" }
+    | { type: "act"; decision: number; choice: number }
+    | { type: "analyze"; seconds?: number; iterations?: number }
+    | { type: "close" }
+    | { type: "stop" };
+
+export interface Answers {
+    hello: { version: number; engine: string; text_source: string };
+    decks: { decks: Deck[] };
+    card: { card: CardView };
+    new_game: GameState & { seed: number; viewer: number };
+    view: GameState;
+    act: GameState;
+    analyze: { decision: number; iterations: number; seconds: number; analysis: Analysis };
+    close: object;
+    stop: object;
+}
+
+export type ActionMessage = { type: "action"; player: number; kind: string; text: string; decision: number; view: GameView };
+
+export type AnalysisMessage = { type: "analysis"; decision: number; iterations: number; seconds: number; analysis: Analysis };
+
+export type Message = ActionMessage | AnalysisMessage;
+
+export type Bound = ((request: unknown) => Promise<unknown>) & { receive?: (message: unknown) => void };
+
+export interface Host {
+    pokebot?: Bound;
+}
+
+declare global {
+    interface Window {
+        pokebot?: Bound;
+    }
+}
+
+export class EngineError extends Error {
+    readonly reply: unknown;
+
+    constructor(message: string, reply: unknown) {
+        super(message);
+        this.name = "EngineError";
+        this.reply = reply;
+    }
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export class Engine {
+    private readonly call: Bound;
+    private readonly listeners = new Set<(message: Message) => void>();
+    private nextId = 1;
+
+    constructor(call: Bound) {
+        this.call = call;
+    }
+
+    async send<T extends Request>(request: T): Promise<Answers[T["type"]]> {
+        const id = this.nextId++;
+        const reply = await this.call({ ...request, id });
+        if (!isObject(reply)) {
+            throw new EngineError("the engine's reply isn't an object", reply);
+        }
+        if (reply.id !== id) {
+            throw new EngineError(`the reply to request ${id} came with id ${JSON.stringify(reply.id)}`, reply);
+        }
+        if (reply.ok !== true) {
+            throw new EngineError(typeof reply.error === "string" ? reply.error : "the engine refused the request", reply);
+        }
+        return reply as unknown as Answers[T["type"]];
+    }
+
+    raw(request: unknown): Promise<unknown> {
+        return this.call(request);
+    }
+
+    listen(listener: (message: Message) => void): () => void {
+        this.listeners.add(listener);
+        return () => {
+            this.listeners.delete(listener);
+        };
+    }
+
+    receive(message: unknown): void {
+        if (!isObject(message) || typeof message.type !== "string") {
+            return;
+        }
+        for (const listener of [...this.listeners]) {
+            listener(message as unknown as Message);
+        }
+    }
+}
+
+export function connect(host: Host): Engine {
+    const bound = host.pokebot;
+    if (bound === undefined) {
+        throw new Error("the engine isn't here: open this page in pokebot-app");
+    }
+    const engine = new Engine(bound);
+    bound.receive = (message) => engine.receive(message);
+    return engine;
+}

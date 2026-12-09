@@ -1,0 +1,31 @@
+# `ui/` — the app's web UI
+
+The deck lab's UI, shown in [`pokebot-app`](../docs/src/app/main.md)'s window: React, TypeScript, Vite and
+Tailwind. It needs Node 20.19 or later (or 22.12 or later). Everything here is built with npm, never by
+CMake, so a C++ build doesn't need Node.
+
+```bash
+cd ui
+npm install      # once, and after package.json changes
+npm test         # the protocol module's tests, with Vitest
+npm run build    # type-check with tsc, then build into ui/dist
+npm run dev      # Vite's dev server on http://localhost:5173
+```
+
+The page talks to the engine through `window.pokebot`, which only `pokebot-app` provides; opened in a
+browser, it says so and stops. Loading it in the app, from the dev server (`--dev`) or from `ui/dist`,
+is D1.4.
+
+| File | What it is |
+|---|---|
+| `index.html` | The page; it loads `src/main.tsx` |
+| `src/main.tsx` | Connects to the engine and shows `App`, or why it can't |
+| `src/protocol.ts` | The protocol's types and the `Engine` every screen talks through ([docs](../docs/ui/protocol.md)) |
+| `src/protocol.test.ts` | Its tests |
+| `src/App.tsx` | The first screen: the engine's version and the decks |
+| `src/DevPanel.tsx` | Sends any request as JSON and shows every reply and message |
+| `src/index.css` | Tailwind |
+| `vite.config.ts` | Vite, its React and Tailwind plugins, the dev server's port, and Vitest |
+
+`package.json` pins every package's version, and `package-lock.json` (written by `npm install`) pins what
+they depend on; both are committed. `node_modules/` and `dist/` aren't.

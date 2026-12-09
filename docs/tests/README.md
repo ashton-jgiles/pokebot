@@ -106,6 +106,8 @@ List every test:
 **575 tests in total.** Tests that need the real card data skip themselves if `data/cards/generated/`
 doesn't exist yet; run `pokebot-import` first.
 
+The UI has its own tests, run with `npm test` in `ui/` (see [the UI's protocol module](../ui/protocol.md#tests)).
+
 ## Every card is tested
 
 Milestone 3's sign-off asks for a test per card. It's covered three ways:

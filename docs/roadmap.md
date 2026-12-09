@@ -1971,6 +1971,11 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
   time on a thread of their own, `stop` is answered at once, and closing stops a running analysis and waits for it.
   `pokebot-app` now loads what `pokebot serve` does and its placeholder page asks the engine for `hello` and `decks`.
   Checked: all 575 tests pass, and the window shows the engine's replies.
+- **D1.3 (2026-12-08):** the `ui/` project ([README](../ui/README.md)): React 19.3, TypeScript 7.0, Vite 8.4, Tailwind
+  4.3 and Vitest 5.1, each pinned. Its [protocol module](ui/protocol.md) types every request, reply and message and
+  sends them through `window.pokebot`, with 7 tests; the first screen shows the engine's version and the decks, beside
+  a developer panel that sends any request and shows every reply and message. Checked: `npm install` finds no
+  vulnerabilities, all 7 UI tests pass, and `npm run build` type-checks and builds (223 kB of script, 70 kB gzipped).
 
 ### E: Model research
 

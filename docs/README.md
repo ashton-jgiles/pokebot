@@ -90,6 +90,8 @@ legal actions.
 | `src/client` | [main.md](src/client/main.md) | The `pokebot` command: `play`, `watch`, `replay` |
 | `src/app` | [main.md](src/app/main.md) | The `pokebot-app` window: the deck lab's app (D1) |
 | | [bridge.md](src/app/bridge.md) | Between the window and the session: requests in order on a thread of their own, `stop` at once |
+| `ui` | [README.md](../ui/README.md) | The app's web UI: setting it up, testing and building it, and its files |
+| | [protocol.md](ui/protocol.md) | The protocol's types and the `Engine` every screen talks through |
 | Research | [standard-scan.md](research/standard-scan.md) | Every Standard card's mechanics, the rules cards change, events, history |
 | `tools/import` | [main.md](tools/import/main.md) | The `pokebot-import` command |
 | | [tcgdex.md](tools/import/tcgdex.md) | TCGdex lookup, cache, retries |
@@ -107,9 +109,10 @@ legal actions.
 
 | Target | Kind | Contents |
 |---|---|---|
-| `pokebot_lib` | static library | `src/core`, `src/cards`, `src/engine`, `src/agents`, `src/harness`, `src/protocol` |
+| `pokebot_lib` | static library | `src/core`, `src/cards`, `src/engine`, `src/agents`, `src/harness`, `src/protocol`, `src/app/bridge.cpp` |
 | `pokebot_import_lib` | static library | `tools/import` except `main.cpp`, so tests can use it |
 | `pokebot` | executable | `src/client/main.cpp` |
+| `pokebot-app` | executable | `src/app/main.cpp`, built on Windows (`POKEBOT_BUILD_APP`) |
 | `pokebot-import` | executable | `tools/import/main.cpp` |
 | `pokebot-sim` | executable | `tools/sim/main.cpp` |
 | `pokebot_tests` | executable | `tests/*.cpp` |
