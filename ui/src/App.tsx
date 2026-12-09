@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { DevPanel } from "./DevPanel";
 import type { Deck, Engine } from "./protocol";
+import { Replays } from "./Replays";
 import { Watch } from "./Watch";
 
 type Screen = "decks" | "watch" | "replays" | "dev";
@@ -77,7 +78,7 @@ export function App({ engine }: { engine: Engine }) {
                     <Watch engine={engine} decks={decks} />
                 </section>
                 <section hidden={screen !== "replays"}>
-                    <p className="text-slate-500">Saved games and their review come in D2.4.</p>
+                    <Replays engine={engine} shown={screen === "replays"} />
                 </section>
                 <section hidden={screen !== "dev"}>
                     <DevPanel engine={engine} />

@@ -18,7 +18,8 @@ engine chose is shown, so a game can be watched again.
 - **Stop** pauses and asks the engine to stop: an IS-MCTS agent mid-search plays what it has found so far.
 
 Every action is added to the log as its event arrives, so the board moves with each one even within **End of
-turn**. An error from the engine is shown and stops play.
+turn**. An error from the engine is shown and stops play. When the game ends, its [review](review.md) takes the
+board's place, until a new game starts.
 
 ## The board
 

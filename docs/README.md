@@ -93,6 +93,7 @@ legal actions.
 | `ui` | [README.md](../ui/README.md) | The app's web UI: setting it up, testing and building it, and its files |
 | | [protocol.md](ui/protocol.md) | The protocol's types and the `Engine` every screen talks through |
 | | [watch.md](ui/watch.md) | The Watch screen: starting a game, the controls, the board, and its tests |
+| | [review.md](ui/review.md) | A game's review (the chart, the slider, the biggest falls, saving) and the Replays screen |
 | Research | [standard-scan.md](research/standard-scan.md) | Every Standard card's mechanics, the rules cards change, events, history |
 | `tools/import` | [main.md](tools/import/main.md) | The `pokebot-import` command |
 | | [tcgdex.md](tools/import/tcgdex.md) | TCGdex lookup, cache, retries |

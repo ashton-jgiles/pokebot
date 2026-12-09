@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Board } from "./Board";
 import { CardPanel } from "./CardPanel";
-import type { AgentName, Deck, Engine, Player, Viewer } from "./protocol";
+import type { AgentName, Deck, Engine, Player, Review, Viewer } from "./protocol";
+import { ReviewPanel } from "./ReviewPanel";
 import { kIdle, type WatchState, Watcher } from "./watcher";
 
 const kAgents: AgentName[] = ["random", "biased", "greedy", "planner", "ismcts"];
@@ -80,7 +81,10 @@ export function Watch({ engine, decks }: { engine: Engine; decks: Deck[] }) {
     const [viewer, setViewer] = useState<Viewer>("both");
     const [pace, setPace] = useState(400);
     const [card, setCard] = useState<string | null>(null);
+    const [review, setReview] = useState<Review | null>(null);
+    const [reviewError, setReviewError] = useState<string | null>(null);
     const watcher = useRef<Watcher | null>(null);
+    const over = state.game !== null && state.game.ended_by !== null && !state.busy;
 
     useEffect(() => {
         const made = new Watcher(engine, setState);
@@ -100,6 +104,30 @@ export function Watch({ engine, decks }: { engine: Engine; decks: Deck[] }) {
             setSeats((current) => current.map((seat, index) => (seat.deck === "" ? { ...seat, deck: deckKey(decks[Math.min(index, decks.length - 1)]) } : seat)) as [Seat, Seat]);
         }
     }, [decks]);
+
+    useEffect(() => {
+        setReview(null);
+        setReviewError(null);
+        if (!over) {
+            return;
+        }
+        let live = true;
+        engine.send({ type: "review" }).then(
+            (reply) => {
+                if (live) {
+                    setReview(reply);
+                }
+            },
+            (reason: unknown) => {
+                if (live) {
+                    setReviewError(reason instanceof Error ? reason.message : String(reason));
+                }
+            },
+        );
+        return () => {
+            live = false;
+        };
+    }, [engine, over]);
 
     const start = () => {
         const chosen = seats.map((seat) => decks.find((deck) => deckKey(deck) === seat.deck));
@@ -178,7 +206,10 @@ export function Watch({ engine, decks }: { engine: Engine; decks: Deck[] }) {
                         {game.view.result.replace("_", " ")}, by {endedBy.replace("_", " ")}
                     </p>
                 )}
-                {game !== null ? <Board view={game.view} pick={setCard} /> : <p className="text-slate-500">Choose two decks and two agents, then start a game.</p>}
+                {reviewError !== null && <p className="text-red-700">{reviewError}</p>}
+                {review !== null && <ReviewPanel engine={engine} review={review} />}
+                {review === null && game !== null && <Board view={game.view} pick={setCard} />}
+                {game === null && <p className="text-slate-500">Choose two decks and two agents, then start a game.</p>}
             </section>
 
             <section className="grid content-start gap-3">

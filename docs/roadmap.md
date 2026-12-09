@@ -2034,6 +2034,13 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
 - **D2.3 (2026-12-08):** the UI's screens bar (Decks, [Watch](ui/watch.md), Replays to come, Developer), the board
   and card view, and Watch's setup and controls, with their logic in `watcher.ts`; the protocol module's version 2
   types. 6 UI tests. Checked: all 13 UI tests pass, and the Watch screen works in the app.
+- **D2.4 (2026-12-08):** the [review](ui/review.md): e drawn across the game with Observable Plot 0.6.19 (the UI's
+  first chart dependency), a slider through every action, each player's three biggest falls linking to their turns,
+  and saving; and the Replays screen, opening a saved game into its review. The falls are worked out in `falls.ts`.
+  5 UI tests. Checked: all 18 UI tests pass, and a game saved from its review and opened from Replays reviews the same.
+- **D2 is done (2026-12-08).** The app watches two agents play, a step, a turn or a game at a time, stops a search
+  between actions, and reviews any game, watched or saved, with e across it and each player's biggest falls. Games are
+  saved to and opened from `replays/` in the user folder, the same format the sim writes.
 
 ### E: Model research
 
