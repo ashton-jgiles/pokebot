@@ -1976,6 +1976,14 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
   sends them through `window.pokebot`, with 7 tests; the first screen shows the engine's version and the decks, beside
   a developer panel that sends any request and shows every reply and message. Checked: `npm install` finds no
   vulnerabilities, all 7 UI tests pass, and `npm run build` type-checks and builds (223 kB of script, 70 kB gzipped).
+- **D1.4 (2026-12-08):** [`pokebot-app`](src/app/main.md) loads the UI: with `--dev` from Vite's dev server, with the
+  developer tools on, and otherwise from `ui/dist`, found as the data folder is (`ui_dir()`, with 1 test) and served
+  by WebView2 at `https://pokebot.example/`. The placeholder page is gone; the README, `ui/README.md` and the app's doc
+  say how to run each. Checked: all 576 tests pass; the app opens the built UI, with the engine's version and the
+  player's and data's decks, and with `--dev` a change to the UI shows in the window without a restart.
+- **D1 is done (2026-12-08).** `pokebot-app` is one MinGW-built program: a webview window showing the React UI, which
+  talks to the engine through the bridge, with a dev loop that reloads the UI as it changes. Closing the window waits
+  for agents playing their turns, since only a search can be stopped; D2's watch mode should play agents in steps.
 
 ### E: Model research
 

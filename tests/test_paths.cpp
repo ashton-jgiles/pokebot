@@ -1,4 +1,5 @@
 #include <filesystem>
+#include <fstream>
 #include <random>
 #include <stdexcept>
 #include <string>
@@ -9,7 +10,9 @@
 
 using pokebot::DataPlaces;
 using pokebot::find_data_dir;
+using pokebot::find_ui_dir;
 using pokebot::find_user_dir;
+using pokebot::UiPlaces;
 using pokebot::UserPlaces;
 
 namespace {
@@ -35,6 +38,13 @@ namespace {
             const std::filesystem::path data = path / where / "data";
             std::filesystem::create_directories(data / "cards" / "effects");
             return data;
+        }
+
+        std::filesystem::path ui_at(const std::filesystem::path& where) const {
+            const std::filesystem::path dist = path / where / "ui" / "dist";
+            std::filesystem::create_directories(dist);
+            std::ofstream(dist / "index.html") << "<!doctype html>";
+            return dist;
         }
     };
 
@@ -87,4 +97,16 @@ TEST_CASE("user files go in POKEBOT_USER_DIR, LOCALAPPDATA, XDG_DATA_HOME or the
     CHECK(find_user_dir(UserPlaces{std::nullopt, std::nullopt, xdg, home}) == xdg / "pokebot");
     CHECK(find_user_dir(UserPlaces{std::nullopt, std::nullopt, std::nullopt, home}) == home / ".local" / "share" / "pokebot");
     CHECK_THROWS_AS(find_user_dir(UserPlaces{}), std::runtime_error);
+}
+
+TEST_CASE("the built UI is found in the working folder, then next to the program and above it", "[paths]") {
+    TempDir temp;
+    std::filesystem::create_directories(temp.path / "working" / "ui" / "dist");
+    std::filesystem::create_directories(temp.path / "repo" / "build" / "release" / "src");
+    CHECK_THROWS_AS(find_ui_dir(UiPlaces{temp.path / "working", temp.path / "repo" / "build" / "release" / "src"}), std::runtime_error);
+
+    const auto repo = temp.ui_at("repo");
+    CHECK(find_ui_dir(UiPlaces{temp.path / "working", temp.path / "repo" / "build" / "release" / "src"}) == repo);
+    const auto working = temp.ui_at("working");
+    CHECK(find_ui_dir(UiPlaces{temp.path / "working", temp.path / "repo" / "build" / "release" / "src"}) == working);
 }

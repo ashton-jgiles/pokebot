@@ -25,6 +25,11 @@ namespace pokebot {
             return std::filesystem::is_directory(dir / "cards" / "effects", error);
         }
 
+        bool holds_ui(const std::filesystem::path& dir) {
+            std::error_code error;
+            return std::filesystem::is_regular_file(dir / "index.html", error);
+        }
+
         std::optional<std::filesystem::path> environment(const char* name) {
 #ifdef _WIN32
             const std::wstring wide(name, name + std::char_traits<char>::length(name));
@@ -83,6 +88,27 @@ namespace pokebot {
         throw std::runtime_error("no folder for user files: set POKEBOT_USER_DIR");
     }
 
+    std::filesystem::path find_ui_dir(const UiPlaces& places) {
+        std::vector<std::filesystem::path> looked{places.working_dir / "ui" / "dist"};
+        if (holds_ui(looked.back())) {
+            return looked.back();
+        }
+        for (std::filesystem::path dir = places.program_dir; !dir.empty(); dir = dir.parent_path()) {
+            looked.push_back(dir / "ui" / "dist");
+            if (holds_ui(looked.back())) {
+                return looked.back();
+            }
+            if (dir.parent_path() == dir) {
+                break;
+            }
+        }
+        std::string message = "no built UI (ui/dist with index.html) in";
+        for (const std::filesystem::path& dir : looked) {
+            message += " " + dir.string();
+        }
+        throw std::runtime_error(message + "; build it with: npm --prefix ui run build");
+    }
+
     std::filesystem::path program_dir() {
 #ifdef _WIN32
         std::wstring buffer(MAX_PATH, L'\0');
@@ -118,6 +144,10 @@ namespace pokebot {
         const std::optional<std::filesystem::path> local_app_data;
 #endif
         return find_user_dir(UserPlaces{environment("POKEBOT_USER_DIR"), local_app_data, environment("XDG_DATA_HOME"), environment("HOME")});
+    }
+
+    std::filesystem::path ui_dir() {
+        return find_ui_dir(UiPlaces{{}, program_dir()});
     }
 
 } // namespace pokebot

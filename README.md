@@ -62,3 +62,12 @@ either side:
 
 Agents never see the game itself, only an observation of what their player could see at the table;
 see [observation](docs/src/engine/observation/observation.md).
+
+The app (Windows) shows the deck lab's web UI, which is built with npm (Node 20.19 or later) rather than
+CMake; see [`ui/`](ui/README.md):
+
+```bash
+npm --prefix ui install
+npm --prefix ui run build
+./build/release/src/pokebot-app.exe
+```

@@ -27,7 +27,7 @@ List every test:
 
 | File | Tag | Tests | Covers |
 |---|---|---|---|
-| [`test_paths.cpp`](../../tests/test_paths.cpp) | `[paths]` | 6 | Finding the data folder (`POKEBOT_DATA`, the working folder, next to the program, above it; none is an error), the test build finding the repo's data, and the user folder's order |
+| [`test_paths.cpp`](../../tests/test_paths.cpp) | `[paths]` | 7 | Finding the data folder (`POKEBOT_DATA`, the working folder, next to the program, above it; none is an error), the test build finding the repo's data, the user folder's order, and the built UI (the working folder's, then the program's and above; none is an error) |
 | [`test_decklist.cpp`](../../tests/test_decklist.cpp) | `[decklist]` | 5 | Parsing names with spaces/apostrophes/`{D}`, Windows line endings, total mismatch, error line numbers, both project decklists load with 60 cards |
 | [`test_tcgdex.cpp`](../../tests/test_tcgdex.cpp) | `[tcgdex]` | 8 | Padded card ids, unknown sets and numbers, cache then offline reuse, retries after empty/failed responses, giving up, offline with no cache; whole sets in pages, cached, and failing cleanly; set codes found through the series |
 | [`test_convert.cpp`](../../tests/test_convert.cpp) | `[convert]` | 11 | Pokémon ex with `×` damage and a free attack, damage modifiers surviving save and reload, Mega ex worth 3 Prizes with no Tera check, ACE SPEC detection, Basic Energy type from its name, Special Energy mislabeled as Normal, the newest sets' spellings, notes for missing data, corrections and the repo's corrections file, rejecting unknown data |
@@ -103,7 +103,7 @@ List every test:
 | [`test_coverage.cpp`](../../tests/test_coverage.cpp) | `[coverage]` | 3 | Every card in our decks has its effects written (the decks directly in `data/decks/`, not every card imported), every search whose text says "reveal" sets `reveal`, and 2,000 biased random games use every attack (copied ones too), every Ability you choose to use, every Trainer, every Stadium action and every Special Energy in our decks, listing whatever was never used |
 | [`test_stress.cpp`](../../tests/test_stress.cpp) | `[stress]` | 3 | 1,000 biased and 1,000 uniform random real-deck games with invariant checks, and every state and action can be described. More than 300 of the biased games must end by Knock Out (random players burn through their decks with draw and search Trainers, so deck-outs are common) |
 
-**575 tests in total.** Tests that need the real card data skip themselves if `data/cards/generated/`
+**576 tests in total.** Tests that need the real card data skip themselves if `data/cards/generated/`
 doesn't exist yet; run `pokebot-import` first.
 
 The UI has its own tests, run with `npm test` in `ui/` (see [the UI's protocol module](../ui/protocol.md#tests)).

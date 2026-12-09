@@ -13,8 +13,17 @@ npm run dev      # Vite's dev server on http://localhost:5173
 ```
 
 The page talks to the engine through `window.pokebot`, which only `pokebot-app` provides; opened in a
-browser, it says so and stops. Loading it in the app, from the dev server (`--dev`) or from `ui/dist`,
-is D1.4.
+browser, it says so and stops. In the app:
+
+```bash
+npm --prefix ui run dev                  # in one terminal, and leave it running
+./build/release/src/pokebot-app --dev    # a UI change shows at once
+
+npm --prefix ui run build
+./build/release/src/pokebot-app          # the built UI, from ui/dist
+```
+
+See [the app](../docs/src/app/main.md#loading-the-ui) for how each is loaded.
 
 | File | What it is |
 |---|---|
