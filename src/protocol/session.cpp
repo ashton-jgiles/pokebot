@@ -8,6 +8,7 @@
 #include <system_error>
 #include <utility>
 
+#include "agents/evaluation/evaluation.hpp"
 #include "agents/greedy/greedy_agent.hpp"
 #include "agents/is_mcts/is_mcts.hpp"
 #include "agents/is_mcts/is_mcts_agent.hpp"
@@ -17,6 +18,7 @@
 #include "engine/engine.hpp"
 #include "engine/observation/observation.hpp"
 #include "harness/match.hpp"
+#include "harness/replay/replay.hpp"
 
 namespace pokebot::protocol {
 
@@ -159,6 +161,26 @@ namespace pokebot::protocol {
             throw ProtocolError("unknown agent '" + name + "' (try random, biased, greedy, planner or ismcts)");
         }
 
+        int viewer_from(const Json& viewer, int person) {
+            if (viewer == "both") {
+                if (person >= 0) {
+                    throw ProtocolError("the viewer can be \"both\" only when no person plays");
+                }
+                return kBoth;
+            }
+            if (!viewer.is_number_integer() || (viewer.get<long long>() != 0 && viewer.get<long long>() != 1)) {
+                throw ProtocolError("'viewer' must be 0, 1 or \"both\"");
+            }
+            if (person >= 0 && viewer.get<long long>() != person) {
+                throw ProtocolError("the viewer is the person playing, player " + std::to_string(person));
+            }
+            return static_cast<int>(viewer.get<long long>());
+        }
+
+        std::string agent_name(const Json& player) {
+            return text(player, "kind") == "person" ? std::string("person") : text(player, "agent");
+        }
+
         Json viewer_json(int viewer) {
             return viewer == kBoth ? Json("both") : Json(viewer);
         }
@@ -183,21 +205,27 @@ namespace pokebot::protocol {
     } // namespace
 
     struct Session::Game {
-        Game(const CardTable& cards, std::uint64_t game_seed) : table(cards.shuffled(~game_seed)), state(pokebot::new_game(table, game_seed)), seed(game_seed) {}
+        Game(const CardTable& cards, std::uint64_t game_seed)
+            : table(cards.shuffled(~game_seed)), state(pokebot::new_game(table, game_seed)), start(state), seed(game_seed) {}
 
         CardTable table;
         GameState state;
+        GameState start;
         std::uint64_t seed = 0;
         std::array<std::unique_ptr<Agent>, kPlayers> agents;
+        std::array<ReplayPlayer, kPlayers> players;
+        std::vector<Action> actions;
+        bool opened = false;
         int viewer = 0;
         long long decision = 0;
 
         bool finished() const { return state.is_over() || decision >= kMaxActions; }
-        bool persons_turn() const { return !finished() && agents[state.decision().player] == nullptr; }
+        bool persons_turn() const { return !opened && !finished() && agents[state.decision().player] == nullptr; }
     };
 
-    Session::Session(const CardDB& db, const DeckModel& model, std::vector<DeckFolder> decks, const CardTextSource& text, Send send)
-        : db_(db), model_(model), decks_(std::move(decks)), text_(text), send_(std::move(send)) {}
+    Session::Session(const CardDB& db, const DeckModel& model, std::vector<DeckFolder> decks, const CardTextSource& text, Send send,
+                     std::filesystem::path replays)
+        : db_(db), model_(model), decks_(std::move(decks)), replays_(std::move(replays)), text_(text), send_(std::move(send)) {}
 
     Session::~Session() = default;
 
@@ -246,6 +274,18 @@ namespace pokebot::protocol {
         }
         if (type == "close") {
             return close();
+        }
+        if (type == "review") {
+            return review();
+        }
+        if (type == "save_replay") {
+            return store_replay(request);
+        }
+        if (type == "replays") {
+            return list_replays();
+        }
+        if (type == "open_replay") {
+            return open_replay(request);
         }
         throw ProtocolError("unknown type '" + type + "'");
     }
@@ -323,12 +363,17 @@ namespace pokebot::protocol {
             throw ProtocolError("a game needs two decks and two players");
         }
         const std::uint64_t seed = seed_of(request);
-        const Decklist first = load_decklist(find_deck(decks[0]));
-        const Decklist second = load_decklist(find_deck(decks[1]));
+        const std::filesystem::path first_path = find_deck(decks[0]);
+        const std::filesystem::path second_path = find_deck(decks[1]);
+        const Decklist first = load_decklist(first_path);
+        const Decklist second = load_decklist(second_path);
         auto game = std::make_unique<Game>(CardTable(db_, first, second), seed);
+        game->players[0] = ReplayPlayer{utf8(first_path.filename()), {}, first};
+        game->players[1] = ReplayPlayer{utf8(second_path.filename()), {}, second};
         int person = -1;
         for (std::size_t p = 0; p < game->agents.size(); ++p) {
             game->agents[p] = make_agent(players[p], seed * 2 + p, model_);
+            game->players[p].agent = agent_name(players[p]);
             if (game->agents[p] == nullptr) {
                 if (person >= 0) {
                     throw ProtocolError("only one person can play: each would see the other's hand");
@@ -338,21 +383,7 @@ namespace pokebot::protocol {
         }
         game->viewer = person >= 0 ? person : 0;
         if (request.contains("viewer")) {
-            const Json& viewer = request.at("viewer");
-            if (viewer == "both") {
-                if (person >= 0) {
-                    throw ProtocolError("the viewer can be \"both\" only when no person plays");
-                }
-                game->viewer = kBoth;
-            } else {
-                if (!viewer.is_number_integer() || (viewer.get<long long>() != 0 && viewer.get<long long>() != 1)) {
-                    throw ProtocolError("'viewer' must be 0, 1 or \"both\"");
-                }
-                if (person >= 0 && viewer.get<long long>() != person) {
-                    throw ProtocolError("the viewer is the person playing, player " + std::to_string(person));
-                }
-                game->viewer = static_cast<int>(viewer.get<long long>());
-            }
+            game->viewer = viewer_from(request.at("viewer"), person);
         }
         game_ = std::move(game);
         if (person >= 0) {
@@ -372,6 +403,9 @@ namespace pokebot::protocol {
 
     Json Session::act(const Json& request) {
         Game& current = game();
+        if (current.opened) {
+            throw ProtocolError("this game is a replay: it can only be reviewed");
+        }
         if (current.finished()) {
             throw ProtocolError("the game is over");
         }
@@ -394,6 +428,9 @@ namespace pokebot::protocol {
 
     Json Session::advance(const Json& request) {
         Game& current = game();
+        if (current.opened) {
+            throw ProtocolError("this game is a replay: it can only be reviewed");
+        }
         if (current.finished()) {
             throw ProtocolError("the game is over");
         }
@@ -465,6 +502,104 @@ namespace pokebot::protocol {
         return Json::object();
     }
 
+    Json Session::review() const {
+        const Game& current = game();
+        const Weights weights = learned_weights();
+        Json players = Json::array();
+        for (const ReplayPlayer& player : current.players) {
+            players.push_back(Json{{"deck", player.deck_name}, {"agent", player.agent}});
+        }
+        Json actions = Json::array();
+        GameState state = current.start;
+        long long decision = 0;
+        for (const Action& action : current.actions) {
+            const GameState before = state;
+            apply_legal(state, action);
+            ++decision;
+            Json step = event_view(before, action, state, current.viewer == kBoth ? before.decision().player : current.viewer);
+            step.erase("type");
+            step["decision"] = decision;
+            step["turn"] = before.turn;
+            step["e"] = evaluate(state, 0, weights);
+            step["view"] = view_of(state, current.viewer);
+            actions.push_back(step);
+        }
+        return Json{{"seed", current.seed},
+                    {"viewer", viewer_json(current.viewer)},
+                    {"players", players},
+                    {"start", Json{{"e", evaluate(current.start, 0, weights)}, {"view", view_of(current.start, current.viewer)}}},
+                    {"actions", actions},
+                    {"ended_by", current.finished() ? Json(end_name(how_game_ended(current.state))) : Json(nullptr)}};
+    }
+
+    std::filesystem::path Session::replay_path(const std::string& name) const {
+        if (replays_.empty()) {
+            throw ProtocolError("this session keeps no replays");
+        }
+        if (!plain_name(name)) {
+            throw ProtocolError("'" + name + "' isn't a replay name");
+        }
+        return replays_ / from_utf8(name + ".json");
+    }
+
+    Json Session::store_replay(const Json& request) const {
+        const Game& current = game();
+        const std::string name = text(request, "name");
+        const std::filesystem::path path = replay_path(name);
+        std::error_code error;
+        if (std::filesystem::exists(path, error)) {
+            throw ProtocolError("there's already a replay '" + name + "'");
+        }
+        Replay replay;
+        replay.seed = current.seed;
+        replay.players = current.players;
+        replay.actions = current.actions;
+        replay.result = current.state.result;
+        pokebot::save_replay(replay, path);
+        return Json{{"name", name}};
+    }
+
+    Json Session::list_replays() const {
+        if (replays_.empty()) {
+            throw ProtocolError("this session keeps no replays");
+        }
+        std::vector<std::string> names;
+        std::error_code error;
+        if (std::filesystem::is_directory(replays_, error)) {
+            for (const auto& file : std::filesystem::directory_iterator(replays_)) {
+                if (file.path().extension() == ".json") {
+                    names.push_back(utf8(file.path().stem()));
+                }
+            }
+        }
+        std::sort(names.begin(), names.end());
+        return Json{{"replays", names}};
+    }
+
+    Json Session::open_replay(const Json& request) {
+        const std::string name = text(request, "name");
+        const std::filesystem::path path = replay_path(name);
+        std::error_code error;
+        if (!std::filesystem::is_regular_file(path, error)) {
+            throw ProtocolError("no replay '" + name + "'");
+        }
+        const Replay replay = load_replay(path);
+        auto opened = std::make_unique<Game>(CardTable(db_, replay.players[0].deck, replay.players[1].deck), replay.seed);
+        opened->state = play_back(opened->table, replay);
+        opened->players = replay.players;
+        opened->actions = replay.actions;
+        opened->decision = static_cast<long long>(replay.actions.size());
+        opened->opened = true;
+        opened->viewer = request.contains("viewer") ? viewer_from(request.at("viewer"), -1) : kBoth;
+        game_ = std::move(opened);
+        Json reply{{"name", name}, {"seed", game_->seed}, {"viewer", viewer_json(game_->viewer)}};
+        const Json current = state();
+        for (const auto& item : current.items()) {
+            reply[item.key()] = item.value();
+        }
+        return reply;
+    }
+
     Session::Game& Session::game() const {
         if (game_ == nullptr) {
             throw ProtocolError("there's no game; start one with new_game");
@@ -494,6 +629,7 @@ namespace pokebot::protocol {
         Game& current = game();
         const GameState before = current.state;
         apply_legal(current.state, action);
+        current.actions.push_back(action);
         ++current.decision;
         Json event = event_view(before, action, current.state, current.viewer == kBoth ? before.decision().player : current.viewer);
         event["decision"] = current.decision;

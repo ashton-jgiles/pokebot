@@ -88,8 +88,11 @@ namespace {
         window.set_title("pokebot").ensure_ok();
         window.set_size(1280, 800, WEBVIEW_HINT_NONE).ensure_ok();
 
-        pokebot::protocol::Session session(db, model, {{"user", pokebot::user_dir() / "decks"}, {"data", data / "decks"}}, text,
-                                           [&window](const Json& message) { deliver(window, message); });
+        const std::filesystem::path user = pokebot::user_dir();
+        const auto send = [&window](const Json& message) {
+            deliver(window, message);
+        };
+        pokebot::protocol::Session session(db, model, {{"user", user / "decks"}, {"data", data / "decks"}}, text, send, user / "replays");
         pokebot::app::Bridge bridge(session, [&window](const std::string& call, int status, const std::string& result) {
             window.resolve(call, status, result);
         });

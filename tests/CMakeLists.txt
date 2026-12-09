@@ -83,6 +83,7 @@ add_executable(pokebot_tests
   test_protocol_views.cpp
   test_protocol_session.cpp
   test_protocol_serve.cpp
+  test_protocol_replays.cpp
   test_app_bridge.cpp
 )
 target_link_libraries(pokebot_tests PRIVATE

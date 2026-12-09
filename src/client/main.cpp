@@ -349,7 +349,8 @@ namespace {
         const ArchetypeLibrary library = ArchetypeLibrary::load(data / "archetypes", db);
         const DeckModel model(library);
         const protocol::ImportedText text;
-        protocol::Session session(db, model, {{"user", user_dir() / "decks"}, {"data", data / "decks"}}, text, protocol::line_writer(std::cout));
+        protocol::Session session(db, model, {{"user", user_dir() / "decks"}, {"data", data / "decks"}}, text, protocol::line_writer(std::cout),
+                                  user_dir() / "replays");
         protocol::serve(std::cin, std::cout, session);
         return 0;
     }

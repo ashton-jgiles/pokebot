@@ -28,7 +28,8 @@ namespace pokebot::protocol {
     public:
         using Send = std::function<void(const Json& message)>;
 
-        Session(const CardDB& db, const DeckModel& model, std::vector<DeckFolder> decks, const CardTextSource& text, Send send);
+        Session(const CardDB& db, const DeckModel& model, std::vector<DeckFolder> decks, const CardTextSource& text, Send send,
+                std::filesystem::path replays = {});
         ~Session();
         Session(const Session&) = delete;
         Session& operator=(const Session&) = delete;
@@ -49,6 +50,11 @@ namespace pokebot::protocol {
         Json advance(const Json& request);
         Json analyze(const Json& request) const;
         Json close();
+        Json review() const;
+        Json store_replay(const Json& request) const;
+        Json list_replays() const;
+        Json open_replay(const Json& request);
+        std::filesystem::path replay_path(const std::string& name) const;
 
         std::filesystem::path find_deck(const Json& deck) const;
         Game& game() const;
@@ -60,6 +66,7 @@ namespace pokebot::protocol {
         const CardDB& db_;
         const DeckModel& model_;
         std::vector<DeckFolder> decks_;
+        std::filesystem::path replays_;
         const CardTextSource& text_;
         Send send_;
         std::unique_ptr<Game> game_;

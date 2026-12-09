@@ -2027,6 +2027,10 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
   actions or a turn at a time and is stopped between actions, and the viewer `"both"`; protocol version 2, since a
   `new_game` with no person no longer plays the game. 3 new tests, and the 3 that played agent games in `new_game`
   now `advance` them. Checked: all 579 tests pass, and both references repeat exactly.
+- **D2.2 (2026-12-08):** the [session](src/protocol/session.md#review-and-replays)'s `review` (the whole game so far,
+  each action with its view and e from player 0's side), `save_replay`, `replays` and `open_replay`, in `replays/` in
+  the user folder for the app and `pokebot serve`. An opened replay can be reviewed but not played on. 3 tests.
+  Checked: all 582 tests pass, and both references repeat exactly.
 
 ### E: Model research
 
