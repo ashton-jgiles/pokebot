@@ -92,6 +92,7 @@ legal actions.
 | | [bridge.md](src/app/bridge.md) | Between the window and the session: requests in order on a thread of their own, `stop` at once |
 | `ui` | [README.md](../ui/README.md) | The app's web UI: setting it up, testing and building it, and its files |
 | | [protocol.md](ui/protocol.md) | The protocol's types and the `Engine` every screen talks through |
+| | [watch.md](ui/watch.md) | The Watch screen: starting a game, the controls, the board, and its tests |
 | Research | [standard-scan.md](research/standard-scan.md) | Every Standard card's mechanics, the rules cards change, events, history |
 | `tools/import` | [main.md](tools/import/main.md) | The `pokebot-import` command |
 | | [tcgdex.md](tools/import/tcgdex.md) | TCGdex lookup, cache, retries |

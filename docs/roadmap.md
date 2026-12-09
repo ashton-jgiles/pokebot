@@ -2031,6 +2031,9 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
   each action with its view and e from player 0's side), `save_replay`, `replays` and `open_replay`, in `replays/` in
   the user folder for the app and `pokebot serve`. An opened replay can be reviewed but not played on. 3 tests.
   Checked: all 582 tests pass, and both references repeat exactly.
+- **D2.3 (2026-12-08):** the UI's screens bar (Decks, [Watch](ui/watch.md), Replays to come, Developer), the board
+  and card view, and Watch's setup and controls, with their logic in `watcher.ts`; the protocol module's version 2
+  types. 6 UI tests. Checked: all 13 UI tests pass, and the Watch screen works in the app.
 
 ### E: Model research
 

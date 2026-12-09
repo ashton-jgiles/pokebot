@@ -107,7 +107,8 @@ List every test:
 **582 tests in total.** Tests that need the real card data skip themselves if `data/cards/generated/`
 doesn't exist yet; run `pokebot-import` first.
 
-The UI has its own tests, run with `npm test` in `ui/` (see [the UI's protocol module](../ui/protocol.md#tests)).
+The UI has its own tests, run with `npm test` in `ui/` (see [the UI's protocol module](../ui/protocol.md#tests)
+and [the Watch screen](../ui/watch.md#tests)).
 
 ## Every card is tested
 

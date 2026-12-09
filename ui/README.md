@@ -31,7 +31,12 @@ See [the app](../docs/src/app/main.md#loading-the-ui) for how each is loaded.
 | `src/main.tsx` | Connects to the engine and shows `App`, or why it can't |
 | `src/protocol.ts` | The protocol's types and the `Engine` every screen talks through ([docs](../docs/ui/protocol.md)) |
 | `src/protocol.test.ts` | Its tests |
-| `src/App.tsx` | The first screen: the engine's version and the decks |
+| `src/App.tsx` | The engine's version and the screens bar: Decks, Watch, Replays (D2.4) and Developer |
+| `src/Watch.tsx` | Watching two agents play ([docs](../docs/ui/watch.md)) |
+| `src/watcher.ts` | The Watch screen's logic: starting, stepping, playing, pausing and stopping |
+| `src/watcher.test.ts` | Its tests |
+| `src/Board.tsx` | Both sides of a game, from a view |
+| `src/CardPanel.tsx` | A card's view, for a card clicked on the board |
 | `src/DevPanel.tsx` | Sends any request as JSON and shows every reply and message |
 | `src/index.css` | Tailwind |
 | `vite.config.ts` | Vite, its React and Tailwind plugins, the dev server's port, and Vitest |

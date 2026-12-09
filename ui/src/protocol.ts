@@ -1,4 +1,4 @@
-export const kProtocolVersion = 1;
+export const kProtocolVersion = 2;
 
 export interface CardRef {
     id: string;
@@ -32,8 +32,10 @@ export interface PlayerView {
     mulligans: number;
 }
 
+export type Viewer = 0 | 1 | "both";
+
 export interface GameView {
-    viewer: number;
+    viewer: Viewer;
     turn: number;
     current_player: number;
     first_player: number;
@@ -108,27 +110,56 @@ export interface GameState {
     ended_by: EndedBy | null;
 }
 
+export interface ReviewStep {
+    player: number;
+    kind: string;
+    text: string;
+    decision: number;
+    turn: number;
+    e: number;
+    view: GameView;
+}
+
+export interface Review {
+    seed: number;
+    viewer: Viewer;
+    players: [{ deck: string; agent: string }, { deck: string; agent: string }];
+    start: { e: number; view: GameView };
+    actions: ReviewStep[];
+    ended_by: EndedBy | null;
+}
+
 export type Request =
     | { type: "hello" }
     | { type: "decks" }
     | { type: "card"; card: string }
-    | { type: "new_game"; decks: [DeckChoice, DeckChoice]; players: [Player, Player]; seed?: number; viewer?: number }
+    | { type: "new_game"; decks: [DeckChoice, DeckChoice]; players: [Player, Player]; seed?: number; viewer?: Viewer }
     | { type: "view" }
     | { type: "act"; decision: number; choice: number }
+    | { type: "advance"; actions?: number; turn?: boolean }
     | { type: "analyze"; seconds?: number; iterations?: number }
     | { type: "close" }
-    | { type: "stop" };
+    | { type: "stop" }
+    | { type: "review" }
+    | { type: "save_replay"; name: string }
+    | { type: "replays" }
+    | { type: "open_replay"; name: string; viewer?: Viewer };
 
 export interface Answers {
     hello: { version: number; engine: string; text_source: string };
     decks: { decks: Deck[] };
     card: { card: CardView };
-    new_game: GameState & { seed: number; viewer: number };
+    new_game: GameState & { seed: number; viewer: Viewer };
     view: GameState;
     act: GameState;
+    advance: GameState;
     analyze: { decision: number; iterations: number; seconds: number; analysis: Analysis };
     close: object;
     stop: object;
+    review: Review;
+    save_replay: { name: string };
+    replays: { replays: string[] };
+    open_replay: GameState & { name: string; seed: number; viewer: Viewer };
 }
 
 export type ActionMessage = { type: "action"; player: number; kind: string; text: string; decision: number; view: GameView };
