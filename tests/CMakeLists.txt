@@ -57,6 +57,7 @@ add_executable(pokebot_tests
   test_replay.cpp
   test_client.cpp
   test_stress.cpp
+  test_random_deck.cpp
   test_coverage.cpp
   test_action_class.cpp
   test_state_hash.cpp

@@ -2143,7 +2143,12 @@ exactly.
   batch's cards one at a time and one bad card doesn't hide the rest; a card with no effects file of its own counts as
   not loading, since a batch is of drafted cards. One addition to the rules: a card that `readiness_gaps` still finds
   parts missing on is also one to look at. `data/cards/batches/` is made with the first batch (C3.5). 2 tests, and a
-  check in `[card_db]`; 614 in all.
+  check in `[card_db]`. All 614 tests pass.
+- **C3.4.3 (2026-12-10):** [`random_deck`](src/harness/random_deck.md) and
+  [`pokebot-sim --random-decks N`](tools/sim/main.md#random-decks). Decisions within the rules: a Stage 2 always
+  comes with its Stage 1 (Rare Candy is added as well, not instead); the decks are drawn from one `Rng` seeded with
+  `--seed`; a game that reaches the action limit is saved and fails the run, as it does in the plain run; the run goes
+  on past a failure, so one run finds them all. `CardDB::ids()` added for the pool. 3 tests; 617 in all.
 
 ### D: The client and the deck lab
 

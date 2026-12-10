@@ -83,6 +83,7 @@ legal actions.
 | `src/protocol` | [session.md](src/protocol/session.md) | The session: the requests a client sends and what it gets back (B1) |
 | `src/protocol` | [lab.md](src/protocol/lab.md) | The card data as one swappable piece, and the deck lab a session asks (D3) |
 | | [replay.md](src/harness/replay.md) | Saving games and playing them back, as either player |
+| | [random_deck.md](src/harness/random_deck.md) | Random legal decks from the pool's complete cards, for the stress run (C3.4) |
 | | [arena.md](src/harness/arena.md) | The match harness: one agent against another, in parallel, with confidence intervals |
 | | [budget_lab.md](src/harness/budget_lab.md) | Timing the and-tree at cheap budgets against the full one, for IS-MCTS's opponent nodes |
 | | [planner_lab.md](src/harness/planner_lab.md) | Measuring the turn planner: wins found, and nodes with and without the closed set and f_bound |

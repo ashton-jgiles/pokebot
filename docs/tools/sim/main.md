@@ -35,6 +35,7 @@ next to the program or above it, so a build finds the repository's from anywhere
                                         [--endgame-prizes P] [--endgame-worlds M] [--endgame-depth D] [--endgame-nodes N]
                                         [--endgame-min-depth D]
                                         [--endgame-lab N [--every K]]
+                                        [--random-decks N [--agent random|biased] [--seed S] [--no-check]]
 ```
 
 | Option | Default | Meaning |
@@ -46,6 +47,7 @@ next to the program or above it, so a build finds the repository's from anywhere
 | `--decks D,E,...` | every deck in `data/decks` | Play only these decks, by name (`dragapult`, not the file). Agents that model the opponent's deck then know only these decks' [archetypes](../../data/archetypes/README.md), so a run on the first four decks plays exactly as it did before the other four were added |
 | `--print` | | Play **one** game with seed `S` and print every action |
 | `--save-replay FILE` | | With `--print`: also save that game as a replay |
+| `--random-decks N` | | Instead of the decks: [play N games between random decks](#random-decks) from the pool's complete cards |
 | `--check-replays` | | Save every game as replay text, load it and play it back, checking it ends in exactly the same state. A game that doesn't is saved to `replays/mismatch-seed-S.json`, and the run exits with 1 |
 | `--replay FILE` | | Print a saved replay instead of playing |
 | `--as 0\|1\|all` | `all` | With `--print` or `--replay`: show only what that player saw |
@@ -230,6 +232,35 @@ cmake --build --preset release
 ./build/release/tools/sim/pokebot-sim.exe --games 100000 --no-check
 ```
 
+## Random decks
+
+```bash
+./build/release/tools/sim/pokebot-sim.exe --random-decks 1000 --seed 1
+```
+
+Plays N games, each between two decks built by [`random_deck`](../../src/harness/random_deck.md) from every complete
+card in the pool, not only the decks' cards, with every invariant checked after every action (unless `--no-check`).
+Game `i` uses seed `S + i`, and the decks are drawn one after another from one `Rng` seeded with `S`, so a run repeats
+exactly. Only `random` and `biased` play: the agents that model the opponent's deck need its archetype, and a random
+deck has none, so `--agent` with any other is refused, as are `--decks`, `--agents`, `--print` and the labs.
+
+A game that throws, breaks an invariant or reaches the action limit is saved to `replays/random-seed-S.json`, with both
+decks, the moves up to the failure and why in its `note`, so `--replay` shows it. The run goes on, and exits with 1.
+
+```
+Played 1000 games (biased vs biased) between random decks from 1234 complete cards in 40.0 s
+  25.0 games/s; average 20.0 turns, 150.0 actions per finished game
+Ended by:
+  prize cards          ...
+  ...
+Failed: 0
+Complete cards played at least once: 1100 of 1234 (89.1%)
+Invariants checked after every action
+```
+
+A card counts as played when it's put into play from the hand (set up, put on the Bench, evolved, attached, or a
+Trainer played), its Ability is used, it's used as a Stadium, or it attacks.
+
 ## Narrating a game
 
 ```bash
@@ -287,5 +318,5 @@ debugging view, not a player's view.
 | Code | Meaning |
 |---|---|
 | 0 | Every game finished |
-| 1 | A game hit the action limit, an invariant broke, or loading data failed |
+| 1 | A game hit the action limit, an invariant broke, a random-deck game failed, or loading data failed |
 | 2 | Bad arguments (usage is printed) |

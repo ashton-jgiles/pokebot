@@ -108,9 +108,10 @@ List every test:
 | [`test_replay.cpp`](../../tests/test_replay.cpp) | `[replay]` | 10 | Saving and loading, playing back to the same `GameState` and ending (including `play_game`'s own final state) (sample and real decks), illegal actions and wrong results caught, bad files rejected, actions described to each player without the cards they don't know, `print_replay` |
 | [`test_client.cpp`](../../tests/test_client.cpp) | `[client]` | 10 | The human agent: the typed number taken, anything else asked again, `b` and `q`, a single choice not asked, no repeated board partway through an effect, a whole game through `play_game`; actions described from an observation reading the same as from the game (sample and real decks); the opponent's Pokémon named as theirs; `print_replay` stopping before each turn |
 | [`test_coverage.cpp`](../../tests/test_coverage.cpp) | `[coverage]` | 3 | Every card in our decks has its effects written (the decks directly in `data/decks/`, not every card imported), every search whose text says "reveal" sets `reveal`, and 2,000 biased random games use every attack (copied ones too), every Ability you choose to use, every Trainer, every Stadium action and every Special Energy in our decks, listing whatever was never used |
+| [`test_random_deck.cpp`](../../tests/test_random_deck.cpp) | `[random_deck]` | 3 | Random legal decks: the pool with reprints counted once and cards with nothing to play by left out, 30 decks legal, of 1 or 2 types, with whole lines and their parts in range, the same seed giving the same deck, and 4 games between random decks from the real pool (skipped without the real card data) |
 | [`test_stress.cpp`](../../tests/test_stress.cpp) | `[stress]` | 3 | 1,000 biased and 1,000 uniform random real-deck games with invariant checks, and every state and action can be described. More than 300 of the biased games must end by Knock Out (random players burn through their decks with draw and search Trainers, so deck-outs are common) |
 
-**614 tests in total.** Tests that need the real card data skip themselves if `data/cards/generated/`
+**617 tests in total.** Tests that need the real card data skip themselves if `data/cards/generated/`
 doesn't exist yet; run `pokebot-import` first.
 
 The UI has its own tests, run with `npm test` in `ui/` (see [the UI's protocol module](../ui/protocol.md#tests),

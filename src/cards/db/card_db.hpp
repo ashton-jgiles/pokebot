@@ -32,6 +32,7 @@ namespace pokebot {
         const CardDef& at(std::string_view id) const;
         std::size_t size() const { return cards_.size(); }
         std::vector<std::string> missing_effects() const;
+        std::vector<std::string> ids() const;
 
     private:
         std::map<std::string, CardDef, std::less<>> cards_;

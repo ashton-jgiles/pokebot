@@ -53,6 +53,10 @@ file is caught instead of silently ignored.
 If `generated_dir` doesn't exist, `load` fails with the standard library's filesystem error.
 Run `pokebot-import` first.
 
+### `ids()`
+
+Every card's id, sorted: how the [random deck pool](../../harness/random_deck.md) goes through the cards.
+
 ### `missing_effects()`
 
 A card, Ability or attack counts as written when it has `effects` or a `passive` list.

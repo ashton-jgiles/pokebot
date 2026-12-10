@@ -229,6 +229,15 @@ namespace pokebot {
         return lists;
     }
 
+    std::vector<std::string> CardDB::ids() const {
+        std::vector<std::string> out;
+        out.reserve(cards_.size());
+        for (const auto& entry : cards_) {
+            out.push_back(entry.first);
+        }
+        return out;
+    }
+
     std::vector<std::string> CardDB::missing_effects() const {
         std::vector<std::string> missing;
         for (const auto& entry : cards_) {

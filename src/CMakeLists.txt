@@ -52,6 +52,7 @@ add_library(pokebot_lib
   agents/endgame/endgame_agent.cpp
   agents/set_weights.cpp
   harness/match.cpp
+  harness/random_deck.cpp
   harness/replay/replay.cpp
   harness/labs/self_play.cpp
   harness/fitness/weight_fit.cpp
