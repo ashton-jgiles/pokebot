@@ -27,6 +27,7 @@
 #include "http_client.hpp"
 #include "standard.hpp"
 #include "tcgdex.hpp"
+#include "text_check.hpp"
 #include "translate.hpp"
 
 #ifdef _WIN32
@@ -46,6 +47,7 @@ namespace {
                      "       pokebot-import [--refresh] [--offline] --standard [--list-missing]\n"
                      "       pokebot-import [--refresh] [--offline] --check-translations\n"
                      "       pokebot-import [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]\n"
+                     "       pokebot-import --card-text [ID...]\n"
                      "  a directory means every .txt decklist in it and its subdirectories\n"
                      "  --standard      download every card of every set in sets.json, report how many of the\n"
                      "                  Standard-legal ones have all their effects, and write every Standard-legal\n"
@@ -56,6 +58,9 @@ namespace {
                      "  --check-translations  translate every hand-written card text and compare it, then all of Standard\n"
                      "  --audit N  print N translated texts of Standard cards, chosen at random\n"
                      "  --seed S   with --audit: the seed of the choice (default 1)\n"
+                     "  --card-text [ID...]  write each card's text from its effects, read it back with the translator,\n"
+                     "                  and compare; with no ids, every card with its own effects and only the parts\n"
+                     "                  that don't come back the same\n"
                      "  --using WORD,...  with --audit: only texts whose effects use one of these words (an op, a key,\n"
                      "                    key:value, or damage_inside_if)\n"
                      "  --refresh  download every card again, ignoring the cache\n"
@@ -191,6 +196,73 @@ namespace {
         const std::chrono::duration<double> took = std::chrono::steady_clock::now() - started;
         std::cout << std::setprecision(2) << db.size() << " cards load in " << took.count() << " s\n";
         return pool.failed.empty() ? 0 : 1;
+    }
+
+    int run_card_text(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir, const std::vector<std::string>& ids) {
+        using namespace pokebot;
+        using namespace pokebot::import;
+        const auto read = [](const std::filesystem::path& file) {
+            std::ifstream in(file, std::ios::binary);
+            return in ? nlohmann::json::parse(in) : nlohmann::json::object();
+        };
+        const CardDB db = CardDB::load(generated_dir, effects_dir);
+        std::vector<std::string> chosen = ids;
+        if (chosen.empty()) {
+            for (const auto& file : std::filesystem::directory_iterator(generated_dir)) {
+                if (file.path().extension() == ".json") {
+                    chosen.push_back(file.path().stem().string());
+                }
+            }
+            std::sort(chosen.begin(), chosen.end());
+        }
+        const std::vector<std::string> results = {"same", "different", "not read", "doesn't load", "not written"};
+        std::map<std::string, std::map<std::string, int>> tally;
+        for (const std::string& id : chosen) {
+            const CardDef* card = db.find(id);
+            if (card == nullptr) {
+                std::cout << id << ": not imported\n";
+                continue;
+            }
+            const nlohmann::json generated = read(generated_dir / (id + ".json"));
+            std::string source;
+            if (std::filesystem::exists(effects_dir / (id + ".json"))) {
+                source = read(effects_dir / (id + ".json")).value("source", "") == "translator" ? "committed translation" : "hand-written";
+            } else if (generated.contains("same_as")) {
+                source = "reprint";
+            } else if (generated.contains("translation")) {
+                source = "stored translation";
+            } else {
+                source = "no effects";
+            }
+            if (ids.empty() && (source == "reprint" || source == "no effects")) {
+                continue;
+            }
+            for (const TextCheck& check : check_card_text(*card)) {
+                ++tally[source][check.result];
+                if (ids.empty() && (check.result == "same" || check.result == "not written")) {
+                    continue;
+                }
+                std::cout << check.label << "  [" << source << "]\n";
+                std::cout << "  real:       " << check.real << '\n';
+                std::cout << "  written:    " << check.written << '\n';
+                std::cout << "  round trip: " << check.result << (check.why.empty() ? "" : ": " + check.why) << '\n';
+            }
+        }
+        std::cout << "\nParts, by where the card's effects come from:\n";
+        std::cout << std::left << std::setw(24) << "";
+        for (const std::string& result : results) {
+            std::cout << std::right << std::setw(14) << result;
+        }
+        std::cout << '\n';
+        for (const auto& [source, counts] : tally) {
+            std::cout << std::left << std::setw(24) << source;
+            for (const std::string& result : results) {
+                const auto found = counts.find(result);
+                std::cout << std::right << std::setw(14) << (found == counts.end() ? 0 : found->second);
+            }
+            std::cout << '\n';
+        }
+        return 0;
     }
 
     std::string sentence_shape(const std::string& sentence) {
@@ -471,6 +543,8 @@ int main(int argc, char** argv) {
     bool list_missing = false;
     bool commit = false;
     bool check_translations = false;
+    bool card_text = false;
+    std::vector<std::string> positional;
     std::optional<int> audit;
     std::optional<std::uint64_t> seed;
     std::vector<std::string> using_words;
@@ -486,6 +560,8 @@ int main(int argc, char** argv) {
             commit = true;
         } else if (arg == "--check-translations") {
             check_translations = true;
+        } else if (arg == "--card-text") {
+            card_text = true;
         } else if (arg == "--audit" && i + 1 < argc) {
             audit = read_number<int>(argv[++i]);
             if (!audit || *audit < 1) {
@@ -510,10 +586,15 @@ int main(int argc, char** argv) {
             print_usage();
             return 2;
         } else {
+            positional.push_back(arg);
+        }
+    }
+    if (!card_text) {
+        for (const std::string& arg : positional) {
             add_decklists(arg, decklists);
         }
     }
-    const int modes = (standard ? 1 : 0) + (check_translations ? 1 : 0) + (audit ? 1 : 0);
+    const int modes = (standard ? 1 : 0) + (check_translations ? 1 : 0) + (audit ? 1 : 0) + (card_text ? 1 : 0);
     if (modes > 1 || (modes == 0) == decklists.empty() || ((list_missing || commit) && !standard) || ((seed || !using_words.empty()) && !audit)) {
         print_usage();
         return 2;
@@ -532,6 +613,9 @@ int main(int argc, char** argv) {
         }
         if (check_translations) {
             return run_check_translations(tcgdex, corrections, generated_dir, effects_dir);
+        }
+        if (card_text) {
+            return run_card_text(generated_dir, effects_dir, positional);
         }
         if (audit) {
             return run_audit(tcgdex, corrections, effects_dir, *audit, seed.value_or(1), using_words);

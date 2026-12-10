@@ -6,6 +6,7 @@ add_library(pokebot_lib
   cards/card/card.cpp
   cards/effects/program.cpp
   cards/db/card_db.cpp
+  cards/text/card_text.cpp
   cards/validator/deck_validator.cpp
   engine/game/game_state.cpp
   engine/engine.cpp

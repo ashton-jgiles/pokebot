@@ -36,6 +36,7 @@ legal actions.
 | `src/cards` | [card.md](src/cards/card/card.md) | `CardDef`, enums, card JSON |
 | | [card_db.md](src/cards/db/card_db.md) | Card database, effects-file merging |
 | | [program.md](src/cards/effects/program.md) | The effect language: building blocks, filters, steps |
+| | [card_text.md](src/cards/text/card_text.md) | Card text written from effects (C1) |
 | | [deck_validator.md](src/cards/validator/deck_validator.md) | Deck-building rules |
 | `src/engine` | [README.md](src/engine/README.md) | **Start here for the engine:** how it works, decisions, turn phases |
 | | [game_state.md](src/engine/game/game_state.md) | `GameState`, `CardTable`, Pokémon in play, decisions |
@@ -103,6 +104,7 @@ legal actions.
 | | [http_client.md](tools/import/http_client.md) | HTTP requests via curl |
 | | [standard.md](tools/import/standard.md) | Coverage of Standard: distinct cards and which have their effects |
 | | [translate.md](tools/import/translate.md) | Card text to effects: the translator |
+| | [text_check.md](tools/import/text_check.md) | Written card text read back by the translator: the round trip |
 | | [deck_import.md](tools/import/deck_import.md) | Importing a deck's cards and saying how ready it is, for the command and the app |
 | | [catalog.md](tools/import/catalog.md) | The Standard cards from the cached sets, and searching them by name |
 | | [deck_check.md](tools/import/deck_check.md) | Checking a list as it's written: legal in Standard, and how ready to play |

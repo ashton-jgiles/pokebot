@@ -2006,6 +2006,12 @@ drafting, and builds C1 for its review.
     explained, and the measures are recorded here.
 - **Before C3.3 (2026-12-10):** the coverage report counts a card complete by `readiness_gaps`, as C3's rules say, not
   `missing_effects`: the run above counted Delta Reign's three Special Energies, which have no text, as complete.
+- **C3.3.1 (2026-12-10):** [`write_card_text`](src/cards/text/card_text.md) in `src/cards/text/` writes attacks and
+  Trainers from their effects: every op, count, filter, condition and lasting effect, in the translator's words, with
+  `[no text for …]` for Abilities, always-on effects, triggers, `two_halves` and Special Energy (C3.3.2).
+  [`check_card_text`](tools/import/text_check.md) reads it back; `pokebot-import --card-text [ID...]` prints both texts
+  and counts the results by where each card's effects come from. 4 tests, one of them that every committed
+  translation's attacks and Trainer text read back the same.
 
 ### D: The client and the deck lab
 

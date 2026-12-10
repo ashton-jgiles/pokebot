@@ -14,6 +14,7 @@ Run from the repository root; all paths are relative to it.
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --standard [--list-missing] [--commit-translations]
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --check-translations
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]
+./build/debug/tools/import/pokebot-import.exe --card-text [ID...]
 ```
 
 A directory stands for every `.txt` decklist in it and its subdirectories, in sorted order (so `data/decks` includes
@@ -28,6 +29,7 @@ A directory stands for every `.txt` decklist in it and its subdirectories, in so
 | `--list-missing` | With `--standard`: list every effect still missing |
 | `--commit-translations` | With `--standard`: [commit](standard.md#committed-translations) each card complete by translation as an effects file, after writing the pool |
 | `--check-translations` | Instead of decklists: [check the translator](#--check-translations) |
+| `--card-text [ID...]` | Instead of decklists: [write card text and read it back](#--card-text-written-text-read-back), for these cards or all |
 | `--audit N` | Instead of decklists: [print N translated texts](#--audit-a-sample-of-translations), chosen at random |
 | `--seed S` | With `--audit`: the seed of the choice (default 1) |
 | `--using WORD,...` | With `--audit`: [only texts whose effects use one of the words](#--audit-a-sample-of-translations) |
@@ -177,6 +179,25 @@ The sentences most often not read, by shape:
 ```
 
 It writes nothing, and exits with 1 if any hand-written text comes out different.
+
+## `--card-text`: written text read back
+
+Writes each card's text from its effects with [`write_card_text`](../../src/cards/text/card_text.md) and
+[reads it back](text_check.md), from `generated/` and `effects/` alone, with no network. With ids
+(`--card-text TWM-130 DLR-90`) it prints every part of those cards:
+
+```
+TWM-130 Dragapult ex: attack Phantom Dive  [hand-written]
+  real:       ...
+  written:    ...
+  round trip: same
+```
+
+With no ids it goes through every card with its own effects (a hand-written file, a committed translation or a stored
+one; reprints and cards with none are left out) and prints only the parts that don't come back the same and aren't
+just not written yet. It ends with the count of parts by where the card's effects come from and by result (`same`,
+`different`, `not read`, `doesn't load`, `not written`). The real text goes to the terminal only. It always exits
+with 0.
 
 ## `--audit`: a sample of translations
 
