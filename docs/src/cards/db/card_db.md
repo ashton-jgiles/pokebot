@@ -36,7 +36,7 @@ file is caught instead of silently ignored.
 
 | Member | Behavior |
 |---|---|
-| `static CardDB load(generated_dir, effects_dir)` | Reads every `*.json` in `generated_dir`, merges `effects_dir/<same name>` when it exists, or else the effects file of the card its `same_as` names (a [reprint](../../../tools/import/standard.md#reprints)), or else its stored `translation` (see [translations](../../../tools/import/standard.md#translations)), and parses the result into a `CardDef` |
+| `static CardDB load(generated_dir, effects_dir)` | Reads every `*.json` in `generated_dir`, merges `effects_dir/<same name>` when it exists, or else the effects file of the card its `same_as` names (a [reprint](../../../tools/import/standard.md#reprints)), or else its stored `translation` (see [translations](../../../tools/import/standard.md#translations)), and parses the result into a `CardDef`. An effects file with no generated card throws `CardDataError`, unless it says `"source": "translator"` (a [committed translation](../../../tools/import/standard.md#committed-translations)) |
 | `static CardDB from(std::vector<CardDef> cards)` | A database of just these cards, each added with `add`. The [deck check](../../../tools/import/deck_check.md) builds one from a list's cards, imported or not, to run `validate_deck` |
 | `void add(CardDef card)` | Compiles each attack's effects into its `program`, an Item's or Supporter's effects into the card's `program`, `requirements` into `conditions`, and every `passive` list into `modifiers`, then adds or replaces the card. A bad effect throws `CardDataError` naming the card and attack. `load` uses it too |
 | `const CardDef* find(std::string_view id) const` | The card, or `nullptr` |
@@ -71,9 +71,9 @@ It's the Milestone 3 to-do list, generated from the data. An attack with no prin
 
 ### `readiness_gaps(const CardDef&)`
 
-`missing_effects`' lines, plus `<id> <name>: no text to play it by` for a Trainer with no text, no `effects` and
-no `passive`: one TCGdex gave no text for (Delta Reign's Trainers, in December 2026), which would otherwise play
-as doing nothing. The [deck check](../../../tools/import/deck_check.md) and the session's `new_game` use it to say
+`missing_effects`' lines, plus `<id> <name>: no text to play it by` for a Trainer or Special Energy with no text, no
+`effects`, no `passive` and no `provides_when`: one TCGdex gave no text for (Delta Reign's Trainers and Special
+Energies, in December 2026), which would otherwise play as doing nothing. The [deck check](../../../tools/import/deck_check.md) and the session's `new_game` use it to say
 whether a player's deck is ready; `missing_effects` doesn't include it, since the tests' made-up Trainers have no
 text.
 

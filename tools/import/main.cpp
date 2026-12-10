@@ -54,7 +54,7 @@ namespace {
                      "  --commit-translations  with --standard: write each card complete by translation an effects\n"
                      "                  file with its translation, marked \"source\": \"translator\"\n"
                      "  --check-translations  translate every hand-written card text and compare it, then all of Standard\n"
-                     "  --audit N  print N translated texts of Standard cards without an effects file, chosen at random\n"
+                     "  --audit N  print N translated texts of Standard cards, chosen at random\n"
                      "  --seed S   with --audit: the seed of the choice (default 1)\n"
                      "  --using WORD,...  with --audit: only texts whose effects use one of these words (an op, a key,\n"
                      "                    key:value, or damage_inside_if)\n"
@@ -148,7 +148,7 @@ namespace {
                 ++by_translation;
             }
         }
-        std::cout << "Complete by translation, with no effects file: " << by_translation << '\n';
+        std::cout << "Complete by translation, committed or not: " << by_translation << '\n';
 
         std::size_t tera = 0;
         for (const StandardCard& entry : coverage.cards) {

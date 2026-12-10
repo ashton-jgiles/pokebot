@@ -38,10 +38,11 @@ Other presets: `release` (optimized MinGW build) and `msvc` (Visual Studio 2026)
 
 ## Running
 
-From the repository root. Import the cards for every deck first (needs network once, then cached):
+From the repository root. Import the cards for every deck, then every Standard card (needs network once, then cached):
 
 ```bash
-./build/debug/tools/import/pokebot-import.exe data/decks/*.txt
+./build/debug/tools/import/pokebot-import.exe data/decks data/archetypes
+./build/debug/tools/import/pokebot-import.exe --standard
 ```
 
 Play 1,000 games between random agents and report how they went, or narrate one game:

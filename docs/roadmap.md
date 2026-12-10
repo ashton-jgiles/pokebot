@@ -1959,7 +1959,15 @@ drafting, and builds C1 for its review.
 - **C3.1 (2026-12-10):** [`write_pool`](tools/import/standard.md#the-pool), run by `pokebot-import --standard` after its
   report: every Standard printing not already in `generated/` is written, those already there are kept (so the decks'
   cards, written from TCGdex's single cards, don't change), then reprints are linked, translations stored, and every
-  card loaded and timed. 1 test.
+  card loaded and timed. 1 test. Run on the cached sets: 3,243 printings written, 144 kept, 3 not written (Delta Reign's
+  Special Energies, which TCGdex gives no `energyType`), 182 printings linked to a reprint, and all 3,392 cards load in
+  0.55 s. All 599 tests pass.
+- **C3.2 (2026-12-10):** [`commit_translations`](tools/import/standard.md#committed-translations), run by
+  `pokebot-import --standard --commit-translations`: each card complete by translation gets an effects file with
+  `"source": "translator"`, exactly its stored translation, so nothing plays differently. The loader skips such a file
+  whose card isn't imported; the translator's checks compare only hand-written files; the report still counts committed
+  ones as translated. Delta Reign's three Special Energies get `energyType` in `corrections.json`, and a Special Energy
+  with no text isn't ready, as a Trainer isn't. 1 test, and checks added to two.
 
 ### D: The client and the deck lab
 

@@ -6,7 +6,7 @@
 | `corrections.json` | Fixes to TCGdex's data | hand | yes |
 | `raw/` | Unmodified TCGdex responses (cache) | `pokebot-import` | **no** |
 | `generated/` | Cards in our format | `pokebot-import` | **no** |
-| `effects/` | Hand-written effects, rules and labels | hand | yes |
+| `effects/` | Effects, rules and labels: hand-written, or the translator's, committed | hand and `pokebot-import` | yes |
 
 `raw/` and `generated/` contain card text, which belongs to The Pokémon Company, so they stay
 out of git. Anyone who clones the repo recreates them by running `pokebot-import`.
@@ -39,7 +39,8 @@ Fixes to what TCGdex gets wrong, applied to its card before it's converted, in T
 ```
 
 - `cards`: by TCGdex id; the fields given replace the card's. The ones there are the six Pokémon ex of 30th
-  Celebration that TCGdex stores as Basic, checked on Limitless.
+  Celebration that TCGdex stores as Basic, checked on Limitless, and Delta Reign's three Special Energies (DLR 132 to
+  134), which TCGdex gives no `energyType`.
 - `evolves_from`: by card name, used only for a Stage 1 or Stage 2 whose `evolveFrom` is empty.
 - `standard_sets`: TCGdex set ids whose every card is Standard-legal, whatever TCGdex marks. TCGdex can take weeks
   to mark a new set: Delta Reign (`me06`, DLR, out 2026-11-06) was still marked not legal, with no regulation
@@ -129,7 +130,13 @@ Any other value is rejected when the card is loaded.
 ## `effects/<id>.json` — hand-written effects
 
 Optional, one per card, with the same file name as the generated card. It's merged on top of the
-generated card when the card database loads (see [`merge_effects`](../../src/cards/db/card_db.md)):
+generated card when the card database loads (see [`merge_effects`](../../src/cards/db/card_db.md)).
+
+A file with `"source": "translator"` is a [committed translation](../../tools/import/standard.md#committed-translations):
+written by `pokebot-import --standard --commit-translations`, exactly what the translator reads of the card, on the
+card's first printing. It holds no card text. Edit it like any other, and take `"source"` out once it's been changed
+by hand, so the translator's checks compare against it. A committed translation whose card isn't imported is skipped
+when the cards load, so a clone that has imported only its decks still loads.
 
 ```json
 {

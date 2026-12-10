@@ -56,6 +56,7 @@ namespace pokebot::import {
                 if (std::filesystem::exists(file)) {
                     effects = read_effects(file);
                     entry.effects_from = id;
+                    entry.translated = effects.value("source", "") == "translator";
                     break;
                 }
             }
@@ -209,7 +210,7 @@ namespace pokebot::import {
             }
             json committed = read.overlay;
             committed["source"] = "translator";
-            std::ofstream(effects_file, std::ios::binary) << committed.dump();
+            std::ofstream(effects_file, std::ios::binary) << committed.dump(2) << '\n';
             ++written;
         }
         return written;

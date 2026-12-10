@@ -71,6 +71,14 @@ TEST_CASE("a Trainer with no text and no effects isn't ready to play", "[card_db
     plain.name = "Plain";
     plain.kind = pokebot::CardKind::Pokemon;
     CHECK(pokebot::readiness_gaps(plain).empty());
+    CardDef energy;
+    energy.id = "TST-7";
+    energy.name = "Odd Energy";
+    energy.kind = pokebot::CardKind::Energy;
+    energy.energy_kind = pokebot::EnergyKind::Special;
+    CHECK(pokebot::readiness_gaps(energy) == std::vector<std::string>{"TST-7 Odd Energy: no text to play it by"});
+    energy.energy_kind = pokebot::EnergyKind::Basic;
+    CHECK(pokebot::readiness_gaps(energy).empty());
 }
 
 TEST_CASE("effects files can't name attacks that don't exist", "[card_db]") {
@@ -134,6 +142,13 @@ TEST_CASE("a card's same_as uses another card's effects file, unless it has its 
         CHECK(db.at("OWN-1").attacks[0].effects.size() == 2);
     }
     std::filesystem::remove(effects / "TST-1.json");
+    CHECK_THROWS_AS(CardDB::load(generated, effects), CardDataError);
+    std::filesystem::remove(generated / "OLD-1.json");
+    std::filesystem::remove(generated / "OWN-1.json");
+    std::filesystem::remove(effects / "OWN-1.json");
+    std::ofstream(effects / "NONE-1.json") << R"({"attacks": {"Zap": {"effects": []}}, "source": "translator"})";
+    CHECK(CardDB::load(generated, effects).find("NONE-1") == nullptr);
+    std::ofstream(effects / "NONE-2.json") << R"({"attacks": {"Zap": {"effects": []}}})";
     CHECK_THROWS_AS(CardDB::load(generated, effects), CardDataError);
     std::error_code ignored;
     std::filesystem::remove_all(root, ignored);

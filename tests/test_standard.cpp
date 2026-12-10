@@ -15,6 +15,7 @@
 
 using nlohmann::json;
 using pokebot::import::card_signature;
+using pokebot::import::commit_translations;
 using pokebot::import::Coverage;
 using pokebot::import::expand_energy_symbols;
 using pokebot::import::link_reprints;
@@ -243,4 +244,35 @@ TEST_CASE("the pool writes every Standard printing not already written, and keep
     CHECK(text == "kept");
     std::ifstream written(generated / "TST-1.json");
     CHECK(json::parse(written).at("name") == "Plainmon");
+}
+
+TEST_CASE("a card complete by translation gets its translation committed once, on its first printing", "[standard]") {
+    TempDir dir;
+    const std::filesystem::path generated = dir.path / "generated";
+    const std::filesystem::path effects = dir.path / "effects";
+    std::filesystem::create_directories(effects);
+    json set = json::array();
+    set.push_back(pokemon("001", "Drawmon", "Basic", 70, "Draw a card."));
+    set.push_back(pokemon("101", "Drawmon", "Basic", 70, "Draw a card."));
+    set.push_back(pokemon("002", "Oddmon", "Basic", 70, "Draw a card and win the game."));
+    set.push_back(pokemon("003", "Plainmon", "Basic", 70, ""));
+    write_pool({{"TST", set}}, kCorrections, generated);
+    translate_generated(generated, effects);
+
+    const Coverage before = standard_coverage({{"TST", set}}, kCorrections, effects);
+    CHECK(commit_translations(before, generated, effects) == 1);
+    std::ifstream in(effects / "TST-1.json");
+    const json committed = json::parse(in);
+    CHECK(committed.at("source") == "translator");
+    CHECK(committed.at("attacks").at("Hit").at("effects").size() == 1);
+    CHECK_FALSE(std::filesystem::exists(effects / "TST-101.json"));
+    CHECK_FALSE(std::filesystem::exists(effects / "TST-2.json"));
+
+    const Coverage after = standard_coverage({{"TST", set}}, kCorrections, effects);
+    CHECK(named(after, "Drawmon")->translated);
+    CHECK(named(after, "Drawmon")->effects_from == "TST-1");
+    CHECK(commit_translations(after, generated, effects) == 0);
+    link_reprints(generated, effects);
+    const pokebot::CardDB db = pokebot::CardDB::load(generated, effects);
+    CHECK(db.at("TST-101").attacks[0].effects.size() == 1);
 }

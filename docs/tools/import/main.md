@@ -11,7 +11,7 @@ Run from the repository root; all paths are relative to it.
 
 ```bash
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] <decklist.txt or directory>...
-./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --standard [--list-missing]
+./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --standard [--list-missing] [--commit-translations]
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --check-translations
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]
 ```
@@ -26,6 +26,7 @@ A directory stands for every `.txt` decklist in it and its subdirectories, in so
 | `--offline` | Use only cached files; never touch the network |
 | `--standard` | Instead of decklists: [the coverage report](#--standard-the-coverage-report) |
 | `--list-missing` | With `--standard`: list every effect still missing |
+| `--commit-translations` | With `--standard`: [commit](standard.md#committed-translations) each card complete by translation as an effects file, after writing the pool |
 | `--check-translations` | Instead of decklists: [check the translator](#--check-translations) |
 | `--audit N` | Instead of decklists: [print N translated texts](#--audit-a-sample-of-translations), chosen at random |
 | `--seed S` | With `--audit`: the seed of the choice (default 1) |
@@ -124,7 +125,7 @@ Trainer          ...
 Energy           ...
 All              ...
 Complete: ...% of distinct cards
-Complete by translation, with no effects file: ...
+Complete by translation, committed or not: ...
 Pokemon ex whose Tera isn't checked yet: ...
 
 Problems:
@@ -137,6 +138,7 @@ every card already in `generated/` as it was, so the decks' cards are untouched;
 
 ```
 The pool: ... printings written to data/cards/generated, ... already there and kept
+... translations committed to data/cards/effects              (with --commit-translations)
 ... printings use the effects of a reprint with the same rules
 ... cards without effects have a translation, ... of them with every text read
 ... cards load in ... s
@@ -148,7 +150,7 @@ With `--offline` it uses the cached sets only. It exits with 1 if a printing cou
 
 Checks the [translator](translate.md) in two ways:
 
-1. **Against what we wrote by hand.** For every card with an effects file, it translates every attack, Ability and card
+1. **Against what we wrote by hand.** For every card with an effects file that isn't a committed translation, it translates every attack, Ability and card
    text, loads the card with what it read, and compares it with the hand-written card, part by part: `same`,
    `DIFFERENT` (with what it translated) or `not read` (with the first sentence it couldn't read).
 2. **On all of Standard.** It translates every distinct Standard card, from the [whole sets](tcgdex.md#whole-sets)
@@ -179,7 +181,7 @@ It writes nothing, and exits with 1 if any hand-written text comes out different
 ## `--audit`: a sample of translations
 
 Reads the Standard sets as `--standard` does, collects every translated text of the cards complete or not that no printing
-has an effects file for (each attack, Ability and card text on its own), and prints `N` of them, chosen without repeats
+has a hand-written effects file for (each attack, Ability and card text on its own), and prints `N` of them, chosen without repeats
 by the engine's `Rng` seeded with `S`, so the same seed on the same data gives the same sample. Each one is its card and
 part, its text as printed, and the effects it reads as.
 
@@ -219,6 +221,6 @@ M3b's audits are run with it and checked by hand, each text against its effects.
 | `data/archetypes/` | checked for a folder for each deck | yes |
 | `data/cards/raw/` | read + write (cache) | no |
 | `data/cards/generated/` | write (cards, `same_as` and `translation`); with `--standard`, every Standard printing | no |
-| `data/cards/effects/` | read | yes |
+| `data/cards/effects/` | read; with `--commit-translations`, write | yes |
 
 See [`docs/data`](../../data/cards/README.md) for the formats.
