@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Bright Horns": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    },
+    "Geo Gate": {
+      "effects": [
+        {
+          "count": 3,
+          "filter": {
+            "kind": "pokemon",
+            "stage": "basic",
+            "type": "psychic"
+          },
+          "op": "search_deck",
+          "shuffle": false,
+          "to": "bench"
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

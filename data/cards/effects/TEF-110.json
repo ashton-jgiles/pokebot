@@ -1,0 +1,31 @@
+{
+  "attacks": {
+    "Spike Cannon": {
+      "effects": [
+        {
+          "count": 3,
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Steel Tackle": {
+      "effects": [
+        {
+          "amount": 40,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

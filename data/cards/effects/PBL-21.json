@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Draining Fin": {
+      "effects": [
+        {
+          "amount": 20,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

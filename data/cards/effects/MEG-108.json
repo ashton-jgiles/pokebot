@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Dashing Kick": {
+      "effects": [
+        {
+          "amount": 50,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

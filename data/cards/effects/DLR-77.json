@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Raging Horns": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "damage_counters"
+          },
+          "op": "add_damage",
+          "per": 10
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

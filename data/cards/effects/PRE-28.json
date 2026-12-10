@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Thunder": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Bind Wound": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

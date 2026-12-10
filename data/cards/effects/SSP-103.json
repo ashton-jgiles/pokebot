@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Guarded Rolling": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        },
+        {
+          "amount": 100,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    },
+    "Knock Flat": {
+      "effects": [
+        {
+          "op": "ignore_defender_effects"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Leaf Drain": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

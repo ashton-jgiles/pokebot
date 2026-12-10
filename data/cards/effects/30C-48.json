@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Store Up": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "op": "from_discard",
+          "up_to": true
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

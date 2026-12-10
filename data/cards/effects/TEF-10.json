@@ -1,0 +1,13 @@
+{
+  "abilities": {
+    "Solid Shell": {
+      "passive": [
+        {
+          "add": -20,
+          "modify": "damage_taken"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

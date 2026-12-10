@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Boundless Power": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

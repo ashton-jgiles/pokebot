@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Gemini Laser": {
+      "effects": [
+        {
+          "amount": 20,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    },
+    "Zen Blade": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

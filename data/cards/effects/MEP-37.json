@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Leech Seed": {
+      "effects": [
+        {
+          "amount": 10,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Greedy Hunt": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "draw",
+              "until": 6
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

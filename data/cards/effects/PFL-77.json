@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Round": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "has_attack": "Round"
+            },
+            "of": "in_play"
+          },
+          "op": "set_damage",
+          "per": 40
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

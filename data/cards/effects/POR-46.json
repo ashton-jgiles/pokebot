@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Vengeful Kick": {
+      "effects": [
+        {
+          "condition": {
+            "bench_damaged": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 60,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

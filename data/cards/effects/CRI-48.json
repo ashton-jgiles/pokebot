@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Gale Slash": {
+      "effects": [
+        {
+          "condition": {
+            "self_damaged": false
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 150,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

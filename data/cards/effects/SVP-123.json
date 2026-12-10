@@ -1,0 +1,37 @@
+{
+  "attacks": {
+    "Mountain Stroll": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    },
+    "Ogre Comeback": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "benched",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

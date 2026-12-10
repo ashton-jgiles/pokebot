@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Pleasant Aroma": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "kind": "pokemon",
+            "stage": "basic"
+          },
+          "op": "search_deck",
+          "shuffle": false,
+          "to": "bench"
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

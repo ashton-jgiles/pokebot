@@ -1,0 +1,20 @@
+{
+  "attacks": {
+    "Blazing Destruction": {
+      "effects": [
+        {
+          "op": "discard_stadium"
+        }
+      ]
+    },
+    "Take Down": {
+      "effects": [
+        {
+          "amount": 10,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

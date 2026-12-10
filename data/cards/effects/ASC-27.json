@@ -1,0 +1,15 @@
+{
+  "abilities": {
+    "Incandescent Body": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ],
+      "once_per_turn": false,
+      "trigger": "damaged_by_attack"
+    }
+  },
+  "source": "translator"
+}

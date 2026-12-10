@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Continuous Headbutt": {
+      "effects": [
+        {
+          "op": "flip_until_tails"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 50
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Sheer Cold": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Reckless Charge": {
+      "effects": [
+        {
+          "amount": 10,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,12 @@
+{
+  "attacks": {
+    "Chiming Commotion": {
+      "effects": [
+        {
+          "op": "discard_random"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

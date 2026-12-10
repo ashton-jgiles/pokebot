@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Comet Slap": {
+      "effects": [
+        {
+          "count": 3,
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

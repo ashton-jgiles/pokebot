@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Challenging Delivery": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 2
+          },
+          "op": "if",
+          "then": [
+            {
+              "count": 1,
+              "filter": {
+                "kind": "pokemon"
+              },
+              "op": "search_deck",
+              "shuffle": false,
+              "to": "bench"
+            }
+          ]
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

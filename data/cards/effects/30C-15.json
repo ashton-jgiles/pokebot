@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Cheerful Flame": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "prizes_taken"
+          },
+          "op": "set_damage",
+          "per": 70
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Singe": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

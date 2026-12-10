@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Bubble Drain": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_self"
+        }
+      ]
+    },
+    "Make Waves": {
+      "effects": [
+        {
+          "op": "shuffle_hand_into_deck",
+          "player": "each"
+        },
+        {
+          "count": 4,
+          "op": "draw",
+          "player": "each"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Crimson Blaster": {
+      "effects": [
+        {
+          "count": 60,
+          "filter": {
+            "type": "fire"
+          },
+          "op": "move_attached_energy",
+          "to": "discard"
+        },
+        {
+          "amount": 180,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

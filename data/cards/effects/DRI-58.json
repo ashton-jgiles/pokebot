@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Aqua Slash": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    },
+    "Whirlpool": {
+      "effects": [
+        {
+          "on": "active",
+          "op": "discard_target_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

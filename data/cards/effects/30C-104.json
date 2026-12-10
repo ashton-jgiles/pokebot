@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Kaboom Needles": {
+      "effects": [
+        {
+          "amount": 50,
+          "each": true,
+          "op": "damage_to"
+        },
+        {
+          "amount": 130,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Gnaw Through": {
+      "effects": [
+        {
+          "op": "discard_tools"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

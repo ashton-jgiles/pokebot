@@ -1,0 +1,41 @@
+{
+  "attacks": {
+    "Prize Count": {
+      "effects": [
+        {
+          "condition": {
+            "more_prizes_than_opponent": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 90,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Summon Lightning": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "kind": "pokemon",
+            "type": "lightning"
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Wild Kick": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,35 @@
+{
+  "abilities": {
+    "Diamond Coat": {
+      "passive": [
+        {
+          "add": -30,
+          "modify": "damage_taken"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Garland Ray": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard",
+          "up_to": true
+        },
+        {
+          "for_each": {
+            "of": "moved"
+          },
+          "op": "set_damage",
+          "per": 120
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

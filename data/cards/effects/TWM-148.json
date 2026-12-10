@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "filter": {
+        "special": true
+      },
+      "op": "discard_target_energy"
+    }
+  ],
+  "source": "translator"
+}

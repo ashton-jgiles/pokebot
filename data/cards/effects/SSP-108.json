@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Burrow": {
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

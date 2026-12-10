@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Comforting Aroma": {
+      "effects": [
+        {
+          "amount": 80,
+          "on": "bench",
+          "op": "heal_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

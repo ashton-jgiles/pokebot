@@ -1,0 +1,26 @@
+{
+  "effects": [
+    {
+      "count": 1,
+      "filter": {
+        "trainer": "stadium"
+      },
+      "op": "search_deck",
+      "reveal": true,
+      "shuffle": false
+    },
+    {
+      "count": 1,
+      "filter": {
+        "kind": "energy"
+      },
+      "op": "search_deck",
+      "reveal": true,
+      "shuffle": false
+    },
+    {
+      "op": "shuffle_deck"
+    }
+  ],
+  "source": "translator"
+}

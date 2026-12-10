@@ -1,0 +1,17 @@
+{
+  "abilities": {
+    "So Submerged": {
+      "passive": [
+        {
+          "if_benched": true,
+          "modify": "prevent_damage"
+        },
+        {
+          "if_benched": true,
+          "modify": "prevent_effects"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

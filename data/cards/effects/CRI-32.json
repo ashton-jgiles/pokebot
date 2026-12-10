@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Psyspear": {
+      "effects": [
+        {
+          "condition": {
+            "extra_energy_at_least": 2
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 120,
+              "on": "bench",
+              "op": "damage_to"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

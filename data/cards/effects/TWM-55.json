@@ -1,0 +1,31 @@
+{
+  "attacks": {
+    "Beckon": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "trainer": "supporter"
+          },
+          "op": "from_discard"
+        }
+      ]
+    },
+    "Energy Press": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy",
+            "player": "opponent"
+          },
+          "op": "set_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

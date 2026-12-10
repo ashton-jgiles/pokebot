@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Sonic Blast": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "damage_self"
+        }
+      ]
+    },
+    "Strafe": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "switch_self"
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,26 @@
+{
+  "effects": [
+    {
+      "op": "shuffle_hand_into_deck"
+    },
+    {
+      "condition": {
+        "opponent_prizes_at_most": 3
+      },
+      "else": [
+        {
+          "count": 4,
+          "op": "draw"
+        }
+      ],
+      "op": "if",
+      "then": [
+        {
+          "count": 8,
+          "op": "draw"
+        }
+      ]
+    }
+  ],
+  "source": "translator"
+}

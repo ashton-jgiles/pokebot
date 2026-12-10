@@ -1,0 +1,37 @@
+{
+  "abilities": {
+    "Destructive Headbutting": {
+      "active_only": true,
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "on": "active",
+              "op": "discard_target_energy"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Rowdy Hammer": {
+      "effects": [
+        {
+          "amount": 150,
+          "effect": "damage_bonus",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

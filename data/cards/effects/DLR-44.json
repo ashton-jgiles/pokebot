@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Hypnoblast": {
+      "effects": [
+        {
+          "condition": "asleep",
+          "op": "special_condition"
+        }
+      ]
+    },
+    "Mind Ruler": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "hand",
+            "player": "opponent"
+          },
+          "op": "set_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

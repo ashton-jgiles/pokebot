@@ -1,0 +1,38 @@
+{
+  "abilities": {
+    "Torrential Whirlpool": {
+      "effects": [
+        {
+          "op": "switch_active"
+        },
+        {
+          "chooser": "opponent",
+          "op": "switch_active",
+          "player": "opponent"
+        }
+      ],
+      "requires": [
+        {
+          "has_benched": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Energized Slash": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy"
+          },
+          "op": "add_damage",
+          "per": 50
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

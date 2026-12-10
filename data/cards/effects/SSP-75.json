@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Delightful Kiss": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "basic": true,
+            "kind": "energy",
+            "type": "psychic"
+          },
+          "from": "deck",
+          "on": "bench",
+          "op": "attach_to",
+          "shuffle": false,
+          "up_to": true
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

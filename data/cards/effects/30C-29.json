@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Find a Friend": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "kind": "pokemon"
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

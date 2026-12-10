@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Aqua Dive": {
+      "effects": [
+        {
+          "amount": 50,
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

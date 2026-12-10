@@ -1,0 +1,31 @@
+{
+  "attacks": {
+    "Mountain Ramming": {
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    },
+    "Rock Kagura": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "basic": true,
+            "kind": "energy",
+            "type": "fighting"
+          },
+          "from": "deck",
+          "op": "attach_to",
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Hail Claw": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        },
+        {
+          "condition": "paralyzed",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

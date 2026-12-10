@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Leaf Litter Tackle": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "type": "grass"
+          },
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

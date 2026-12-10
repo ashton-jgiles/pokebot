@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Hydro Jet": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "water"
+            },
+            "of": "self_energy"
+          },
+          "op": "damage_to",
+          "per": 30
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

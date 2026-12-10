@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Sky Transport": {
+      "effects": [
+        {
+          "op": "switch_active"
+        }
+      ],
+      "requires": [
+        {
+          "has_benched": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Ryuno Glide": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

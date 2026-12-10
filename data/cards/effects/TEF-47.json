@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Aqua Bomb": {
+      "effects": [
+        {
+          "amount": 20,
+          "op": "damage_self"
+        }
+      ]
+    },
+    "Lucky Find": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "trainer": "item"
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Poison Blend": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "condition": "confused",
+              "op": "special_condition"
+            },
+            {
+              "condition": "poisoned",
+              "op": "special_condition"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

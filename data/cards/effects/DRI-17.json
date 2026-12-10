@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Energy Loop": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "hand"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

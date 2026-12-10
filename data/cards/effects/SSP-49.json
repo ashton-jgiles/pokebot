@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Counterattack": {
+      "effects": [
+        {
+          "count": 3,
+          "on": "active",
+          "op": "counters_to"
+        }
+      ],
+      "once_per_turn": false,
+      "trigger": "damaged_by_attack"
+    }
+  },
+  "attacks": {
+    "Big Bite": {
+      "effects": [
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

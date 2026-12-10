@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Oceanic Gloom": {
+      "effects": [
+        {
+          "effect": "no_items",
+          "on": "player",
+          "op": "lasting",
+          "player": "opponent",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

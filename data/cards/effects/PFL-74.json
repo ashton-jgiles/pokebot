@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Hyper Beam": {
+      "effects": [
+        {
+          "on": "active",
+          "op": "discard_target_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Work Rush": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy"
+          },
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 80
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

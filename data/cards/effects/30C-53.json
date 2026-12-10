@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Pika-Pika Parade": {
+      "effects": [
+        {
+          "count": 60,
+          "filter": {
+            "kind": "pokemon",
+            "stage": "basic"
+          },
+          "op": "search_deck",
+          "shuffle": false,
+          "to": "bench"
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    },
+    "Thunderbolt": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

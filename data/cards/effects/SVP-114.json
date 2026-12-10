@@ -1,0 +1,33 @@
+{
+  "effects": [
+    {
+      "op": "flip_coins"
+    },
+    {
+      "condition": {
+        "heads_at_least": 1
+      },
+      "op": "if",
+      "then": [
+        {
+          "count": 4,
+          "op": "draw"
+        }
+      ]
+    },
+    {
+      "condition": {
+        "heads_at_least": 1
+      },
+      "else": [
+        {
+          "count": 2,
+          "op": "draw"
+        }
+      ],
+      "op": "if",
+      "then": []
+    }
+  ],
+  "source": "translator"
+}

@@ -1,0 +1,42 @@
+{
+  "attacks": {
+    "Flash Ray": {
+      "effects": [
+        {
+          "effect": "prevent_damage",
+          "from_basic": true,
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    },
+    "Riotous Blasting": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "discard_all_attached_energy"
+            }
+          ],
+          "op": "may"
+        },
+        {
+          "condition": {
+            "moved_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 130,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Sneaky Placement": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "counters_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

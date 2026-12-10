@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Pay Day": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "draw"
+        }
+      ]
+    },
+    "Treasure Rush": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "hand"
+          },
+          "op": "set_damage",
+          "per": 10
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

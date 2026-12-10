@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Growl": {
+      "effects": [
+        {
+          "amount": 30,
+          "effect": "deals_less",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

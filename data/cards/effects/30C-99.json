@@ -1,0 +1,20 @@
+{
+  "attacks": {
+    "Three-Headed Bite": {
+      "effects": [
+        {
+          "count": 3,
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "on": "active",
+          "op": "discard_target_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

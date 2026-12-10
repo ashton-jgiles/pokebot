@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Eerie Glow": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        },
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

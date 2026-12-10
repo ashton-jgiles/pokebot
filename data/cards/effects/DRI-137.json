@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Spiky Wheel": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "darkness"
+            },
+            "of": "self_energy"
+          },
+          "op": "add_damage",
+          "per": 40
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

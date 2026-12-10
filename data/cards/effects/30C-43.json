@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Tropical Vibes": {
+      "effects": [
+        {
+          "condition": "asleep",
+          "op": "special_condition",
+          "player": "you"
+        },
+        {
+          "op": "draw",
+          "until": 6
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

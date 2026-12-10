@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Summoning Sign": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "kind": "pokemon",
+            "name_prefix": "Steven's",
+            "stage": "basic"
+          },
+          "op": "search_deck",
+          "shuffle": false,
+          "to": "bench"
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Flail": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "damage_counters"
+          },
+          "op": "set_damage",
+          "per": 10
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

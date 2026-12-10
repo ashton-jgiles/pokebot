@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Giga Impact": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    },
+    "Poison Ring": {
+      "effects": [
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        },
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

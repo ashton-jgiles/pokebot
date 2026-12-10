@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Healing Fluff": {
+      "effects": [
+        {
+          "all": true,
+          "on": "bench",
+          "op": "heal_to"
+        }
+      ]
+    },
+    "U-turn": {
+      "effects": [
+        {
+          "op": "switch_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

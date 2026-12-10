@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Grind": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy"
+          },
+          "op": "set_damage",
+          "per": 50
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Tyrannical Crush": {
+      "effects": [
+        {
+          "op": "discard_random"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Fast Flight": {
+      "effects": [
+        {
+          "op": "discard_hand"
+        },
+        {
+          "count": 5,
+          "op": "draw"
+        }
+      ],
+      "first_turn": true
+    },
+    "Thunder Blast": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

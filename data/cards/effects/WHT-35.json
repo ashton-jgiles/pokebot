@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Muddy Bolt": {
+      "effects": [
+        {
+          "condition": {
+            "self_has_energy": {
+              "type": "fighting"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 20,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

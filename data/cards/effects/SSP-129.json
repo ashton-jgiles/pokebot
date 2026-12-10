@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Duralubeam": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

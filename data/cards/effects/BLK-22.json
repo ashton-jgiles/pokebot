@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Ancient Seaweed": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "trainer": "item"
+            },
+            "of": "discard",
+            "player": "opponent"
+          },
+          "op": "set_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

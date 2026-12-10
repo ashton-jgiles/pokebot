@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Hold Still": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

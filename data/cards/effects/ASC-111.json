@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Corkscrew Dive": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "draw",
+              "until": 6
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    },
+    "Draconic Buster": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

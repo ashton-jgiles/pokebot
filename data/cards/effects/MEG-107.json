@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Charm": {
+      "effects": [
+        {
+          "amount": 20,
+          "effect": "deals_less",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

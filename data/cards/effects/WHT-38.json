@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Reflect": {
+      "effects": [
+        {
+          "amount": 40,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    },
+    "Telekinesis": {
+      "effects": [
+        {
+          "amount": 70,
+          "op": "damage_to"
+        },
+        {
+          "op": "ignore_weakness"
+        },
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

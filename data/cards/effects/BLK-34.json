@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Voltage Burst": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "prizes_taken",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 50
+        },
+        {
+          "op": "damage"
+        },
+        {
+          "amount": 30,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

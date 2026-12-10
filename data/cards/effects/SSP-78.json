@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Painful Memories": {
+      "effects": [
+        {
+          "count": 2,
+          "each": true,
+          "op": "counters_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

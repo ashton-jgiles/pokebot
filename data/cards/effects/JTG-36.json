@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Aqua Slash": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

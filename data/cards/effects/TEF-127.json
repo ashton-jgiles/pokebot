@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Talon Hunt": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "count": 2,
+              "op": "search_deck",
+              "shuffle": false
+            },
+            {
+              "op": "shuffle_deck"
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

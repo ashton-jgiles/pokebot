@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Hydro Turn": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "water"
+            },
+            "of": "self_energy"
+          },
+          "op": "set_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        },
+        {
+          "op": "switch_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

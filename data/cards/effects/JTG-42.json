@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Blizzard": {
+      "effects": [
+        {
+          "amount": 10,
+          "each": true,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

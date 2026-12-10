@@ -1,0 +1,31 @@
+{
+  "abilities": {
+    "Dynamotor": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "basic": true,
+            "kind": "energy",
+            "type": "lightning"
+          },
+          "on": "bench",
+          "op": "attach_to"
+        }
+      ],
+      "requires": [
+        {
+          "discard_has": {
+            "basic": true,
+            "kind": "energy",
+            "type": "lightning"
+          }
+        },
+        {
+          "has_benched": true
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Grass Kagura": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "basic": true,
+            "kind": "energy",
+            "type": "grass"
+          },
+          "from": "deck",
+          "op": "attach_to",
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    },
+    "Ogre's Hammer": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

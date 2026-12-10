@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Spinning Gears": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

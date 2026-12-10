@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Bellyful of Milk": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 2
+          },
+          "op": "if",
+          "then": [
+            {
+              "all": true,
+              "op": "heal_to"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,27 @@
+{
+  "abilities": {
+    "Mysterious Rock Inn": {
+      "passive": [
+        {
+          "from": {
+            "rule_box": true
+          },
+          "modify": "prevent_damage"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Superb Scissors": {
+      "effects": [
+        {
+          "op": "ignore_defender_effects"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

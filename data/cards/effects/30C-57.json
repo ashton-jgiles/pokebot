@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Electrobullet": {
+      "effects": [
+        {
+          "amount": 20,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    },
+    "Rapid Draw": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "draw"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

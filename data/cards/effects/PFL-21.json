@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Bubble Drain": {
+      "effects": [
+        {
+          "amount": 20,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

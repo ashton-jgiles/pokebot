@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Perplex": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    },
+    "Psychic": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,46 @@
+{
+  "attacks": {
+    "Fighting Fist": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_is": {
+              "rule_box": true
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 120,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Iron Defense": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "effect": "prevent_damage",
+              "op": "lasting",
+              "until": "opponents_next_turn"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

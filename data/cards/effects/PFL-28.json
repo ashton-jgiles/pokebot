@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Targeted Dive": {
+      "effects": [
+        {
+          "amount": 70,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

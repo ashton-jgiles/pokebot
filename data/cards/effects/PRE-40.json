@@ -1,0 +1,15 @@
+{
+  "abilities": {
+    "Safeguard": {
+      "passive": [
+        {
+          "from": {
+            "rule_box": true
+          },
+          "modify": "prevent_damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

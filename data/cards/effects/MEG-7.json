@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Absorb": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_self"
+        }
+      ]
+    },
+    "Pumped-Up Whip": {
+      "effects": [
+        {
+          "condition": {
+            "extra_energy_at_least": 2
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 140,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

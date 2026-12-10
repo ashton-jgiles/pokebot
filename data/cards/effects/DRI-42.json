@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Inferno Kick Flurry": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        },
+        {
+          "amount": 120,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

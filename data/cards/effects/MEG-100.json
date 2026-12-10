@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Illusory Impulse": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    },
+    "Strafe": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "switch_self"
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

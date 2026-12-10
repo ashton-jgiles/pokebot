@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Roasting Heat": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_has": "burned"
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 40,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

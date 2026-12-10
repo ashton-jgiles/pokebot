@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Float Up": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "shuffle_self_into_deck"
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

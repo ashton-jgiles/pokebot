@@ -1,0 +1,32 @@
+{
+  "effects": [
+    {
+      "count": 1,
+      "filter": {
+        "basic": true,
+        "kind": "energy",
+        "type": "psychic"
+      },
+      "on": "bench",
+      "op": "attach_to",
+      "target": {
+        "type": "psychic"
+      }
+    }
+  ],
+  "requires": [
+    {
+      "discard_has": {
+        "basic": true,
+        "kind": "energy",
+        "type": "psychic"
+      }
+    },
+    {
+      "bench_has": {
+        "type": "psychic"
+      }
+    }
+  ],
+  "source": "translator"
+}

@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Call Sign": {
+      "effects": [
+        {
+          "count": 3,
+          "filter": {
+            "kind": "pokemon"
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

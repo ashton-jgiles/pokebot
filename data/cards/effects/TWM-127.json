@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Syrup Catcher": {
+      "effects": [
+        {
+          "op": "switch_active",
+          "player": "opponent"
+        },
+        {
+          "amount": 70,
+          "on": "active",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

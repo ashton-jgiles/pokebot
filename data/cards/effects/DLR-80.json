@@ -1,0 +1,22 @@
+{
+  "abilities": {
+    "Bouncy-Bounce Charge": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "kind": "energy"
+          },
+          "from": "deck",
+          "on": "bench",
+          "op": "attach_to",
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

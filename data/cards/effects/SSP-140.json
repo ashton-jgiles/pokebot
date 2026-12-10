@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Melting Sweetness": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    },
+    "Wild Tackle": {
+      "effects": [
+        {
+          "amount": 20,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Flare Strike": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    },
+    "Garnet Volley": {
+      "effects": [
+        {
+          "amount": 180,
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

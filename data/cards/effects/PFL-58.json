@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Sniping Feathers": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        },
+        {
+          "amount": 120,
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

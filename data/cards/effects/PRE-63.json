@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Call to Muster": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "from": "deck",
+          "op": "attach_spread",
+          "shuffle": false,
+          "up_to": true
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

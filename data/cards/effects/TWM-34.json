@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Fire Tackle": {
+      "effects": [
+        {
+          "amount": 20,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

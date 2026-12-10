@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Barrage O'Clock": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy",
+            "player": "each"
+          },
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 60
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

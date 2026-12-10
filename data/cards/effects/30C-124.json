@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Shoot Meteors": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        },
+        {
+          "amount": 120,
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

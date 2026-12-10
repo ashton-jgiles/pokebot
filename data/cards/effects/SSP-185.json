@@ -1,0 +1,23 @@
+{
+  "effects": [
+    {
+      "count": 60,
+      "filter": {
+        "kind": "pokemon",
+        "stage": "basic"
+      },
+      "op": "search_deck",
+      "shuffle": false,
+      "to": "bench"
+    },
+    {
+      "op": "shuffle_deck"
+    }
+  ],
+  "requires": [
+    {
+      "bench_not_full": true
+    }
+  ],
+  "source": "translator"
+}

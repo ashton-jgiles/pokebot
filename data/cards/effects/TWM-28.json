@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Hot Magma": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

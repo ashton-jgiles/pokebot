@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "op": "discard_hand"
+    },
+    {
+      "count": 5,
+      "op": "draw"
+    }
+  ],
+  "first_turn": true,
+  "source": "translator"
+}

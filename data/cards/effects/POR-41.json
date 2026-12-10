@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Rock Tumble": {
+      "effects": [
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Screw Knuckle": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "hand"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

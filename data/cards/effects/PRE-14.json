@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Burning Charge": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "from": "deck",
+          "op": "attach_to",
+          "shuffle": false,
+          "up_to": true
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    },
+    "Carnelian": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

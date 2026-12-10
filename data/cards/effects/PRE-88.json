@@ -1,0 +1,13 @@
+{
+  "abilities": {
+    "Fur Coat": {
+      "passive": [
+        {
+          "add": -20,
+          "modify": "damage_taken"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

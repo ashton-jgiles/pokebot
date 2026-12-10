@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Bite Together": {
+      "effects": [
+        {
+          "condition": {
+            "bench_has": {
+              "name": "Durant"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 20,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

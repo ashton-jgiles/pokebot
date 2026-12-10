@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Annihilating Anchor": {
+      "effects": [
+        {
+          "op": "discard_tools"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Rescue Kedge": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "kind": "pokemon"
+          },
+          "op": "from_discard",
+          "up_to": true
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Midnight Ray": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "kind": "energy"
+            },
+            "of": "discard"
+          },
+          "op": "add_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

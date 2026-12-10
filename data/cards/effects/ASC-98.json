@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Phantasmal Barrage": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        },
+        {
+          "count": 12,
+          "op": "counters_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

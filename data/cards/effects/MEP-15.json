@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Limit Break": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_prizes_at_most": 3
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 90,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,27 @@
+{
+  "abilities": {
+    "Soft Wool": {
+      "passive": [
+        {
+          "add": -30,
+          "modify": "damage_taken"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Knock Over": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "discard_stadium"
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

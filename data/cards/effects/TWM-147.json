@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "amount": 70,
+      "on": "active",
+      "op": "heal_to"
+    }
+  ],
+  "source": "translator"
+}

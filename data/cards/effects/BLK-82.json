@@ -1,0 +1,15 @@
+{
+  "effects": [
+    {
+      "amount": 40,
+      "each": true,
+      "op": "heal_to"
+    }
+  ],
+  "requires": [
+    {
+      "has_damaged": true
+    }
+  ],
+  "source": "translator"
+}

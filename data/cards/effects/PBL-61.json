@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Smithereen Smash": {
+      "effects": [
+        {
+          "on": "active",
+          "op": "discard_target_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

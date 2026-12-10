@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Goad 'n' Grab": {
+      "effects": [
+        {
+          "chooser": "opponent",
+          "op": "switch_active",
+          "player": "opponent"
+        },
+        {
+          "amount": 160,
+          "on": "active",
+          "op": "damage_to"
+        }
+      ]
+    },
+    "Knuckle Sandwich": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

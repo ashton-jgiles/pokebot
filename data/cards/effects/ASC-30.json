@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Super Singe": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

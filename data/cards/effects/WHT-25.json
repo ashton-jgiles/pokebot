@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Firefighting": {
+      "effects": [
+        {
+          "filter": {
+            "type": "fire"
+          },
+          "on": "active",
+          "op": "discard_target_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

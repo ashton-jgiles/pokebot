@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Add On": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "draw"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

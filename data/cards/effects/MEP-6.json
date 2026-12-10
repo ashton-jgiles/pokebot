@@ -1,0 +1,20 @@
+{
+  "attacks": {
+    "Balloon Return": {
+      "effects": [
+        {
+          "op": "return_self_to_hand"
+        }
+      ]
+    },
+    "Disruptive Wind": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Air Slash": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Hazardous Tail": {
+      "effects": [
+        {
+          "amount": 70,
+          "op": "damage_self"
+        },
+        {
+          "condition": "paralyzed",
+          "op": "special_condition"
+        },
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

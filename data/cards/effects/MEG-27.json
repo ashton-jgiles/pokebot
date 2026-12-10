@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Jumping Kick": {
+      "effects": [
+        {
+          "amount": 40,
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Sonic Double": {
+      "effects": [
+        {
+          "amount": 50,
+          "op": "damage_to",
+          "targets": 2
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

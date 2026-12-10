@@ -1,0 +1,12 @@
+{
+  "attacks": {
+    "Burn It All Up": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

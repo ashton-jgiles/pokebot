@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Electromagnetic Catapult": {
+      "effects": [
+        {
+          "op": "flip_until_tails"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 70
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Megaton Fall": {
+      "effects": [
+        {
+          "amount": 40,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

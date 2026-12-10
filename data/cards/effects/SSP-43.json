@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Powder Snow": {
+      "effects": [
+        {
+          "condition": "asleep",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

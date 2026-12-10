@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Ferocious Bellow": {
+      "effects": [
+        {
+          "amount": 50,
+          "effect": "deals_less",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    },
+    "Fiery Big Bang": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "damage_counters"
+          },
+          "op": "add_damage",
+          "per": -10
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Take It Easy": {
+      "effects": [
+        {
+          "amount": 60,
+          "op": "heal_self"
+        },
+        {
+          "effect": "cant_retreat",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

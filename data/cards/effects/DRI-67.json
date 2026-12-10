@@ -1,0 +1,31 @@
+{
+  "attacks": {
+    "Bubble Drain": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_self"
+        }
+      ]
+    },
+    "Water Kagura": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "basic": true,
+            "kind": "energy",
+            "type": "water"
+          },
+          "from": "deck",
+          "op": "attach_to",
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

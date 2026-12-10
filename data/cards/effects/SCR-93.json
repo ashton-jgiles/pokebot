@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Pull": {
+      "effects": [
+        {
+          "op": "switch_active",
+          "player": "opponent"
+        }
+      ]
+    },
+    "Tantrum": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition",
+          "player": "you"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

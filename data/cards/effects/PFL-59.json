@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Cocky Claw": {
+      "effects": [
+        {
+          "condition": {
+            "bench_has": {
+              "stage": "stage2",
+              "type": "darkness"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 70,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

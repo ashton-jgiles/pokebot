@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Welcoming Tail": {
+      "effects": [
+        {
+          "condition": {
+            "prizes_exactly": 6
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 200,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

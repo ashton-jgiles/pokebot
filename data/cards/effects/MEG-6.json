@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Poison Powder": {
+      "effects": [
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Strike the Sleeper": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "target_damage_counters"
+          },
+          "on": "bench",
+          "op": "damage_to",
+          "per": 20
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

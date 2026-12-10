@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Swift": {
+      "effects": [
+        {
+          "op": "ignore_weakness"
+        },
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "ignore_defender_effects"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Wish Granter": {
+      "effects": [
+        {
+          "op": "draw",
+          "until": 7
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

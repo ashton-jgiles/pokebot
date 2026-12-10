@@ -1,0 +1,34 @@
+{
+  "abilities": {
+    "Heave-Ho Catcher": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "switch_active",
+              "player": "opponent"
+            }
+          ],
+          "op": "may"
+        }
+      ],
+      "requires": [
+        {
+          "opponent_has_benched": true
+        }
+      ],
+      "trigger": "evolved"
+    }
+  },
+  "attacks": {
+    "Wild Press": {
+      "effects": [
+        {
+          "amount": 70,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Cyber Drive": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    },
+    "Repulsion Bolt": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_damaged": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 100,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

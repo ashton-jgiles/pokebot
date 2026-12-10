@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Call for Support": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "trainer": "supporter"
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

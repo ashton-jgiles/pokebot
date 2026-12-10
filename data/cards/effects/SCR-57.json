@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Dangle Tail": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "kind": "pokemon"
+          },
+          "op": "from_discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

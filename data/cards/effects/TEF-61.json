@@ -1,0 +1,45 @@
+{
+  "attacks": {
+    "Superalloy Hands": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_is": {
+              "rule_box": true
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 80,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Volt Wave": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "condition": "paralyzed",
+              "op": "special_condition"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

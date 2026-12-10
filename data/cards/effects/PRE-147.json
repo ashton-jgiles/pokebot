@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Abyssal Flames": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "kind": "energy"
+            },
+            "of": "discard"
+          },
+          "op": "add_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Raging Amethyst": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

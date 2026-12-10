@@ -1,0 +1,31 @@
+{
+  "attacks": {
+    "Fire Kagura": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "basic": true,
+            "kind": "energy",
+            "type": "fire"
+          },
+          "from": "deck",
+          "op": "attach_to",
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    },
+    "Searing Flame": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,16 @@
+{
+  "abilities": {
+    "Automated Combat": {
+      "effects": [
+        {
+          "count": 3,
+          "on": "active",
+          "op": "counters_to"
+        }
+      ],
+      "once_per_turn": false,
+      "trigger": "damaged_by_attack"
+    }
+  },
+  "source": "translator"
+}

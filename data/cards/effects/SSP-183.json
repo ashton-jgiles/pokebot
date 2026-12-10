@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "count": 2,
+      "filter": {
+        "trainer": "supporter"
+      },
+      "op": "from_discard",
+      "up_to": true
+    }
+  ],
+  "requires": [
+    {
+      "discard_has": {
+        "trainer": "supporter"
+      }
+    }
+  ],
+  "source": "translator"
+}

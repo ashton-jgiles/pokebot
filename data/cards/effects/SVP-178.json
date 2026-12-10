@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Tidal Surge": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    },
+    "Winding Waves": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "chooser": "opponent",
+              "op": "switch_active",
+              "player": "opponent"
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

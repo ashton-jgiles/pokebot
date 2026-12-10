@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Sweet Scent": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,44 @@
+{
+  "attacks": {
+    "Coordinated Strike": {
+      "effects": [
+        {
+          "condition": {
+            "bench_has": {
+              "name": "Illumise"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 60,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Quick Sign": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "kind": "pokemon",
+            "stage": "basic"
+          },
+          "op": "search_deck",
+          "shuffle": false,
+          "to": "bench"
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ],
+      "first_turn": true
+    }
+  },
+  "source": "translator"
+}

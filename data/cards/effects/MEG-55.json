@@ -1,0 +1,19 @@
+{
+  "abilities": {
+    "Psychic Draw": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "count": 2,
+              "op": "draw"
+            }
+          ],
+          "op": "may"
+        }
+      ],
+      "trigger": "evolved"
+    }
+  },
+  "source": "translator"
+}

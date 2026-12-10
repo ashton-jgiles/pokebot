@@ -1,0 +1,14 @@
+{
+  "abilities": {
+    "Healing Leaves": {
+      "effects": [
+        {
+          "amount": 20,
+          "on": "active",
+          "op": "heal_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

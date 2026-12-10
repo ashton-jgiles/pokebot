@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Bug's Cannon": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "grass"
+            },
+            "of": "self_energy"
+          },
+          "op": "damage_to",
+          "per": 20
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

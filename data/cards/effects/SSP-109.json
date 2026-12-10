@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Digging Claw": {
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    },
+    "Drill Smash": {
+      "effects": [
+        {
+          "condition": {
+            "bench_has": {
+              "type": "metal"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 80,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

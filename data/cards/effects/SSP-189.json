@@ -1,0 +1,18 @@
+{
+  "effects": [
+    {
+      "count": 1,
+      "filter": {
+        "kind": "pokemon",
+        "tera": true
+      },
+      "op": "search_deck",
+      "reveal": true,
+      "shuffle": false
+    },
+    {
+      "op": "shuffle_deck"
+    }
+  ],
+  "source": "translator"
+}

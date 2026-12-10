@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Mountain Drop": {
+      "effects": [
+        {
+          "condition": {
+            "stadium_in_play": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 70,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

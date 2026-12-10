@@ -1,0 +1,36 @@
+{
+  "abilities": {
+    "Sudden Shearing": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "discard_deck_top",
+              "player": "opponent"
+            }
+          ],
+          "op": "may"
+        }
+      ],
+      "trigger": "played_to_bench"
+    }
+  },
+  "attacks": {
+    "Vengeful Crush": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "prizes_taken",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

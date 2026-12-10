@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Maximum Drilling": {
+      "effects": [
+        {
+          "condition": {
+            "extra_energy_at_least": 2
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 130,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Undermine": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

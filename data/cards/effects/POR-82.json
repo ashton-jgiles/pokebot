@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "op": "flip_coins"
+    },
+    {
+      "condition": {
+        "heads_at_least": 1
+      },
+      "op": "if",
+      "then": [
+        {
+          "op": "switch_active",
+          "player": "opponent"
+        }
+      ]
+    }
+  ],
+  "source": "translator"
+}

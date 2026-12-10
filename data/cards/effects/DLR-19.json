@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Fervent Fang": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_prizes_at_most": 4
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 90,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Heat Tackle": {
+      "effects": [
+        {
+          "amount": 50,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

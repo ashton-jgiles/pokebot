@@ -1,0 +1,43 @@
+{
+  "attacks": {
+    "Dynamic Blaze": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_is": {
+              "stage": "evolution"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 140,
+              "op": "add_damage"
+            },
+            {
+              "op": "discard_all_attached_energy"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Wrathful Hearth": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "damage_counters"
+          },
+          "op": "set_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Giant Bouquet": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "grass"
+            },
+            "of": "self_energy"
+          },
+          "op": "add_damage",
+          "per": 50
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

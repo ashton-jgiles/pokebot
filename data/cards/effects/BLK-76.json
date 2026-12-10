@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Do the Wave": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "benched"
+          },
+          "op": "add_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

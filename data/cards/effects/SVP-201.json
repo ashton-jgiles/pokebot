@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Full Speed": {
+      "effects": [
+        {
+          "op": "discard_hand"
+        },
+        {
+          "count": 6,
+          "op": "draw"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

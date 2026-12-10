@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Corner": {
+      "effects": [
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    },
+    "Strong Bite": {
+      "effects": [
+        {
+          "condition": {
+            "self_has_tool": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 140,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

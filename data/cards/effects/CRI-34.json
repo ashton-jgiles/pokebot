@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Psyspeed": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "draw",
+              "until": 5
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

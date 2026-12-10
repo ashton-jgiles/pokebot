@@ -1,0 +1,36 @@
+{
+  "abilities": {
+    "Bouffer": {
+      "passive": [
+        {
+          "add": -30,
+          "modify": "damage_taken"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Gold Breaker": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_is": {
+              "rule_box": true
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 100,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

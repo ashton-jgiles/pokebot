@@ -1,0 +1,36 @@
+{
+  "effects": [
+    {
+      "count": 5,
+      "filter": {
+        "any_of": [
+          {
+            "kind": "pokemon"
+          },
+          {
+            "basic": true,
+            "kind": "energy"
+          }
+        ]
+      },
+      "op": "from_discard",
+      "up_to": true
+    }
+  ],
+  "requires": [
+    {
+      "discard_has": {
+        "any_of": [
+          {
+            "kind": "pokemon"
+          },
+          {
+            "basic": true,
+            "kind": "energy"
+          }
+        ]
+      }
+    }
+  ],
+  "source": "translator"
+}

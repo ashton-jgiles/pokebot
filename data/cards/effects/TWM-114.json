@@ -1,0 +1,36 @@
+{
+  "attacks": {
+    "Corner": {
+      "effects": [
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    },
+    "Hunting Pack": {
+      "effects": [
+        {
+          "condition": {
+            "bench_has": {
+              "name": "Mightyena"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 90,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

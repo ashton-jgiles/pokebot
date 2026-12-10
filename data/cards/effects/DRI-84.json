@@ -1,0 +1,20 @@
+{
+  "attacks": {
+    "Clay Blast": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    },
+    "Eerie Light": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}
