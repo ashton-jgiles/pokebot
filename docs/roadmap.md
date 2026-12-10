@@ -2061,7 +2061,9 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
   - **Legality:** [`validate_deck`](src/cards/validator/deck_validator.md)'s rules (60 cards, at most 4 of a name but
     Basic Energy, a Basic Pokémon, one ACE SPEC), plus the format: a printing not marked Standard-legal is a problem. It
     uses the catalog's cards, so a list can be checked before its cards are imported. A printing that isn't in the catalog
-    is named as unknown.
+    is named as unknown. *Added with D3.2 (2026-12-09):* an older printing with the same rules as a card in the catalog
+    (a reprint) is legal, as the format allows; some of the project's lists use such printings, from SVI, PAL and PAF. While
+    some sets aren't cached, printings outside the catalog aren't judged.
   - **Readiness:** how many of the cards the engine can play as printed ("57 of 60 ready"), how many by translation, and
     for each card that isn't, what it still needs (the [`missing_effects`](src/cards/db/card_db.md#missing_effects) lines).
     Cards not imported yet are counted from the catalog, and said to need importing.
@@ -2089,6 +2091,14 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
 - **D3.1 (2026-12-09):** [`DeckImporter`](tools/import/deck_import.md) in `pokebot_import_lib`: what `pokebot-import`
   did with decklists (import each card once, link reprints, store translations, and each deck's readiness), returned
   instead of printed. `pokebot-import` prints the same from it. 2 tests.
+  Checked: all 584 tests pass, and `pokebot-import --offline data/decks data/archetypes` prints exactly the same
+  before and after.
+- **D3.2 (2026-12-09):** the [catalog](tools/import/catalog.md) of Standard cards, read from the cached sets in release
+  order (a set not cached is named, and an online client downloads it), with search by any part of a name, case and
+  accents ignored; and the [deck check](tools/import/deck_check.md): a list read a line at a time, legality with
+  `validate_deck` on a [`CardDB::from`](src/cards/db/card_db.md) its cards, imported or from the catalog, plus the
+  format, and readiness counted in copies with the printings still to import. `validate_deck` takes the hint for
+  unknown cards. 5 tests.
 
 ### E: Model research
 

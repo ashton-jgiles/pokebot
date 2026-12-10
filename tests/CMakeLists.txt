@@ -15,6 +15,7 @@ add_executable(pokebot_tests
   test_convert.cpp
   test_standard.cpp
   test_deck_import.cpp
+  test_deck_check.cpp
   test_translate.cpp
   test_card_db.cpp
   test_deck_validator.cpp

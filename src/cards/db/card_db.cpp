@@ -90,6 +90,14 @@ namespace pokebot {
         return db;
     }
 
+    CardDB CardDB::from(std::vector<CardDef> cards) {
+        CardDB db;
+        for (CardDef& card : cards) {
+            db.add(std::move(card));
+        }
+        return db;
+    }
+
     void CardDB::add(CardDef card) {
         for (Attack& attack : card.attacks) {
             try {

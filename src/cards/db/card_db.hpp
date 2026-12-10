@@ -21,6 +21,7 @@ namespace pokebot {
     class CardDB {
     public:
         static CardDB load(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir);
+        static CardDB from(std::vector<CardDef> cards);
         void add(CardDef card);
         const CardDef* find(std::string_view id) const;
         const CardDef& at(std::string_view id) const;

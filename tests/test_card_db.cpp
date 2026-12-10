@@ -34,6 +34,17 @@ TEST_CASE("card JSON round-trips through CardDef", "[card_db]") {
     CHECK(card.prize_value() == 2);
 }
 
+TEST_CASE("a database can be built from a list of cards, each compiled", "[card_db]") {
+    CardDef first = sample_pokemon().get<CardDef>();
+    CardDef second = first;
+    second.id = "TST-2";
+    const CardDB db = CardDB::from({first, second});
+    CHECK(db.size() == 2);
+    REQUIRE(db.find("TST-2") != nullptr);
+    CHECK(db.at("TST-2").name == "Testmon ex");
+    CHECK(db.find("TST-3") == nullptr);
+}
+
 TEST_CASE("effects files add rules and attack effects", "[card_db]") {
     const json overrides = json::parse(R"({
         "rules": ["ex", "tera"],
