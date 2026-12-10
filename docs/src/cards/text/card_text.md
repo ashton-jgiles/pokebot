@@ -45,6 +45,12 @@ const std::string text = write_attack_text(card.attacks[0]);
   the step was meant to happen anyway. A Trainer that needs its Active Pokémon to be the kind it switches out says so in
   the switch: "Switch your Active Team Rocket's Pokémon with 1 of your Benched Team Rocket's Pokémon."
 - **Special Conditions** in a row are one sentence: "Your opponent's Active Pokémon is now Burned and Confused."
+  Your own Pokémon's straight after a switch is "The new Active Pokémon is now Poisoned.", as on Pecharunt ex.
+- **Damage counters on the Active Spot** go on "your opponent's Active Pokémon", as on Alakazam.
+- **"In this way"** after a step says what that step did: "If you healed any damage in this way", "If you discarded a
+  Pokémon Tool in this way", and after your opponent's hand goes to the bottom of their deck "If they put any cards on
+  the bottom of their deck in this way, they draw 3 cards." Energy put back after a heal goes "into your hand".
+- **A heal's `target`** is in the noun: "Heal all damage from 1 of your Mega Evolution Pokémon ex."
 - **"This attack does nothing unless …"** is an attack whose damage sits inside an `if` with no `else`, as on Solrock;
   the `if`'s other steps follow as "If …, …".
 - **Abilities** are "Once during your turn, [if this Pokémon is in the Active Spot,] [if COND,] you may …", or "As
@@ -60,13 +66,18 @@ const std::string text = write_attack_text(card.attacks[0]);
   play have no Retreat Cost"). The translator's own forms are tried first, so those read back; the rest are written
   from each field: `if_active`, `if_benched`, `if_holder_tool`, `if_poisoned` and `if_stadium` as "As long as …",
   `target_active`, `target_benched`, `if_energy_attached` and `except` in the noun, `only_vs_ex` as "… Active Pokémon
-  ex".
+  ex". A Tool's or Special Energy's `filter` is in the noun ("The {G} Pokémon this card is attached to gets +20
+  HP."), and a `rule_box: false` filter is "If the Pokémon this card is attached to doesn't have a Rule Box, …".
+  `prevent_bench_counters` is "Prevent all damage counters from being placed on Benched Pokémon (both yours and your
+  opponent's) by effects of attacks and Abilities from the opponent's Pokémon.", as the engine applies it to both
+  Benches, and `special_condition_immune` "recovers from all Special Conditions and can't be affected by any Special
+  Conditions", as the engine clears them.
 - **Special Energy** is "As long as this card is attached to a Pokémon, it provides {C} Energy.", then each
   `provides_when` as "If this card is attached to an Evolution Pokémon, it provides {C}{C} Energy instead.", then
   "discard it at the end of your turn", its always-on effects, and its trigger ("When you attach this card from your
   hand to a {P} Pokémon, …", each step its own sentence).
 - **Both players' Pokémon** are "(both yours and your opponent's)", and a condition on the Active Pokémon's Ability is
-  "if your Active Pokémon has the Festival Lead Ability".
+  "if your Active Pokémon has the Festival Lead Ability". A named Pokémon in play is "if you have Solrock in play".
 - **`custom`** steps (Rare Candy, Transformation Tome) are written in full, and their `custom` requirement isn't, as
   the step already says it.
 

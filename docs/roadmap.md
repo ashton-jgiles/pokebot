@@ -2031,8 +2031,104 @@ drafting, and builds C1 for its review.
   disagreements on the cards of `data/decks` and `data/archetypes`, for the sign-off. The writer now matches the
   printed wording in four more places: an Ability's discard cost ("you may discard … in order to use this Ability."),
   "(both yours and your opponent's)", "if your Active Pokémon has the … Ability", and a Special Energy's attach trigger.
-  8 tests. Sign-off still to do: a run of `--card-text` and `--card-text --decks`, and each disagreement on the decks'
-  cards fixed or explained here.
+  8 tests.
+- **C3.3 signed off (2026-12-10):** the first `--card-text --decks` run listed 39 parts. The writer misstated 11 of
+  them, now fixed, with a test of each shape (9 tests):
+  - Alakazam's damage counters went on "the new Active Pokémon": now "your opponent's Active Pokémon".
+  - Pecharunt ex's Poison after its switch went on "this Pokémon": now "The new Active Pokémon is now Poisoned."
+  - Special Red Card's draw followed "If you attached Energy to a Pokémon in this way": now "If they put any cards on
+    the bottom of their deck in this way, they draw 3 cards."
+  - Wally's Compassion dropped its Mega Evolution Pokémon ex and put the Energy into "its owner's hand": now both as
+    printed.
+  - A Tool's or Special Energy's filter on its Pokémon was dropped: Growing Grass and Rocky Fighting Energy's {G} and
+    {F}, Lillie's Pearl's Lillie's Pokémon, and Brave Bangle's "doesn't have a Rule Box".
+  - Battle Cage was "each Pokémon in play": now the Benched Pokémon of both players, as the engine applies it.
+  - Festival Grounds left out that Pokémon recover from Special Conditions, which the engine does.
+  - Lunatone's "any Solrock" is now "Solrock".
+
+  The rest are explained:
+  - **Effects simpler than the card, known:** Crispin's two Energy not checked to differ (M3b), and Area Zero
+    Underdepths' discards when a player has no Tera Pokémon left or the Stadium leaves (nothing in our decks makes a
+    Bench shrink).
+  - **The same effect told another way:**
+    - Festival Lead (Seaking, Dipplin, Goldeen) as "can use 2 attacks during each of your turns".
+    - Kieran's "Active Pokémon V", which Standard has none of.
+    - Ignition Energy's sentences in another order.
+    - N's Zoroark ex's discard cost in Lunatone's form.
+    - Munkidori's "any of your Pokémon have damage counters on them", which the card leaves unsaid.
+    - Solrock's "This attack does nothing unless Lunatone is on your Bench".
+    - Genesect's "As long as" for "If".
+    - Rabsca's damage and effects as two sentences.
+    - Team Rocket's Watchtower, Shaymin, Flutter Mane, Meganium, Forest of Vitality, Rare Candy, Transformation
+      Tome, Gladion's Final Battle and Cornerstone Mask Ogerpon ex with small wording differences.
+  - **Wording the translator has no form for,** so these hand-written cards don't read back even where the written
+    text is the printed text: Premium Power Pro, Gravity Mountain, Thwackey, Telepathic Psychic and Enriching Energy,
+    Mist Energy and the rest above. The translator is C3.4's to grow; C1 isn't held to it.
+
+  Measured before the fixes:
+
+  | | Same | Different | Not read | Not written | Compared | Facts agree | Same words |
+  |---|---|---|---|---|---|---|---|
+  | Committed translations | 1,138 | 0 | 0 | 0 | 1,138 | 1,137 | 972 |
+  | Hand-written | 90 | 0 | 35 | 4 | 122 | 108 | 68 |
+  | Stored translations | 499 | 0 | 0 | 222 | 499 | 498 | 443 |
+
+  The decks' and archetypes' cards: 16 committed parts and 13 reprints, all with facts that agree, and the 122
+  hand-written ones above. The round trip is complete on the committed translations.
+
+  After the fixes, on the decks' and archetypes' cards: hand-written 89 same, 33 not read, 4 not written; facts agree on
+  113 of 122 (108 before), the same words on 72 (68 before). Wally's Compassion, Lunatone and Growing Grass Energy now
+  read word for word as printed. All 609 tests pass.
+
+**C3.4's rules: the worklist, the review sheet and the stress run (2026-12-10, before any code).** These are the tools
+the batches (C3.5 on) are drafted, reviewed and tested with. No card's effects change in C3.4, so the references repeat
+exactly.
+- **The two lists,** committed, since they hold no card text: `data/cards/engine-list.json` maps a card's id to what
+  the engine needs for it ("a Pokémon put back into the deck from play"), and `data/cards/text-list.json` lists the cards
+  waiting for their text. A card on either list isn't drafted. The loader checks both: every id is a card in the pool,
+  and no card is on both.
+- **The worklist:** `pokebot-import --worklist` writes `data/cards/work/worklist.json` (the `work/` folder is ignored by
+  git, since it holds card text) and prints a summary. It works from `generated/` and the effects files, without the
+  network.
+  - **Which cards:** every distinct card in the pool that `readiness_gaps` finds anything for and that isn't on either
+    list, with reprints as one card under the printing the effects file would be named for.
+  - **In C3's order:** the cards of `data/decks` and `data/archetypes` first, then by set, newest first, then by number.
+  - **Each card:** its id, name, kind (a Pokémon, or a Trainer's or Energy's kind), the missing parts as
+    `readiness_gaps` labels them, each missing part's real text (with an attack's cost and damage), and what the
+    translator read of it: the effects it read and the sentences it couldn't.
+  - **A group,** so a batch can be cards that do the same thing: what the card is (attack, Ability, Item, Supporter,
+    Tool, Stadium, Special Energy) and the ops the translator read, or "nothing read".
+  - **The summary:** the count of cards to draft, by kind and by group (the 20 largest), and the counts on the two
+    lists.
+- **Batches:** a batch is a committed list of ids, `data/cards/batches/NNN.txt`, one card a line, so a batch found wrong
+  can be looked at again as a whole. An effects file may have a `"note"`: an approximation said in our own words ("the
+  two Energy aren't checked to be of different types"). The loader ignores it.
+- **The review sheet:** `pokebot-import --review data/cards/batches/NNN.txt` writes
+  `data/cards/work/review-NNN.md`, for reading in the editor:
+  - **At the top:** the batch's counts (cards, parts, round trip and facts results), then the cards the user should
+    look at: every card whose facts disagree or that has a note, then others chosen at random (seeded by the batch
+    number) up to 10 cards or a fifth of the batch, whichever is more.
+  - **Each card:** each part's real text beside the text C1 writes from its effects, the round trip's result, the
+    facts disagreements, and the note.
+  - **A card of the batch that doesn't load** (a missing card, an effects file the compiler rejects) is listed first,
+    and the command exits with 1.
+- **The stress run:** `pokebot-sim --random-decks N` plays N games, each between two decks built at random from the
+  pool's complete cards, with every invariant checked (as `--check-replays` does).
+  - **A random deck is legal and can play:** it passes the deck validator; it has 1 or 2 Pokémon types; each Evolution
+    Pokémon comes with what it evolves from (a Stage 2 with its Stage 1, or with Rare Candy); it has 12 to 20 Pokémon,
+    25 to 35 Trainers and at least 8 Basic Energy of the types its attacks need, with Special Energy among them at
+    random. Cards are drawn with equal chance from the complete ones that fit, so a run covers the pool, not only the
+    strong cards.
+  - **Agents:** `biased` by default, or `random`. The agents that model the opponent's deck need an archetype, so
+    they're refused.
+  - **The report:** the games played and how they ended, how long they took, and the share of the pool's complete
+    cards that were played at least once (from hand or as an attack or Ability), so a run shows how much it covered.
+  - **A game that breaks an invariant or throws** is saved to `replays/` as a replay, which holds both decks, and the
+    run exits with 1. `--seed S` makes a run repeat exactly.
+- **Sub-slices:**
+  - **C3.4.1:** the two lists and the worklist.
+  - **C3.4.2:** batches, `note` and the review sheet.
+  - **C3.4.3:** the stress run.
 
 ### D: The client and the deck lab
 

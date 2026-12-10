@@ -158,6 +158,40 @@ TEST_CASE("Abilities, always-on effects, Stadiums and Special Energy read back a
           "As long as this card is attached to a Pokémon, it provides {C} Energy. If this card is attached to an Evolution Pokémon, it provides {C}{C} Energy instead.");
 }
 
+TEST_CASE("the writer says what the decks' cards do, in their printed words", "[card_text]") {
+    CHECK(attack_text(json::parse(R"([{"op": "counters_to", "on": "active", "per": 2, "for_each": {"of": "hand"}}])")) ==
+          "Put 2 damage counters on your opponent's Active Pokémon for each card in your hand.");
+    const json red_card = trainer("item", json::parse(R"([{"op": "hand_to_deck_bottom", "player": "opponent"},
+                                                         {"op": "if", "condition": {"moved_at_least": 1}, "then": [{"op": "draw", "count": 3, "player": "opponent"}]}])"),
+                                  json::parse(R"([{"opponent_prizes_at_most": 3}])"));
+    CHECK(pokebot::write_card_rules_text(compiled(red_card)) ==
+          "You can use this card only if your opponent has 3 or fewer Prize cards remaining. Your opponent shuffles their hand and puts it on the bottom of their deck. If they put any "
+          "cards on the bottom of their deck in this way, they draw 3 cards.");
+    CHECK(round_trip(red_card).empty());
+    CHECK(pokebot::write_card_rules_text(compiled(trainer("supporter", json::parse(R"([{"op": "heal_to", "all": true, "target": {"mega": true}},
+                                                                                   {"op": "if", "condition": {"moved_at_least": 1}, "then": [{"op": "target_energy_to_hand"}]}])"),
+                                                          json::parse(R"([{"has_damaged": true}])")))) ==
+          "Heal all damage from 1 of your Mega Evolution Pokémon ex. If you healed any damage in this way, put all Energy attached to that Pokémon into your hand.");
+    const json chains = ability(json::parse(R"({"requires": [{"bench_has": {"kind": "pokemon", "type": "darkness"}}],
+                                                "effects": [{"op": "switch_active", "filter": {"kind": "pokemon", "type": "darkness"}},
+                                                            {"op": "special_condition", "condition": "poisoned", "player": "you"}]})"));
+    CHECK(pokebot::write_card_text(compiled(chains))[0].text.find("The new Active Pokémon is now Poisoned.") != std::string::npos);
+    CHECK(round_trip(chains).empty());
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"requires": [{"in_play_has": {"name": "Solrock"}}], "effects": [{"op": "draw", "count": 3}]})"))))[0].text ==
+          "Once during your turn, if you have Solrock in play, you may draw 3 cards.");
+    CHECK(pokebot::write_card_rules_text(compiled(with(trainer("tool", json::array(), json::array()),
+                                                       json::parse(R"({"passive": [{"modify": "damage_dealt", "add": 30, "filter": {"rule_box": false}, "only_vs_ex": true}]})")))) ==
+          "If the Pokémon this card is attached to doesn't have a Rule Box, attacks used by the Pokémon this card is attached to do 30 more damage to your opponent's Active Pokémon ex "
+          "(before applying Weakness and Resistance).");
+    CHECK(pokebot::write_card_rules_text(compiled(special_energy(json::parse(R"({"provides": ["grass"], "passive": [{"modify": "max_hp", "add": 20, "filter": {"type": "grass"}}]})")))) ==
+          "As long as this card is attached to a Pokémon, it provides {G} Energy. The {G} Pokémon this card is attached to gets +20 HP.");
+    CHECK(pokebot::write_card_rules_text(compiled(with(trainer("stadium", json::array(), json::array()), json::parse(R"({"passive": [{"modify": "prevent_bench_counters"}]})")))) ==
+          "Prevent all damage counters from being placed on Benched Pokémon (both yours and your opponent's) by effects of attacks and Abilities from the opponent's Pokémon.");
+    CHECK(pokebot::write_card_rules_text(compiled(with(trainer("stadium", json::array(), json::array()),
+                                                       json::parse(R"({"passive": [{"modify": "special_condition_immune", "applies_to": "all", "if_energy_attached": true}]})")))) ==
+          "Each Pokémon in play (both yours and your opponent's) that has any Energy attached recovers from all Special Conditions and can't be affected by any Special Conditions.");
+}
+
 TEST_CASE("a part the writer can't say says so", "[card_text]") {
     CHECK(pokebot::write_effects_text(json::parse(R"([{"op": "frobnicate"}])")) == "[no text for the op frobnicate].");
     const json damp = ability(json::parse(R"({"no_effect": "nothing it stops is in our pool"})"));
