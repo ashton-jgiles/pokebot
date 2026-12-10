@@ -41,7 +41,8 @@ Examples:
 
 ## What it does
 
-For each decklist, for each card not already handled in this run (cards shared between decks
+The work with decklists is done by a [`DeckImporter`](deck_import.md), which the app uses too; this command
+prints what it returns. For each decklist, for each card not already handled in this run (cards shared between decks
 are processed once):
 
 1. Fetch the card through [`TcgdexClient`](tcgdex.md) (from the cache when possible).

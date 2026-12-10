@@ -2,6 +2,7 @@ add_library(pokebot_import_lib STATIC
   http_client.cpp
   tcgdex.cpp
   convert.cpp
+  deck_import.cpp
   standard.cpp
   translate.cpp
 )

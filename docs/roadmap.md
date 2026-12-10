@@ -2042,6 +2042,54 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
   between actions, and reviews any game, watched or saved, with e across it and each player's biggest falls. Games are
   saved to and opened from `replays/` in the user folder, the same format the sim writes.
 
+**D3's rules (2026-12-08, before any code):**
+- **What it is:** a Deck screen where you paste a list, edit it, or build one from scratch by searching cards; it checks the
+  list as you go, says how ready it is to play, imports the cards the app doesn't have yet, and saves it to `decks/` in the
+  user folder, where Watch (and later D4 and D6) find it. Nothing in the engine or the agents changes.
+- **The catalog:** every Standard-legal printing in the cached whole sets (`data/cards/raw/bulk/`, the ones `pokebot-import
+  --standard` reads), grouped into distinct cards as [`standard_coverage`](tools/import/standard.md) groups them, each with
+  its printings and whether it's complete (hand-written effects, or every text read by the translator). The app builds it
+  at start from the cache only. With no cache yet, the Deck screen offers to download the Standard sets (about 25 requests
+  to TCGdex), and does so only when asked.
+- **Search** looks up the catalog by name (any part of it, case and accents ignored), and can keep one kind (Pokémon,
+  Trainer, Energy). Each result shows its printings and whether it's complete; adding one adds its newest printing, and any
+  printing can be chosen instead.
+- **Pasting and editing:** the list is TCG Live's export format, as [`parse_decklist`](src/core/decklist.md) reads it. The
+  screen shows the text and the parsed list side by side; a count changed or a card added in the list rewrites the text,
+  and text typed is parsed again. A line that doesn't parse is named with its line number, and the rest still checks.
+- **The check** runs on every change and gives:
+  - **Legality:** [`validate_deck`](src/cards/validator/deck_validator.md)'s rules (60 cards, at most 4 of a name but
+    Basic Energy, a Basic Pokémon, one ACE SPEC), plus the format: a printing not marked Standard-legal is a problem. It
+    uses the catalog's cards, so a list can be checked before its cards are imported. A printing that isn't in the catalog
+    is named as unknown.
+  - **Readiness:** how many of the cards the engine can play as printed ("57 of 60 ready"), how many by translation, and
+    for each card that isn't, what it still needs (the [`missing_effects`](src/cards/db/card_db.md#missing_effects) lines).
+    Cards not imported yet are counted from the catalog, and said to need importing.
+- **Importing:** the importer's per-deck work (fetch, correct, convert, write to `generated/`, link reprints, store
+  translations) moves from `pokebot-import`'s `main.cpp` into `pokebot_import_lib`, so the tool and the app run the same
+  code, and `pokebot-import`'s output doesn't change. The app imports from the cache first, and asks TCGdex only for
+  printings it hasn't cached, and only when Import is pressed. Only card ids go to TCGdex. Cards are written where
+  `pokebot-import` writes them (`data/cards/` in the data folder); an installed copy's place for them is D11's to decide.
+- **Swapping the cards:** a game's `CardTable` points into the card data, so after an import the session builds new card
+  data, archetype library and deck model, and swaps them in as a whole. A game already open keeps the ones it started with
+  until it's closed. An import that fails swaps nothing.
+- **Saving:** to `decks/` in the user folder, under a deck's name rules, as text in the export format. A data deck can be
+  opened and saved as a new user deck, never over itself. Saving over your own deck asks first. A deck may be saved
+  illegal or not ready: the check is shown beside it, and Watch refuses to start a game with it, with the problems named.
+- **The protocol, version 3:** `deck` (a deck's text, to edit), `check_deck` (the check of a text), `search`, `catalog`
+  (whether it's loaded, and downloading the sets when asked), `import_cards` and `save_deck`. `decks` adds each deck's
+  check (legal, ready count).
+- **Slices:** D3.1 the import moved into `pokebot_import_lib`, with tests, `pokebot-import`'s output unchanged; D3.2 the
+  catalog, search and the check, with `CardDB` built from a list of cards, with tests; D3.3 the session's requests and
+  the cards swapped after an import, version 3, with tests; D3.4 the Deck screen, with the editing worked out in a tested
+  module, and the decks list kept current after a save.
+- **Checks:** every C++ and UI test passes; the references repeat exactly; `pokebot-import --offline data/decks
+  data/archetypes` prints the same before and after D3.1; in the app, a list pasted with cards not imported yet is
+  checked, imported, saved, and watched in a game; a list built from scratch by search is legal and ready.
+- **D3.1 (2026-12-09):** [`DeckImporter`](tools/import/deck_import.md) in `pokebot_import_lib`: what `pokebot-import`
+  did with decklists (import each card once, link reprints, store translations, and each deck's readiness), returned
+  instead of printed. `pokebot-import` prints the same from it. 2 tests.
+
 ### E: Model research
 
 | | Goal | Depends on |
