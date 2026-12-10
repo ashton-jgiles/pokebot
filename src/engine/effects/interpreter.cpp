@@ -783,6 +783,10 @@ namespace pokebot {
                                 owner.discard.push_back(owner.stadium);
                                 owner.stadium = kNoCard;
                             }
+                            if (owner.stadium_half != kNoCard) {
+                                owner.discard.push_back(owner.stadium_half);
+                                owner.stadium_half = kNoCard;
+                            }
                         }
                         break;
                     case Op::SwitchToActive:

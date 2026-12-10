@@ -2107,6 +2107,31 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
   [`Lab`](src/protocol/lab.md#lab), [`DeckLab`](tools/import/deck_lab.md) in the app and `pokebot serve`.
   `new_game` refuses a deck that breaks the rules or has a card the engine can't play, naming the problems. curl
   starts with no console window on Windows. 6 tests.
+  Checked: all 595 tests pass.
+- **D3.4 (2026-12-09):** the [Deck screen](ui/decks.md): the decks with their checks, a list's text beside its
+  cards with counts to change, search with Add, the check as the text changes, Import, Download the sets, and
+  Save (asking before replacing a deck of yours); the decks listed again after a save or an import, so Watch has
+  them at once. The editing is in `decklist.ts`. The UI's protocol types are version 3. 6 UI tests.
+  Checked: all 24 UI tests pass, and the Deck screen works in the app.
+- **Delta Reign (2026-12-09):** a set TCGdex doesn't mark Standard-legal yet can be made so by listing it in
+  `corrections.json`'s new `standard_sets`, applied before legality is asked in the importer, the coverage report
+  and the catalog. Delta Reign (`me06`) is listed: TCGdex still marks all 141 of its cards not legal, with no
+  regulation marks. Its Pokémon convert, but TCGdex's whole-set data has no text for its 24 Trainers. 1 test.
+- **Two fixes from the first real deck (2026-12-09):** TCGdex's single cards have no text for Delta Reign's Trainers
+  either, and a Trainer with no text counted as ready, so it would have played as doing nothing:
+  [`readiness_gaps`](src/cards/db/card_db.md#readiness_gapsconst-carddef) adds it as not ready for the deck check
+  and `new_game`. And a printing outside the catalog (SVI's Ultra Ball) was named unknown but not offered for
+  import; it's now in `to_import`, since TCGdex may have it, and once imported it's legal as a reprint. 1 test.
+- **A Stadium in two halves (2026-12-09, rules before code):** Legendary Pyroduct (DLR 94 and 95) is one Stadium
+  printed on two cards. It's played only with both halves in the hand, both go into play together, and both leave
+  play together (replaced by another Stadium, or discarded by an effect) to their owner's discard pile. Its
+  effects file sets `"two_halves": true`; the other half is a card of the same name but another printing, so two
+  copies of one half don't make it. In the engine, a player's `stadium_half` holds the second card beside
+  `stadium`, and the observation shows it to both players, as the card is face up. Nothing changes for a Stadium
+  of one card, and no project deck uses one in two halves, so the references repeat. Its effect: no Evolution
+  Pokémon in play, either player's, has its Abilities. Built the same day: `two_halves` on the card,
+  `rules::other_half`, `stadium_half` in the state, its observation, views, invariants and the agents' worlds and
+  hashes (added to a hash only when there is one, so other games hash as before). 1 test.
 
 ### E: Model research
 

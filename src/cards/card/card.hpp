@@ -88,6 +88,7 @@ namespace pokebot {
         std::uint32_t modifier_kinds = 0;
         Trigger trigger = Trigger::None; // a Stadium's effect that happens on its own
         bool first_turn = false;
+        bool two_halves = false;
 
         // Special Energy
         nlohmann::json provides_when = nlohmann::json::array();

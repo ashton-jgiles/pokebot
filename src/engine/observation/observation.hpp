@@ -39,6 +39,7 @@ namespace pokebot {
         FixedVector<PokemonView, kMaxBenchSize> bench;
         FixedVector<CardIndex, 2> resolving;
         CardIndex stadium = kNoCard;
+        CardIndex stadium_half = kNoCard;
 
         bool operator==(const PlayerView&) const = default;
     };

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Decks } from "./Decks";
 import { DevPanel } from "./DevPanel";
 import type { Deck, Engine } from "./protocol";
 import { Replays } from "./Replays";
@@ -22,6 +23,11 @@ export function App({ engine }: { engine: Engine }) {
     const [decks, setDecks] = useState<Deck[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [screen, setScreen] = useState<Screen>("watch");
+
+    const refresh = useCallback(async () => {
+        const list = await engine.send({ type: "decks" });
+        setDecks(list.decks);
+    }, [engine]);
 
     useEffect(() => {
         let live = true;
@@ -65,14 +71,7 @@ export function App({ engine }: { engine: Engine }) {
             {error !== null && <p className="px-8 pt-4 text-red-700">{error}</p>}
             <main className="p-8">
                 <section hidden={screen !== "decks"}>
-                    <ul className="max-w-md divide-y divide-slate-200 rounded border border-slate-200 bg-white">
-                        {decks.map((deck) => (
-                            <li key={`${deck.source}/${deck.name}`} className="flex justify-between px-3 py-2">
-                                <span>{deck.name}</span>
-                                <span className="text-sm text-slate-500">{deck.source}</span>
-                            </li>
-                        ))}
-                    </ul>
+                    <Decks engine={engine} decks={decks} refresh={refresh} shown={screen === "decks"} />
                 </section>
                 <section hidden={screen !== "watch"}>
                     <Watch engine={engine} decks={decks} />

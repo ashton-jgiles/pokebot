@@ -128,7 +128,8 @@ namespace pokebot::import {
         for (const auto& [code, cards] : sets) {
             for (const json& tcgdex : cards) {
                 ++out.printings;
-                if (!standard_legal(tcgdex)) {
+                const json corrected = apply_corrections(tcgdex, corrections);
+                if (!standard_legal(corrected)) {
                     ++out.not_legal[code];
                     continue;
                 }
@@ -140,7 +141,7 @@ namespace pokebot::import {
                 StandardCard entry;
                 std::string signature;
                 try {
-                    Conversion conversion = convert_card(apply_corrections(tcgdex, corrections), id);
+                    Conversion conversion = convert_card(corrected, id);
                     entry.card = std::move(conversion.card);
                     entry.problems = std::move(conversion.problems);
                     signature = card_signature(entry.card);

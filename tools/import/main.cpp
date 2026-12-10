@@ -253,12 +253,13 @@ namespace {
         for (const std::string& code : tcgdex.set_codes()) {
             for (const nlohmann::json& tcgdex_card : tcgdex.set_cards(code)) {
                 const std::string id = printing_id(code, tcgdex_card.value("localId", ""));
-                if (!standard_legal(tcgdex_card) || id.empty()) {
+                const nlohmann::json corrected = apply_corrections(tcgdex_card, corrections);
+                if (!standard_legal(corrected) || id.empty()) {
                     continue;
                 }
                 CardDef card;
                 try {
-                    card = convert_card(apply_corrections(tcgdex_card, corrections), id).card;
+                    card = convert_card(corrected, id).card;
                 } catch (const std::exception&) {
                     continue;
                 }

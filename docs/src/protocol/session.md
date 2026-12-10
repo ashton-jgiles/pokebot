@@ -112,7 +112,8 @@ one request at a time, nothing can arrive mid-search.
 
 **A deck that can't be played** is refused by `new_game`, with every problem named: one that breaks
 [`validate_deck`](../cards/validator/deck_validator.md)'s rules (a card not imported among them), or, if it
-keeps them, one with a card the engine can't play as printed.
+keeps them, one with a card the engine can't play as printed (its
+[`readiness_gaps`](../cards/db/card_db.md#readiness_gapsconst-carddef)).
 
 **Version 2** (D2.1): a `new_game` with no person no longer plays the game itself; `advance` does. Version 1
 played the whole game inside `new_game`. **Version 3** (D3.3) adds the deck requests below, and `decks`' checks.

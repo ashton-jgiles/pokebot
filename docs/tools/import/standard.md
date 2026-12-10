@@ -12,8 +12,9 @@ const Coverage coverage = standard_coverage({{"TWM", tcgdex.set_cards("TWM")}}, 
 
 ## What counts
 
-- **Standard-legal** means TCGdex marks the printing `legal.standard`. Delta Reign isn't marked yet, so it's left out and counted
-  in `not_legal`, as are the classic reprints of 30th Celebration and old promos.
+- **Standard-legal** means TCGdex marks the printing `legal.standard`, after [corrections](../../data/cards/README.md#correctionsjson):
+  Delta Reign isn't marked yet, so `corrections.json` lists its set in `standard_sets`. The classic reprints of 30th Celebration
+  and old promos are left out and counted in `not_legal`.
 - **One card, many printings:** printings with the same name, kind, stage, HP, card text, Abilities and attacks (name, damage
   and text) are one card. HTML tags and spacing in the text don't count, so `Draw a <em>card</em>.` is `Draw a card.`
 - **A printing needs a number:** its id is the set code and its number, as decklists write it (`TWM-130`, `MEE-7`). A card with

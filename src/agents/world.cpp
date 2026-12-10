@@ -60,6 +60,9 @@ namespace pokebot {
                 if (player.stadium != kNoCard) {
                     visit(player.stadium);
                 }
+                if (player.stadium_half != kNoCard) {
+                    visit(player.stadium_half);
+                }
                 const auto in_play = [&](const PokemonView& seen) {
                     for (const CardIndex card : seen.pokemon.stack) {
                         visit(card);
@@ -120,6 +123,7 @@ namespace pokebot {
             }
             player.resolving = view.resolving;
             player.stadium = view.stadium;
+            player.stadium_half = view.stadium_half;
             player.mulligans = view.mulligans;
             return player;
         }

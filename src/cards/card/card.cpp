@@ -194,6 +194,9 @@ namespace pokebot {
             if (c.first_turn) {
                 j["first_turn"] = true;
             }
+            if (c.two_halves) {
+                j["two_halves"] = true;
+            }
         }
     }
 
@@ -273,6 +276,7 @@ namespace pokebot {
                 c.provides_when = j.value("provides_when", json::array());
                 c.discard_at_end_of_turn = j.value("discard_at_end_of_turn", false);
                 c.first_turn = j.value("first_turn", false);
+                c.two_halves = j.value("two_halves", false);
             }
         } catch (const json::exception& e) {
             throw CardDataError(std::string("bad card data: ") + e.what());

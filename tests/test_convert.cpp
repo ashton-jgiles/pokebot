@@ -4,6 +4,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "convert.hpp"
+#include "standard.hpp"
 
 using nlohmann::json;
 using pokebot::CardDataError;
@@ -13,6 +14,7 @@ using pokebot::EnergyType;
 using pokebot::Stage;
 using pokebot::import::apply_corrections;
 using pokebot::import::convert_card;
+using pokebot::import::standard_legal;
 
 TEST_CASE("converts a Pokemon ex with modifier damage and a free attack", "[convert]") {
     const json t = json::parse(R"({
@@ -142,6 +144,18 @@ TEST_CASE("corrections fix one card, or fill in what an evolution evolves from",
     CHECK(apply_corrections(basic, corrections) == basic);
     const json trainer = json::parse(R"({"id": "xx-5", "name": "Midmon", "category": "Trainer", "stage": null})");
     CHECK(apply_corrections(trainer, corrections) == trainer);
+}
+
+TEST_CASE("corrections can make a whole set Standard-legal, where TCGdex hasn't yet", "[convert]") {
+    const json corrections = json::parse(R"({"cards": {}, "evolves_from": {}, "standard_sets": ["me06"]})");
+    const json listed = json::parse(R"({"id": "me06-001", "name": "Heracross", "legal": {"standard": false, "expanded": true}})");
+    CHECK(standard_legal(apply_corrections(listed, corrections)));
+    CHECK(apply_corrections(listed, corrections).at("legal").at("expanded") == true);
+    const json other = json::parse(R"({"id": "me05-001", "name": "Heracross", "legal": {"standard": false}})");
+    CHECK_FALSE(standard_legal(apply_corrections(other, corrections)));
+    const json unmarked = json::parse(R"({"id": "me06-002", "name": "Surskit"})");
+    CHECK(standard_legal(apply_corrections(unmarked, corrections)));
+    CHECK_FALSE(standard_legal(apply_corrections(listed, json::parse(R"({"cards": {}, "evolves_from": {}})"))));
 }
 
 TEST_CASE("the corrections file names real stages, and what every corrected card evolves from", "[convert]") {

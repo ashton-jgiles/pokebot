@@ -69,6 +69,14 @@ MEG-131 Ultra Ball
 It's the Milestone 3 to-do list, generated from the data. An attack with no printed text
 (plain damage, like Dragapult ex's Jet Headbutt) needs no effects and isn't listed.
 
+### `readiness_gaps(const CardDef&)`
+
+`missing_effects`' lines, plus `<id> <name>: no text to play it by` for a Trainer with no text, no `effects` and
+no `passive`: one TCGdex gave no text for (Delta Reign's Trainers, in December 2026), which would otherwise play
+as doing nothing. The [deck check](../../../tools/import/deck_check.md) and the session's `new_game` use it to say
+whether a player's deck is ready; `missing_effects` doesn't include it, since the tests' made-up Trainers have no
+text.
+
 Cards are stored in a `std::map` with `std::less<>`, so lookups work directly with a
 `std::string_view` without building a temporary `std::string`.
 

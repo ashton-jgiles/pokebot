@@ -176,6 +176,6 @@ TEST_CASE("the check names lines it can't read, unknown printings, broken rules 
     CHECK(check.cards == 60);
     CHECK(check.ready == 59);
     CHECK(check.translated == 0);
-    CHECK(check.to_import == std::vector<std::string>{"TST-1", "TST-4"});
+    CHECK(check.to_import == std::vector<std::string>{"TST-1", "TST-9", "TST-4"});
     CHECK(check.needs.empty());
 }

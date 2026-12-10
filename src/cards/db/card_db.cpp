@@ -171,6 +171,14 @@ namespace pokebot {
         return missing;
     }
 
+    std::vector<std::string> readiness_gaps(const CardDef& c) {
+        std::vector<std::string> gaps = missing_effects(c);
+        if (c.kind == CardKind::Trainer && c.text.empty() && c.effects.empty() && c.passive.empty()) {
+            gaps.push_back(c.id + " " + c.name + ": no text to play it by");
+        }
+        return gaps;
+    }
+
     std::vector<std::string> CardDB::missing_effects() const {
         std::vector<std::string> missing;
         for (const auto& entry : cards_) {

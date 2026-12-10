@@ -218,7 +218,7 @@ namespace pokebot::protocol {
             if (problems.empty()) {
                 for (const DeckEntry& entry : list.entries) {
                     if (const CardDef* card = db.find(card_id(entry))) {
-                        for (const std::string& item : missing_effects(*card)) {
+                        for (const std::string& item : readiness_gaps(*card)) {
                             problems.push_back("needs effects: " + item);
                         }
                     }

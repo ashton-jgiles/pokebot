@@ -3,6 +3,7 @@
 #include <random>
 #include <string>
 #include <system_error>
+#include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -53,6 +54,23 @@ TEST_CASE("effects files add rules and attack effects", "[card_db]") {
     CHECK(card.rules.tera);
     CHECK(card.attacks[0].effects.size() == 1);
     CHECK(card.attacks[0].text.starts_with("Put 2")); // generated fields are kept
+}
+
+TEST_CASE("a Trainer with no text and no effects isn't ready to play", "[card_db]") {
+    CardDef lantern;
+    lantern.id = "TST-9";
+    lantern.name = "Lantern";
+    lantern.kind = pokebot::CardKind::Trainer;
+    lantern.trainer_kind = pokebot::TrainerKind::Item;
+    CHECK(pokebot::missing_effects(lantern).empty());
+    CHECK(pokebot::readiness_gaps(lantern) == std::vector<std::string>{"TST-9 Lantern: no text to play it by"});
+    lantern.effects = json::array({json{{"op", "draw"}, {"count", 1}}});
+    CHECK(pokebot::readiness_gaps(lantern).empty());
+    CardDef plain;
+    plain.id = "TST-8";
+    plain.name = "Plain";
+    plain.kind = pokebot::CardKind::Pokemon;
+    CHECK(pokebot::readiness_gaps(plain).empty());
 }
 
 TEST_CASE("effects files can't name attacks that don't exist", "[card_db]") {

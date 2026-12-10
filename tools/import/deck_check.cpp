@@ -1,5 +1,6 @@
 #include "deck_check.hpp"
 
+#include <algorithm>
 #include <map>
 #include <sstream>
 #include <utility>
@@ -100,7 +101,7 @@ namespace pokebot::import {
 
         std::map<std::string, std::vector<std::string>> missing;
         for (const std::string& id : order) {
-            missing.emplace(id, missing_effects(known.at(id).card));
+            missing.emplace(id, readiness_gaps(known.at(id).card));
         }
         for (const DeckEntry& entry : check.deck.entries) {
             const auto it = known.find(card_id(entry));
@@ -117,10 +118,16 @@ namespace pokebot::import {
             }
         }
 
+        for (const DeckEntry& entry : check.deck.entries) {
+            const std::string id = card_id(entry);
+            const auto it = known.find(id);
+            if ((it == known.end() || !it->second.imported) && std::find(check.to_import.begin(), check.to_import.end(), id) == check.to_import.end()) {
+                check.to_import.push_back(id);
+            }
+        }
         for (const std::string& id : order) {
             const Known& found = known.at(id);
             if (!found.imported) {
-                check.to_import.push_back(id);
                 for (const std::string& problem : found.entry->problems) {
                     check.needs.push_back(id + " " + found.card.name + ": " + problem);
                 }

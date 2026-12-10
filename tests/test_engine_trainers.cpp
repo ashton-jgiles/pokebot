@@ -36,7 +36,8 @@ namespace {
     // Trainers: TST-4 Draw Item, TST-5 Draw Supporter, TST-6 Stadium A, TST-7 Stadium B, TST-8 Tool,
     // TST-9 Ball (discard 2, search a Pokemon), TST-10 Boss (gust), TST-11 Poffin (Basic with 70 HP or less to Bench),
     // TST-12 Choice (draw 3 with exactly 6 Prizes, else 1), TST-13 Judge (each shuffles and draws 4),
-    // TST-14 Stretcher (a Pokemon or Basic Energy from discard), TST-15 Unwritten (text but no effects).
+    // TST-14 Stretcher (a Pokemon or Basic Energy from discard), TST-15 Unwritten (text but no effects),
+    // TST-16 and TST-17 Split Stadium (one Stadium in two halves).
     CardDB sample_db() {
         CardDB db;
         db.add(test::basic_pokemon("TST-1", "Basicmon", 60));
@@ -61,11 +62,18 @@ namespace {
                        R"([{"discard_has": {"any_of": [{"kind": "pokemon"}, {"kind": "energy", "basic": true}]}}])",
                        R"([{"op": "from_discard", "filter": {"any_of": [{"kind": "pokemon"}, {"kind": "energy", "basic": true}]}}])"));
         db.add(trainer("TST-15", "Unwritten", TrainerKind::Item, "[]", "[]"));
+        for (const char* id : {"TST-16", "TST-17"}) {
+            CardDef half = trainer(id, "Split Stadium", TrainerKind::Stadium, "[]", "[]");
+            half.two_halves = true;
+            db.add(half);
+        }
         return db;
     }
 
     const pokebot::Decklist kDeck =
         test::deck({{4, 1}, {4, 2}, {16, 3}, {3, 4}, {3, 5}, {3, 6}, {3, 7}, {3, 8}, {3, 9}, {3, 10}, {3, 11}, {3, 12}, {3, 13}, {3, 14}, {3, 15}});
+
+    const pokebot::Decklist kHalvesDeck = test::deck({{4, 1}, {4, 2}, {42, 3}, {3, 6}, {3, 7}, {2, 16}, {2, 17}});
 
     // Turn 2: `me` has Basicmon Active and an empty Bench; `them` has Basicmon Active and Bigmon on the Bench.
     struct Fixture {
@@ -75,7 +83,7 @@ namespace {
         int me = 0;
         int them = 0;
 
-        Fixture() {
+        explicit Fixture(const pokebot::Decklist& deck = kDeck) : table(db, deck, deck) {
             test::play_setup(game);
             test::end_turns(game, 1);
             me = game.current_player;
@@ -152,6 +160,45 @@ TEST_CASE("a new Stadium replaces the old one, but not one with the same name", 
     CHECK(f.mine().stadium == pokebot::kNoCard);
     CHECK(f.mine().discard.contains(a)); // back to its owner's discard pile
     CHECK(pokebot::rules::stadium_in_play(f.game) == b);
+    f.check_cards();
+}
+
+TEST_CASE("a Stadium in two halves is played with both from the hand, and leaves play with both", "[trainers]") {
+    Fixture f(kHalvesDeck);
+    auto& held = f.mine().hand;
+    for (std::size_t i = 0; i < held.size();) {
+        if (f.game.def(held[i]).id == "TST-17") {
+            f.mine().deck.push_back(held[i]);
+            held.erase_at(i);
+        } else {
+            ++i;
+        }
+    }
+    test::put_in_hand(f.game, f.me, "TST-16");
+    test::put_in_hand(f.game, f.me, "TST-16");
+    CHECK_FALSE(f.can_play("TST-16")); // two of the same half aren't the whole Stadium
+    const auto bottom = test::put_in_hand(f.game, f.me, "TST-17");
+    REQUIRE(f.can_play("TST-16"));
+    REQUIRE(f.can_play("TST-17"));
+    const auto hand = f.mine().hand.size();
+    f.play("TST-16");
+    REQUIRE(f.mine().stadium != pokebot::kNoCard);
+    CHECK(f.game.def(f.mine().stadium).id == "TST-16");
+    CHECK(f.mine().stadium_half == bottom);
+    CHECK(f.mine().hand.size() == hand - 2);
+    CHECK_FALSE(f.mine().hand.contains(bottom));
+    const auto top = f.mine().stadium;
+    CHECK(f.game.player(f.them).stadium == pokebot::kNoCard);
+    f.check_cards();
+
+    test::end_turns(f.game, 1);
+    const auto other = test::put_in_hand(f.game, f.them, "TST-6");
+    f.play("TST-6");
+    CHECK(f.game.player(f.them).stadium == other);
+    CHECK(f.mine().stadium == pokebot::kNoCard);
+    CHECK(f.mine().stadium_half == pokebot::kNoCard);
+    CHECK(f.mine().discard.contains(top));
+    CHECK(f.mine().discard.contains(bottom));
     f.check_cards();
 }
 

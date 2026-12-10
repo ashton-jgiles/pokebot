@@ -33,13 +33,17 @@ Fixes to what TCGdex gets wrong, applied to its card before it's converted, in T
 ```json
 {
   "cards": { "30th-021": { "stage": "Stage2", "evolveFrom": "Frogadier" } },
-  "evolves_from": { "Arcanine": "Growlithe" }
+  "evolves_from": { "Arcanine": "Growlithe" },
+  "standard_sets": ["me06"]
 }
 ```
 
 - `cards`: by TCGdex id; the fields given replace the card's. The ones there are the six Pokémon ex of 30th
   Celebration that TCGdex stores as Basic, checked on Limitless.
 - `evolves_from`: by card name, used only for a Stage 1 or Stage 2 whose `evolveFrom` is empty.
+- `standard_sets`: TCGdex set ids whose every card is Standard-legal, whatever TCGdex marks. TCGdex can take weeks
+  to mark a new set: Delta Reign (`me06`, DLR, out 2026-11-06) was still marked not legal, with no regulation
+  marks, on 2026-12-09. A set can be taken off the list once TCGdex marks it.
 
 The importer stops if the file is missing. A test checks that Greninja ex (30C 21) comes out as a Stage 2.
 
@@ -188,6 +192,10 @@ list instead:
 
 With passive effects so far: Air Balloon, Hero's Cape and Binding Mochi (Tools), N's Castle
 (Stadium), and Latias ex's Skyliner and Lillie's Clefairy ex's Fairy Zone (Abilities).
+
+A Stadium printed on two cards sets `"two_halves": true` in both halves' files: it's played only with the other
+half (the same name, another printing) in the hand, and both go into play and leave it together. So far:
+Legendary Pyroduct (DLR 94 and 95), whose passive turns off every Evolution Pokémon's Abilities.
 
 An Ability you choose to use has `effects`, optional `requires`, and `active_only`, `one_per_name`
 or `once_per_turn` (see [Abilities](../../src/engine/actions/abilities.md)). So far: N's Zoroark ex

@@ -1,0 +1,1 @@
+{"effects": [{"op": "search_deck", "reveal": true, "count": 1, "filter": {"kind": "energy", "basic": true, "type": "fire"}, "shuffle": false}, {"op": "search_deck", "reveal": true, "count": 1, "filter": {"kind": "energy", "basic": true, "type": "lightning"}}]}

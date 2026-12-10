@@ -64,5 +64,6 @@
     "Vivillon": "Spewpa",
     "Zoroark": "Zorua",
     "Zweilous": "Deino"
-  }
+  },
+  "standard_sets": ["me06"]
 }

@@ -1,4 +1,4 @@
-export const kProtocolVersion = 2;
+export const kProtocolVersion = 3;
 
 export interface CardRef {
     id: string;
@@ -29,6 +29,7 @@ export interface PlayerView {
     active: PokemonView | null;
     bench: PokemonView[];
     stadium: SeenCard;
+    stadium_half: SeenCard;
     mulligans: number;
 }
 
@@ -90,9 +91,65 @@ export interface CardView {
     text_source: string;
 }
 
+export interface DeckSummary {
+    legal: boolean;
+    cards: number;
+    ready: number;
+    to_import: number;
+}
+
 export interface Deck {
     name: string;
     source: string;
+    check?: DeckSummary | { error: string };
+}
+
+export interface DeckLine {
+    count: number;
+    name: string;
+    set: string;
+    number: number;
+}
+
+export interface DeckCheck {
+    legal: boolean;
+    unreadable: string[];
+    problems: string[];
+    format_checked: boolean;
+    cards: number;
+    ready: number;
+    translated: number;
+    to_import: string[];
+    needs: string[];
+    entries: DeckLine[];
+}
+
+export type CardKindName = "pokemon" | "trainer" | "energy";
+
+export interface CatalogCard {
+    name: string;
+    kind: CardKindName;
+    printings: string[];
+    newest: string;
+    complete: boolean;
+    translated: boolean;
+    missing: string[];
+    problems: string[];
+}
+
+export interface CatalogState {
+    loaded: boolean;
+    complete: boolean;
+    missing_sets: string[];
+    cards: number;
+    network_requests?: number;
+}
+
+export interface ImportReport {
+    imported: CardRef[];
+    failed: { id: string; error: string }[];
+    network_requests: number;
+    swapped: boolean;
 }
 
 export type DeckChoice = string | Deck;
@@ -143,7 +200,13 @@ export type Request =
     | { type: "review" }
     | { type: "save_replay"; name: string }
     | { type: "replays" }
-    | { type: "open_replay"; name: string; viewer?: Viewer };
+    | { type: "open_replay"; name: string; viewer?: Viewer }
+    | { type: "deck"; deck: DeckChoice }
+    | { type: "save_deck"; name: string; text: string; overwrite?: boolean }
+    | { type: "check_deck"; text: string }
+    | { type: "search"; text: string; kind?: CardKindName; limit?: number }
+    | { type: "catalog"; download?: boolean }
+    | { type: "import_cards"; cards: string[] };
 
 export interface Answers {
     hello: { version: number; engine: string; text_source: string };
@@ -160,6 +223,12 @@ export interface Answers {
     save_replay: { name: string };
     replays: { replays: string[] };
     open_replay: GameState & { name: string; seed: number; viewer: Viewer };
+    deck: { name: string; source: string; text: string };
+    save_deck: { name: string; source: string };
+    check_deck: DeckCheck;
+    search: { cards: CatalogCard[] };
+    catalog: CatalogState;
+    import_cards: ImportReport;
 }
 
 export type ActionMessage = { type: "action"; player: number; kind: string; text: string; decision: number; view: GameView };

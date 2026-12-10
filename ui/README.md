@@ -7,7 +7,7 @@ CMake, so a C++ build doesn't need Node.
 ```bash
 cd ui
 npm install      # once, and after package.json changes
-npm test         # the protocol module's tests, with Vitest
+npm test         # the UI's tests, with Vitest
 npm run build    # type-check with tsc, then build into ui/dist
 npm run dev      # Vite's dev server on http://localhost:5173
 ```
@@ -31,7 +31,10 @@ See [the app](../docs/src/app/main.md#loading-the-ui) for how each is loaded.
 | `src/main.tsx` | Connects to the engine and shows `App`, or why it can't |
 | `src/protocol.ts` | The protocol's types and the `Engine` every screen talks through ([docs](../docs/ui/protocol.md)) |
 | `src/protocol.test.ts` | Its tests |
-| `src/App.tsx` | The engine's version and the screens bar: Decks, Watch, Replays and Developer |
+| `src/App.tsx` | The engine's version and the screens bar: Decks, Watch, Replays and Developer; it lists the decks again after a save or an import |
+| `src/Decks.tsx` | The Deck screen: the decks, the list's text and cards, the check, search, importing and saving ([docs](../docs/ui/decks.md)) |
+| `src/decklist.ts` | The Deck screen's editing: reading a list's cards, changing counts and adding cards in its text |
+| `src/decklist.test.ts` | Its tests |
 | `src/Watch.tsx` | Watching two agents play ([docs](../docs/ui/watch.md)) |
 | `src/watcher.ts` | The Watch screen's logic: starting, stepping, playing, pausing and stopping |
 | `src/watcher.test.ts` | Its tests |

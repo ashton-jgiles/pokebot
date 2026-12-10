@@ -95,6 +95,9 @@ namespace pokebot {
                 }
                 cards(view.resolving);
                 card(view.stadium);
+                if (view.stadium_half != kNoCard) {
+                    card(view.stadium_half);
+                }
             }
 
             void decision(const Decision& d) {

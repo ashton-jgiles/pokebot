@@ -34,8 +34,9 @@ a search runs) until the function it returns is called. Anything without a `type
 `CardRef` (`{id, name}`) or `null` when the viewer can't see it (`SeenCard`). Kinds (`phase`, `decision.kind`,
 an action's `kind`, a card's `stage`) are left as strings, since the engine names them and the UI only shows
 them; `EndedBy` and `AgentName` are spelled out, since the UI will choose by them. A `Viewer` is 0, 1 or
-`"both"`; `Review` and `ReviewStep` are `review`'s reply. `kProtocolVersion` is the version these types
-describe (2, with `advance`, the viewer `"both"`, `review` and the replay requests), for checking `hello`.
+`"both"`; `Review` and `ReviewStep` are `review`'s reply. `DeckCheck`, `CatalogCard`, `CatalogState` and
+`ImportReport` are the deck requests' replies, and a `Deck` from `decks` may carry its `check`.
+`kProtocolVersion` is the version these types describe (3, with the deck requests), for checking `hello`.
 
 ## Tests
 

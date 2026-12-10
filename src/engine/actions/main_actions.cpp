@@ -212,6 +212,10 @@ namespace pokebot {
             }
 
             void play_stadium(GameState& game, std::uint8_t player, CardIndex card) {
+                const CardIndex half = game.def(card).two_halves ? rules::other_half(game, player, card) : kNoCard;
+                if (half != kNoCard) {
+                    game.player(player).hand.remove(half);
+                }
                 int old_owner = player;
                 for (int i = 0; i < kPlayers; ++i) {
                     PlayerState& owner = game.player(i);
@@ -220,8 +224,13 @@ namespace pokebot {
                         owner.stadium = kNoCard;
                         old_owner = i;
                     }
+                    if (owner.stadium_half != kNoCard) {
+                        owner.discard.push_back(owner.stadium_half);
+                        owner.stadium_half = kNoCard;
+                    }
                 }
                 game.player(player).stadium = card;
+                game.player(player).stadium_half = half;
                 game.flags.stadium_played = true;
                 // "When this card leaves play, both players discard ... and the player who played this card discards first."
                 enforce_bench_limits(game, old_owner);

@@ -36,6 +36,9 @@ namespace pokebot {
             if (player.stadium != kNoCard) {
                 visit(player.stadium, p, false);
             }
+            if (player.stadium_half != kNoCard) {
+                visit(player.stadium_half, p, false);
+            }
             const auto in_play = [&](const PokemonInPlay& pokemon) {
                 for (const CardIndex card : pokemon.stack) {
                     visit(card, p, face_down);

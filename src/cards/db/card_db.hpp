@@ -18,6 +18,8 @@ namespace pokebot {
 
     std::vector<std::string> missing_effects(const CardDef& card);
 
+    std::vector<std::string> readiness_gaps(const CardDef& card);
+
     class CardDB {
     public:
         static CardDB load(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir);

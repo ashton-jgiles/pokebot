@@ -91,6 +91,7 @@ namespace pokebot {
         FixedVector<PokemonInPlay, kMaxBenchSize> bench;
         FixedVector<CardIndex, 2> resolving;
         CardIndex stadium = kNoCard;
+        CardIndex stadium_half = kNoCard;
         std::uint8_t mulligans = 0;
 
         bool operator==(const PlayerState&) const = default;

@@ -36,10 +36,11 @@ DeckCheck check_deck(std::string_view text, const Catalog& catalog, const CardDB
    Standard sets or imported`. Then, if the catalog is complete, each printing must be in it, or be an older printing
    with the same rules as a card in it (a reprint, which the format allows): otherwise it's `not Standard-legal`. If
    some sets aren't cached, printings outside the catalog aren't judged, and `format_checked` is false.
-4. **Readiness** counts copies: a card is ready when nothing is missing from its effects (and, from the catalog, it
-   could be read), and ready by translation when the catalog says it was translated. Each printing not imported is
-   listed in `to_import`, and `needs` lists the [`missing_effects`](../../src/cards/db/card_db.md#missing_effects)
-   lines and any problem the catalog had reading a card.
+4. **Readiness** counts copies: a card is ready when [`readiness_gaps`](../../src/cards/db/card_db.md#readiness_gapsconst-carddef)
+   finds nothing (and, from the catalog, it could be read), and ready by translation when the catalog says it was
+   translated. Each printing not imported is listed in `to_import`, unknown ones too, since TCGdex may have them
+   (an older printing such as SVI's Ultra Ball, legal once imported as a reprint). `needs` lists the
+   `readiness_gaps` lines and any problem the catalog had reading a card.
 
 ## Tests
 
