@@ -1967,7 +1967,45 @@ drafting, and builds C1 for its review.
   `"source": "translator"`, exactly its stored translation, so nothing plays differently. The loader skips such a file
   whose card isn't imported; the translator's checks compare only hand-written files; the report still counts committed
   ones as translated. Delta Reign's three Special Energies get `energyType` in `corrections.json`, and a Special Energy
-  with no text isn't ready, as a Trainer isn't. 1 test, and checks added to two.
+  with no text isn't ready, as a Trainer isn't. 1 test, and checks added to two. Run on the cached sets: the three
+  Energies written, 950 translations committed (a second run commits none), 550 printings linked to a reprint, and all
+  3,395 cards load in 0.59 s. All 600 tests pass.
+
+**C3.3's rules: C1, the card text generator (2026-12-10, before any code).**
+- **What it does:** writes a card's rules text from its effects alone: each attack's text, each Ability's, and a
+  Trainer's or Special Energy's card text, in the wording of the current sets ("Search your deck for up to 2 Basic
+  {R} Energy cards, reveal them, and put them into your hand. Then, shuffle your deck."), with Energy as `{R}` as
+  TCGdex writes it. It reads only the effects (the JSON of an effects file, a translation, or a `CardDef`'s), never
+  the card's real text, so what it writes is ours and can be shown or committed.
+- **Where:** `src/cards/text/`, in `pokebot_lib`, since C5 will show it in the app. One function gives a card's parts,
+  each with its label as `missing_effects` writes it (`TWM-130 Dragapult ex: attack Phantom Dive`) and its text.
+- **Everything is written:** every op, count, filter field, condition, passive modifier and its fields, trigger,
+  requirement, `provides_when`, `custom` name and lasting effect the language has. A test goes through the compiler's
+  own lists of names, so a new op can't be added without its text; until then a part it can't write says so, as
+  `[no text for op x]`, and is counted.
+- **Checked three ways,** on the real cards, in a test that skips itself without `generated/`, and in a command:
+  - **Round trip:** the [translator](tools/import/translate.md) reads the written text back, and what it reads must
+    load the same as the effects it was written from (the same check `--check-translations` uses). Every part of the
+    950 committed translations must come back the same: they're effects the translator can say, so it must read
+    what C1 says for them. For hand-written effects it's reported, since the translator doesn't read every card.
+  - **Facts:** each number in the real text (damage, counts, HP, Prize cards) is in the written text, and the other
+    way round, and the side (yours or your opponent's) and the place (Active, Bench, hand, deck, discard pile) of
+    each sentence agree. A part where they don't is a disagreement, listed with both texts.
+  - **Wording:** how many parts match the real text exactly, once case, spacing, punctuation and accents are set
+    aside. Reported, with no threshold: wording is for people, and the two checks above are for correctness.
+- **The command:** `pokebot-import --card-text [ID...]` prints, for the cards named (or every card in `generated/`),
+  each part's real and written text side by side with its disagreements, then the three measures. It prints card text
+  to the terminal only; nothing with real text is written into the repository.
+- **Sub-slices:**
+  - **C3.3.1:** attacks and Trainers: the ops, counts, filters, conditions, `may`, `if`, `choose_one` and lasting
+    effects, with tests on made-up cards; the command with the round trip.
+  - **C3.3.2:** Abilities and everything always on: passives, triggers, once-per-turn and costs, requirements,
+    `provides_when`, `custom`, `rules`, `two_halves`; the test over the compiler's lists.
+  - **C3.3.3:** the facts check and the wording measure; then the sign-off: the round trip is complete on the
+    committed translations, every disagreement on the cards of the project's decks and archetype lists is fixed or
+    explained, and the measures are recorded here.
+- **Before C3.3 (2026-12-10):** the coverage report counts a card complete by `readiness_gaps`, as C3's rules say, not
+  `missing_effects`: the run above counted Delta Reign's three Special Energies, which have no text, as complete.
 
 ### D: The client and the deck lab
 

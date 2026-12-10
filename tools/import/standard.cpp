@@ -74,7 +74,7 @@ namespace pokebot::import {
                 CardDB db;
                 db.add(effects.is_object() ? merge_effects(json(entry.card), effects).get<CardDef>() : entry.card);
                 entry.card = db.at(entry.card.id);
-                entry.missing = missing_effects(entry.card);
+                entry.missing = readiness_gaps(entry.card);
             } catch (const std::exception& e) {
                 entry.problems.push_back(std::string(entry.translated ? "its translation doesn't load: " : "its effects don't load: ") + e.what());
             }

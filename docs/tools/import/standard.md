@@ -50,7 +50,9 @@ const Coverage coverage = standard_coverage({{"TWM", tcgdex.set_cards("TWM")}}, 
 | `commit_translations(coverage, generated_dir, effects_dir)` | [Commits](#committed-translations) each card complete by translation as an effects file; returns how many it wrote |
 | `write_pool(sets, corrections, generated_dir)` | [Writes the pool](#the-pool): every legal, numbered printing of the sets not already in `generated/` |
 
-Problems are found before effects are checked; a card with a problem has no `missing` list.
+Problems are found before effects are checked; a card with a problem has no `missing` list. `missing` is what
+[`readiness_gaps`](../../src/cards/db/card_db.md#readiness_gapsconst-carddef) finds, so a Special Energy with no text
+and no effects isn't complete.
 
 ## The pool
 
