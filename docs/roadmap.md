@@ -2023,6 +2023,16 @@ drafting, and builds C1 for its review.
   `check_card_text` clears an Ability's and a card's always-on fields before reading back. 7 tests. The first
   run found 3 committed Abilities that didn't read back: an Ability's steps after the first are now their own sentences
   (Vivillon, Samurott), and "your NOUN in play have no Retreat Cost" is used for Abilities too (Altaria).
+- **C3.3.3 (2026-12-10):** the facts check and the wording measure,
+  [`fact_differences` and `same_wording`](tools/import/text_check.md#facts-and-wording), run on every written part
+  with real text. Numbers are compared over the whole part; sides and places sentence by sentence when the two texts
+  have as many sentences, otherwise over the whole part; reminder text is left out. `--card-text` prints each part's
+  disagreements and a second table (compared, facts agree, same words); `--card-text --decks` lists only the
+  disagreements on the cards of `data/decks` and `data/archetypes`, for the sign-off. The writer now matches the
+  printed wording in four more places: an Ability's discard cost ("you may discard … in order to use this Ability."),
+  "(both yours and your opponent's)", "if your Active Pokémon has the … Ability", and a Special Energy's attach trigger.
+  8 tests. Sign-off still to do: a run of `--card-text` and `--card-text --decks`, and each disagreement on the decks'
+  cards fixed or explained here.
 
 ### D: The client and the deck lab
 

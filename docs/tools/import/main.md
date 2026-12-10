@@ -14,7 +14,7 @@ Run from the repository root; all paths are relative to it.
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --standard [--list-missing] [--commit-translations]
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --check-translations
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]
-./build/debug/tools/import/pokebot-import.exe --card-text [ID...]
+./build/debug/tools/import/pokebot-import.exe --card-text [--decks | ID...]
 ```
 
 A directory stands for every `.txt` decklist in it and its subdirectories, in sorted order (so `data/decks` includes
@@ -30,6 +30,7 @@ A directory stands for every `.txt` decklist in it and its subdirectories, in so
 | `--commit-translations` | With `--standard`: [commit](standard.md#committed-translations) each card complete by translation as an effects file, after writing the pool |
 | `--check-translations` | Instead of decklists: [check the translator](#--check-translations) |
 | `--card-text [ID...]` | Instead of decklists: [write card text and read it back](#--card-text-written-text-read-back), for these cards or all |
+| `--decks` | With `--card-text`, instead of ids: the cards of `data/decks` and `data/archetypes`, printing only their parts with a disagreement |
 | `--audit N` | Instead of decklists: [print N translated texts](#--audit-a-sample-of-translations), chosen at random |
 | `--seed S` | With `--audit`: the seed of the choice (default 1) |
 | `--using WORD,...` | With `--audit`: [only texts whose effects use one of the words](#--audit-a-sample-of-translations) |
@@ -191,13 +192,22 @@ TWM-130 Dragapult ex: attack Phantom Dive  [hand-written]
   real:       ...
   written:    ...
   round trip: same
+  facts:      the real text has the number 30, the written one doesn't
+  wording:    the same
 ```
+
+A `facts:` line is each [disagreement in the facts](text_check.md#facts-and-wording); `wording:` shows only when the
+words match.
 
 With no ids it goes through every card with its own effects (a hand-written file, a committed translation or a stored
 one; reprints and cards with none are left out) and prints only the parts that don't come back the same and aren't
 just not written yet. It ends with the count of parts by where the card's effects come from and by result (`same`,
-`different`, `not read`, `doesn't load`, `not written`). The real text goes to the terminal only. It always exits
-with 0.
+`different`, `not read`, `doesn't load`, `not written`), then a second table of the written parts that have real text
+beside them: how many were `compared`, how many have `facts agree`, and how many have the `same words`. The real text
+goes to the terminal only. It always exits with 0.
+
+With `--decks` it takes the cards of every decklist in `data/decks` and `data/archetypes` and prints only the parts
+that don't come back the same or whose facts disagree: the list C3.3's sign-off works through.
 
 ## `--audit`: a sample of translations
 

@@ -33,6 +33,19 @@ does the same for the card's effects, requirements, always-on effects, trigger, 
 
 `real` is the card's own text, for showing beside the written one; nothing here writes it anywhere.
 
+## Facts and wording
+
+For a part that's written and whose card has real text, two more measures, set beside the round trip:
+
+- **`facts`**, from `fact_differences(real, written)`: what one text says that the other doesn't, each a line. Every
+  number is compared over the whole part (damage, counts, HP, Prize cards, the 1 in "1 of your Pokémon"). The side
+  (yours, your opponent's) and the place (Active, Bench, hand, deck, discard pile) are compared sentence by sentence
+  when both texts have as many sentences, and over the whole part when they don't. Reminder text in parentheses is
+  left out of both. Empty means the facts agree.
+- **`same_wording`**, from `same_wording(real, written)`: whether the two texts have the same words, setting aside
+  case, spacing, punctuation, apostrophes and accents ("Pokémon" is "pokemon"). Reminder text counts, so a card that
+  prints it never matches; the measure is for people, with no threshold.
+
 ## Tests
 
 [`tests/test_card_text.cpp`](../../../tests/test_card_text.cpp), tag `[card_text]`.

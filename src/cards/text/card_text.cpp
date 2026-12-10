@@ -511,6 +511,9 @@ namespace pokebot {
                 return "your discard pile has " + article(noun(value, false));
             }
             if (key == "active_is") {
+                if (value.is_object() && value.contains("has_ability") && value.size() <= 2 && value.value("kind", "pokemon") == "pokemon") {
+                    return "your Active Pokémon has the " + value.at("has_ability").get<std::string>() + " Ability";
+                }
                 return "your Active Pokémon is " + article(pokemon_noun(value, false));
             }
             if (key == "has_damaged") {
@@ -1417,7 +1420,7 @@ namespace pokebot {
             if (modifier.value("target_benched", false)) {
                 kind = "Benched " + kind;
             }
-            std::string subject = "each " + kind + " in play (yours and your opponent's)";
+            std::string subject = "each " + kind + " in play (both yours and your opponent's)";
             if (applies == "yours") {
                 subject = "each of your " + kind + " in play";
             } else if (applies == "opponents") {
@@ -1640,7 +1643,7 @@ namespace pokebot {
                 case Trigger::PutOnBench:
                     return "whenever any player puts a Pokémon onto their Bench during their turn, ";
                 case Trigger::AttachedFromHand:
-                    return "when you attach this card from your hand to 1 of your Pokémon during your turn, ";
+                    return "when you attach this card from your hand to a Pokémon, ";
                 case Trigger::None:
                     break;
             }
@@ -1671,10 +1674,10 @@ namespace pokebot {
                 const bool wrapped = effects.size() == 1 && effects[0].value("op", "") == "may";
                 sentences.push_back(trigger_when(ability.trigger) + (wrapped ? "you may " + writer.joined(effects[0].at("effects")) : writer.joined(effects)));
             } else if (!effects.empty()) {
-                const std::string cost = discard_cost(effects, requirements, "you must discard ", " in order to use this Ability");
+                const std::string cost = discard_cost(effects, requirements, "discard ", " in order to use this Ability");
                 const json body = cost.empty() ? effects : after_first(effects);
-                if (!cost.empty()) {
-                    sentences.push_back(cost);
+                if (!cost.empty() && !ability.once_per_turn) {
+                    sentences.push_back("you must " + cost);
                 }
                 std::string condition;
                 if (requirements.size() == 1 && ability.once_per_turn && !ability.active_only) {
@@ -1686,9 +1689,14 @@ namespace pokebot {
                 }
                 if (ability.once_per_turn) {
                     std::vector<std::string> steps = writer.sentences(body);
-                    const std::string first = steps.empty() ? std::string() : steps.front();
+                    std::size_t next = 1;
+                    std::string first = steps.empty() ? std::string() : steps.front();
+                    if (!cost.empty()) {
+                        first = cost;
+                        next = 0;
+                    }
                     sentences.push_back("once during your turn, " + std::string(ability.active_only ? "if this Pokémon is in the Active Spot, " : "") + condition + "you may " + first);
-                    for (std::size_t i = 1; i < steps.size(); ++i) {
+                    for (std::size_t i = next; i < steps.size(); ++i) {
                         sentences.push_back(std::move(steps[i]));
                     }
                 } else {
@@ -1742,7 +1750,7 @@ namespace pokebot {
                 if (card.trigger == Trigger::AttachedFromHand) {
                     for (const json& requirement : requirements) {
                         if (requirement.contains("self_is")) {
-                            when = "when you attach this card from your hand to " + article(pokemon_noun(requirement.at("self_is"), false)) + " during your turn, ";
+                            when = "when you attach this card from your hand to " + article(pokemon_noun(requirement.at("self_is"), false)) + ", ";
                             take(requirements, json(requirement));
                             break;
                         }
@@ -1753,7 +1761,10 @@ namespace pokebot {
                 }
                 Context context;
                 context.requirements = card.requirements.is_array() ? card.requirements : json::array();
-                sentences.push_back(when + Writer(context).joined(effects));
+                std::vector<std::string> steps = Writer(context).sentences(effects);
+                for (std::size_t i = 0; i < steps.size(); ++i) {
+                    sentences.push_back(i == 0 ? when + steps[i] : steps[i]);
+                }
             }
             return sentences_text(sentences);
         }

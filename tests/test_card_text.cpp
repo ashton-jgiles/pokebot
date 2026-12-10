@@ -386,6 +386,28 @@ TEST_CASE("every name the effect language has is written, with an example of eac
     }
 }
 
+TEST_CASE("the facts check compares numbers, sides and places, and the wording ignores case, punctuation and accents", "[card_text]") {
+    using pokebot::import::fact_differences;
+    using pokebot::import::same_wording;
+    CHECK(same_wording("Search your deck for a Pokémon, reveal it, and put it into your hand.", "search your deck for a Pokemon reveal it and put it into your hand"));
+    CHECK(same_wording("Your opponent\u2019s Active Pokémon is now Asleep.", "Your opponent's Active Pokémon is now Asleep."));
+    CHECK_FALSE(same_wording("Draw 3 cards.", "Draw 3 cards. Then, shuffle your deck."));
+
+    CHECK(fact_differences("Draw 3 cards.", "Draw 3 cards.").empty());
+    CHECK(fact_differences("Draw 3 cards.", "Draw 2 cards.") ==
+          std::vector<std::string>{"the real text has the number 3, the written one doesn't", "the written text has the number 2, the real one doesn't"});
+    CHECK(fact_differences("Discard an Energy from your opponent's Active Pokémon.", "Discard an Energy from your Active Pokémon.") ==
+          std::vector<std::string>{"sentence 1: the real text has the side your opponent's, the written one doesn't",
+                                   "sentence 1: the written text has the side yours, the real one doesn't"});
+    CHECK(fact_differences("Draw a card. Put it into your hand.", "Draw a card. Put it on top of your deck.") ==
+          std::vector<std::string>{"sentence 2: the real text has the place hand, the written one doesn't",
+                                   "sentence 2: the written text has the place deck, the real one doesn't"});
+    CHECK(fact_differences("Heal 30 damage from this Pokémon. (Each damage counter is 10 damage.)", "Heal 30 damage from this Pokémon.").empty());
+    CHECK(fact_differences("Switch your Active Pokémon with 1 of your Benched Pokémon. Draw a card.", "Draw a card from your deck.") ==
+          std::vector<std::string>{"the real text has the number 1, the written one doesn't", "the real text has the place Active, the written one doesn't",
+                                   "the real text has the place Bench, the written one doesn't", "the written text has the place deck, the real one doesn't"});
+}
+
 TEST_CASE("the rule box is written from the card's rules", "[card_text]") {
     json mega = pokemon(json::array());
     mega["rules"] = {"ex", "mega"};

@@ -47,7 +47,7 @@ namespace {
                      "       pokebot-import [--refresh] [--offline] --standard [--list-missing]\n"
                      "       pokebot-import [--refresh] [--offline] --check-translations\n"
                      "       pokebot-import [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]\n"
-                     "       pokebot-import --card-text [ID...]\n"
+                     "       pokebot-import --card-text [--decks | ID...]\n"
                      "  a directory means every .txt decklist in it and its subdirectories\n"
                      "  --standard      download every card of every set in sets.json, report how many of the\n"
                      "                  Standard-legal ones have all their effects, and write every Standard-legal\n"
@@ -59,8 +59,11 @@ namespace {
                      "  --audit N  print N translated texts of Standard cards, chosen at random\n"
                      "  --seed S   with --audit: the seed of the choice (default 1)\n"
                      "  --card-text [ID...]  write each card's text from its effects, read it back with the translator,\n"
-                     "                  and compare; with no ids, every card with its own effects and only the parts\n"
-                     "                  that don't come back the same\n"
+                     "                  and compare, with the facts each text gives and whether the words match;\n"
+                     "                  with no ids, every card with its own effects and only the parts that don't\n"
+                     "                  come back the same\n"
+                     "  --decks    with --card-text: the cards of data/decks and data/archetypes, and only the parts\n"
+                     "             that don't come back the same or whose facts disagree\n"
                      "  --using WORD,...  with --audit: only texts whose effects use one of these words (an op, a key,\n"
                      "                    key:value, or damage_inside_if)\n"
                      "  --refresh  download every card again, ignoring the cache\n"
@@ -198,7 +201,23 @@ namespace {
         return pool.failed.empty() ? 0 : 1;
     }
 
-    int run_card_text(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir, const std::vector<std::string>& ids) {
+    std::vector<std::string> deck_card_ids(const std::vector<std::filesystem::path>& folders) {
+        std::set<std::string> ids;
+        for (const std::filesystem::path& folder : folders) {
+            std::vector<std::filesystem::path> lists;
+            add_decklists(folder, lists);
+            for (const std::filesystem::path& list : lists) {
+                for (const pokebot::DeckEntry& entry : pokebot::load_decklist(list).entries) {
+                    if (const std::string id = pokebot::import::printing_id(entry.set_code, std::to_string(entry.number)); !id.empty()) {
+                        ids.insert(id);
+                    }
+                }
+            }
+        }
+        return {ids.begin(), ids.end()};
+    }
+
+    int run_card_text(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir, const std::vector<std::string>& ids, bool only_problems) {
         using namespace pokebot;
         using namespace pokebot::import;
         const auto read = [](const std::filesystem::path& file) {
@@ -217,6 +236,7 @@ namespace {
         }
         const std::vector<std::string> results = {"same", "different", "not read", "doesn't load", "not written"};
         std::map<std::string, std::map<std::string, int>> tally;
+        std::map<std::string, std::map<std::string, int>> measures;
         for (const std::string& id : chosen) {
             const CardDef* card = db.find(id);
             if (card == nullptr) {
@@ -239,13 +259,28 @@ namespace {
             }
             for (const TextCheck& check : check_card_text(*card)) {
                 ++tally[source][check.result];
-                if (ids.empty() && (check.result == "same" || check.result == "not written")) {
+                if (check.result != "not written" && !check.real.empty()) {
+                    ++measures[source]["compared"];
+                    measures[source]["facts agree"] += check.facts.empty() ? 1 : 0;
+                    measures[source]["same words"] += check.same_wording ? 1 : 0;
+                }
+                const bool problem = check.result != "same" && check.result != "not written";
+                if (ids.empty() && !problem) {
+                    continue;
+                }
+                if (only_problems && !problem && check.facts.empty()) {
                     continue;
                 }
                 std::cout << check.label << "  [" << source << "]\n";
                 std::cout << "  real:       " << check.real << '\n';
                 std::cout << "  written:    " << check.written << '\n';
                 std::cout << "  round trip: " << check.result << (check.why.empty() ? "" : ": " + check.why) << '\n';
+                for (const std::string& fact : check.facts) {
+                    std::cout << "  facts:      " << fact << '\n';
+                }
+                if (check.same_wording) {
+                    std::cout << "  wording:    the same\n";
+                }
             }
         }
         std::cout << "\nParts, by where the card's effects come from:\n";
@@ -258,6 +293,21 @@ namespace {
             std::cout << std::left << std::setw(24) << source;
             for (const std::string& result : results) {
                 const auto found = counts.find(result);
+                std::cout << std::right << std::setw(14) << (found == counts.end() ? 0 : found->second);
+            }
+            std::cout << '\n';
+        }
+        const std::vector<std::string> columns = {"compared", "facts agree", "same words"};
+        std::cout << "\nWritten parts beside the real text:\n";
+        std::cout << std::left << std::setw(24) << "";
+        for (const std::string& column : columns) {
+            std::cout << std::right << std::setw(14) << column;
+        }
+        std::cout << '\n';
+        for (const auto& [source, counts] : measures) {
+            std::cout << std::left << std::setw(24) << source;
+            for (const std::string& column : columns) {
+                const auto found = counts.find(column);
                 std::cout << std::right << std::setw(14) << (found == counts.end() ? 0 : found->second);
             }
             std::cout << '\n';
@@ -544,6 +594,7 @@ int main(int argc, char** argv) {
     bool commit = false;
     bool check_translations = false;
     bool card_text = false;
+    bool decks = false;
     std::vector<std::string> positional;
     std::optional<int> audit;
     std::optional<std::uint64_t> seed;
@@ -562,6 +613,8 @@ int main(int argc, char** argv) {
             check_translations = true;
         } else if (arg == "--card-text") {
             card_text = true;
+        } else if (arg == "--decks") {
+            decks = true;
         } else if (arg == "--audit" && i + 1 < argc) {
             audit = read_number<int>(argv[++i]);
             if (!audit || *audit < 1) {
@@ -595,7 +648,7 @@ int main(int argc, char** argv) {
         }
     }
     const int modes = (standard ? 1 : 0) + (check_translations ? 1 : 0) + (audit ? 1 : 0) + (card_text ? 1 : 0);
-    if (modes > 1 || (modes == 0) == decklists.empty() || ((list_missing || commit) && !standard) || ((seed || !using_words.empty()) && !audit)) {
+    if (modes > 1 || (modes == 0) == decklists.empty() || ((list_missing || commit) && !standard) || (decks && (!card_text || !positional.empty())) || ((seed || !using_words.empty()) && !audit)) {
         print_usage();
         return 2;
     }
@@ -615,7 +668,10 @@ int main(int argc, char** argv) {
             return run_check_translations(tcgdex, corrections, generated_dir, effects_dir);
         }
         if (card_text) {
-            return run_card_text(generated_dir, effects_dir, positional);
+            if (decks) {
+                return run_card_text(generated_dir, effects_dir, deck_card_ids({"data/decks", archetypes_dir}), true);
+            }
+            return run_card_text(generated_dir, effects_dir, positional, false);
         }
         if (audit) {
             return run_audit(tcgdex, corrections, effects_dir, *audit, seed.value_or(1), using_words);

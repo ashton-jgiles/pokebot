@@ -48,8 +48,10 @@ const std::string text = write_attack_text(card.attacks[0]);
 - **"This attack does nothing unless …"** is an attack whose damage sits inside an `if` with no `else`, as on Solrock;
   the `if`'s other steps follow as "If …, …".
 - **Abilities** are "Once during your turn, [if this Pokémon is in the Active Spot,] [if COND,] you may …", or "As
-  often as you like during your turn, you may use this Ability." followed by the steps. A discard cost first is "You
-  must discard … from your hand in order to use this Ability." Triggers open with the moment ("When you play this
+  often as you like during your turn, you may use this Ability." followed by the steps, the first after "you may" and
+  the rest as sentences of their own. A discard cost is "Once during your turn, [if COND,] you may discard … from your
+  hand in order to use this Ability.", then the steps; on an Ability usable as often as you like it's "You must
+  discard …". Triggers open with the moment ("When you play this
   Pokémon from your hand onto your Bench during your turn, you may …"; "If this Pokémon is in the Active Spot and is
   damaged by an attack from your opponent's Pokémon …, the Attacking Pokémon is now Poisoned"), and one-per-name is
   "You can't use more than 1 NAME Ability each turn."
@@ -61,7 +63,10 @@ const std::string text = write_attack_text(card.attacks[0]);
   ex".
 - **Special Energy** is "As long as this card is attached to a Pokémon, it provides {C} Energy.", then each
   `provides_when` as "If this card is attached to an Evolution Pokémon, it provides {C}{C} Energy instead.", then
-  "discard it at the end of your turn", its always-on effects, and its trigger.
+  "discard it at the end of your turn", its always-on effects, and its trigger ("When you attach this card from your
+  hand to a {P} Pokémon, …", each step its own sentence).
+- **Both players' Pokémon** are "(both yours and your opponent's)", and a condition on the Active Pokémon's Ability is
+  "if your Active Pokémon has the Festival Lead Ability".
 - **`custom`** steps (Rare Candy, Transformation Tome) are written in full, and their `custom` requirement isn't, as
   the step already says it.
 
