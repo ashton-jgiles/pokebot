@@ -2099,6 +2099,14 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
   `validate_deck` on a [`CardDB::from`](src/cards/db/card_db.md) its cards, imported or from the catalog, plus the
   format, and readiness counted in copies with the printings still to import. `validate_deck` takes the hint for
   unknown cards. 5 tests.
+  Checked: all 589 tests pass.
+- **D3.3 (2026-12-09):** protocol version 3: the [session](src/protocol/session.md#decks)'s `deck`, `save_deck`,
+  `check_deck`, `search`, `catalog` and `import_cards`, and `decks` with each deck's check. The card data, archetype
+  library and deck model are held as one [`Cards`](src/protocol/lab.md) the session shares with each game, so an
+  import swaps them for new games while an open game keeps its own. The deck requests go to a
+  [`Lab`](src/protocol/lab.md#lab), [`DeckLab`](tools/import/deck_lab.md) in the app and `pokebot serve`.
+  `new_game` refuses a deck that breaks the rules or has a card the engine can't play, naming the problems. curl
+  starts with no console window on Windows. 6 tests.
 
 ### E: Model research
 

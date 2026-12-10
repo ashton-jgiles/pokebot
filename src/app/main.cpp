@@ -2,14 +2,16 @@
 #include <filesystem>
 #include <format>
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
-#include "agents/flat_mc/deck_model.hpp"
 #include "app/bridge.hpp"
-#include "cards/db/card_db.hpp"
 #include "core/paths.hpp"
+#include "deck_lab.hpp"
+#include "http_client.hpp"
+#include "protocol/lab.hpp"
 #include "protocol/session.hpp"
 #include "protocol/views.hpp"
 #include "webview/webview.h"
@@ -79,10 +81,10 @@ namespace {
         const Options options = parse(args);
         const std::filesystem::path ui = options.dev ? std::filesystem::path() : std::filesystem::absolute(pokebot::ui_dir());
         const std::filesystem::path data = pokebot::data_dir();
-        const pokebot::CardDB db = pokebot::CardDB::load(data / "cards" / "generated", data / "cards" / "effects");
-        const pokebot::ArchetypeLibrary library = pokebot::ArchetypeLibrary::load(data / "archetypes", db);
-        const pokebot::DeckModel model(library);
+        const std::shared_ptr<const pokebot::protocol::Cards> cards = pokebot::protocol::load_cards(data);
         const pokebot::protocol::ImportedText text;
+        pokebot::import::CurlProcessClient http;
+        pokebot::import::DeckLab lab(http, data);
 
         webview::webview window(options.dev, nullptr);
         window.set_title("pokebot").ensure_ok();
@@ -92,7 +94,7 @@ namespace {
         const auto send = [&window](const Json& message) {
             deliver(window, message);
         };
-        pokebot::protocol::Session session(db, model, {{"user", user / "decks"}, {"data", data / "decks"}}, text, send, user / "replays");
+        pokebot::protocol::Session session(cards, {{"user", user / "decks"}, {"data", data / "decks"}}, text, send, user / "replays", &lab);
         pokebot::app::Bridge bridge(session, [&window](const std::string& call, int status, const std::string& result) {
             window.resolve(call, status, result);
         });

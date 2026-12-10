@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <fstream>
+#include <iterator>
 #include <random>
 #include <string_view>
 #include <system_error>
@@ -14,6 +16,7 @@
 #include "agents/is_mcts/is_mcts_agent.hpp"
 #include "agents/planner/planner_agent.hpp"
 #include "agents/random/random_agent.hpp"
+#include "cards/validator/deck_validator.hpp"
 #include "core/decklist.hpp"
 #include "engine/engine.hpp"
 #include "engine/observation/observation.hpp"
@@ -202,12 +205,44 @@ namespace pokebot::protocol {
             return !name.empty() && name.find_first_of("/\\:") == std::string::npos && name.find("..") == std::string::npos;
         }
 
+        std::string read_text(const std::filesystem::path& path) {
+            std::ifstream in(path, std::ios::binary);
+            if (!in) {
+                throw ProtocolError("couldn't read " + utf8(path));
+            }
+            return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        }
+
+        void check_playable(const Decklist& list, const std::string& name, const CardDB& db) {
+            std::vector<std::string> problems = validate_deck(list, db, ": it isn't imported").problems;
+            if (problems.empty()) {
+                for (const DeckEntry& entry : list.entries) {
+                    if (const CardDef* card = db.find(card_id(entry))) {
+                        for (const std::string& item : missing_effects(*card)) {
+                            problems.push_back("needs effects: " + item);
+                        }
+                    }
+                }
+            }
+            if (problems.empty()) {
+                return;
+            }
+            std::string message = "deck '" + name + "' can't be played: ";
+            for (std::size_t i = 0; i < problems.size(); ++i) {
+                message += (i == 0 ? "" : "; ") + problems[i];
+            }
+            throw ProtocolError(message);
+        }
+
     } // namespace
 
     struct Session::Game {
-        Game(const CardTable& cards, std::uint64_t game_seed)
-            : table(cards.shuffled(~game_seed)), state(pokebot::new_game(table, game_seed)), start(state), seed(game_seed) {}
+        Game(std::shared_ptr<const CardDB> card_db, std::shared_ptr<const DeckModel> deck_model, const Decklist& first, const Decklist& second,
+             std::uint64_t game_seed)
+            : db(std::move(card_db)), model(std::move(deck_model)), table(CardTable(*db, first, second).shuffled(~game_seed)), state(pokebot::new_game(table, game_seed)), start(state), seed(game_seed) {}
 
+        std::shared_ptr<const CardDB> db;
+        std::shared_ptr<const DeckModel> model;
         CardTable table;
         GameState state;
         GameState start;
@@ -225,7 +260,11 @@ namespace pokebot::protocol {
 
     Session::Session(const CardDB& db, const DeckModel& model, std::vector<DeckFolder> decks, const CardTextSource& text, Send send,
                      std::filesystem::path replays)
-        : db_(db), model_(model), decks_(std::move(decks)), replays_(std::move(replays)), text_(text), send_(std::move(send)) {}
+        : db_(std::shared_ptr<const CardDB>(), &db), model_(std::shared_ptr<const DeckModel>(), &model), decks_(std::move(decks)), replays_(std::move(replays)), text_(text), send_(std::move(send)) {}
+
+    Session::Session(std::shared_ptr<const Cards> cards, std::vector<DeckFolder> decks, const CardTextSource& text, Send send,
+                     std::filesystem::path replays, Lab* lab)
+        : db_(cards, &cards->db), model_(cards, &cards->model), decks_(std::move(decks)), replays_(std::move(replays)), text_(text), send_(std::move(send)), lab_(lab) {}
 
     Session::~Session() = default;
 
@@ -287,6 +326,24 @@ namespace pokebot::protocol {
         if (type == "open_replay") {
             return open_replay(request);
         }
+        if (type == "deck") {
+            return deck_text(request);
+        }
+        if (type == "check_deck") {
+            return check_deck(request);
+        }
+        if (type == "search") {
+            return search_cards(request);
+        }
+        if (type == "catalog") {
+            return catalog_state(request);
+        }
+        if (type == "import_cards") {
+            return import_cards(request);
+        }
+        if (type == "save_deck") {
+            return save_deck(request);
+        }
         throw ProtocolError("unknown type '" + type + "'");
     }
 
@@ -309,7 +366,19 @@ namespace pokebot::protocol {
             }
             std::sort(names.begin(), names.end());
             for (const std::string& name : names) {
-                list.push_back(Json{{"name", name}, {"source", folder.source}});
+                Json entry{{"name", name}, {"source", folder.source}};
+                if (lab_ != nullptr) {
+                    try {
+                        const Json check = lab_->check(read_text(folder.path / from_utf8(name + ".txt")), *db_);
+                        entry["check"] = Json{{"legal", check.at("legal")},
+                                              {"cards", check.at("cards")},
+                                              {"ready", check.at("ready")},
+                                              {"to_import", check.at("to_import").size()}};
+                    } catch (const std::exception& failure) {
+                        entry["check"] = Json{{"error", failure.what()}};
+                    }
+                }
+                list.push_back(entry);
             }
         }
         return Json{{"decks", list}};
@@ -317,14 +386,14 @@ namespace pokebot::protocol {
 
     Json Session::card(const Json& request) const {
         const std::string id = text(request, "card");
-        const CardDef* def = db_.find(id);
+        const CardDef* def = db_->find(id);
         if (def == nullptr) {
             throw ProtocolError("no card '" + id + "'");
         }
         return Json{{"card", card_view(*def, text_)}};
     }
 
-    std::filesystem::path Session::find_deck(const Json& deck) const {
+    DeckFolder Session::find_deck(const Json& deck) const {
         const bool named = deck.is_string();
         if (!named && !deck.is_object()) {
             throw ProtocolError("a deck is a name, or an object with a 'name' and a 'source'");
@@ -335,7 +404,7 @@ namespace pokebot::protocol {
             throw ProtocolError("'" + name + "' isn't a deck name");
         }
         std::vector<const DeckFolder*> found;
-        std::filesystem::path path;
+        DeckFolder deck_file;
         for (const DeckFolder& folder : decks_) {
             if (!source.empty() && folder.source != source) {
                 continue;
@@ -344,7 +413,7 @@ namespace pokebot::protocol {
             std::error_code error;
             if (std::filesystem::is_regular_file(file, error)) {
                 found.push_back(&folder);
-                path = file;
+                deck_file = DeckFolder{folder.source, file};
             }
         }
         if (found.size() > 1) {
@@ -353,7 +422,7 @@ namespace pokebot::protocol {
         if (found.empty()) {
             throw ProtocolError("no deck '" + name + "'" + (source.empty() ? std::string() : " in " + source));
         }
-        return path;
+        return deck_file;
     }
 
     Json Session::new_game(const Json& request) {
@@ -363,16 +432,18 @@ namespace pokebot::protocol {
             throw ProtocolError("a game needs two decks and two players");
         }
         const std::uint64_t seed = seed_of(request);
-        const std::filesystem::path first_path = find_deck(decks[0]);
-        const std::filesystem::path second_path = find_deck(decks[1]);
+        const std::filesystem::path first_path = find_deck(decks[0]).path;
+        const std::filesystem::path second_path = find_deck(decks[1]).path;
         const Decklist first = load_decklist(first_path);
         const Decklist second = load_decklist(second_path);
-        auto game = std::make_unique<Game>(CardTable(db_, first, second), seed);
+        check_playable(first, utf8(first_path.stem()), *db_);
+        check_playable(second, utf8(second_path.stem()), *db_);
+        auto game = std::make_unique<Game>(db_, model_, first, second, seed);
         game->players[0] = ReplayPlayer{utf8(first_path.filename()), {}, first};
         game->players[1] = ReplayPlayer{utf8(second_path.filename()), {}, second};
         int person = -1;
         for (std::size_t p = 0; p < game->agents.size(); ++p) {
-            game->agents[p] = make_agent(players[p], seed * 2 + p, model_);
+            game->agents[p] = make_agent(players[p], seed * 2 + p, *game->model);
             game->players[p].agent = agent_name(players[p]);
             if (game->agents[p] == nullptr) {
                 if (person >= 0) {
@@ -485,7 +556,7 @@ namespace pokebot::protocol {
             }
         };
         stop_ = false;
-        IsMcts search(model_, current.seed * 0x9E3779B97F4A7C15ULL + static_cast<std::uint64_t>(current.decision), options);
+        IsMcts search(*current.model, current.seed * 0x9E3779B97F4A7C15ULL + static_cast<std::uint64_t>(current.decision), options);
         const std::vector<RootChoice> choices = search.search(observation, control);
         return Json{{"decision", current.decision},
                     {"iterations", search.stats().iterations},
@@ -584,7 +655,7 @@ namespace pokebot::protocol {
             throw ProtocolError("no replay '" + name + "'");
         }
         const Replay replay = load_replay(path);
-        auto opened = std::make_unique<Game>(CardTable(db_, replay.players[0].deck, replay.players[1].deck), replay.seed);
+        auto opened = std::make_unique<Game>(db_, model_, replay.players[0].deck, replay.players[1].deck, replay.seed);
         opened->state = play_back(opened->table, replay);
         opened->players = replay.players;
         opened->actions = replay.actions;
@@ -598,6 +669,86 @@ namespace pokebot::protocol {
             reply[item.key()] = item.value();
         }
         return reply;
+    }
+
+    Lab& Session::lab() const {
+        if (lab_ == nullptr) {
+            throw ProtocolError("this session has no deck lab");
+        }
+        return *lab_;
+    }
+
+    Json Session::deck_text(const Json& request) const {
+        const DeckFolder found = find_deck(field(request, "deck"));
+        return Json{{"name", utf8(found.path.stem())}, {"source", found.source}, {"text", read_text(found.path)}};
+    }
+
+    Json Session::check_deck(const Json& request) {
+        return lab().check(text(request, "text"), *db_);
+    }
+
+    Json Session::search_cards(const Json& request) {
+        const std::string kind = request.contains("kind") ? text(request, "kind") : std::string();
+        if (!kind.empty() && kind != "pokemon" && kind != "trainer" && kind != "energy") {
+            throw ProtocolError("'kind' must be pokemon, trainer or energy");
+        }
+        const long long limit = request.contains("limit") ? integer(request, "limit") : 50;
+        if (limit < 1 || limit > 500) {
+            throw ProtocolError("'limit' must be from 1 to 500");
+        }
+        return lab().search(text(request, "text"), kind, static_cast<int>(limit));
+    }
+
+    Json Session::catalog_state(const Json& request) {
+        return lab().catalog(request.contains("download") && flag(request, "download"));
+    }
+
+    Json Session::import_cards(const Json& request) {
+        Lab& importer = lab();
+        const Json& ids = field(request, "cards");
+        if (!ids.is_array() || ids.empty()) {
+            throw ProtocolError("'cards' must be a list of card ids");
+        }
+        std::vector<std::string> list;
+        for (const Json& id : ids) {
+            if (!id.is_string()) {
+                throw ProtocolError("'cards' must be a list of card ids");
+            }
+            list.push_back(id.get<std::string>());
+        }
+        Json report = Json::object();
+        const std::shared_ptr<const Cards> cards = importer.import_cards(list, report);
+        report["swapped"] = cards != nullptr;
+        if (cards != nullptr) {
+            db_ = std::shared_ptr<const CardDB>(cards, &cards->db);
+            model_ = std::shared_ptr<const DeckModel>(cards, &cards->model);
+        }
+        return report;
+    }
+
+    Json Session::save_deck(const Json& request) {
+        const std::string name = text(request, "name");
+        const std::string list = text(request, "text");
+        const bool overwrite = request.contains("overwrite") && flag(request, "overwrite");
+        if (!plain_name(name)) {
+            throw ProtocolError("'" + name + "' isn't a deck name");
+        }
+        const auto own = std::find_if(decks_.begin(), decks_.end(), [](const DeckFolder& folder) { return folder.source == "user"; });
+        if (own == decks_.end()) {
+            throw ProtocolError("this session keeps no decks of its own");
+        }
+        const std::filesystem::path path = own->path / from_utf8(name + ".txt");
+        std::error_code error;
+        if (std::filesystem::exists(path, error) && !overwrite) {
+            throw ProtocolError("there's already a deck '" + name + "'; save it with \"overwrite\": true to replace it");
+        }
+        std::filesystem::create_directories(own->path);
+        std::ofstream out(path, std::ios::binary);
+        out << list;
+        if (!out) {
+            throw ProtocolError("couldn't write " + utf8(path));
+        }
+        return Json{{"name", name}, {"source", own->source}};
     }
 
     Session::Game& Session::game() const {

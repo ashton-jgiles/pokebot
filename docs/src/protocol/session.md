@@ -17,12 +17,16 @@ struct DeckFolder {
 
 Session(const CardDB& db, const DeckModel& model, std::vector<DeckFolder> decks, const CardTextSource& text, Send send,
         std::filesystem::path replays = {});
+Session(std::shared_ptr<const Cards> cards, std::vector<DeckFolder> decks, const CardTextSource& text, Send send,
+        std::filesystem::path replays = {}, Lab* lab = nullptr);
 Json handle(const Json& request);
 void stop();
 ```
 
-The card data, the [deck model](../agents/flat_mc/deck_model.md) and the text source belong to the caller,
-and must outlive the session. Deck folders are searched in the order given. `replays` is the folder where
+With the first, the card data and the [deck model](../agents/flat_mc/deck_model.md) belong to the caller, and
+must outlive the session. With the second, the session shares the [`Cards`](lab.md#cards) and can swap them for
+new ones after an import; the app and `pokebot serve` use it, with a [lab](lab.md#lab) for the deck requests.
+The text source and the lab belong to the caller. Deck folders are searched in the order given. `replays` is the folder where
 games are saved and opened (`replays/` in the user folder, for the app and `pokebot serve`); without one,
 the replay requests are refused.
 
@@ -37,7 +41,7 @@ sends on its own has no `id`.
 | `type` | Takes | Answers |
 |---|---|---|
 | `hello` | | `version` (`kVersion`), `engine`, `text_source` |
-| `decks` | | `decks`: `[{"name", "source"}]`, folder by folder, by name |
+| `decks` | | `decks`: `[{"name", "source"}]`, folder by folder, by name, each with its `check` when there's a lab |
 | `card` | `card`: a card id | `card`: its [card view](views.md#the-views) |
 | `new_game` | `decks`, `players`, and `seed` and `viewer` if wanted | `seed`, `viewer`, then the game's state |
 | `view` | | the game's state |
@@ -49,6 +53,12 @@ sends on its own has no `id`.
 | `save_replay` | `name` | `name`; the game is saved as `name.json` in the replays folder |
 | `replays` | | `replays`: the saved games' names, sorted |
 | `open_replay` | `name`, and `viewer` if wanted | `name`, `seed`, `viewer`, then the game's state |
+| `deck` | `deck` | `name`, `source`, `text`: the deck file as it is |
+| `save_deck` | `name`, `text`, and `"overwrite": true` to replace | `name`, `source`; written to the player's own decks |
+| `check_deck` | `text` | the [deck check](../../tools/import/deck_lab.md) of the text |
+| `search` | `text`, and `kind` and `limit` if wanted | `cards`: the catalog's cards whose name has the text |
+| `catalog` | `"download": true` if wanted | `loaded`, `complete`, `missing_sets`, `cards` |
+| `import_cards` | `cards`: printing ids | `imported`, `failed`, `network_requests`, `swapped` |
 
 **The game's state** is `decision` (how many actions have been taken), `view` (the
 [observation view](views.md#the-views)), `actions` (the person's choices, or `[]` when it isn't their
@@ -100,8 +110,34 @@ being played; each `analyze` and `advance` clears it when it starts, so a stop s
 Agents playing in `new_game` or `act`, against a person, aren't stopped. Over standard input and output,
 one request at a time, nothing can arrive mid-search.
 
+**A deck that can't be played** is refused by `new_game`, with every problem named: one that breaks
+[`validate_deck`](../cards/validator/deck_validator.md)'s rules (a card not imported among them), or, if it
+keeps them, one with a card the engine can't play as printed.
+
 **Version 2** (D2.1): a `new_game` with no person no longer plays the game itself; `advance` does. Version 1
-played the whole game inside `new_game`.
+played the whole game inside `new_game`. **Version 3** (D3.3) adds the deck requests below, and `decks`' checks.
+
+## Decks
+
+**`deck`** gives a deck's text, so the client can edit it. **`save_deck`** writes a text, as it is, to
+`name.txt` in the folder whose source is `user` (`decks/` in the user folder), making the folder if need be.
+A name follows the same rules as anywhere else; a deck of that name already there is replaced only with
+`"overwrite": true`, so the client asks first. Data's decks are in another folder, so they're never saved over:
+one is opened with `deck` and saved as the player's own. A deck can be saved illegal or not ready; `new_game`
+refuses it.
+
+The rest need a [lab](lab.md#lab), and are refused without one:
+- **`check_deck`** checks a text: whether it's legal in Standard, how many of its cards are ready, and which
+  still need importing. The answer is the lab's, as [`DeckLab`](../../tools/import/deck_lab.md) gives it.
+- **`decks`** adds each deck's `check`: `legal`, `cards`, `ready` and `to_import` (how many printings aren't
+  imported), or an `error`.
+- **`search`** looks up the Standard catalog by name; `kind` keeps `pokemon`, `trainer` or `energy`, and
+  `limit` (1 to 500, 50 unless given) caps the results.
+- **`catalog`** says whether the catalog is loaded from the cache and which sets it lacks, and with
+  `"download": true` downloads the sets it lacks first.
+- **`import_cards`** imports the printings named. If it works, the session's cards are swapped for the new
+  ones (`"swapped": true`): new games, `card` and checks use them. A game already open keeps the cards and
+  deck model it started with until it's closed or replaced. If any card fails, nothing is swapped.
 
 ## Review and replays
 
@@ -163,6 +199,13 @@ a game reviewed partway; a game saved, listed, opened again (as player 0 and as 
 same, a game saved partway opening unfinished, names already used or with a path refused, and `act` and
 `advance` refused on an opened game; and a replay written by `play_game` opening with its result, one cut
 short refused with the earlier game kept, and a session without a replays folder refusing the requests.
+
+[`tests/test_protocol_lab.cpp`](../../../tests/test_protocol_lab.cpp), tag `[protocol]`, with a fake lab:
+`deck` giving a deck's text, `save_deck` writing the player's own deck, refusing to replace one unless asked and
+names with a path, and refused without a folder of the player's own, with `decks` giving each deck's check; the
+lab's requests passed on with their fields checked, and refused without a lab; an import swapping the cards, so
+`card` and `new_game` use the new ones while the open game plays on with its own, and a failed import swapping
+nothing; and `new_game` refusing a deck that breaks the rules.
 
 [`tests/test_protocol_serve.cpp`](../../../tests/test_protocol_serve.cpp), tag `[protocol]`: a scripted
 input gets one line for each answer, a game's events before its reply; and a message stays on one line in

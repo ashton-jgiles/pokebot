@@ -17,7 +17,7 @@ namespace pokebot::protocol {
 
     using Json = nlohmann::ordered_json;
 
-    inline constexpr int kVersion = 2;
+    inline constexpr int kVersion = 3;
 
     class CardTextSource {
     public:

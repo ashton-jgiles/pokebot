@@ -27,9 +27,11 @@ running, the window shows WebView2's own error page. Right-click, Inspect opens 
 
 ## Starting
 
-It loads what `pokebot serve` loads: the cards and archetypes from the [data folder](../core/paths.md), the
-imported card text, and the decks in the [user folder](../core/paths.md#the-user-folder) and the data folder,
-with games saved to and opened from `replays/` in the user folder.
+It loads what `pokebot serve` loads: the cards and archetypes from the [data folder](../core/paths.md), as
+[`Cards`](../protocol/lab.md#cards) the session can swap after an import, the imported card text, and the decks
+in the [user folder](../core/paths.md#the-user-folder) and the data folder, with games saved to and opened from
+`replays/` in the user folder. The session's [deck lab](../../tools/import/deck_lab.md) works in the data folder
+and reaches TCGdex through curl, only when asked.
 Then it opens the window and binds `pokebot` to the bridge. What the session sends on its own is handed to the
 window's thread and passed to `window.pokebot.receive(message)`, which the UI's
 [protocol module](../../ui/protocol.md) sets. When the window closes, the bridge is closed before anything

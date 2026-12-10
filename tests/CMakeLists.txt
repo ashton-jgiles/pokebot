@@ -16,6 +16,7 @@ add_executable(pokebot_tests
   test_standard.cpp
   test_deck_import.cpp
   test_deck_check.cpp
+  test_deck_lab.cpp
   test_translate.cpp
   test_card_db.cpp
   test_deck_validator.cpp
@@ -84,6 +85,7 @@ add_executable(pokebot_tests
   test_ratings.cpp
   test_protocol_views.cpp
   test_protocol_session.cpp
+  test_protocol_lab.cpp
   test_protocol_serve.cpp
   test_protocol_replays.cpp
   test_app_bridge.cpp

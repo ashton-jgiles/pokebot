@@ -70,12 +70,13 @@ Plays back a saved replay, like `pokebot-sim --replay`, with `--as` and `--step`
 Answers the [JSON protocol](../protocol/session.md) on standard input and output, one message a line,
 until the input ends: for trying it by hand, and for the app (D1) to start from. It loads the cards, the
 archetypes for the [deck model](../agents/flat_mc/deck_model.md), and offers your decks and data's; games
-are saved to and opened from `replays/` in the [user folder](../core/paths.md#the-user-folder).
+are saved to and opened from `replays/` in the [user folder](../core/paths.md#the-user-folder). The deck
+requests go to a [deck lab](../../tools/import/deck_lab.md) on the data folder, as in the app.
 Nothing but protocol messages goes to standard output; a failure to load goes to standard error.
 
 ```
 > {"id": 1, "type": "hello"}
-< {"id":1,"ok":true,"version":1,"engine":"pokebot","text_source":"imported"}
+< {"id":1,"ok":true,"version":3,"engine":"pokebot","text_source":"imported"}
 ```
 
 ## Errors

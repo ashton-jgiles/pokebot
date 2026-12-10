@@ -80,6 +80,7 @@ legal actions.
 | `src/harness` | [match.md](src/harness/match.md) | `play_game`, how games end |
 | `src/protocol` | [views.md](src/protocol/views.md) | What the client is shown, as JSON (B1) |
 | `src/protocol` | [session.md](src/protocol/session.md) | The session: the requests a client sends and what it gets back (B1) |
+| `src/protocol` | [lab.md](src/protocol/lab.md) | The card data as one swappable piece, and the deck lab a session asks (D3) |
 | | [replay.md](src/harness/replay.md) | Saving games and playing them back, as either player |
 | | [arena.md](src/harness/arena.md) | The match harness: one agent against another, in parallel, with confidence intervals |
 | | [budget_lab.md](src/harness/budget_lab.md) | Timing the and-tree at cheap budgets against the full one, for IS-MCTS's opponent nodes |
@@ -104,6 +105,7 @@ legal actions.
 | | [deck_import.md](tools/import/deck_import.md) | Importing a deck's cards and saying how ready it is, for the command and the app |
 | | [catalog.md](tools/import/catalog.md) | The Standard cards from the cached sets, and searching them by name |
 | | [deck_check.md](tools/import/deck_check.md) | Checking a list as it's written: legal in Standard, and how ready to play |
+| | [deck_lab.md](tools/import/deck_lab.md) | The deck lab behind the session's deck requests: catalog, search, check, import |
 | `tools/sim` | [main.md](tools/sim/main.md) | The `pokebot-sim` command: stress tests, speed, narrated games |
 | `tests` | [README.md](tests/README.md) | Test suite and helpers |
 | `data/cards` | [README.md](data/cards/README.md) | `sets.json`, card JSON format, effects files |
@@ -116,8 +118,8 @@ legal actions.
 |---|---|---|
 | `pokebot_lib` | static library | `src/core`, `src/cards`, `src/engine`, `src/agents`, `src/harness`, `src/protocol`, `src/app/bridge.cpp` |
 | `pokebot_import_lib` | static library | `tools/import` except `main.cpp`, so tests can use it |
-| `pokebot` | executable | `src/client/main.cpp` |
-| `pokebot-app` | executable | `src/app/main.cpp`, built on Windows (`POKEBOT_BUILD_APP`) |
+| `pokebot` | executable | `src/client/main.cpp`, with `pokebot_import_lib` for the deck lab |
+| `pokebot-app` | executable | `src/app/main.cpp`, built on Windows (`POKEBOT_BUILD_APP`), with `pokebot_import_lib` for the deck lab |
 | `pokebot-import` | executable | `tools/import/main.cpp` |
 | `pokebot-sim` | executable | `tools/sim/main.cpp` |
 | `pokebot_tests` | executable | `tests/*.cpp` |

@@ -21,10 +21,13 @@
 #include "cards/db/card_db.hpp"
 #include "core/decklist.hpp"
 #include "core/paths.hpp"
+#include "deck_lab.hpp"
 #include "engine/describe/describe.hpp"
 #include "engine/observation/observation.hpp"
 #include "harness/match.hpp"
 #include "harness/replay/replay.hpp"
+#include "http_client.hpp"
+#include "protocol/lab.hpp"
 #include "protocol/serve.hpp"
 #include "protocol/session.hpp"
 
@@ -345,12 +348,12 @@ namespace {
             throw UsageError("serve takes no file");
         }
         const std::filesystem::path data = data_dir();
-        const CardDB db = load_cards();
-        const ArchetypeLibrary library = ArchetypeLibrary::load(data / "archetypes", db);
-        const DeckModel model(library);
+        const std::shared_ptr<const protocol::Cards> cards = protocol::load_cards(data);
         const protocol::ImportedText text;
-        protocol::Session session(db, model, {{"user", user_dir() / "decks"}, {"data", data / "decks"}}, text, protocol::line_writer(std::cout),
-                                  user_dir() / "replays");
+        import::CurlProcessClient http;
+        import::DeckLab lab(http, data);
+        protocol::Session session(cards, {{"user", user_dir() / "decks"}, {"data", data / "decks"}}, text, protocol::line_writer(std::cout),
+                                  user_dir() / "replays", &lab);
         protocol::serve(std::cin, std::cout, session);
         return 0;
     }

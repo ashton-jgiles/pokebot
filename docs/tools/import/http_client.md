@@ -22,7 +22,9 @@ Everything else talks to this interface, never to curl directly. That gives two 
 ### `class CurlProcessClient`
 
 The real implementation. It runs the system `curl` program, which ships with Windows 10+, macOS
-and Linux, and reads its output through a pipe (`_popen` on Windows, `popen` elsewhere).
+and Linux, and reads its output through a pipe. On Windows it starts curl itself with `CreateProcess` and no
+console window, so the app (a window with no console) doesn't flash one up for each request; elsewhere it uses
+`popen`.
 
 ```
 curl --silent --show-error --fail --location --max-time <timeout> "<url>"

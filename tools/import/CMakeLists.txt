@@ -5,6 +5,7 @@ add_library(pokebot_import_lib STATIC
   catalog.cpp
   deck_check.cpp
   deck_import.cpp
+  deck_lab.cpp
   standard.cpp
   translate.cpp
 )

@@ -10,13 +10,13 @@
 #include <system_error>
 
 #ifdef _WIN32
-#define POKEBOT_POPEN _popen
-#define POKEBOT_PCLOSE _pclose
-constexpr const char* kPipeMode = "rb";
-#else
-#define POKEBOT_POPEN popen
-#define POKEBOT_PCLOSE pclose
-constexpr const char* kPipeMode = "r";
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 #endif
 
 namespace pokebot::import {
@@ -43,8 +43,53 @@ namespace pokebot::import {
             return !path.empty();
         }
 
+#ifdef _WIN32
         std::string run_curl(const std::string& command, const std::string& url) {
-            FILE* pipe = POKEBOT_POPEN(command.c_str(), kPipeMode);
+            SECURITY_ATTRIBUTES inherit{};
+            inherit.nLength = sizeof(inherit);
+            inherit.bInheritHandle = TRUE;
+            HANDLE output = nullptr;
+            HANDLE child_output = nullptr;
+            if (!CreatePipe(&output, &child_output, &inherit, 0)) {
+                throw HttpError("could not start curl");
+            }
+            SetHandleInformation(output, HANDLE_FLAG_INHERIT, 0);
+            STARTUPINFOA startup{};
+            startup.cb = sizeof(startup);
+            startup.dwFlags = STARTF_USESTDHANDLES;
+            startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+            startup.hStdOutput = child_output;
+            startup.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+            PROCESS_INFORMATION process{};
+            std::string line = command;
+            const BOOL started = CreateProcessA(nullptr, line.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process);
+            CloseHandle(child_output);
+            if (!started) {
+                CloseHandle(output);
+                throw HttpError("could not start curl");
+            }
+
+            std::string body;
+            std::array<char, 8192> buffer{};
+            DWORD n = 0;
+            while (ReadFile(output, buffer.data(), static_cast<DWORD>(buffer.size()), &n, nullptr) && n > 0) {
+                body.append(buffer.data(), n);
+            }
+            CloseHandle(output);
+
+            WaitForSingleObject(process.hProcess, INFINITE);
+            DWORD status = 1;
+            GetExitCodeProcess(process.hProcess, &status);
+            CloseHandle(process.hProcess);
+            CloseHandle(process.hThread);
+            if (status != 0) {
+                throw HttpError("curl exited with status " + std::to_string(status) + " for " + url);
+            }
+            return body;
+        }
+#else
+        std::string run_curl(const std::string& command, const std::string& url) {
+            FILE* pipe = popen(command.c_str(), "r");
             if (pipe == nullptr) {
                 throw HttpError("could not start curl");
             }
@@ -56,12 +101,13 @@ namespace pokebot::import {
                 body.append(buffer.data(), n);
             }
 
-            const int status = POKEBOT_PCLOSE(pipe);
+            const int status = pclose(pipe);
             if (status != 0) {
                 throw HttpError("curl exited with status " + std::to_string(status) + " for " + url);
             }
             return body;
         }
+#endif
     } // namespace
 
     std::string CurlProcessClient::get(const std::string& url) {
