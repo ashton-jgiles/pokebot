@@ -20,7 +20,8 @@ const std::string text = write_attack_text(card.attacks[0]);
 |---|---|
 | `write_card_text(card)` | Every part of the card that has effects: each attack (`"<id> <name>: attack <attack>"`), each Ability (`": ability <ability>"`), and a Trainer's or Special Energy's card text (`"<id> <name>"`), labelled as [`missing_effects`](../db/card_db.md) labels them. A `WrittenPart` has the `label`, the `attack` or `ability` name (empty for the card text) and the `text` |
 | `write_attack_text(attack)` | An attack's text from its `effects` and `first_turn` |
-| `write_card_rules_text(card)` | A Trainer's text from its `requires`, `effects` and `first_turn`; a Stadium's `effects` as "Once during each player's turn, that player may …" |
+| `write_card_rules_text(card)` | A Trainer's or Special Energy's text: its `requires`, `effects`, `first_turn`, `passive`, `trigger` and `two_halves`; a Stadium's `effects` as "Once during each player's turn, that player may …"; a Special Energy's `provides`, `provides_when` and `discard_at_end_of_turn` |
+| `write_rule_box(card)` | The card's rule box from its `rules` (Pokémon ex, Mega Evolution, Tera, ACE SPEC), for showing on the card; not a part the round trip reads |
 | `write_effects_text(effects)` | Any list of effects, as a Trainer's would be written |
 | `fully_written(text)` | Whether the text has no `[no text for …]` in it |
 
@@ -44,12 +45,32 @@ const std::string text = write_attack_text(card.attacks[0]);
   the step was meant to happen anyway. A Trainer that needs its Active Pokémon to be the kind it switches out says so in
   the switch: "Switch your Active Team Rocket's Pokémon with 1 of your Benched Team Rocket's Pokémon."
 - **Special Conditions** in a row are one sentence: "Your opponent's Active Pokémon is now Burned and Confused."
+- **"This attack does nothing unless …"** is an attack whose damage sits inside an `if` with no `else`, as on Solrock;
+  the `if`'s other steps follow as "If …, …".
+- **Abilities** are "Once during your turn, [if this Pokémon is in the Active Spot,] [if COND,] you may …", or "As
+  often as you like during your turn, you may use this Ability." followed by the steps. A discard cost first is "You
+  must discard … from your hand in order to use this Ability." Triggers open with the moment ("When you play this
+  Pokémon from your hand onto your Bench during your turn, you may …"; "If this Pokémon is in the Active Spot and is
+  damaged by an attack from your opponent's Pokémon …, the Attacking Pokémon is now Poisoned"), and one-per-name is
+  "You can't use more than 1 NAME Ability each turn."
+- **Always-on effects** name what they're on: "this Pokémon" for an Ability, "the Pokémon this card is attached to"
+  for a Tool or Special Energy, and for a Stadium the Pokémon `applies_to` and `filter` pick ("your Basic Pokémon in
+  play have no Retreat Cost"). The translator's own forms are tried first, so those read back; the rest are written
+  from each field: `if_active`, `if_benched`, `if_holder_tool`, `if_poisoned` and `if_stadium` as "As long as …",
+  `target_active`, `target_benched`, `if_energy_attached` and `except` in the noun, `only_vs_ex` as "… Active Pokémon
+  ex".
+- **Special Energy** is "As long as this card is attached to a Pokémon, it provides {C} Energy.", then each
+  `provides_when` as "If this card is attached to an Evolution Pokémon, it provides {C}{C} Energy instead.", then
+  "discard it at the end of your turn", its always-on effects, and its trigger.
+- **`custom`** steps (Rare Candy, Transformation Tome) are written in full, and their `custom` requirement isn't, as
+  the step already says it.
 
 ## What it can't write yet
 
 A part it can't write says so in its text, as `[no text for …]`, and the [check](../../../tools/import/text_check.md)
-counts it as not written. In C3.3.1 that's every Ability, every always-on effect (`passive`), a Stadium's trigger,
-`two_halves`, and Special Energy, which C3.3.2 adds, and the few shapes of a step the translator has no words for.
+counts it as not written. Every name in [`language_names()`](../effects/program.md#functions) has words; what's left
+is a few shapes of a step (an `if` whose `else` has more than one step, `look_at_top` to somewhere other than the
+hand, a heal on several Pokémon) and an Ability with no effects, whose `no_effect` says why it does nothing here.
 
 ## Tests
 

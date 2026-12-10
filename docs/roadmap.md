@@ -2011,7 +2011,18 @@ drafting, and builds C1 for its review.
   `[no text for …]` for Abilities, always-on effects, triggers, `two_halves` and Special Energy (C3.3.2).
   [`check_card_text`](tools/import/text_check.md) reads it back; `pokebot-import --card-text [ID...]` prints both texts
   and counts the results by where each card's effects come from. 4 tests, one of them that every committed
-  translation's attacks and Trainer text read back the same.
+  translation's attacks and Trainer text read back the same. Run (`--card-text`): committed translations 1,074 same,
+  0 different, 0 not read, 64 not written; hand-written 68 same, 4 not read (Wally's Compassion, Solrock, Kieran,
+  Ogerpon), 57 not written; stored translations 492 same, 229 not written.
+- **C3.3.2 (2026-12-10):** the writer covers the rest of the language. Abilities (once a turn or as often as you like,
+  Active-only, discard costs, triggers, one-per-name), every always-on effect on Abilities, Tools, Stadiums and Special
+  Energy, Special Energy's `provides` and `provides_when`, Stadium triggers, `two_halves`, `custom`, and every filter
+  field and count; `write_rule_box` writes the rule box. Solrock's damage inside an `if` is "This attack does nothing
+  unless …", and Ogerpon's longer `may` is followed by "If you do, …". `language_names()` lists every name the
+  compiler knows, and the compiler checks against it; the new test has an example of each, written in full.
+  `check_card_text` clears an Ability's and a card's always-on fields before reading back. 7 tests. The first
+  run found 3 committed Abilities that didn't read back: an Ability's steps after the first are now their own sentences
+  (Vivillon, Samurott), and "your NOUN in play have no Retreat Cost" is used for Abilities too (Altaria).
 
 ### D: The client and the deck lab
 

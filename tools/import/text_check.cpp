@@ -36,9 +36,20 @@ namespace pokebot::import {
                     }
                 }
             } else if (!part.ability.empty()) {
-                for (const Ability& ability : card.abilities) {
-                    if (ability.name == part.ability) {
-                        check.real = ability.text;
+                for (std::size_t i = 0; i < card.abilities.size(); ++i) {
+                    if (card.abilities[i].name == part.ability) {
+                        check.real = card.abilities[i].text;
+                        if (written) {
+                            Ability& ability = copy.abilities[i];
+                            ability.text = part.text;
+                            ability.effects = json::array();
+                            ability.passive = json::array();
+                            ability.requirements = json::array();
+                            ability.once_per_turn = true;
+                            ability.one_per_name = false;
+                            ability.active_only = false;
+                            ability.trigger = Trigger::None;
+                        }
                     }
                 }
             } else {
@@ -47,7 +58,14 @@ namespace pokebot::import {
                     copy.text = part.text;
                     copy.effects = json::array();
                     copy.requirements = json::array();
+                    copy.passive = json::array();
+                    copy.provides_when = json::array();
+                    copy.trigger = Trigger::None;
                     copy.first_turn = false;
+                    copy.discard_at_end_of_turn = false;
+                    if (copy.kind == CardKind::Energy) {
+                        copy.provides.clear();
+                    }
                 }
             }
             out.push_back(std::move(check));

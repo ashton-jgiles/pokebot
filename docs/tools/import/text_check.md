@@ -26,6 +26,11 @@ same" means the same compiled steps, conditions and modifiers, not the same JSON
 | `doesn't load` | What was read doesn't load; `why` says why |
 | `not written` | The writer can't write this part yet (`[no text for …]`) |
 
+A written Ability takes away its effects, always-on effects and requirements and resets its flags (once a turn,
+not one-per-name, not Active-only, no trigger), so all of that has to come back from the text. A written card text
+does the same for the card's effects, requirements, always-on effects, trigger, `first_turn`, `provides_when` and
+`discard_at_end_of_turn`, and a Special Energy's `provides`.
+
 `real` is the card's own text, for showing beside the written one; nothing here writes it anywhere.
 
 ## Tests

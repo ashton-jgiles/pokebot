@@ -301,6 +301,7 @@ steps.
 | `std::vector<Condition> compile_conditions(const json& requirements)` | Compiles a `"requires"` list |
 | `bool matches(const CardFilter&, const CardDef&)` | Whether a card passes a filter |
 | `const char* to_string(Op)` | A step's name, for printing |
+| `language_names()` | Every name the language has, by list: `op`, `condition`, `count`, `filter`, `lasting`, `modify`, `trigger` and `custom`. The compiler checks each name it reads against these lists, so a name missing from them is refused, and the [card text writer](../text/card_text.md)'s test has an example of each |
 
 `Step`, `CardFilter`, `Condition`, `Count`, `LastingSpec`, `Modifier` and `ConditionalProvides` compare with `==`, field by field, so two programs are equal
 exactly when they run the same steps. The [translator's check](../../../tools/import/translate.md#checking-it) uses it.

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -334,6 +336,7 @@ namespace pokebot {
 
     std::vector<ConditionalProvides> compile_provides_when(const nlohmann::json& provides_when);
     Trigger trigger_from_string(const std::string& name);
+    const std::map<std::string, std::vector<std::string>, std::less<>>& language_names();
     const char* to_string(Trigger trigger);
     const char* to_string(Op op);
 

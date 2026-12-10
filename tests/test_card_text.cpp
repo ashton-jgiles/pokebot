@@ -1,12 +1,15 @@
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 #include <nlohmann/json.hpp>
 
 #include "cards/db/card_db.hpp"
+#include "cards/effects/program.hpp"
 #include "cards/text/card_text.hpp"
 #include "text_check.hpp"
 
@@ -39,6 +42,36 @@ namespace {
             card["requires"] = requirements;
         }
         return card;
+    }
+
+    json ability(json fields) {
+        json card = pokemon(json::array());
+        card["attacks"] = json::array();
+        fields["name"] = "Power";
+        fields["text"] = "The real text.";
+        if (!fields.contains("effects")) {
+            fields["effects"] = json::array();
+        }
+        card["abilities"] = json::array({fields});
+        return card;
+    }
+
+    json with(json card, const json& fields) {
+        for (const auto& [key, value] : fields.items()) {
+            card[key] = value;
+        }
+        return card;
+    }
+
+    json special_energy(const json& fields) {
+        return with(json{{"id", "TST-3"},
+                         {"name", "Test Energy"},
+                         {"kind", "energy"},
+                         {"energy_kind", "special"},
+                         {"rules", json::array()},
+                         {"provides", {"colorless"}},
+                         {"text", "The real text."}},
+                    fields);
     }
 
     CardDef compiled(const json& card) {
@@ -107,20 +140,264 @@ TEST_CASE("written attacks and Trainers read back as the effects they were writt
               .empty());
 }
 
-TEST_CASE("a part the writer can't say yet says so", "[card_text]") {
+TEST_CASE("Abilities, always-on effects, Stadiums and Special Energy read back as the effects they were written from", "[card_text]") {
+    CHECK(round_trip(ability(json::parse(R"({"effects": [{"op": "draw", "count": 2}]})"))).empty());
+    CHECK(round_trip(ability(json::parse(R"({"effects": [{"op": "discard_from_hand", "filter": {"kind": "energy", "basic": true}}, {"op": "draw", "count": 3}],
+                                             "requires": [{"hand_has": {"kind": "energy", "basic": true}}]})")))
+              .empty());
+    CHECK(round_trip(ability(json::parse(R"({"once_per_turn": false, "effects": [{"op": "draw", "count": 1}]})"))).empty());
+    CHECK(round_trip(ability(json::parse(R"({"trigger": "played_to_bench", "effects": [{"op": "may", "effects": [{"op": "draw", "count": 2}]}]})"))).empty());
+    CHECK(round_trip(ability(json::parse(R"({"trigger": "damaged_by_attack", "once_per_turn": false, "effects": [{"op": "counters_to", "count": 3, "on": "active"}]})"))).empty());
+    CHECK(round_trip(ability(json::parse(R"({"passive": [{"modify": "prevent_damage", "if_benched": true}, {"modify": "prevent_effects", "if_benched": true}]})"))).empty());
+    CHECK(round_trip(ability(json::parse(R"({"passive": [{"modify": "damage_taken", "add": -30}]})"))).empty());
+    CHECK(round_trip(with(trainer("tool", json::array(), json::array()), json::parse(R"({"passive": [{"modify": "max_hp", "add": 50}]})"))).empty());
+    CHECK(round_trip(with(trainer("stadium", json::array(), json::array()), json::parse(R"({"passive": [{"modify": "retreat_cost", "set": 0, "applies_to": "yours", "filter": {"stage": "basic"}}]})")))
+              .empty());
+    CHECK(round_trip(special_energy(json::parse(R"({"provides_when": [{"holder": {"stage": "evolution"}, "provides": ["colorless", "colorless"]}]})"))).empty());
+    CHECK(pokebot::write_card_rules_text(compiled(special_energy(json::parse(R"({"provides_when": [{"holder": {"stage": "evolution"}, "provides": ["colorless", "colorless"]}]})")))) ==
+          "As long as this card is attached to a Pokémon, it provides {C} Energy. If this card is attached to an Evolution Pokémon, it provides {C}{C} Energy instead.");
+}
+
+TEST_CASE("a part the writer can't say says so", "[card_text]") {
     CHECK(pokebot::write_effects_text(json::parse(R"([{"op": "frobnicate"}])")) == "[no text for the op frobnicate].");
-    json tool = trainer("tool", json::array(), json::array());
-    tool["passive"] = json::parse(R"([{"modify": "max_hp", "add": 50}])");
-    const auto parts = pokebot::write_card_text(compiled(tool));
-    REQUIRE(parts.size() == 1);
-    CHECK_FALSE(pokebot::fully_written(parts[0].text));
-    const std::vector<TextCheck> checks = check_card_text(compiled(tool));
+    const json damp = ability(json::parse(R"({"no_effect": "nothing it stops is in our pool"})"));
+    const std::vector<TextCheck> checks = check_card_text(compiled(damp));
     REQUIRE(checks.size() == 1);
     CHECK(checks[0].result == "not written");
     CHECK(checks[0].real == "The real text.");
 }
 
-TEST_CASE("every committed translation's attacks and Trainer text read back the same", "[card_text]") {
+TEST_CASE("every name the effect language has is written, with an example of each", "[card_text]") {
+    using Example = std::pair<std::string, json>;
+    const auto attack = [](const char* effects, const std::string& mod = "none") {
+        return pokemon(json::parse(effects), mod);
+    };
+    const auto item = [](const char* effects, const char* requirements = "[]") {
+        return trainer("item", json::parse(effects), json::parse(requirements));
+    };
+    const auto powered = [](const char* fields) {
+        return ability(json::parse(fields));
+    };
+    const auto stadium = [](const char* fields) {
+        return with(trainer("stadium", json::array(), json::array()), json::parse(fields));
+    };
+    const auto tool = [](const char* passive) {
+        return with(trainer("tool", json::array(), json::array()), json{{"passive", json::parse(passive)}});
+    };
+    const auto condition = [](const char* value) {
+        return pokemon(json::array({json{{"op", "if"}, {"condition", json::parse(value)}, {"then", json::parse(R"([{"op": "draw", "count": 1}])")}}}));
+    };
+    const auto count = [](const char* value) {
+        return pokemon(json::array({json{{"op", "add_damage"}, {"per", 10}, {"for_each", json::parse(value)}}, json{{"op", "damage"}}}), "plus");
+    };
+    const auto found = [](const char* filter) {
+        return trainer("item", json::array({json{{"op", "search_deck"}, {"count", 1}, {"filter", json::parse(filter)}}}), json::array());
+    };
+    const auto lasting = [](const char* fields) {
+        return pokemon(json::array({with(json{{"op", "lasting"}}, json::parse(fields))}));
+    };
+
+    const std::vector<std::pair<std::string, std::vector<Example>>> examples = {
+        {"op",
+         {{"damage", attack(R"([{"op": "damage"}, {"op": "draw", "count": 1}])")},
+          {"draw", attack(R"([{"op": "draw", "count": 2}])")},
+          {"discard_hand", item(R"([{"op": "discard_hand"}, {"op": "draw", "count": 7}])")},
+          {"shuffle_deck", item(R"([{"op": "shuffle_deck"}])")},
+          {"shuffle_hand_into_deck", item(R"([{"op": "shuffle_hand_into_deck", "player": "each"}, {"op": "draw", "count": 4, "player": "each"}])")},
+          {"search_deck", item(R"([{"op": "search_deck", "count": 1, "filter": {"kind": "pokemon"}}])")},
+          {"discard_from_hand", item(R"([{"op": "discard_from_hand", "count": 2}, {"op": "draw", "count": 3}])", R"([{"hand_besides": 2}])")},
+          {"from_discard", item(R"([{"op": "from_discard", "count": 2, "up_to": true, "filter": {"kind": "pokemon"}}])", R"([{"discard_has": {"kind": "pokemon"}}])")},
+          {"move_attached_energy", attack(R"([{"op": "move_attached_energy", "count": 2, "to": "discard"}])")},
+          {"switch_self", attack(R"([{"op": "switch_self"}])")},
+          {"switch_active", item(R"([{"op": "switch_active"}])")},
+          {"discard_tools", attack(R"([{"op": "discard_tools"}, {"op": "damage"}])")},
+          {"discard_random", attack(R"([{"op": "discard_random"}])")},
+          {"discard_deck_top", attack(R"([{"op": "discard_deck_top", "player": "opponent"}])")},
+          {"special_condition", attack(R"([{"op": "special_condition", "condition": "poisoned"}])")},
+          {"set_damage", attack(R"([{"op": "set_damage", "per": 20, "for_each": {"of": "benched"}}, {"op": "damage"}])", "times")},
+          {"add_damage", attack(R"([{"op": "add_damage", "amount": 30}, {"op": "damage"}])", "plus")},
+          {"flip_coins", attack(R"([{"op": "flip_coins", "count": 2}, {"op": "add_damage", "per": 30, "for_each": {"of": "heads"}}, {"op": "damage"}])", "plus")},
+          {"flip_until_tails", attack(R"([{"op": "flip_until_tails"}, {"op": "add_damage", "per": 30, "for_each": {"of": "heads"}}, {"op": "damage"}])", "plus")},
+          {"hand_to_deck_bottom", item(R"([{"op": "hand_to_deck_bottom", "player": "opponent"}, {"op": "draw", "count": 3, "player": "opponent"}])")},
+          {"search_to_top", item(R"([{"op": "search_to_top", "count": 2}])")},
+          {"damage_to", attack(R"([{"op": "damage_to", "on": "bench", "amount": 20}])")},
+          {"place_counters", attack(R"([{"op": "place_counters", "count": 6}])")},
+          {"discard_all_attached_energy", attack(R"([{"op": "discard_all_attached_energy"}])")},
+          {"return_self_to_hand", attack(R"([{"op": "return_self_to_hand"}])")},
+          {"discard_target_energy", item(R"([{"op": "discard_target_energy"}])")},
+          {"attach_spread", attack(R"([{"op": "attach_spread", "count": 3, "filter": {"kind": "energy", "basic": true}}])")},
+          {"use_attack", attack(R"([{"op": "use_attack", "filter": {"name_prefix": "N's"}}])")},
+          {"custom", item(R"([{"op": "custom", "name": "rare_candy"}])", R"([{"custom": "rare_candy"}])")},
+          {"attach_to", item(R"([{"op": "attach_to", "from": "deck", "filter": {"kind": "energy", "basic": true}}])")},
+          {"move_energy", item(R"([{"op": "move_energy", "filter": {"kind": "energy", "basic": true}}])")},
+          {"counters_on_self",
+           stadium(R"({"trigger": "put_on_bench", "effects": [{"op": "if", "condition": {"self_is": {"kind": "pokemon", "stage": "basic"}}, "then": [{"op": "counters_on_self", "count": 2}]}]})")},
+          {"discard_stadium", attack(R"([{"op": "discard_stadium"}])")},
+          {"switch_to_active", powered(R"({"trigger": "played_to_bench", "effects": [{"op": "may", "effects": [{"op": "switch_to_active"}]}]})")},
+          {"counters_to", attack(R"([{"op": "counters_to", "count": 2, "targets": 2}])")},
+          {"target_energy_to_hand",
+           item(R"([{"op": "heal_to", "all": true}, {"op": "if", "condition": {"moved_at_least": 1}, "then": [{"op": "target_energy_to_hand"}]}])", R"([{"has_damaged": true}])")},
+          {"choose_one", item(R"([{"op": "choose_one", "options": [[{"op": "draw", "count": 2}], [{"op": "switch_active"}]]}])")},
+          {"shuffle_self_into_deck", attack(R"([{"op": "shuffle_self_into_deck"}])")},
+          {"look_at_top", item(R"([{"op": "look_at_top", "count": 4, "take": 1}])")},
+          {"attach_from_hand", attack(R"([{"op": "attach_from_hand", "count": 2, "filter": {"kind": "energy", "basic": true}}])")},
+          {"move_counters", powered(R"({"effects": [{"op": "move_counters", "count": 2}]})")},
+          {"ignore_defender_effects", attack(R"([{"op": "ignore_defender_effects"}, {"op": "damage"}])")},
+          {"ignore_weakness", attack(R"([{"op": "ignore_weakness"}, {"op": "damage"}])")},
+          {"ignore_resistance", attack(R"([{"op": "ignore_resistance"}, {"op": "damage"}])")},
+          {"damage_self", attack(R"([{"op": "damage_self", "amount": 30}])")},
+          {"heal_self", attack(R"([{"op": "heal_self", "amount": 30}])")},
+          {"heal_to", item(R"([{"op": "heal_to", "amount": 60}])", R"([{"has_damaged": true}])")},
+          {"lasting", attack(R"([{"op": "lasting", "effect": "cant_attack", "until": "your_next_turn"}])")},
+          {"may", item(R"([{"op": "may", "effects": [{"op": "draw", "count": 1}]}])")},
+          {"if", attack(R"([{"op": "flip_coins"}, {"op": "if", "condition": {"heads_at_least": 1}, "then": [{"op": "special_condition", "condition": "asleep"}]}])")}}},
+        {"condition",
+         {{"hand_besides", condition(R"({"hand_besides": 2})")},
+          {"prizes_exactly", condition(R"({"prizes_exactly": 3})")},
+          {"knocked_out_last_turn", condition(R"({"knocked_out_last_turn": true})")},
+          {"knocked_out_by_attack_last_turn", condition(R"({"knocked_out_by_attack_last_turn": true})")},
+          {"hand_has", condition(R"({"hand_has": {"kind": "trainer", "trainer": "item"}})")},
+          {"bench_has", condition(R"({"bench_has": {"kind": "pokemon", "stage": "basic"}})")},
+          {"active_is", condition(R"({"active_is": {"kind": "pokemon", "rule_box": true}})")},
+          {"self_has_energy", condition(R"({"self_has_energy": {"type": "fire"}})")},
+          {"has_damaged", condition(R"({"has_damaged": true})")},
+          {"self_is", condition(R"({"self_is": {"type": "fire"}})")},
+          {"stadium_in_play", condition(R"({"stadium_in_play": true})")},
+          {"more_prizes_than_opponent", condition(R"({"more_prizes_than_opponent": true})")},
+          {"in_play_has", condition(R"({"in_play_has": {"tera": true}})")},
+          {"your_energy_has", condition(R"({"your_energy_has": {"special": true}})")},
+          {"attached_to_active", condition(R"({"attached_to_active": true})")},
+          {"custom", condition(R"({"custom": "rare_candy"})")},
+          {"has_benched", condition(R"({"has_benched": true})")},
+          {"opponent_has_benched", condition(R"({"opponent_has_benched": true})")},
+          {"bench_not_full", condition(R"({"bench_not_full": true})")},
+          {"discard_has", condition(R"({"discard_has": {"kind": "energy", "basic": true}})")},
+          {"heads_at_least", condition(R"({"heads_at_least": 2})")},
+          {"moved_at_least", condition(R"({"moved_at_least": 1})")},
+          {"drew_at_least", condition(R"({"drew_at_least": 1})")},
+          {"opponent_prizes_at_most", condition(R"({"opponent_prizes_at_most": 2})")},
+          {"shares_type", condition(R"({"shares_type": true})")},
+          {"self_energy_at_least", condition(R"({"self_energy_at_least": 3})")},
+          {"opponent_active_is", condition(R"({"opponent_active_is": {"rule_box": true}})")},
+          {"opponent_active_damaged", condition(R"({"opponent_active_damaged": true})")},
+          {"opponent_active_has", condition(R"({"opponent_active_has": "poisoned"})")},
+          {"self_damaged", condition(R"({"self_damaged": true})")},
+          {"self_has_tool", condition(R"({"self_has_tool": true})")},
+          {"bench_damaged", condition(R"({"bench_damaged": true})")},
+          {"extra_energy_at_least", condition(R"({"extra_energy_at_least": 2})")},
+          {"hand_besides_at_most", condition(R"({"hand_besides_at_most": 0})")}}},
+        {"count",
+         {{"heads", count(R"({"of": "heads"})")},
+          {"moved", count(R"({"of": "moved"})")},
+          {"hand", count(R"({"of": "hand", "player": "opponent"})")},
+          {"discard", count(R"({"of": "discard", "filter": {"kind": "pokemon"}})")},
+          {"benched", count(R"({"of": "benched", "player": "each"})")},
+          {"prizes_taken", count(R"({"of": "prizes_taken"})")},
+          {"active_energy", count(R"({"of": "active_energy", "player": "opponent"})")},
+          {"damage_counters", count(R"({"of": "damage_counters"})")},
+          {"target_damage_counters", attack(R"([{"op": "damage_to", "per": 10, "for_each": {"of": "target_damage_counters"}}])")},
+          {"active_damage_counters", count(R"({"of": "active_damage_counters", "player": "opponent"})")},
+          {"in_play", count(R"({"of": "in_play"})")},
+          {"tools_in_play", count(R"({"of": "tools_in_play"})")},
+          {"energy_in_play", count(R"({"of": "energy_in_play", "player": "opponent"})")},
+          {"self_energy", count(R"({"of": "self_energy", "filter": {"type": "fire"}})")}}},
+        {"filter",
+         {{"kind", found(R"({"kind": "trainer"})")},
+          {"trainer", found(R"({"trainer": "supporter"})")},
+          {"type", found(R"({"kind": "pokemon", "type": "water"})")},
+          {"stage", found(R"({"kind": "pokemon", "stage": "stage2"})")},
+          {"basic", found(R"({"kind": "energy", "basic": true})")},
+          {"rule_box", found(R"({"kind": "pokemon", "rule_box": false})")},
+          {"max_hp", found(R"({"kind": "pokemon", "max_hp": 70})")},
+          {"name", found(R"({"name": "Lunatone"})")},
+          {"name_prefix", found(R"({"kind": "pokemon", "name_prefix": "N's"})")},
+          {"not_name", found(R"({"kind": "pokemon", "not_name": "Pecharunt ex"})")},
+          {"not_type", found(R"({"kind": "pokemon", "not_type": "darkness"})")},
+          {"tera", found(R"({"kind": "pokemon", "tera": true})")},
+          {"special", found(R"({"kind": "energy", "special": true})")},
+          {"has_attack", found(R"({"kind": "pokemon", "has_attack": "Round"})")},
+          {"mega", found(R"({"kind": "pokemon", "mega": true})")},
+          {"has_ability", found(R"({"kind": "pokemon", "has_ability": "Teal Dance"})")},
+          {"has_any_ability", found(R"({"kind": "pokemon", "has_any_ability": true})")},
+          {"any_of", found(R"({"any_of": [{"kind": "pokemon"}, {"kind": "energy", "basic": true}]})")}}},
+        {"lasting",
+         {{"cant_attack", lasting(R"({"effect": "cant_attack", "until": "your_next_turn"})")},
+          {"cant_use_attack", lasting(R"({"effect": "cant_use_attack", "until": "your_next_turn"})")},
+          {"cant_retreat", lasting(R"({"effect": "cant_retreat", "on": "defending", "until": "opponents_next_turn"})")},
+          {"no_items", lasting(R"({"effect": "no_items", "on": "player", "player": "opponent", "until": "opponents_next_turn"})")},
+          {"damage_bonus", lasting(R"({"effect": "damage_bonus", "on": "player", "amount": 30, "until": "this_turn"})")},
+          {"takes_less", lasting(R"({"effect": "takes_less", "amount": 30, "until": "opponents_next_turn"})")},
+          {"prevent_damage", lasting(R"({"effect": "prevent_damage", "until": "opponents_next_turn"})")},
+          {"deals_less", lasting(R"({"effect": "deals_less", "on": "defending", "amount": 30, "until": "opponents_next_turn"})")},
+          {"takes_more", lasting(R"({"effect": "takes_more", "on": "defending", "amount": 30, "until": "your_next_turn"})")},
+          {"attack_flip", lasting(R"({"effect": "attack_flip", "on": "defending", "until": "opponents_next_turn"})")}}},
+        {"modify",
+         {{"max_hp", tool(R"([{"modify": "max_hp", "add": 50}])")},
+          {"retreat_cost", tool(R"([{"modify": "retreat_cost", "set": 0}])")},
+          {"weakness_type", stadium(R"({"passive": [{"modify": "weakness_type", "type": "psychic", "applies_to": "opponents", "filter": {"type": "dragon"}}]})")},
+          {"damage_dealt", tool(R"([{"modify": "damage_dealt", "add": 30, "only_vs_ex": true}])")},
+          {"bench_size", stadium(R"({"passive": [{"modify": "bench_size", "set": 8, "applies_to": "all", "if_tera_in_play": true}]})")},
+          {"damage_taken", powered(R"({"passive": [{"modify": "damage_taken", "add": -30}]})")},
+          {"prevent_damage", powered(R"({"passive": [{"modify": "prevent_damage", "from": {"rule_box": true}}]})")},
+          {"prevent_effects", powered(R"({"passive": [{"modify": "prevent_effects"}]})")},
+          {"prevent_bench_counters", stadium(R"({"passive": [{"modify": "prevent_bench_counters", "applies_to": "all", "target_benched": true}]})")},
+          {"no_abilities", stadium(R"({"passive": [{"modify": "no_abilities", "applies_to": "all", "filter": {"stage": "evolution"}}]})")},
+          {"no_ace_spec", powered(R"({"passive": [{"modify": "no_ace_spec", "applies_to": "opponents"}]})")},
+          {"prizes_given", tool(R"([{"modify": "prizes_given", "add": -1}])")},
+          {"attacks_per_turn", powered(R"({"passive": [{"modify": "attacks_per_turn", "set": 2}]})")},
+          {"special_condition_immune", stadium(R"({"passive": [{"modify": "special_condition_immune", "applies_to": "all", "if_energy_attached": true}]})")},
+          {"evolve_same_turn",
+           stadium(R"({"passive": [{"modify": "evolve_same_turn", "applies_to": "all", "filter": {"type": "grass"}, "evolution": {"type": "grass"}}]})")},
+          {"energy_provides",
+           powered(R"({"passive": [{"modify": "energy_provides", "set": 2, "type": "grass", "applies_to": "yours", "energy": {"kind": "energy", "basic": true, "type": "grass"}}]})")}}},
+        {"trigger",
+         {{"played_to_bench", powered(R"({"trigger": "played_to_bench", "effects": [{"op": "may", "effects": [{"op": "draw", "count": 2}]}]})")},
+          {"put_on_bench",
+           stadium(R"({"trigger": "put_on_bench", "effects": [{"op": "if", "condition": {"self_is": {"kind": "pokemon", "stage": "basic"}}, "then": [{"op": "counters_on_self", "count": 2}]}]})")},
+          {"evolved", powered(R"({"trigger": "evolved", "effects": [{"op": "may", "effects": [{"op": "search_deck", "count": 1, "filter": {"kind": "pokemon"}}]}]})")},
+          {"damaged_by_attack", powered(R"({"trigger": "damaged_by_attack", "once_per_turn": false, "effects": [{"op": "special_condition", "condition": "poisoned"}]})")},
+          {"attached_from_hand", special_energy(json::parse(R"({"trigger": "attached_from_hand", "effects": [{"op": "draw", "count": 4}]})"))}}},
+        {"custom",
+         {{"rare_candy", item(R"([{"op": "custom", "name": "rare_candy"}])", R"([{"custom": "rare_candy"}])")},
+          {"transformation_tome",
+           item(R"([{"op": "custom", "name": "transformation_tome"}])", R"([{"hand_has": {"name": "Transformation Tome"}}, {"custom": "transformation_tome"}])")}}},
+    };
+
+    std::set<std::pair<std::string, std::string>> covered;
+    for (const auto& [list, items] : examples) {
+        for (const auto& [name, card] : items) {
+            INFO(list << " " << name);
+            covered.insert({list, name});
+            CardDef def;
+            REQUIRE_NOTHROW(def = compiled(card));
+            const auto parts = pokebot::write_card_text(def);
+            CHECK_FALSE(parts.empty());
+            for (const auto& part : parts) {
+                INFO(part.text);
+                CHECK(pokebot::fully_written(part.text));
+            }
+        }
+    }
+    for (const auto& [list, names] : pokebot::language_names()) {
+        for (const std::string& name : names) {
+            INFO(list << " " << name);
+            CHECK(covered.contains({list, name}));
+        }
+    }
+}
+
+TEST_CASE("the rule box is written from the card's rules", "[card_text]") {
+    json mega = pokemon(json::array());
+    mega["rules"] = {"ex", "mega"};
+    CHECK(pokebot::write_rule_box(compiled(mega)) == "Mega Evolution Pokémon ex: when it's Knocked Out, your opponent takes 3 Prize cards.");
+    json tera = pokemon(json::array());
+    tera["rules"] = {"ex", "tera"};
+    CHECK(pokebot::write_rule_box(compiled(tera)) ==
+          "Pokémon ex: when it's Knocked Out, your opponent takes 2 Prize cards. Tera: as long as this Pokémon is on the Bench, attacks do no damage to it.");
+    CHECK(pokebot::write_rule_box(compiled(pokemon(json::array()))).empty());
+}
+
+TEST_CASE("every committed translation reads back the same", "[card_text]") {
     const std::filesystem::path root = POKEBOT_SOURCE_DIR;
     if (!std::filesystem::exists(root / "data/cards/generated")) {
         SKIP("no generated card data; run pokebot-import first");

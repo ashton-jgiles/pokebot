@@ -24,6 +24,8 @@ namespace pokebot {
 
     std::vector<WrittenPart> write_card_text(const CardDef& card);
 
+    std::string write_rule_box(const CardDef& card);
+
     bool fully_written(const std::string& text);
 
 } // namespace pokebot
