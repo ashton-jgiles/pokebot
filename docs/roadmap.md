@@ -2138,6 +2138,12 @@ exactly.
   against the pool, the worklist). Run on the pool: 835 cards to draft (674 Pokémon, 49 Items, 45 Supporters, 32 Tools,
   23 Stadiums, 12 Special Energy), none of them in the decks, in 72 groups; the largest are "attack: nothing read"
   (349), "Ability: nothing read" (167) and "attack: shuffle_deck" (39).
+- **C3.4.2 (2026-12-10):** [`pokebot-import --review`](tools/import/review.md) and `"note"`, which `merge_effects` now
+  leaves out. The loader's merge for one card became [`card_with_effects`](src/cards/db/card_db.md), so the sheet loads a
+  batch's cards one at a time and one bad card doesn't hide the rest; a card with no effects file of its own counts as
+  not loading, since a batch is of drafted cards. One addition to the rules: a card that `readiness_gaps` still finds
+  parts missing on is also one to look at. `data/cards/batches/` is made with the first batch (C3.5). 2 tests, and a
+  check in `[card_db]`; 614 in all.
 
 ### D: The client and the deck lab
 

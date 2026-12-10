@@ -8,6 +8,7 @@
 | `generated/` | Cards in our format | `pokebot-import` | **no** |
 | `effects/` | Effects, rules and labels: hand-written, or the translator's, committed | hand and `pokebot-import` | yes |
 | `engine-list.json`, `text-list.json` | The cards waiting for the engine, and for their text | hand | yes |
+| `batches/` | C3's batches: the ids of the cards drafted together, one a line | hand | yes |
 | `work/` | The worklist and review sheets, with card text | `pokebot-import` | **no** |
 
 `raw/`, `generated/` and `work/` contain card text, which belongs to The Pokémon Company, so they stay
@@ -155,6 +156,10 @@ Any other value is rejected when the card is loaded.
 
 Optional, one per card, with the same file name as the generated card. It's merged on top of the
 generated card when the card database loads (see [`merge_effects`](../../src/cards/db/card_db.md)).
+
+A file may have a `"note"`: an approximation said in our own words ("the two Energy aren't checked to be of different
+types"). The loader ignores it; the [review sheet](../../tools/import/review.md) shows it and puts the card among those to
+look at.
 
 A file with `"source": "translator"` is a [committed translation](../../tools/import/standard.md#committed-translations):
 written by `pokebot-import --standard --commit-translations`, exactly what the translator reads of the card, on the

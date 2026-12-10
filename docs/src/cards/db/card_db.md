@@ -27,6 +27,7 @@ Applies an effects file on top of a generated card, both as JSON:
 |---|---|
 | `"attacks"` | An object keyed by attack name. Each value is merged into the attack with that name, replacing keys it mentions (e.g. `effects`) and keeping the rest (e.g. `text`) |
 | `"abilities"` | Same, for abilities |
+| `"note"` | Ignored: an approximation said in our own words, for the [review sheet](../../../tools/import/review.md) |
 | Any other key | Replaces the generated value entirely, e.g. `"rules": ["ex", "tera"]` |
 
 Naming an attack or ability that doesn't exist throws `CardDataError`, so a typo in an effects
@@ -76,6 +77,12 @@ It's the Milestone 3 to-do list, generated from the data. An attack with no prin
 Energies, in December 2026), which would otherwise play as doing nothing. The [deck check](../../../tools/import/deck_check.md) and the session's `new_game` use it to say
 whether a player's deck is ready; `missing_effects` doesn't include it, since the tests' made-up Trainers have no
 text.
+
+### `nlohmann::json card_with_effects(const std::filesystem::path& generated_file, const std::filesystem::path& effects_dir)`
+
+One generated card with its effects merged, as `CardDB::load` does for each: its own effects file, else the one
+`same_as` names, else its stored `translation`, else nothing. The [review sheet](../../../tools/import/review.md) uses it
+to load a batch's cards one at a time.
 
 ### `load_card_lists`
 

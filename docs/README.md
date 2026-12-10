@@ -106,6 +106,7 @@ legal actions.
 | | [translate.md](tools/import/translate.md) | Card text to effects: the translator |
 | | [text_check.md](tools/import/text_check.md) | Written card text read back by the translator: the round trip |
 | | [worklist.md](tools/import/worklist.md) | The cards still to draft, with their text and what the translator read |
+| | [review.md](tools/import/review.md) | The review sheet for a batch of drafted effects files |
 | | [deck_import.md](tools/import/deck_import.md) | Importing a deck's cards and saying how ready it is, for the command and the app |
 | | [catalog.md](tools/import/catalog.md) | The Standard cards from the cached sets, and searching them by name |
 | | [deck_check.md](tools/import/deck_check.md) | Checking a list as it's written: legal in Standard, and how ready to play |

@@ -25,6 +25,7 @@
 #include "deck_import.hpp"
 #include "engine/shared/rng.hpp"
 #include "http_client.hpp"
+#include "review.hpp"
 #include "standard.hpp"
 #include "tcgdex.hpp"
 #include "text_check.hpp"
@@ -50,6 +51,7 @@ namespace {
                      "       pokebot-import [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]\n"
                      "       pokebot-import --card-text [--decks | ID...]\n"
                      "       pokebot-import --worklist\n"
+                     "       pokebot-import --review data/cards/batches/NNN.txt\n"
                      "  a directory means every .txt decklist in it and its subdirectories\n"
                      "  --standard      download every card of every set in sets.json, report how many of the\n"
                      "                  Standard-legal ones have all their effects, and write every Standard-legal\n"
@@ -69,6 +71,9 @@ namespace {
                      "  --worklist  write data/cards/work/worklist.json, every card still missing effects that isn't on\n"
                      "             data/cards/engine-list.json or text-list.json, with its text and what the translator\n"
                      "             read of it, the decks' cards first, and print the counts\n"
+                     "  --review FILE  write data/cards/work/review-NNN.md for a batch: its counts, then the cards to\n"
+                     "             look at (facts that disagree, a note, parts still missing, and others at random),\n"
+                     "             each part's real text beside the written one; exits with 1 if a card doesn't load\n"
                      "  --using WORD,...  with --audit: only texts whose effects use one of these words (an op, a key,\n"
                      "                    key:value, or damage_inside_if)\n"
                      "  --refresh  download every card again, ignoring the cache\n"
@@ -374,6 +379,21 @@ namespace {
         return 0;
     }
 
+    int run_review(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir, const std::filesystem::path& batch_file) {
+        using namespace pokebot::import;
+        const std::string batch = batch_file.stem().string();
+        const Review review = build_review(batch, read_batch(batch_file), generated_dir, effects_dir);
+        const std::filesystem::path out_file = generated_dir.parent_path() / "work" / ("review-" + batch + ".md");
+        std::filesystem::create_directories(out_file.parent_path());
+        std::ofstream(out_file, std::ios::binary) << review_markdown(review);
+        std::cout << "Batch " << batch << ": " << review.failed.size() + review.to_look_at.size() + review.rest.size() << " cards, " << review.failed.size()
+                  << " that don't load, " << review.to_look_at.size() << " to look at, written to " << out_file.generic_string() << '\n';
+        for (const ReviewCard& card : review.failed) {
+            std::cout << "  doesn't load: " << card.id << ": " << card.error << '\n';
+        }
+        return review.failed.empty() ? 0 : 1;
+    }
+
     std::string sentence_shape(const std::string& sentence) {
         std::string out;
         bool digits = false;
@@ -655,6 +675,7 @@ int main(int argc, char** argv) {
     bool card_text = false;
     bool decks = false;
     bool worklist = false;
+    std::optional<std::filesystem::path> review_file;
     std::vector<std::string> positional;
     std::optional<int> audit;
     std::optional<std::uint64_t> seed;
@@ -677,6 +698,8 @@ int main(int argc, char** argv) {
             decks = true;
         } else if (arg == "--worklist") {
             worklist = true;
+        } else if (arg == "--review" && i + 1 < argc) {
+            review_file = argv[++i];
         } else if (arg == "--audit" && i + 1 < argc) {
             audit = read_number<int>(argv[++i]);
             if (!audit || *audit < 1) {
@@ -704,14 +727,14 @@ int main(int argc, char** argv) {
             positional.push_back(arg);
         }
     }
-    if (!card_text && !worklist) {
+    if (!card_text && !worklist && !review_file) {
         for (const std::string& arg : positional) {
             add_decklists(arg, decklists);
         }
     }
-    const int modes = (standard ? 1 : 0) + (check_translations ? 1 : 0) + (audit ? 1 : 0) + (card_text ? 1 : 0) + (worklist ? 1 : 0);
+    const int modes = (standard ? 1 : 0) + (check_translations ? 1 : 0) + (audit ? 1 : 0) + (card_text ? 1 : 0) + (worklist ? 1 : 0) + (review_file ? 1 : 0);
     if (modes > 1 || (modes == 0) == decklists.empty() || ((list_missing || commit) && !standard) || (decks && (!card_text || !positional.empty())) || ((seed || !using_words.empty()) && !audit) ||
-        (worklist && !positional.empty())) {
+        ((worklist || review_file) && !positional.empty())) {
         print_usage();
         return 2;
     }
@@ -735,6 +758,9 @@ int main(int argc, char** argv) {
                 return run_card_text(generated_dir, effects_dir, deck_card_ids({"data/decks", archetypes_dir}), true);
             }
             return run_card_text(generated_dir, effects_dir, positional, false);
+        }
+        if (review_file) {
+            return run_review(generated_dir, effects_dir, *review_file);
         }
         if (worklist) {
             return run_worklist(generated_dir, effects_dir, {"data/decks", archetypes_dir});

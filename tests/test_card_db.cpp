@@ -56,6 +56,7 @@ TEST_CASE("effects files add rules and attack effects", "[card_db]") {
     CHECK(card.rules.tera);
     CHECK(card.attacks[0].effects.size() == 1);
     CHECK(card.attacks[0].text.starts_with("Put 2")); // generated fields are kept
+    CHECK_FALSE(merge_effects(sample_pokemon(), json{{"note", "an approximation"}}).contains("note"));
 }
 
 TEST_CASE("a Trainer with no text and no effects isn't ready to play", "[card_db]") {

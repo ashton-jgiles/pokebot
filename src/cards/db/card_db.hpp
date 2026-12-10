@@ -17,6 +17,8 @@ namespace pokebot {
 
     nlohmann::json merge_effects(nlohmann::json generated, const nlohmann::json& overrides);
 
+    nlohmann::json card_with_effects(const std::filesystem::path& generated_file, const std::filesystem::path& effects_dir);
+
     std::vector<std::string> missing_effects(const CardDef& card);
 
     std::vector<std::string> readiness_gaps(const CardDef& card);

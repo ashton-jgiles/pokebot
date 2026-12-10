@@ -46,11 +46,31 @@ namespace pokebot {
                 merge_named(generated["attacks"], value, "attack");
             } else if (key == "abilities") {
                 merge_named(generated["abilities"], value, "ability");
-            } else {
+            } else if (key != "note") {
                 generated[key] = value;
             }
         }
         return generated;
+    }
+
+    json card_with_effects(const std::filesystem::path& generated_file, const std::filesystem::path& effects_dir) {
+        json card = read_json(generated_file);
+        const auto effects_file = effects_dir / generated_file.filename();
+        if (std::filesystem::exists(effects_file)) {
+            return merge_effects(std::move(card), read_json(effects_file));
+        }
+        if (const std::string same_as = card.value("same_as", ""); !same_as.empty()) {
+            const auto linked = effects_dir / (same_as + ".json");
+            if (!std::filesystem::exists(linked)) {
+                throw CardDataError("same_as names " + same_as + ", which has no effects file");
+            }
+            return merge_effects(std::move(card), read_json(linked));
+        }
+        if (card.contains("translation")) {
+            const json translation = card.at("translation");
+            return merge_effects(std::move(card), translation);
+        }
+        return card;
     }
 
     CardDB CardDB::load(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir) {
@@ -60,21 +80,7 @@ namespace pokebot {
                 continue;
             }
             try {
-                json card = read_json(file.path());
-                const auto effects_file = effects_dir / file.path().filename();
-                if (std::filesystem::exists(effects_file)) {
-                    card = merge_effects(std::move(card), read_json(effects_file));
-                } else if (const std::string same_as = card.value("same_as", ""); !same_as.empty()) {
-                    const auto linked = effects_dir / (same_as + ".json");
-                    if (!std::filesystem::exists(linked)) {
-                        throw CardDataError("same_as names " + same_as + ", which has no effects file");
-                    }
-                    card = merge_effects(std::move(card), read_json(linked));
-                } else if (card.contains("translation")) {
-                    const json translation = card.at("translation");
-                    card = merge_effects(std::move(card), translation);
-                }
-                db.add(card.get<CardDef>());
+                db.add(card_with_effects(file.path(), effects_dir).get<CardDef>());
             } catch (const CardDataError& e) {
                 throw CardDataError(file.path().filename().string() + ": " + e.what());
             }

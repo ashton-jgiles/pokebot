@@ -16,6 +16,7 @@ Run from the repository root; all paths are relative to it.
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]
 ./build/debug/tools/import/pokebot-import.exe --card-text [--decks | ID...]
 ./build/debug/tools/import/pokebot-import.exe --worklist
+./build/debug/tools/import/pokebot-import.exe --review data/cards/batches/NNN.txt
 ```
 
 A directory stands for every `.txt` decklist in it and its subdirectories, in sorted order (so `data/decks` includes
@@ -33,6 +34,7 @@ A directory stands for every `.txt` decklist in it and its subdirectories, in so
 | `--card-text [ID...]` | Instead of decklists: [write card text and read it back](#--card-text-written-text-read-back), for these cards or all |
 | `--decks` | With `--card-text`, instead of ids: the cards of `data/decks` and `data/archetypes`, printing only their parts with a disagreement |
 | `--worklist` | Instead of decklists: [write the worklist](#--worklist-the-cards-still-to-draft) of the cards still to draft |
+| `--review FILE` | Instead of decklists: [write the review sheet](#--review-the-review-sheet-for-a-batch) for a batch |
 | `--audit N` | Instead of decklists: [print N translated texts](#--audit-a-sample-of-translations), chosen at random |
 | `--seed S` | With `--audit`: the seed of the choice (default 1) |
 | `--using WORD,...` | With `--audit`: [only texts whose effects use one of the words](#--audit-a-sample-of-translations) |
@@ -235,6 +237,18 @@ On the engine list: 0; on the text list: 0
 
 It exits with 0, or with 1 if the cards or the lists don't load.
 
+## `--review`: the review sheet for a batch
+
+Reads the batch's ids and writes [its review sheet](review.md) to `data/cards/work/review-NNN.md`, named after the
+batch file, from `generated/` and `effects/` alone. Then it prints:
+
+```
+Batch 001: 40 cards, 0 that don't load, 10 to look at, written to data/cards/work/review-001.md
+```
+
+and a line for each card that doesn't load. It exits with 1 if any card doesn't load or the batch can't be read, and
+with 0 otherwise.
+
 ## `--audit`: a sample of translations
 
 Reads the Standard sets as `--standard` does, collects every translated text of the cards complete or not that no printing
@@ -281,5 +295,7 @@ M3b's audits are run with it and checked by hand, each text against its effects.
 | `data/cards/effects/` | read; with `--commit-translations`, write | yes |
 | `data/cards/engine-list.json`, `data/cards/text-list.json` | read with `--worklist` | yes |
 | `data/cards/work/worklist.json` | write with `--worklist` | no |
+| `data/cards/batches/NNN.txt` | read with `--review` | yes |
+| `data/cards/work/review-NNN.md` | write with `--review` | no |
 
 See [`docs/data`](../../data/cards/README.md) for the formats.
