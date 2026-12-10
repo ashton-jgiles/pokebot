@@ -9,6 +9,7 @@ add_library(pokebot_import_lib STATIC
   standard.cpp
   translate.cpp
   text_check.cpp
+  worklist.cpp
 )
 target_include_directories(pokebot_import_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(pokebot_import_lib

@@ -29,6 +29,7 @@
 #include "tcgdex.hpp"
 #include "text_check.hpp"
 #include "translate.hpp"
+#include "worklist.hpp"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -48,6 +49,7 @@ namespace {
                      "       pokebot-import [--refresh] [--offline] --check-translations\n"
                      "       pokebot-import [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]\n"
                      "       pokebot-import --card-text [--decks | ID...]\n"
+                     "       pokebot-import --worklist\n"
                      "  a directory means every .txt decklist in it and its subdirectories\n"
                      "  --standard      download every card of every set in sets.json, report how many of the\n"
                      "                  Standard-legal ones have all their effects, and write every Standard-legal\n"
@@ -64,6 +66,9 @@ namespace {
                      "                  come back the same\n"
                      "  --decks    with --card-text: the cards of data/decks and data/archetypes, and only the parts\n"
                      "             that don't come back the same or whose facts disagree\n"
+                     "  --worklist  write data/cards/work/worklist.json, every card still missing effects that isn't on\n"
+                     "             data/cards/engine-list.json or text-list.json, with its text and what the translator\n"
+                     "             read of it, the decks' cards first, and print the counts\n"
                      "  --using WORD,...  with --audit: only texts whose effects use one of these words (an op, a key,\n"
                      "                    key:value, or damage_inside_if)\n"
                      "  --refresh  download every card again, ignoring the cache\n"
@@ -312,6 +317,60 @@ namespace {
             }
             std::cout << '\n';
         }
+        return 0;
+    }
+
+    std::vector<std::string> sets_newest_first(const std::filesystem::path& sets_file) {
+        std::ifstream in(sets_file, std::ios::binary);
+        if (!in) {
+            throw std::runtime_error("cannot open " + sets_file.string());
+        }
+        std::vector<std::string> codes;
+        const nlohmann::ordered_json sets = nlohmann::ordered_json::parse(in);
+        for (const auto& item : sets.items()) {
+            codes.push_back(item.key());
+        }
+        std::reverse(codes.begin(), codes.end());
+        return codes;
+    }
+
+    int run_worklist(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir, const std::vector<std::filesystem::path>& deck_folders) {
+        using namespace pokebot;
+        using namespace pokebot::import;
+        const std::filesystem::path cards_dir = generated_dir.parent_path();
+        const CardDB db = CardDB::load(generated_dir, effects_dir);
+        const CardLists lists = load_card_lists(cards_dir / "engine-list.json", cards_dir / "text-list.json", db);
+        const std::vector<std::string> deck_ids = deck_card_ids(deck_folders);
+        const std::vector<WorkCard> cards =
+            build_worklist(generated_dir, effects_dir, db, lists, sets_newest_first(cards_dir / "sets.json"), {deck_ids.begin(), deck_ids.end()});
+        const std::filesystem::path out_file = cards_dir / "work" / "worklist.json";
+        std::filesystem::create_directories(out_file.parent_path());
+        std::ofstream(out_file, std::ios::binary) << worklist_json(cards).dump(2) << '\n';
+
+        std::map<std::string, int> kinds;
+        std::map<std::string, int> groups;
+        int in_decks = 0;
+        for (const WorkCard& card : cards) {
+            ++kinds[card.kind];
+            ++groups[card.group];
+            in_decks += card.in_decks ? 1 : 0;
+        }
+        std::cout << cards.size() << " cards to draft, " << in_decks << " of them in the decks, written to " << out_file.generic_string() << '\n';
+        std::cout << "\nBy kind:\n";
+        for (const auto& [kind, count] : kinds) {
+            std::cout << "  " << std::left << std::setw(16) << kind << std::right << std::setw(6) << count << '\n';
+        }
+        std::vector<std::pair<int, std::string>> largest;
+        for (const auto& [group, count] : groups) {
+            largest.emplace_back(-count, group);
+        }
+        std::sort(largest.begin(), largest.end());
+        largest.resize(std::min<std::size_t>(largest.size(), 20));
+        std::cout << "\nThe 20 largest groups, of " << groups.size() << ":\n";
+        for (const auto& [count, group] : largest) {
+            std::cout << std::setw(6) << -count << "  " << group << '\n';
+        }
+        std::cout << "\nOn the engine list: " << lists.engine.size() << "; on the text list: " << lists.text.size() << '\n';
         return 0;
     }
 
@@ -595,6 +654,7 @@ int main(int argc, char** argv) {
     bool check_translations = false;
     bool card_text = false;
     bool decks = false;
+    bool worklist = false;
     std::vector<std::string> positional;
     std::optional<int> audit;
     std::optional<std::uint64_t> seed;
@@ -615,6 +675,8 @@ int main(int argc, char** argv) {
             card_text = true;
         } else if (arg == "--decks") {
             decks = true;
+        } else if (arg == "--worklist") {
+            worklist = true;
         } else if (arg == "--audit" && i + 1 < argc) {
             audit = read_number<int>(argv[++i]);
             if (!audit || *audit < 1) {
@@ -642,13 +704,14 @@ int main(int argc, char** argv) {
             positional.push_back(arg);
         }
     }
-    if (!card_text) {
+    if (!card_text && !worklist) {
         for (const std::string& arg : positional) {
             add_decklists(arg, decklists);
         }
     }
-    const int modes = (standard ? 1 : 0) + (check_translations ? 1 : 0) + (audit ? 1 : 0) + (card_text ? 1 : 0);
-    if (modes > 1 || (modes == 0) == decklists.empty() || ((list_missing || commit) && !standard) || (decks && (!card_text || !positional.empty())) || ((seed || !using_words.empty()) && !audit)) {
+    const int modes = (standard ? 1 : 0) + (check_translations ? 1 : 0) + (audit ? 1 : 0) + (card_text ? 1 : 0) + (worklist ? 1 : 0);
+    if (modes > 1 || (modes == 0) == decklists.empty() || ((list_missing || commit) && !standard) || (decks && (!card_text || !positional.empty())) || ((seed || !using_words.empty()) && !audit) ||
+        (worklist && !positional.empty())) {
         print_usage();
         return 2;
     }
@@ -672,6 +735,9 @@ int main(int argc, char** argv) {
                 return run_card_text(generated_dir, effects_dir, deck_card_ids({"data/decks", archetypes_dir}), true);
             }
             return run_card_text(generated_dir, effects_dir, positional, false);
+        }
+        if (worklist) {
+            return run_worklist(generated_dir, effects_dir, {"data/decks", archetypes_dir});
         }
         if (audit) {
             return run_audit(tcgdex, corrections, effects_dir, *audit, seed.value_or(1), using_words);

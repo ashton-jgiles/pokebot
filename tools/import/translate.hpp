@@ -45,6 +45,13 @@ namespace pokebot::import {
         int parts = 0;
     };
 
+    struct PartialRead {
+        nlohmann::json blocks = nlohmann::json::array();
+        std::vector<std::string> unread;
+    };
+
+    PartialRead read_what_it_can(const std::string& text, const AttackContext& context);
+
     CardTranslation translate_card(const CardDef& card);
 
     std::vector<std::string> translation_differences(const CardDef& written, const CardDef& translated, const nlohmann::json& overlay);

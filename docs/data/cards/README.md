@@ -7,8 +7,10 @@
 | `raw/` | Unmodified TCGdex responses (cache) | `pokebot-import` | **no** |
 | `generated/` | Cards in our format | `pokebot-import` | **no** |
 | `effects/` | Effects, rules and labels: hand-written, or the translator's, committed | hand and `pokebot-import` | yes |
+| `engine-list.json`, `text-list.json` | The cards waiting for the engine, and for their text | hand | yes |
+| `work/` | The worklist and review sheets, with card text | `pokebot-import` | **no** |
 
-`raw/` and `generated/` contain card text, which belongs to The Pokémon Company, so they stay
+`raw/`, `generated/` and `work/` contain card text, which belongs to The Pokémon Company, so they stay
 out of git. Anyone who clones the repo recreates them by running `pokebot-import`.
 
 ## `sets.json`
@@ -24,7 +26,29 @@ Maps the set codes used in decklists to TCGdex set ids:
 ```
 
 Each entry was checked against TCGdex's `abbreviation.official` field. To add a set, see
-[Adding a new set](../../tools/import/tcgdex.md#adding-a-new-set).
+[Adding a new set](../../tools/import/tcgdex.md#adding-a-new-set). The [worklist](../../tools/import/worklist.md) reads
+the file from the bottom up as newest first. The promo sets are listed last, so it puts them first.
+
+## The engine list and the text list
+
+Two committed lists of the cards C3's batches can't draft yet. They hold ids and our own words, no card text.
+`engine-list.json` maps a card's id to what the engine needs for it:
+
+```json
+{
+  "XXX-12": "a Pokémon put back into the deck from play"
+}
+```
+
+`text-list.json` lists the cards waiting for their text (TCGdex gave none, or a wrong one):
+
+```json
+["XXX-170", "XXX-171"]
+```
+
+[`load_card_lists`](../../src/cards/db/card_db.md#load_card_lists) checks that every id is a card in the pool and that
+no card is on both. Either file may name any printing of a card; the [worklist](../../tools/import/worklist.md) leaves
+out every printing of it.
 
 ## `corrections.json`
 

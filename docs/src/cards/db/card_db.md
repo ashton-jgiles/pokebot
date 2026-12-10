@@ -77,6 +77,19 @@ Energies, in December 2026), which would otherwise play as doing nothing. The [d
 whether a player's deck is ready; `missing_effects` doesn't include it, since the tests' made-up Trainers have no
 text.
 
+### `load_card_lists`
+
+```cpp
+CardLists load_card_lists(const std::filesystem::path& engine_file, const std::filesystem::path& text_file, const CardDB& db);
+```
+
+Reads C3's two lists, [`data/cards/engine-list.json` and `data/cards/text-list.json`](../../../data/cards/README.md#the-engine-list-and-the-text-list):
+the cards that wait for the engine and the cards that wait for their text, which the
+[worklist](../../../tools/import/worklist.md) leaves out. `CardLists` has `engine` (a card's id → what the engine needs),
+`text` (the ids) and `listed(id)`, true for a card on either. A missing file is an empty list. It throws `CardDataError`
+for a file that isn't an object of strings or a list of strings, an id that isn't a card in `db`, an engine entry
+that doesn't say what's needed, an id twice on the text list, or an id on both.
+
 Cards are stored in a `std::map` with `std::less<>`, so lookups work directly with a
 `std::string_view` without building a temporary `std::string`.
 

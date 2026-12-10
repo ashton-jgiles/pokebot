@@ -13,6 +13,8 @@ using nlohmann::json;
 using pokebot::CardDataError;
 using pokebot::CardDB;
 using pokebot::CardDef;
+using pokebot::CardLists;
+using pokebot::load_card_lists;
 using pokebot::merge_effects;
 
 namespace {
@@ -176,4 +178,51 @@ TEST_CASE("a card's stored translation is used only when it has no effects file"
     }
     std::error_code ignored;
     std::filesystem::remove_all(root, ignored);
+}
+
+TEST_CASE("the engine and text lists name cards in the pool, each card on one list at most", "[card_db]") {
+    std::random_device rd;
+    const auto root = std::filesystem::temp_directory_path() / ("pokebot-lists-" + std::to_string(rd()));
+    std::filesystem::create_directories(root);
+    const auto engine = root / "engine-list.json";
+    const auto text = root / "text-list.json";
+    CardDef second = sample_pokemon().get<CardDef>();
+    second.id = "TST-2";
+    const CardDB db = CardDB::from({sample_pokemon().get<CardDef>(), second});
+    const auto write = [&](const std::string& engine_json, const std::string& text_json) {
+        std::ofstream(engine) << engine_json;
+        std::ofstream(text) << text_json;
+    };
+
+    CHECK(load_card_lists(engine, text, db).engine.empty());
+    write(R"({"TST-1": "a Pokémon put back into the deck from play"})", R"(["TST-2"])");
+    const CardLists lists = load_card_lists(engine, text, db);
+    CHECK(lists.engine.at("TST-1") == "a Pokémon put back into the deck from play");
+    CHECK(lists.listed("TST-1"));
+    CHECK(lists.listed("TST-2"));
+    CHECK_FALSE(lists.listed("TST-3"));
+
+    write(R"({"TST-1": "x"})", R"(["TST-1"])");
+    CHECK_THROWS_AS(load_card_lists(engine, text, db), CardDataError);
+    write(R"({"NONE-1": "x"})", "[]");
+    CHECK_THROWS_AS(load_card_lists(engine, text, db), CardDataError);
+    write("{}", R"(["NONE-1"])");
+    CHECK_THROWS_AS(load_card_lists(engine, text, db), CardDataError);
+    write("{}", R"(["TST-2", "TST-2"])");
+    CHECK_THROWS_AS(load_card_lists(engine, text, db), CardDataError);
+    write(R"({"TST-1": ""})", "[]");
+    CHECK_THROWS_AS(load_card_lists(engine, text, db), CardDataError);
+    write("[]", "{}");
+    CHECK_THROWS_AS(load_card_lists(engine, text, db), CardDataError);
+    std::error_code ignored;
+    std::filesystem::remove_all(root, ignored);
+}
+
+TEST_CASE("the committed engine and text lists name cards in the pool", "[card_db]") {
+    const std::filesystem::path root = POKEBOT_SOURCE_DIR;
+    if (!std::filesystem::exists(root / "data/cards/generated")) {
+        SKIP("no generated card data; run pokebot-import first");
+    }
+    const CardDB db = CardDB::load(root / "data/cards/generated", root / "data/cards/effects");
+    CHECK_NOTHROW(load_card_lists(root / "data/cards/engine-list.json", root / "data/cards/text-list.json", db));
 }

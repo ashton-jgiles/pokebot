@@ -2266,66 +2266,73 @@ namespace pokebot::import {
 
     namespace {
 
+        bool read_sentence(const std::string& sentence, AttackReader& reader, json& blocks) {
+            Words words(tokenize(sentence));
+            if (words.take("if you do ,")) {
+                auto then = reader.sentence(words.slice(words.mark(), words.tokens().size()));
+                if (!then) {
+                    return false;
+                }
+                for (json& block : *then) {
+                    block["_if_you_do"] = true;
+                }
+                if (json* may = last_may(blocks)) {
+                    may->at("effects").insert(may->at("effects").end(), then->begin(), then->end());
+                    return true;
+                }
+                if (!blocks.empty() && blocks.back().value("op", "") == "switch_active") {
+                    blocks.insert(blocks.end(), then->begin(), then->end());
+                    return true;
+                }
+                if (!blocks.empty() && blocks.back().value("op", "") == "discard_from_hand") {
+                    blocks.push_back({{"op", "if"}, {"condition", {{"moved_at_least", 1}}}, {"then", *then}});
+                    return true;
+                }
+                return false;
+            }
+            words.reset(0);
+            const auto& tokens = words.tokens();
+            if (!tokens.empty() && same_word(tokens.back(), "instead") && words.take("if")) {
+                const auto condition = condition_phrase(words);
+                auto then = condition && words.take(",") ? reader.sentence(words.slice(words.mark(), tokens.size() - 1)) : std::nullopt;
+                if (then && !blocks.empty() && !blocks.back().value("op", "").starts_with("_")) {
+                    json otherwise = json::array({blocks.back()});
+                    blocks.back() = {{"op", "if"}, {"condition", *condition}, {"then", *then}, {"else", otherwise}};
+                    return true;
+                }
+            }
+            words.reset(0);
+            auto read = reader.sentence(std::move(words));
+            if (!read) {
+                return false;
+            }
+            if (read->size() == 1 && read->at(0).value("op", "") == "shuffle_deck") {
+                if (json* may = last_may(blocks); may && (uses(may->at("effects"), "search_deck") || uses(may->at("effects"), "attach_spread"))) {
+                    may->at("effects").push_back(read->at(0));
+                    return true;
+                }
+            }
+            if (read->size() == 1 && read->at(0).value("op", "") == "_attack_fails") {
+                if (blocks.empty() || blocks.back().value("effect", "") != "attack_flip") {
+                    return false;
+                }
+                return true;
+            }
+            if (read->size() == 1 && read->at(0).value("op", "") == "_rest") {
+                if (blocks.empty() || blocks.back().value("op", "") != "look_at_top") {
+                    return false;
+                }
+                return true;
+            }
+            blocks.insert(blocks.end(), read->begin(), read->end());
+            return true;
+        }
+
         std::optional<std::string> read_sentences(const std::string& text, AttackReader& reader, json& blocks) {
             for (const std::string& sentence : split_sentences(normalize_text(text))) {
-                Words words(tokenize(sentence));
-                if (words.take("if you do ,")) {
-                    auto then = reader.sentence(words.slice(words.mark(), words.tokens().size()));
-                    if (!then) {
-                        return sentence;
-                    }
-                    for (json& block : *then) {
-                        block["_if_you_do"] = true;
-                    }
-                    if (json* may = last_may(blocks)) {
-                        may->at("effects").insert(may->at("effects").end(), then->begin(), then->end());
-                        continue;
-                    }
-                    if (!blocks.empty() && blocks.back().value("op", "") == "switch_active") {
-                        blocks.insert(blocks.end(), then->begin(), then->end());
-                        continue;
-                    }
-                    if (!blocks.empty() && blocks.back().value("op", "") == "discard_from_hand") {
-                        blocks.push_back({{"op", "if"}, {"condition", {{"moved_at_least", 1}}}, {"then", *then}});
-                        continue;
-                    }
+                if (!read_sentence(sentence, reader, blocks)) {
                     return sentence;
                 }
-                words.reset(0);
-                const auto& tokens = words.tokens();
-                if (!tokens.empty() && same_word(tokens.back(), "instead") && words.take("if")) {
-                    const auto condition = condition_phrase(words);
-                    auto then = condition && words.take(",") ? reader.sentence(words.slice(words.mark(), tokens.size() - 1)) : std::nullopt;
-                    if (then && !blocks.empty() && !blocks.back().value("op", "").starts_with("_")) {
-                        json otherwise = json::array({blocks.back()});
-                        blocks.back() = {{"op", "if"}, {"condition", *condition}, {"then", *then}, {"else", otherwise}};
-                        continue;
-                    }
-                }
-                words.reset(0);
-                auto read = reader.sentence(std::move(words));
-                if (!read) {
-                    return sentence;
-                }
-                if (read->size() == 1 && read->at(0).value("op", "") == "shuffle_deck") {
-                    if (json* may = last_may(blocks); may && (uses(may->at("effects"), "search_deck") || uses(may->at("effects"), "attach_spread"))) {
-                        may->at("effects").push_back(read->at(0));
-                        continue;
-                    }
-                }
-                if (read->size() == 1 && read->at(0).value("op", "") == "_attack_fails") {
-                    if (blocks.empty() || blocks.back().value("effect", "") != "attack_flip") {
-                        return sentence;
-                    }
-                    continue;
-                }
-                if (read->size() == 1 && read->at(0).value("op", "") == "_rest") {
-                    if (blocks.empty() || blocks.back().value("op", "") != "look_at_top") {
-                        return sentence;
-                    }
-                    continue;
-                }
-                blocks.insert(blocks.end(), read->begin(), read->end());
             }
             return std::nullopt;
         }
@@ -2507,6 +2514,17 @@ namespace pokebot::import {
         Translation out;
         out.ok = true;
         out.effects = std::move(fields);
+        return out;
+    }
+
+    PartialRead read_what_it_can(const std::string& text, const AttackContext& context) {
+        PartialRead out;
+        AttackReader reader(context);
+        for (const std::string& sentence : split_sentences(normalize_text(text))) {
+            if (!read_sentence(sentence, reader, out.blocks)) {
+                out.unread.push_back(sentence);
+            }
+        }
         return out;
     }
 

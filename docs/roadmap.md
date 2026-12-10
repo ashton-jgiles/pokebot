@@ -2129,6 +2129,15 @@ exactly.
   - **C3.4.1:** the two lists and the worklist.
   - **C3.4.2:** batches, `note` and the review sheet.
   - **C3.4.3:** the stress run.
+- **C3.4.1 (2026-12-10):** the two lists, committed empty, and
+  [`load_card_lists`](src/cards/db/card_db.md#load_card_lists), which checks them; `data/cards/work/` ignored by git;
+  [`pokebot-import --worklist`](tools/import/worklist.md), which writes the worklist and prints its counts. To show what
+  the translator read of a part it can't read whole, the translator gained `read_what_it_can`, which goes on past a
+  sentence it can't read; `translate_attack` and `translate_text` read as before. The sets come newest first as
+  `sets.json` lists them from the bottom up, so the promo sets come first. 3 tests (the lists, the committed lists
+  against the pool, the worklist). Run on the pool: 835 cards to draft (674 Pokémon, 49 Items, 45 Supporters, 32 Tools,
+  23 Stadiums, 12 Special Energy), none of them in the decks, in 72 groups; the largest are "attack: nothing read"
+  (349), "Ability: nothing read" (167) and "attack: shuffle_deck" (39).
 
 ### D: The client and the deck lab
 

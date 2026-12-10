@@ -153,6 +153,8 @@ passive only ever looks at Pokémon in play.
 | `translate_text(text, part, name)` | One text's fields, such as `effects` and `requires`, in `effects` (an object), or why not |
 | `CardTranslation` | The `overlay` (an effects file: `attacks`, `abilities` and the card's own fields), the parts `unread` with why, and how many `parts` have text |
 | `translate_card(card)` | Every text of the card, the ones read and the ones not |
+| `PartialRead` | The `blocks` read and the sentences `unread` |
+| `read_what_it_can(text, context)` | Each sentence read in turn as `translate_attack` reads them, going on past the ones it can't; the blocks are as read, before an attack's or a card's checks, so they may hold the translator's own `_` ops. For [the worklist](worklist.md) |
 | `translation_differences(written, translated, overlay)` | The parts in the overlay where two loaded cards differ: programs, requirements, passives, Ability flags, triggers and what Energy provides |
 
 ## Checking it

@@ -5,6 +5,7 @@ out/
 # Card data downloaded by pokebot-import (card text belongs to The Pokémon Company)
 data/cards/raw/
 data/cards/generated/
+data/cards/work/
 
 # Editors
 .vscode/

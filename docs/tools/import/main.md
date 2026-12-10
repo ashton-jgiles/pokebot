@@ -15,6 +15,7 @@ Run from the repository root; all paths are relative to it.
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --check-translations
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]
 ./build/debug/tools/import/pokebot-import.exe --card-text [--decks | ID...]
+./build/debug/tools/import/pokebot-import.exe --worklist
 ```
 
 A directory stands for every `.txt` decklist in it and its subdirectories, in sorted order (so `data/decks` includes
@@ -31,6 +32,7 @@ A directory stands for every `.txt` decklist in it and its subdirectories, in so
 | `--check-translations` | Instead of decklists: [check the translator](#--check-translations) |
 | `--card-text [ID...]` | Instead of decklists: [write card text and read it back](#--card-text-written-text-read-back), for these cards or all |
 | `--decks` | With `--card-text`, instead of ids: the cards of `data/decks` and `data/archetypes`, printing only their parts with a disagreement |
+| `--worklist` | Instead of decklists: [write the worklist](#--worklist-the-cards-still-to-draft) of the cards still to draft |
 | `--audit N` | Instead of decklists: [print N translated texts](#--audit-a-sample-of-translations), chosen at random |
 | `--seed S` | With `--audit`: the seed of the choice (default 1) |
 | `--using WORD,...` | With `--audit`: [only texts whose effects use one of the words](#--audit-a-sample-of-translations) |
@@ -209,6 +211,30 @@ goes to the terminal only. It always exits with 0.
 With `--decks` it takes the cards of every decklist in `data/decks` and `data/archetypes` and prints only the parts
 that don't come back the same or whose facts disagree: the list C3.3's sign-off works through.
 
+## `--worklist`: the cards still to draft
+
+Loads `generated/` and `effects/`, checks [the engine list and the text list](../../src/cards/db/card_db.md#load_card_lists)
+against them, and writes [the worklist](worklist.md) to `data/cards/work/worklist.json`: every card still missing
+effects and on neither list, the cards of `data/decks` and `data/archetypes` first, each with its missing parts' text
+and what the translator read of them. It uses no network. Then it prints the counts:
+
+```
+1234 cards to draft, 12 of them in the decks, written to data/cards/work/worklist.json
+
+By kind:
+  item                 ...
+  pokemon              ...
+
+The 20 largest groups, of ...:
+   ...  attack: nothing read
+   ...  attack: draw
+   ...
+
+On the engine list: 0; on the text list: 0
+```
+
+It exits with 0, or with 1 if the cards or the lists don't load.
+
 ## `--audit`: a sample of translations
 
 Reads the Standard sets as `--standard` does, collects every translated text of the cards complete or not that no printing
@@ -253,5 +279,7 @@ M3b's audits are run with it and checked by hand, each text against its effects.
 | `data/cards/raw/` | read + write (cache) | no |
 | `data/cards/generated/` | write (cards, `same_as` and `translation`); with `--standard`, every Standard printing | no |
 | `data/cards/effects/` | read; with `--commit-translations`, write | yes |
+| `data/cards/engine-list.json`, `data/cards/text-list.json` | read with `--worklist` | yes |
+| `data/cards/work/worklist.json` | write with `--worklist` | no |
 
 See [`docs/data`](../../data/cards/README.md) for the formats.

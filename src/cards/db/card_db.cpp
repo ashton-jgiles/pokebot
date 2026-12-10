@@ -181,6 +181,48 @@ namespace pokebot {
         return gaps;
     }
 
+    CardLists load_card_lists(const std::filesystem::path& engine_file, const std::filesystem::path& text_file, const CardDB& db) {
+        CardLists lists;
+        const auto in_pool = [&db](const std::filesystem::path& file, const std::string& id) {
+            if (db.find(id) == nullptr) {
+                throw CardDataError(file.filename().string() + ": " + id + " isn't a card in the pool");
+            }
+        };
+        if (std::filesystem::exists(engine_file)) {
+            const json engine = read_json(engine_file);
+            if (!engine.is_object()) {
+                throw CardDataError(engine_file.filename().string() + ": not an object of card ids and what the engine needs");
+            }
+            for (const auto& [id, need] : engine.items()) {
+                in_pool(engine_file, id);
+                if (!need.is_string() || need.get<std::string>().empty()) {
+                    throw CardDataError(engine_file.filename().string() + ": " + id + " doesn't say what the engine needs");
+                }
+                lists.engine.emplace(id, need.get<std::string>());
+            }
+        }
+        if (std::filesystem::exists(text_file)) {
+            const json text = read_json(text_file);
+            if (!text.is_array()) {
+                throw CardDataError(text_file.filename().string() + ": not a list of card ids");
+            }
+            for (const json& item : text) {
+                if (!item.is_string()) {
+                    throw CardDataError(text_file.filename().string() + ": " + item.dump() + " isn't a card id");
+                }
+                const std::string id = item.get<std::string>();
+                in_pool(text_file, id);
+                if (!lists.text.insert(id).second) {
+                    throw CardDataError(text_file.filename().string() + ": " + id + " is on it twice");
+                }
+                if (lists.engine.contains(id)) {
+                    throw CardDataError(id + " is on both the engine list and the text list");
+                }
+            }
+        }
+        return lists;
+    }
+
     std::vector<std::string> CardDB::missing_effects() const {
         std::vector<std::string> missing;
         for (const auto& entry : cards_) {
