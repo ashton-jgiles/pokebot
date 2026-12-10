@@ -164,8 +164,12 @@ TEST_CASE("the corrections file names real stages, and what every corrected card
     const json corrections = json::parse(in);
     for (const auto& [id, fields] : corrections.at("cards").items()) {
         INFO(id);
-        CHECK((fields.at("stage") == "Stage1" || fields.at("stage") == "Stage2"));
-        CHECK_FALSE(fields.at("evolveFrom").get<std::string>().empty());
+        if (fields.contains("stage")) {
+            CHECK((fields.at("stage") == "Stage1" || fields.at("stage") == "Stage2"));
+            CHECK_FALSE(fields.at("evolveFrom").get<std::string>().empty());
+        } else {
+            CHECK(fields.at("energyType") == "Special");
+        }
     }
     for (const auto& [name, from] : corrections.at("evolves_from").items()) {
         INFO(name);

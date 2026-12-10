@@ -1956,6 +1956,10 @@ drafting, and builds C1 for its review.
   - **C3.4 The worklist, the review sheet and the stress run:** the cards missing, with their text and what the
     translator read; the sheet for a batch, built on C1; random legal decks from the pool for `pokebot-sim`.
   - **C3.5 onward, the batches,** with engine slices between them as the engine list needs, until the pool is done.
+- **C3.1 (2026-12-10):** [`write_pool`](tools/import/standard.md#the-pool), run by `pokebot-import --standard` after its
+  report: every Standard printing not already in `generated/` is written, those already there are kept (so the decks'
+  cards, written from TCGdex's single cards, don't change), then reprints are linked, translations stored, and every
+  card loaded and timed. 1 test.
 
 ### D: The client and the deck lab
 

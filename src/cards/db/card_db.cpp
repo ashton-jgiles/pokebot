@@ -82,7 +82,8 @@ namespace pokebot {
 
         if (std::filesystem::exists(effects_dir)) {
             for (const auto& file : std::filesystem::directory_iterator(effects_dir)) {
-                if (file.path().extension() == ".json" && !db.find(file.path().stem().string())) {
+                if (file.path().extension() == ".json" && !db.find(file.path().stem().string()) &&
+                    read_json(file.path()).value("source", "") != "translator") {
                     throw CardDataError("effects file " + file.path().filename().string() + " has no matching card");
                 }
             }
@@ -173,7 +174,8 @@ namespace pokebot {
 
     std::vector<std::string> readiness_gaps(const CardDef& c) {
         std::vector<std::string> gaps = missing_effects(c);
-        if (c.kind == CardKind::Trainer && c.text.empty() && c.effects.empty() && c.passive.empty()) {
+        const bool needs_text = c.kind == CardKind::Trainer || (c.kind == CardKind::Energy && c.energy_kind == EnergyKind::Special);
+        if (needs_text && c.text.empty() && c.effects.empty() && c.passive.empty() && c.provides_when.empty()) {
             gaps.push_back(c.id + " " + c.name + ": no text to play it by");
         }
         return gaps;

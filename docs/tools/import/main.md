@@ -106,7 +106,9 @@ is left out once its effects file sets `provides`, and a Tera note once it sets 
 ## `--standard`: the coverage report
 
 Downloads every card of every set in `sets.json`, a set at a time with
-[`set_cards`](tcgdex.md#whole-sets), and prints what [`standard_coverage`](standard.md) finds:
+[`set_cards`](tcgdex.md#whole-sets), and prints what [`standard_coverage`](standard.md) finds. Then it writes
+[the pool](standard.md#the-pool), every Standard printing not already in `generated/`, links reprints, stores
+translations, and loads every card to time it:
 
 ```
   30C  30th  191 cards
@@ -130,9 +132,17 @@ Problems:
 ```
 
 A card with no effects file in any printing is checked with what the [translator](translate.md) reads of it, so
-**complete** counts translated cards; the second line says how many of them. It writes nothing in `generated/`, so the
-decks' cards are untouched. With `--offline` it uses the
-cached sets only. It always exits with 0 once the report is printed.
+**complete** counts translated cards; the second line says how many of them. The pool it writes after the report leaves
+every card already in `generated/` as it was, so the decks' cards are untouched; it ends with
+
+```
+The pool: ... printings written to data/cards/generated, ... already there and kept
+... printings use the effects of a reprint with the same rules
+... cards without effects have a translation, ... of them with every text read
+... cards load in ... s
+```
+
+With `--offline` it uses the cached sets only. It exits with 1 if a printing couldn't be written, and 0 otherwise.
 
 ## `--check-translations`
 
@@ -208,7 +218,7 @@ M3b's audits are run with it and checked by hand, each text against its effects.
 | `data/cards/raw/series/`, `data/cards/raw/set-codes.json` | read + write when a set code isn't in `sets.json` (cache) | no |
 | `data/archetypes/` | checked for a folder for each deck | yes |
 | `data/cards/raw/` | read + write (cache) | no |
-| `data/cards/generated/` | write (cards, `same_as` and `translation`) | no |
+| `data/cards/generated/` | write (cards, `same_as` and `translation`); with `--standard`, every Standard printing | no |
 | `data/cards/effects/` | read | yes |
 
 See [`docs/data`](../../data/cards/README.md) for the formats.

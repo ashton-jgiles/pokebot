@@ -317,6 +317,10 @@ TEST_CASE("every hand-written card text the translator reads loads the same, and
     std::set<std::string> unread;
     int read = 0;
     for (const auto& file : std::filesystem::directory_iterator(root / "data/cards/effects")) {
+        std::ifstream effects_in(file.path(), std::ios::binary);
+        if (json::parse(effects_in).value("source", "") == "translator") {
+            continue;
+        }
         std::ifstream in(root / "data/cards/generated" / file.path().filename(), std::ios::binary);
         const pokebot::CardDef card = json::parse(in).get<pokebot::CardDef>();
         const auto translation = translate_card(card);

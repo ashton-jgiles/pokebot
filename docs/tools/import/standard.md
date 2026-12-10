@@ -46,8 +46,18 @@ const Coverage coverage = standard_coverage({{"TWM", tcgdex.set_cards("TWM")}}, 
 | `printing_id(set_code, local_id)` | `"TWM"`, `"130"` → `"TWM-130"`; `""` if the local id isn't a positive number |
 | `card_signature(card)` | The text that decides which printings are one card |
 | `standard_coverage(sets, corrections, effects_dir)` | Converts every legal, numbered printing of the sets (pairs of set code and TCGdex card list), groups them, and checks each card |
+| `PoolWrite` | How many printings were `written`, how many were already there and `kept`, and those `failed` (`<id> <name>: <why>`) |
+| `write_pool(sets, corrections, generated_dir)` | [Writes the pool](#the-pool): every legal, numbered printing of the sets not already in `generated/` |
 
 Problems are found before effects are checked; a card with a problem has no `missing` list.
+
+## The pool
+
+`write_pool` writes every printing `standard_coverage` counts (Standard-legal after corrections, with a number) to
+`generated/<id>.json`, as the importer writes a decklist's cards, so every Standard card is imported (C3.1). A printing
+already there is kept as it is: the decks' cards were written from TCGdex's single cards, and keeping them keeps the
+games they play the same. A printing that can't be converted is named and the rest are still written. Reprints are
+linked and translations stored afterwards, as for decklists.
 
 ## Reprints
 

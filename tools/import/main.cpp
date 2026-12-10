@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cctype>
 #include <charconv>
+#include <chrono>
 #include <cstdint>
 #include <exception>
 #include <filesystem>
@@ -46,9 +47,12 @@ namespace {
                      "       pokebot-import [--refresh] [--offline] --check-translations\n"
                      "       pokebot-import [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]\n"
                      "  a directory means every .txt decklist in it and its subdirectories\n"
-                     "  --standard      download every card of every set in sets.json and report how many of the\n"
-                     "                  Standard-legal ones have all their effects\n"
+                     "  --standard      download every card of every set in sets.json, report how many of the\n"
+                     "                  Standard-legal ones have all their effects, and write every Standard-legal\n"
+                     "                  printing not already there to data/cards/generated\n"
                      "  --list-missing  with --standard: list every effect still missing\n"
+                     "  --commit-translations  with --standard: write each card complete by translation an effects\n"
+                     "                  file with its translation, marked \"source\": \"translator\"\n"
                      "  --check-translations  translate every hand-written card text and compare it, then all of Standard\n"
                      "  --audit N  print N translated texts of Standard cards without an effects file, chosen at random\n"
                      "  --seed S   with --audit: the seed of the choice (default 1)\n"
@@ -96,7 +100,8 @@ namespace {
         return whole == 0 ? 0.0 : 100.0 * static_cast<double>(part) / static_cast<double>(whole);
     }
 
-    int run_standard(pokebot::import::TcgdexClient& tcgdex, const nlohmann::json& corrections, const std::filesystem::path& effects_dir, bool list_missing) {
+    int run_standard(pokebot::import::TcgdexClient& tcgdex, const nlohmann::json& corrections, const std::filesystem::path& generated_dir,
+                     const std::filesystem::path& effects_dir, bool list_missing, bool commit) {
         using namespace pokebot;
         using namespace pokebot::import;
         const auto sets = read_standard_sets(tcgdex);
@@ -165,7 +170,27 @@ namespace {
                 }
             }
         }
-        return 0;
+
+        const PoolWrite pool = write_pool(sets, corrections, generated_dir);
+        std::cout << "\nThe pool: " << pool.written << " printings written to " << generated_dir.string() << ", " << pool.kept << " already there and kept\n";
+        for (const std::string& failure : pool.failed) {
+            std::cout << "  not written: " << failure << '\n';
+        }
+        if (commit) {
+            std::cout << commit_translations(coverage, generated_dir, effects_dir) << " translations committed to " << effects_dir.string() << '\n';
+        }
+        const std::map<std::string, std::string> links = link_reprints(generated_dir, effects_dir);
+        const StoredTranslations stored = translate_generated(generated_dir, effects_dir);
+        std::cout << links.size() << " printings use the effects of a reprint with the same rules\n";
+        std::cout << stored.cards.size() << " cards without effects have a translation, " << stored.complete << " of them with every text read\n";
+        for (const std::string& problem : stored.problems) {
+            std::cout << "  " << problem << '\n';
+        }
+        const auto started = std::chrono::steady_clock::now();
+        const CardDB db = CardDB::load(generated_dir, effects_dir);
+        const std::chrono::duration<double> took = std::chrono::steady_clock::now() - started;
+        std::cout << std::setprecision(2) << db.size() << " cards load in " << took.count() << " s\n";
+        return pool.failed.empty() ? 0 : 1;
     }
 
     std::string sentence_shape(const std::string& sentence) {
@@ -212,7 +237,10 @@ namespace {
         std::vector<std::filesystem::path> files;
         for (const auto& file : std::filesystem::directory_iterator(effects_dir)) {
             if (file.path().extension() == ".json") {
-                files.push_back(file.path().filename());
+                std::ifstream effects_in(file.path(), std::ios::binary);
+                if (nlohmann::json::parse(effects_in).value("source", "") != "translator") {
+                    files.push_back(file.path().filename());
+                }
             }
         }
         std::sort(files.begin(), files.end());
@@ -441,6 +469,7 @@ int main(int argc, char** argv) {
     std::vector<std::filesystem::path> decklists;
     bool standard = false;
     bool list_missing = false;
+    bool commit = false;
     bool check_translations = false;
     std::optional<int> audit;
     std::optional<std::uint64_t> seed;
@@ -453,6 +482,8 @@ int main(int argc, char** argv) {
             standard = true;
         } else if (arg == "--list-missing") {
             list_missing = true;
+        } else if (arg == "--commit-translations") {
+            commit = true;
         } else if (arg == "--check-translations") {
             check_translations = true;
         } else if (arg == "--audit" && i + 1 < argc) {
@@ -483,7 +514,7 @@ int main(int argc, char** argv) {
         }
     }
     const int modes = (standard ? 1 : 0) + (check_translations ? 1 : 0) + (audit ? 1 : 0);
-    if (modes > 1 || (modes == 0) == decklists.empty() || (list_missing && !standard) || ((seed || !using_words.empty()) && !audit)) {
+    if (modes > 1 || (modes == 0) == decklists.empty() || ((list_missing || commit) && !standard) || ((seed || !using_words.empty()) && !audit)) {
         print_usage();
         return 2;
     }
@@ -497,7 +528,7 @@ int main(int argc, char** argv) {
         }
         const nlohmann::json corrections = nlohmann::json::parse(corrections_in);
         if (standard) {
-            return run_standard(tcgdex, corrections, effects_dir, list_missing);
+            return run_standard(tcgdex, corrections, generated_dir, effects_dir, list_missing, commit);
         }
         if (check_translations) {
             return run_check_translations(tcgdex, corrections, generated_dir, effects_dir);

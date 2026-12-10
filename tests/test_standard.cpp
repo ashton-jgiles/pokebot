@@ -18,11 +18,13 @@ using pokebot::import::card_signature;
 using pokebot::import::Coverage;
 using pokebot::import::expand_energy_symbols;
 using pokebot::import::link_reprints;
+using pokebot::import::PoolWrite;
 using pokebot::import::printing_id;
 using pokebot::import::standard_coverage;
 using pokebot::import::StandardCard;
 using pokebot::import::StoredTranslations;
 using pokebot::import::translate_generated;
+using pokebot::import::write_pool;
 
 namespace {
 
@@ -208,4 +210,37 @@ TEST_CASE("cards without effects get a stored translation, and lose it once they
     CHECK(translate_generated(generated.path, effects.path).cards.empty());
     std::ifstream in(generated.path / "TST-2.json");
     CHECK_FALSE(json::parse(in).contains("translation"));
+}
+
+TEST_CASE("the pool writes every Standard printing not already written, and keeps those that are", "[standard]") {
+    TempDir dir;
+    const std::filesystem::path generated = dir.path / "generated";
+    std::filesystem::create_directories(generated);
+    std::ofstream(generated / "TST-3.json") << "kept";
+    json set = json::array();
+    set.push_back(pokemon("001", "Plainmon", "Basic", 70, ""));
+    set.push_back(pokemon("002", "Oldmon", "Basic", 60, "", false));
+    set.push_back(pokemon("C", "Promomon", "Basic", 60, ""));
+    set.push_back(pokemon("003", "Keptmon", "Basic", 60, ""));
+    set.push_back(json{{"id", "xx-005"}, {"localId", "005"}, {"name", "Weird"}, {"category", "Mystery"}, {"legal", {{"standard", true}}}});
+    json other = json::array();
+    other.push_back(pokemon("001", "Newmon", "Basic", 80, "", false));
+    const json corrections = json::parse(R"({"cards": {}, "evolves_from": {}, "standard_sets": ["yy"]})");
+    json listed = other[0];
+    listed["id"] = "yy-001";
+
+    const PoolWrite pool = write_pool({{"TST", set}, {"NEW", json::array({listed})}}, corrections, generated);
+    CHECK(pool.written == 2);
+    CHECK(pool.kept == 1);
+    REQUIRE(pool.failed.size() == 1);
+    CHECK(pool.failed[0].starts_with("TST-5 Weird: "));
+    CHECK(std::filesystem::is_regular_file(generated / "TST-1.json"));
+    CHECK(std::filesystem::is_regular_file(generated / "NEW-1.json"));
+    CHECK_FALSE(std::filesystem::exists(generated / "TST-2.json"));
+    std::ifstream kept(generated / "TST-3.json");
+    std::string text;
+    std::getline(kept, text);
+    CHECK(text == "kept");
+    std::ifstream written(generated / "TST-1.json");
+    CHECK(json::parse(written).at("name") == "Plainmon");
 }

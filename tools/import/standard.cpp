@@ -178,6 +178,70 @@ namespace pokebot::import {
         return out;
     }
 
+    int commit_translations(const Coverage& coverage, const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir) {
+        int written = 0;
+        for (const StandardCard& entry : coverage.cards) {
+            if (!entry.translated || !entry.problems.empty() || !entry.missing.empty() || !entry.effects_from.empty() || entry.printings.empty()) {
+                continue;
+            }
+            const std::string& id = entry.printings.front();
+            const std::filesystem::path card_file = generated_dir / (id + ".json");
+            const std::filesystem::path effects_file = effects_dir / (id + ".json");
+            if (!std::filesystem::exists(card_file) || std::filesystem::exists(effects_file)) {
+                continue;
+            }
+            json plain;
+            {
+                std::ifstream in(card_file, std::ios::binary);
+                plain = json::parse(in);
+            }
+            plain.erase("translation");
+            plain.erase("same_as");
+            const CardTranslation read = translate_card(plain.get<CardDef>());
+            if (read.overlay.empty() || !read.unread.empty()) {
+                continue;
+            }
+            try {
+                CardDB db;
+                db.add(merge_effects(plain, read.overlay).get<CardDef>());
+            } catch (const std::exception&) {
+                continue;
+            }
+            json committed = read.overlay;
+            committed["source"] = "translator";
+            std::ofstream(effects_file, std::ios::binary) << committed.dump();
+            ++written;
+        }
+        return written;
+    }
+
+    PoolWrite write_pool(const std::vector<std::pair<std::string, json>>& sets, const json& corrections, const std::filesystem::path& generated_dir) {
+        PoolWrite out;
+        std::filesystem::create_directories(generated_dir);
+        for (const auto& [code, cards] : sets) {
+            for (const json& tcgdex : cards) {
+                const json corrected = apply_corrections(tcgdex, corrections);
+                const std::string id = printing_id(code, tcgdex.value("localId", ""));
+                if (!standard_legal(corrected) || id.empty()) {
+                    continue;
+                }
+                const std::filesystem::path file = generated_dir / (id + ".json");
+                if (std::filesystem::exists(file)) {
+                    ++out.kept;
+                    continue;
+                }
+                try {
+                    const Conversion conversion = convert_card(corrected, id);
+                    std::ofstream(file, std::ios::binary) << json(conversion.card).dump(2) << '\n';
+                    ++out.written;
+                } catch (const std::exception& e) {
+                    out.failed.push_back(id + " " + tcgdex.value("name", "") + ": " + e.what());
+                }
+            }
+        }
+        return out;
+    }
+
     std::map<std::string, std::string> link_reprints(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir) {
         std::vector<std::pair<std::filesystem::path, json>> cards;
         for (const auto& file : std::filesystem::directory_iterator(generated_dir)) {
