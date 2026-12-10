@@ -1886,8 +1886,8 @@ seconds, on machines slower than the development one.
 
 | | Goal | Depends on |
 |---|---|---|
-| C1 | Card text generator: rules text written from the effects files, checked locally against the real text | — |
-| C2 | More coverage: the translator's top sentence shapes, then an LLM drafting pipeline (draft, compile, cross-check with the translator, a person's review), with a report of the primitives drafts keep needing | C1 helps check |
+| C1 | Card text generator: rules text written from the effects files, checked locally against the real text. *Built as C3.3, for C3's review (2026-12-10)* | — |
+| C2 | More coverage: the translator's top sentence shapes, then an LLM drafting pipeline (draft, compile, cross-check with the translator, a person's review), with a report of the primitives drafts keep needing. *Taken into C3 (2026-12-10): the drafting is C3's batches, done by Claude in sessions, and the report is C3's engine list. The translator's sentence shapes move to C7, where they complete new sets' cards on their own* | C1 helps check |
 | C3 | Effects for every Standard card (62.3% at M3b) | C2 |
 | C4 | A meta gauntlet: the archetypes people play now, each with variants, kept current; a decklist becomes playable cheaply | C2 |
 | C5 | The card-text layer: our text by default, official text only when imported locally | C1 |
@@ -1907,6 +1907,55 @@ results; any automated fetching waits until the source's terms are checked.
 
 Steps 1–3 and 5 need only the existing importer, so they can come before C2. New sets bring new mechanics, and a card that needs a
 new primitive shows up in C2's report. An installed copy gets new effects files with a new installer version.
+
+**C3's rules (2026-12-10, before any code).** The first real deck built in the app (2026-12-09) needed an import, a
+correction for a set TCGdex doesn't mark legal yet, two effects files from text the user typed, and an engine change, before
+53 of its 60 cards were ready. The goal is that a deck of Standard cards is ready as soon as it's pasted: every Standard card
+has its effects in a committed file, and every Standard card is already imported. C3 comes before D4, takes in C2's
+drafting, and builds C1 for its review.
+- **The pool:** every distinct card in the catalog (2,201 with Delta Reign, by the Deck screen's count on 2026-12-10), each
+  printing of it included. "Done" means [`readiness_gaps`](src/cards/db/card_db.md#readiness_gapsconst-carddef) finds
+  nothing for any of them, except the cards named on two lists: those waiting for their text, and those waiting for an
+  engine change.
+- **Effects live in `data/cards/effects/`,** committed, one file for each distinct card, on its first printing; the other
+  printings use it through `same_as`, as reprints do today. Effects files hold no card text, so nothing from The Pokémon
+  Company enters git. The translator stays, for new sets (C7) and as a check, but a card in the pool no longer depends on it
+  at import time.
+- **Everything is imported:** `pokebot-import` writes every printing in the pool to `generated/` from the cached sets, not
+  only the decks' cards, so a fresh clone gets the whole pool with one command, an effects file never lacks its card, and
+  the app's Import is only needed for printings outside the Standard sets (older printings of reprints).
+- **Drafting:** Claude writes the effects of the cards still missing, in batches of 30 to 50 grouped by what they do, from
+  a worklist of the cards' text kept out of git. Each batch is checked by loading it (the compiler rejects anything
+  malformed), by the translator where it reads part of a card, and by the stress run below; the user reviews a sample of
+  each batch against a review sheet, also kept out of git, showing each card's text beside the text [C1](#c-card-content-and-the-gauntlet)
+  writes from its effects. C1 also flags each card whose written text differs from the real text in a way that changes
+  what it does (a number, a target, a condition), before the user looks. A batch the user finds wrong in is fixed and its
+  whole batch looked at again.
+- **Cards that need the engine:** a card whose text the effect language can't say goes on the engine list with what it
+  needs, and is built in an engine slice of its own, rules first, as Legendary Pyroduct's two halves were. Cards that need
+  the same thing are done together.
+- **Cards without text:** TCGdex has no text for some cards (Delta Reign's Trainers). They go on the text list; the user
+  gives their text in chat, or a source is chosen once its terms are checked. Their text is used for drafting and never
+  committed.
+- **Order:** cards in the user's decks and the archetype library first, then the rest by set, newest first, since new
+  sets are what players build with.
+- **Approximations:** where an effect can only be close (as with Crispin's two Energy not checked to differ), the
+  effects file says so in a `"note"` field, and the review sheet shows it. The known ones stay in M3b's sections.
+- **Checks:** every test passes, and the references repeat exactly after each slice, since the decks' cards keep the same
+  effects (a translated card's committed file is its translation); a stress run plays random legal decks drawn from the
+  pool's complete cards, with every invariant checked, after each batch; each batch reports the count done, the lists
+  and how long `CardDB::load` takes for the whole pool.
+- **Slices:**
+  - **C3.1 The whole pool imported:** `pokebot-import` writes every printing in the pool, reprints linked and
+    translations stored; the coverage report counts the pool. Measured: the load time and the app's start.
+  - **C3.2 The translations committed:** each card complete by translation gets an effects file with its translation, so
+    the count of complete cards doesn't change, but it no longer depends on the translator.
+  - **C3.3 C1, the card text generator:** rules text written from any effects file, for every op, condition, filter and
+    passive the effect language has, checked against the real text of the cards complete today (hand-written and
+    translated), with a measure of how often it matches. Its own rules come first, and it may take several slices.
+  - **C3.4 The worklist, the review sheet and the stress run:** the cards missing, with their text and what the
+    translator read; the sheet for a batch, built on C1; random legal decks from the pool for `pokebot-sim`.
+  - **C3.5 onward, the batches,** with engine slices between them as the engine list needs, until the pool is done.
 
 ### D: The client and the deck lab
 
@@ -2153,10 +2202,12 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
 ### Phases
 
 1. **Foundation:** A1, then A2, A3, A4 and B1.
-2. **A first app:** D1, D2 and D3, then B2 and C1, with C7's steps 1–3 and 5.
-3. **The lab's core:** D4 (prepared mode first), B4, D6 and D7, then B3 and D5.
-4. **Coverage and the gauntlet:** C2, C3, C4 and the rest of C7; E1 and E2 (honest mode); D8.
-5. **Depth and release:** D9, E3, E4 and D10, then D11.
+2. **A first app:** D1, D2 and D3.
+3. **Coverage (moved up, 2026-12-10):** C3, with C2's drafting and C1 built inside it, so a pasted Standard deck is ready
+   at once; then B2, with C7's steps 1–3 and 5.
+4. **The lab's core:** D4 (prepared mode first), B4, D6 and D7, then B3 and D5.
+5. **The gauntlet:** C4 and the rest of C7 (with the translator's sentence shapes from C2); E1 and E2 (honest mode); D8.
+6. **Depth and release:** D9, E3, E4 and D10, then D11.
 
 Tracks C and D can run side by side from phase 2. The engine stays the only place the rules live.
 
