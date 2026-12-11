@@ -86,6 +86,20 @@ const std::string text = write_attack_text(card.attacks[0]);
 - **A coin's two branches:** an `if` on `heads_at_least` 1 with both `then` and `else` is "If heads, …" and "If tails,
   …", and after an "in this way" phrase, a list that flips coins is written as its own sentences ("If either player put
   any cards on the bottom of their deck in this way, flip a coin. If heads, draw 6 cards. If tails, draw 3 cards.").
+- **A revealed `look_at_top`** (to the hand, with a `filter` and `up_to`) is three sentences: "Look at the top 7 cards
+  of your deck.", "You may reveal a Supporter card you find there and put it into your hand." ("any number of … them"
+  when it may take every card it looks at), then where the rest go.
+- **Cards shuffled back from the discard pile:** `from_discard` to the deck, followed by `shuffle_deck`, is "Shuffle up
+  to 5 Basic Energy cards from your discard pile into your deck." (one sentence for each such step, the shuffle taken
+  into them); without the shuffle after it, it isn't written. A `search_deck` to the discard pile is "Search your deck
+  for up to 5 cards and discard them.", and a target `on` the Active for `you` is "your Active Pokémon".
+- **A heal's requirement** goes unsaid when the heal implies it, as the printed cards leave it unsaid: `has_damaged`
+  with the heal's `target` filter (or `true` with none) for a heal on any of your Pokémon, and `active_damaged` with
+  `active_is` the `target` for one on the Active ("Heal 60 damage from your Active {N} Pokémon."). Otherwise
+  `active_damaged` is "your Active Pokémon has damage counters on it" and a filtered `has_damaged` "any of your {P}
+  Pokémon have damage counters on them".
+- **A Trainer named by part of its name** (`trainer` with `name_prefix`) is "Supporter card that has "Team Rocket" in
+  its name", or "… that have … in their name".
 - **`look_at_top`** with a `filter` is "put a {D} Pokémon you find there" (or "up to 3 … you find there"), to the Bench
   "onto your Bench", and with `"rest": "shuffle"` "Shuffle the other cards back into your deck.".
 
@@ -94,7 +108,7 @@ const std::string text = write_attack_text(card.attacks[0]);
 A part it can't write says so in its text, as `[no text for …]`, and the [check](../../../tools/import/text_check.md)
 counts it as not written. Every name in [`language_names()`](../effects/program.md#functions) has words; what's left
 is a few shapes of a step (an `if` whose `else` has more than one step, `look_at_top` to somewhere other than the
-hand or the Bench, or revealing, a heal on several Pokémon) and an Ability with no effects, whose `no_effect` says why it does nothing here.
+hand or the Bench, revealing without a filter and `up_to`, a heal on several Pokémon) and an Ability with no effects, whose `no_effect` says why it does nothing here.
 
 ## Tests
 

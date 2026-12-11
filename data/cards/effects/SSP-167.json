@@ -1,7 +1,9 @@
 {
   "requires": [
     {
-      "has_damaged": true
+      "has_damaged": {
+        "type": "lightning"
+      }
     }
   ],
   "effects": [

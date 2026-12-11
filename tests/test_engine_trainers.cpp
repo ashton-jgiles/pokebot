@@ -38,7 +38,8 @@ namespace {
     // TST-12 Choice (draw 3 with exactly 6 Prizes, else 1), TST-13 Judge (each shuffles and draws 4),
     // TST-14 Stretcher (a Pokemon or Basic Energy from discard), TST-15 Unwritten (text but no effects),
     // TST-16 and TST-17 Split Stadium (one Stadium in two halves), TST-18 Evolvedmon (Stage 1 from Basicmon),
-    // TST-19 Delivery (any Pokemon to the Bench).
+    // TST-19 Delivery (any Pokemon to the Bench), TST-20 Active Potion (needs a damaged Active),
+    // TST-21 Big Potion (needs a damaged Bigmon).
     CardDB sample_db() {
         CardDB db;
         db.add(test::basic_pokemon("TST-1", "Basicmon", 60));
@@ -70,6 +71,8 @@ namespace {
         }
         db.add(test::evolution("TST-18", "Evolvedmon", pokebot::Stage::Stage1, "Basicmon"));
         db.add(trainer("TST-19", "Delivery", TrainerKind::Item, "[]", R"([{"op": "search_deck", "count": 2, "to": "bench", "filter": {"kind": "pokemon"}}])"));
+        db.add(trainer("TST-20", "Active Potion", TrainerKind::Item, R"([{"active_damaged": true}])", R"([{"op": "heal_to", "on": "active", "amount": 30}])"));
+        db.add(trainer("TST-21", "Big Potion", TrainerKind::Item, R"([{"has_damaged": {"name": "Bigmon"}}])", R"([{"op": "heal_to", "amount": 30, "target": {"name": "Bigmon"}}])"));
         return db;
     }
 
@@ -78,7 +81,7 @@ namespace {
 
     const pokebot::Decklist kHalvesDeck = test::deck({{4, 1}, {4, 2}, {42, 3}, {3, 6}, {3, 7}, {2, 16}, {2, 17}});
 
-    const pokebot::Decklist kEvolvedDeck = test::deck({{4, 1}, {4, 2}, {4, 18}, {44, 3}, {4, 19}});
+    const pokebot::Decklist kEvolvedDeck = test::deck({{4, 1}, {4, 2}, {4, 18}, {36, 3}, {4, 19}, {4, 20}, {4, 21}});
 
     // Turn 2: `me` has Basicmon Active and an empty Bench; `them` has Basicmon Active and Bigmon on the Bench.
     struct Fixture {
@@ -316,6 +319,30 @@ TEST_CASE("only a Basic Pokemon can be put onto the Bench, whatever the filter",
     for (const auto& pokemon : f.mine().bench) {
         CHECK(f.game.def(pokemon.top()).stage == pokebot::Stage::Basic);
     }
+    f.check_cards();
+}
+
+TEST_CASE("a heal needs damage where it heals: on the Active, or on a Pokemon matching its filter", "[trainers]") {
+    Fixture f(kEvolvedDeck);
+    test::add_to_bench(f.game, f.me, "TST-1");
+    test::add_to_bench(f.game, f.me, "TST-2");
+    test::put_in_hand(f.game, f.me, "TST-20");
+    test::put_in_hand(f.game, f.me, "TST-21");
+    CHECK_FALSE(f.can_play("TST-20"));
+    CHECK_FALSE(f.can_play("TST-21"));
+
+    f.mine().bench[0].damage_counters = 2;
+    CHECK_FALSE(f.can_play("TST-20"));
+    CHECK_FALSE(f.can_play("TST-21"));
+
+    f.mine().bench[1].damage_counters = 2;
+    CHECK(f.can_play("TST-21"));
+    CHECK_FALSE(f.can_play("TST-20"));
+
+    f.mine().active->damage_counters = 1;
+    CHECK(f.can_play("TST-20"));
+    f.play("TST-20");
+    CHECK(f.mine().active->damage_counters == 0);
     f.check_cards();
 }
 

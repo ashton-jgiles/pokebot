@@ -1009,7 +1009,14 @@ namespace pokebot {
                            });
                 }
                 case ConditionKind::YouHaveDamaged:
-                    return !damaged_slots(game, player).empty();
+                    for (const Slot slot : damaged_slots(game, player)) {
+                        if (matches(condition.filter, game.def(pokemon_at(p, slot).top()))) {
+                            return true;
+                        }
+                    }
+                    return false;
+                case ConditionKind::ActiveDamaged:
+                    return p.active && p.active->damage_counters > 0;
                 case ConditionKind::SelfIs: {
                     const PokemonInPlay* self = run != nullptr ? find_pokemon(game, run->who.self) : nullptr;
                     return self != nullptr && matches(condition.filter, game.def(self->top()));

@@ -353,6 +353,13 @@ namespace pokebot {
                 condition.filter = parse_filter_fields(value);
             } else if (key == "has_damaged") {
                 condition.kind = ConditionKind::YouHaveDamaged;
+                if (value.is_object()) {
+                    condition.filter = parse_filter_fields(value);
+                } else if (!value.is_boolean() || !value.get<bool>()) {
+                    throw CardDataError("has_damaged is true or a filter");
+                }
+            } else if (key == "active_damaged") {
+                condition.kind = ConditionKind::ActiveDamaged;
             } else if (key == "self_is") {
                 condition.kind = ConditionKind::SelfIs;
                 condition.filter = parse_filter_fields(value);
@@ -1340,6 +1347,7 @@ namespace pokebot {
               "active_is",
               "self_has_energy",
               "has_damaged",
+              "active_damaged",
               "self_is",
               "stadium_in_play",
               "more_prizes_than_opponent",

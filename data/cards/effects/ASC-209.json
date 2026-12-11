@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "op": "search_deck",
+      "count": 1,
+      "reveal": true,
+      "filter": {
+        "trainer": "supporter",
+        "name_prefix": "Team Rocket"
+      }
+    }
+  ]
+}

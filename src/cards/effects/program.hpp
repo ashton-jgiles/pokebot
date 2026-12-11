@@ -134,7 +134,7 @@ namespace pokebot {
         BenchHas,               // one of your Benched Pokemon matches `filter`
         ActiveIs,               // your Active Pokemon matches `filter`
         SelfHasEnergy,          // an Energy attached to this Pokemon matches `filter`
-        YouHaveDamaged,         // one of your Pokemon in play has damage counters
+        YouHaveDamaged,         // one of your Pokemon in play matching `filter` has damage counters
         SelfIs,                 // "this Pokemon" matches `filter`
         StadiumInPlay,          // a Stadium is in play
         MorePrizesThanOpponent, // you have more Prize cards left than your opponent
@@ -150,6 +150,7 @@ namespace pokebot {
         BenchDamaged,
         ExtraEnergyAtLeast,
         HandBesidesAtMost,
+        ActiveDamaged,
     };
 
     // The one-of-a-kind cards with their own C++.

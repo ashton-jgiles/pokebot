@@ -1,0 +1,45 @@
+{
+  "requires": [
+    {
+      "discard_has": {
+        "any_of": [
+          {
+            "kind": "pokemon",
+            "type": "water"
+          },
+          {
+            "kind": "energy",
+            "basic": true,
+            "type": "water"
+          }
+        ]
+      }
+    }
+  ],
+  "effects": [
+    {
+      "op": "from_discard",
+      "count": 3,
+      "up_to": true,
+      "to": "deck",
+      "filter": {
+        "kind": "pokemon",
+        "type": "water"
+      }
+    },
+    {
+      "op": "from_discard",
+      "count": 3,
+      "up_to": true,
+      "to": "deck",
+      "filter": {
+        "kind": "energy",
+        "basic": true,
+        "type": "water"
+      }
+    },
+    {
+      "op": "shuffle_deck"
+    }
+  ]
+}

@@ -154,7 +154,8 @@ Each is an object with one key, from the point of view of the player the card be
 | `{"bench_has": filter}` | One of your Benched Pokémon matches |
 | `{"active_is": filter}` | Your Active Pokémon matches |
 | `{"self_has_energy": filter}` | An Energy attached to this Pokémon matches |
-| `{"has_damaged": true}` | One of your Pokémon in play has damage counters |
+| `{"has_damaged": true}` | One of your Pokémon in play has damage counters; with a filter instead of `true` (`{"has_damaged": {"type": "psychic"}}`), one matching it |
+| `{"active_damaged": true}` | Your Active Pokémon has damage counters |
 | `{"self_is": filter}` | "This Pokémon" matches |
 | `{"stadium_in_play": true}` | A Stadium is in play |
 | `{"more_prizes_than_opponent": true}` | You have more Prize cards left than your opponent |

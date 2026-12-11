@@ -262,6 +262,9 @@ namespace pokebot {
                 if (filter.contains("name")) {
                     return filter.at("name").get<std::string>();
                 }
+                if (filter.contains("name_prefix") && filter.size() == (filter.contains("kind") ? 3U : 2U)) {
+                    return base + cards + (plural ? " that have \"" : " that has \"") + filter.at("name_prefix").get<std::string>() + (plural ? "\" in their name" : "\" in its name");
+                }
                 if (filter.size() > (filter.contains("kind") ? 2U : 1U)) {
                     return unwritten("a Trainer filter with more than its kind");
                 }
@@ -520,7 +523,13 @@ namespace pokebot {
                 return "your Active Pokémon is " + article(pokemon_noun(value, false));
             }
             if (key == "has_damaged") {
+                if (value.is_object() && !value.empty()) {
+                    return "any of your " + pokemon_noun(value, true) + " have damage counters on them";
+                }
                 return "any of your Pokémon have damage counters on them";
+            }
+            if (key == "active_damaged") {
+                return "your Active Pokémon has damage counters on it";
             }
             if (key == "self_is") {
                 return "this Pokémon is " + article(pokemon_noun(value, false));
@@ -680,6 +689,19 @@ namespace pokebot {
                 for (std::size_t i = 0; i < list.size(); ++i) {
                     const json& b = list[i];
                     const std::string op = b.value("op", "");
+                    if (op == "from_discard" && b.value("to", "hand") == "deck") {
+                        std::size_t last = i;
+                        while (last + 1 < list.size() && list[last + 1].value("op", "") == "from_discard" && list[last + 1].value("to", "hand") == "deck") {
+                            ++last;
+                        }
+                        if (last + 1 < list.size() && list[last + 1].value("op", "") == "shuffle_deck") {
+                            for (; i <= last; ++i) {
+                                out.push_back("shuffle " + card_list(list[i].value("filter", json::object()), list[i].value("count", 1), list[i].value("up_to", false)) +
+                                              " from your discard pile into your deck");
+                            }
+                            continue;
+                        }
+                    }
                     if (op == "special_condition" && !b.contains("count")) {
                         const std::string player = b.value("player", "opponent");
                         const bool switched = i > 0 && list[i - 1].value("op", "") == "switch_active";
@@ -912,6 +934,9 @@ namespace pokebot {
                     }
                     const std::string it = count == 1 ? "it" : "them";
                     const std::string to = b.value("to", "hand");
+                    if (to == "discard" && !b.value("reveal", false)) {
+                        return shuffled("search your deck for " + what + " and discard " + it);
+                    }
                     std::string where = unwritten("a search to " + to);
                     if (to == "hand" || to == "bench") {
                         where = to == "hand" ? "into your hand" : "onto your Bench";
@@ -1110,7 +1135,7 @@ namespace pokebot {
                         return {unwritten("this heal")};
                     }
                     if (on == "active") {
-                        return {"heal " + heal_amount(b) + " from your Active Pokémon"};
+                        return {"heal " + heal_amount(b) + " from your Active " + (b.contains("target") ? pokemon_noun(b.at("target"), false) : std::string("Pokémon"))};
                     }
                     const std::string bench = on == "bench" ? "Benched " : "";
                     const std::string kind = b.contains("target") ? pokemon_noun(b.at("target"), false) : std::string("Pokémon");
@@ -1149,8 +1174,20 @@ namespace pokebot {
                     const int take = b.value("take", 1);
                     const std::string to = b.value("to", "hand");
                     const std::string rest = b.value("rest", "bottom");
-                    if ((to != "hand" && to != "bench") || (to == "bench" && filter.empty()) || (rest != "bottom" && rest != "shuffle") || b.value("reveal", false)) {
+                    const bool reveal = b.value("reveal", false);
+                    if ((to != "hand" && to != "bench") || (to == "bench" && filter.empty()) || (rest != "bottom" && rest != "shuffle") ||
+                        (reveal && (to != "hand" || filter.empty() || !up_to))) {
                         return {unwritten("look_at_top with these choices")};
+                    }
+                    if (reveal) {
+                        std::string found = article(noun(filter, false));
+                        if (take > 1) {
+                            found = (take >= count ? std::string("any number of ") : "up to " + text_of(take) + " ") + noun(filter, true);
+                        }
+                        const std::string back =
+                            rest == "shuffle" ? "shuffle the other cards back into your deck" : "put the other cards on the bottom of your deck";
+                        return {"look at the top " + text_of(count) + " cards of your deck",
+                                "you may reveal " + found + " you find there and put " + (take > 1 ? "them" : "it") + " into your hand", back};
                     }
                     std::string put = std::string(up_to ? "up to " : "") + text_of(take) + " of them";
                     if (!filter.empty()) {
@@ -1235,7 +1272,7 @@ namespace pokebot {
                     return unwritten("these targets");
                 }
                 if (on == "active") {
-                    return "the new Active Pokémon";
+                    return player == "you" ? "your Active Pokémon" : "the new Active Pokémon";
                 }
                 if (player != "opponent" || b.value("up_to", false)) {
                     return unwritten("these targets");
@@ -1398,7 +1435,12 @@ namespace pokebot {
                         add({{"in_play_has", target}});
                     }
                 } else if (op == "heal_to" && block.value("on", "any") == "any") {
-                    add({{"has_damaged", true}});
+                    add({{"has_damaged", target.empty() ? json(true) : target}});
+                } else if (op == "heal_to" && block.value("on", "any") == "active") {
+                    add({{"active_damaged", true}});
+                    if (!target.empty()) {
+                        add({{"active_is", target}});
+                    }
                 }
             }
             return out;

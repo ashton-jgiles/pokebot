@@ -170,7 +170,7 @@ TEST_CASE("the writer says what the decks' cards do, in their printed words", "[
     CHECK(round_trip(red_card).empty());
     CHECK(pokebot::write_card_rules_text(compiled(trainer("supporter", json::parse(R"([{"op": "heal_to", "all": true, "target": {"mega": true}},
                                                                                    {"op": "if", "condition": {"moved_at_least": 1}, "then": [{"op": "target_energy_to_hand"}]}])"),
-                                                          json::parse(R"([{"has_damaged": true}])")))) ==
+                                                          json::parse(R"([{"has_damaged": {"mega": true}}])")))) ==
           "Heal all damage from 1 of your Mega Evolution Pokémon ex. If you healed any damage in this way, put all Energy attached to that Pokémon into your hand.");
     const json chains = ability(json::parse(R"({"requires": [{"bench_has": {"kind": "pokemon", "type": "darkness"}}],
                                                 "effects": [{"op": "switch_active", "filter": {"kind": "pokemon", "type": "darkness"}},
@@ -222,6 +222,43 @@ TEST_CASE("batch 001's Supporters are written in their printed words: each playe
     CHECK(grimsley.starts_with("Look at the top 7 cards of your deck and put a "));
     CHECK(grimsley.find(" you find there onto your Bench. Put the other cards on the bottom of your deck.") != std::string::npos);
     CHECK(grimsley.find("no text") == std::string::npos);
+}
+
+TEST_CASE(
+    "batch 002's Items are written in their printed words: the top cards revealed, Trainers named by part of their name, cards shuffled back from "
+    "the discard pile, a search that discards, and your own Active Pokemon",
+    "[card_text]") {
+    const auto item_text = [](const char* effects) {
+        return pokebot::write_card_rules_text(compiled(trainer("item", json::parse(effects), json::array())));
+    };
+    CHECK(item_text(R"([{"op": "look_at_top", "count": 7, "take": 1, "up_to": true, "reveal": true, "filter": {"trainer": "supporter"}, "rest": "shuffle"}])") ==
+          "Look at the top 7 cards of your deck. You may reveal a Supporter card you find there and put it into your hand. Shuffle the other cards back into your deck.");
+    CHECK(item_text(R"([{"op": "look_at_top", "count": 4, "take": 4, "up_to": true, "reveal": true, "filter": {"trainer": "supporter"}, "rest": "shuffle"}])") ==
+          "Look at the top 4 cards of your deck. You may reveal any number of Supporter cards you find there and put them into your hand. Shuffle the other cards back into "
+          "your deck.");
+    CHECK(item_text(R"([{"op": "search_deck", "count": 3, "reveal": true, "filter": {"trainer": "tool", "name_prefix": "Technical Machine"}}])") ==
+          "Search your deck for up to 3 Pokémon Tool cards that have \"Technical Machine\" in their name, reveal them, and put them into your hand. Then, shuffle your deck.");
+    CHECK(item_text(R"([{"op": "look_at_top", "count": 7, "take": 1, "reveal": true, "filter": {"trainer": "supporter"}}])").find("no text") != std::string::npos);
+    CHECK(item_text(R"([{"op": "from_discard", "count": 5, "up_to": true, "to": "deck", "filter": {"kind": "energy", "basic": true}}, {"op": "shuffle_deck"}])") ==
+          "Shuffle up to 5 Basic Energy cards from your discard pile into your deck.");
+    CHECK(item_text(R"([{"op": "from_discard", "count": 5, "up_to": true, "to": "deck"}])").find("no text") != std::string::npos);
+    const auto heal_text = [](const char* effects, const char* requirements) {
+        return pokebot::write_card_rules_text(compiled(trainer("item", json::parse(effects), json::parse(requirements))));
+    };
+    CHECK(heal_text(R"([{"op": "heal_to", "on": "active", "amount": 60, "target": {"type": "dragon"}}])", R"([{"active_is": {"type": "dragon"}}, {"active_damaged": true}])") ==
+          "Heal 60 damage from your Active {N} Pokémon.");
+    CHECK(heal_text(R"([{"op": "heal_to", "amount": 150, "target": {"type": "psychic"}}])", R"([{"has_damaged": {"type": "psychic"}}])") ==
+          "Heal 150 damage from 1 of your {P} Pokémon.");
+    CHECK(heal_text(R"([{"op": "heal_to", "amount": 150, "target": {"type": "psychic"}}])", R"([{"has_damaged": true}])")
+              .starts_with("You can use this card only if any of your Pokémon have damage counters on them."));
+    CHECK(heal_text(R"([{"op": "if", "condition": {"active_is": {"name_prefix": "Arven's"}}, "then": [{"op": "heal_to", "on": "active", "amount": 100}],
+        "else": [{"op": "heal_to", "on": "active", "amount": 30}]}])",
+                    R"([{"active_damaged": true}])")
+              .starts_with("You can use this card only if your Active Pokémon has damage counters on it. Heal 30 damage from your Active Pokémon."));
+    CHECK(item_text(R"([{"op": "search_deck", "count": 5, "to": "discard"}])") == "Search your deck for up to 5 cards and discard them. Then, shuffle your deck.");
+    CHECK(item_text(R"([{"op": "flip_coins"}, {"op": "if", "condition": {"heads_at_least": 1}, "then": [{"op": "counters_to", "count": 2}],
+        "else": [{"op": "counters_to", "count": 2, "player": "you", "on": "active"}]}])") ==
+          "Flip a coin. If heads, put 2 damage counters on 1 of your opponent's Pokémon. If tails, put 2 damage counters on your Active Pokémon.");
 }
 
 TEST_CASE("a part the writer can't say says so", "[card_text]") {
@@ -327,6 +364,7 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"active_is", condition(R"({"active_is": {"kind": "pokemon", "rule_box": true}})")},
           {"self_has_energy", condition(R"({"self_has_energy": {"type": "fire"}})")},
           {"has_damaged", condition(R"({"has_damaged": true})")},
+          {"active_damaged", condition(R"({"active_damaged": true})")},
           {"self_is", condition(R"({"self_is": {"type": "fire"}})")},
           {"stadium_in_play", condition(R"({"stadium_in_play": true})")},
           {"more_prizes_than_opponent", condition(R"({"more_prizes_than_opponent": true})")},

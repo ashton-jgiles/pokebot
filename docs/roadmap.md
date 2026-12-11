@@ -2268,6 +2268,44 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     it, as C1 writes a cost) and Lucian right in effect; the sheet they read was made before the rebuild, and the new
     build writes Lucian's flips as "If heads, … If tails, …", as the `[card_text]` test checks.
   - **Signed off (2026-12-10):** 9 drafted, 31 on the engine list, 5 on the text list; all checks pass.
+- **C3.5.2, batch 002, the Items (2026-12-10, drafted; checks to run):** of the 49, 11 drafted, 35 on the engine list
+  and 3 on the text list, under the rules batch 001 settled (every printed part, or the engine list; specs in full).
+  - **Drafted (11), with no notes:** Great Haul Net (each half an "up to 3", which covers "choose 1 or both"), Energy
+    Recycler, Mega Signal, Team Rocket's Transceiver, Pokégear 3.0, Arven's Sandwich (100 instead of 30 on an Arven's
+    Active), Team Rocket's Venture Bomb, TM Machine, Roto-Stick, Brilliant Blender and Dragon Elixir.
+  - **The engine list (35), by what they need:** the seven Antique Fossils (an Item played as a Pokémon, discarded from
+    play at will); Tools and Special Energy on chosen Pokémon (Tool Scrapper, Blowtorch, Megaton Blower); the
+    opponent's hand (Energy Swatter, Team Rocket's Bother-Bot with face-up Prizes); going second on the first turn
+    (Call Bell, Chill Teaser Toy); Trainer lasting effects on Pokémon (Iron Defender); the deck's top or bottom in new
+    ways (Deduction Kit, Dusk Ball, Redeemable Ticket, Accompanying Flute); draw with `for_each` (Awakening Drum,
+    Meddling Memo); ending the turn (Boxed Order); hand sizes (Hand Trimmer); filters for Ancient, Future and names in
+    play (Awakening Drum, Reboot Pod, Love Ball); and one each for both Actives Confused (Dark Bell), the Active's
+    Energy count (Jumbo Ice Cream), removing a Special Condition (Lumiose Galette), devolving (Strange Timepiece),
+    Energy off the healed Pokémon (Super Potion), swapping with the discard pile (Ogre's Mask), a Pokémon to the hand
+    (Scoop Up Cyclone), different types (Energy Search Pro), Energy after a switch (Scramble Switch) and a card that
+    can't leave the discard pile (Poké Vital A).
+  - **The text list (3):** Tasty Rice Ball and Pokémon Catcher (DLR) and Ultra Ball (30C), which have no text yet.
+  - **C1 for the batch:** a revealed `look_at_top` and a Trainer named by part of its name are written (Pokégear 3.0,
+    Roto-Stick, Team Rocket's Transceiver, TM Machine); 1 test in `[card_text]`, 620 in all.
+  - **The first checks:** `--standard --offline` 1,384 of 2,201 complete (62.9%); the stress run 0 failures, 1,319 of
+    1,390 played (94.9%). The tests and the sheet ran on a debug build from before C1's change, so the sheet showed
+    four cards not written; it also showed three real gaps, fixed in the same test: cards shuffled from the discard
+    pile into the deck (Great Haul Net, Energy Recycler), a search that discards (Brilliant Blender), and "your Active
+    Pokémon" for your own side (Venture Bomb, written as "the new Active Pokémon"). The references don't need running:
+    C1 only writes text, and no deck card changed.
+  - **A heal needs damage where it heals (asked for by the user reviewing the sheet):** `has_damaged` asked only for
+    any damaged Pokémon, so Arven's Sandwich and Dragon Elixir could be played with an undamaged Active, and Jacinthe
+    (batch 001), Clemont's Quick Wit and MEG-132 with no damaged Pokémon of their kind. New: `{"active_damaged": true}`
+    and `has_damaged` with a filter; those five files use them. C1 leaves a requirement a heal implies unsaid (the
+    printed cards do), and writes a filtered heal on the Active ("your Active {N} Pokémon"). Tests: 1 in `[trainers]`,
+    more checks in `[card_text]` and `[effects]`; 621 in all. Not changed: the translator still adds
+    `{"has_damaged": true}` for every heal it reads, and TWM-147, a translated heal on the Active, still has no
+    requirement.
+  - **The fresh sheet, read whole:** all 621 tests pass and nothing is unwritten. The user found every draft right;
+    Great Haul Net reads a little off (its requirement, any {W} Pokémon or Basic {W} Energy in the discard pile, is
+    written out, and "choose 1 or both" is two "up to 3" sentences) but does what the card does.
+  - **Two tests fixed:** the decks' MEG-132 text test still had the old `{"has_damaged": true}`, and the batch 002 test
+    had "Pokémon" in its name, which ctest's filter can't match on Windows, so it never ran. Both now pass; all 621.
 
 ### D: The client and the deck lab
 

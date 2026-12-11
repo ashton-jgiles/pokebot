@@ -283,6 +283,11 @@ TEST_CASE("drawing up to a hand size, a gust the opponent chooses, discards, and
     CHECK(discards[3].max == 2);
     CHECK(discards[3].side == pokebot::Side::Opponent);
     CHECK(pokebot::compile_conditions(json::parse(R"([{"bench_damaged": true}])"))[0].kind == pokebot::ConditionKind::BenchDamaged);
+    CHECK(pokebot::compile_conditions(json::parse(R"([{"active_damaged": true}])"))[0].kind == pokebot::ConditionKind::ActiveDamaged);
+    const auto damaged = pokebot::compile_conditions(json::parse(R"([{"has_damaged": {"type": "psychic"}}])"));
+    CHECK(damaged[0].kind == pokebot::ConditionKind::YouHaveDamaged);
+    CHECK(damaged[0].filter.type == pokebot::EnergyType::Psychic);
+    CHECK_THROWS_AS(pokebot::compile_conditions(json::parse(R"([{"has_damaged": false}])")), CardDataError);
     CHECK(pokebot::trigger_from_string("evolved") == pokebot::Trigger::Evolved);
     CHECK(pokebot::trigger_from_string("damaged_by_attack") == pokebot::Trigger::DamagedByAttack);
     CHECK_THROWS_AS(pokebot::compile_trainer(json::parse(R"([{"op": "draw", "until": 6, "count": 2}])")), CardDataError);

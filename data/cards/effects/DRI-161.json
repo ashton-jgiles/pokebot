@@ -1,0 +1,31 @@
+{
+  "requires": [
+    {
+      "active_damaged": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "if",
+      "condition": {
+        "active_is": {
+          "name_prefix": "Arven's"
+        }
+      },
+      "then": [
+        {
+          "op": "heal_to",
+          "on": "active",
+          "amount": 100
+        }
+      ],
+      "else": [
+        {
+          "op": "heal_to",
+          "on": "active",
+          "amount": 30
+        }
+      ]
+    }
+  ]
+}
