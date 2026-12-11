@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Aura Sphere": {
+      "effects": [
+        {
+          "amount": 60,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

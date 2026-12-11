@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Greedy Fang": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "draw"
+        }
+      ]
+    },
+    "Hungry Jaws": {
+      "effects": [
+        {
+          "condition": {
+            "self_damaged": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 150,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

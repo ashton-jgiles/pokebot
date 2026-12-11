@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Boss Headbutt": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    },
+    "Vigorous Tackle": {
+      "effects": [
+        {
+          "condition": {
+            "self_damaged": false
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 120,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

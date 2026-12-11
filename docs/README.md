@@ -36,6 +36,7 @@ legal actions.
 | `src/cards` | [card.md](src/cards/card/card.md) | `CardDef`, enums, card JSON |
 | | [card_db.md](src/cards/db/card_db.md) | Card database, effects-file merging |
 | | [program.md](src/cards/effects/program.md) | The effect language: building blocks, filters, steps |
+| | [card_text.md](src/cards/text/card_text.md) | Card text written from effects (C1) |
 | | [deck_validator.md](src/cards/validator/deck_validator.md) | Deck-building rules |
 | `src/engine` | [README.md](src/engine/README.md) | **Start here for the engine:** how it works, decisions, turn phases |
 | | [game_state.md](src/engine/game/game_state.md) | `GameState`, `CardTable`, Pokémon in play, decisions |
@@ -80,7 +81,9 @@ legal actions.
 | `src/harness` | [match.md](src/harness/match.md) | `play_game`, how games end |
 | `src/protocol` | [views.md](src/protocol/views.md) | What the client is shown, as JSON (B1) |
 | `src/protocol` | [session.md](src/protocol/session.md) | The session: the requests a client sends and what it gets back (B1) |
+| `src/protocol` | [lab.md](src/protocol/lab.md) | The card data as one swappable piece, and the deck lab a session asks (D3) |
 | | [replay.md](src/harness/replay.md) | Saving games and playing them back, as either player |
+| | [random_deck.md](src/harness/random_deck.md) | Random legal decks from the pool's complete cards, for the stress run (C3.4) |
 | | [arena.md](src/harness/arena.md) | The match harness: one agent against another, in parallel, with confidence intervals |
 | | [budget_lab.md](src/harness/budget_lab.md) | Timing the and-tree at cheap budgets against the full one, for IS-MCTS's opponent nodes |
 | | [planner_lab.md](src/harness/planner_lab.md) | Measuring the turn planner: wins found, and nodes with and without the closed set and f_bound |
@@ -88,6 +91,13 @@ legal actions.
 | | [store.md](src/harness/store.md) | The results store: arena runs kept as files, checked, and each game counted once (B4) |
 | | [ratings.md](src/harness/ratings.md) | Bradley–Terry ratings of the stored agents, on the Elo scale with 95% intervals (B4) |
 | `src/client` | [main.md](src/client/main.md) | The `pokebot` command: `play`, `watch`, `replay` |
+| `src/app` | [main.md](src/app/main.md) | The `pokebot-app` window: the deck lab's app (D1) |
+| | [bridge.md](src/app/bridge.md) | Between the window and the session: requests in order on a thread of their own, `stop` at once |
+| `ui` | [README.md](../ui/README.md) | The app's web UI: setting it up, testing and building it, and its files |
+| | [protocol.md](ui/protocol.md) | The protocol's types and the `Engine` every screen talks through |
+| | [watch.md](ui/watch.md) | The Watch screen: starting a game, the controls, the board, and its tests |
+| | [review.md](ui/review.md) | A game's review (the chart, the slider, the biggest falls, saving) and the Replays screen |
+| | [decks.md](ui/decks.md) | The Deck screen: pasting, editing and searching, the check, importing and saving |
 | Research | [standard-scan.md](research/standard-scan.md) | Every Standard card's mechanics, the rules cards change, events, history |
 | `tools/import` | [main.md](tools/import/main.md) | The `pokebot-import` command |
 | | [tcgdex.md](tools/import/tcgdex.md) | TCGdex lookup, cache, retries |
@@ -95,6 +105,13 @@ legal actions.
 | | [http_client.md](tools/import/http_client.md) | HTTP requests via curl |
 | | [standard.md](tools/import/standard.md) | Coverage of Standard: distinct cards and which have their effects |
 | | [translate.md](tools/import/translate.md) | Card text to effects: the translator |
+| | [text_check.md](tools/import/text_check.md) | Written card text read back by the translator: the round trip |
+| | [worklist.md](tools/import/worklist.md) | The cards still to draft, with their text and what the translator read |
+| | [review.md](tools/import/review.md) | The review sheet for a batch of drafted effects files |
+| | [deck_import.md](tools/import/deck_import.md) | Importing a deck's cards and saying how ready it is, for the command and the app |
+| | [catalog.md](tools/import/catalog.md) | The Standard cards from the cached sets, and searching them by name |
+| | [deck_check.md](tools/import/deck_check.md) | Checking a list as it's written: legal in Standard, and how ready to play |
+| | [deck_lab.md](tools/import/deck_lab.md) | The deck lab behind the session's deck requests: catalog, search, check, import |
 | `tools/sim` | [main.md](tools/sim/main.md) | The `pokebot-sim` command: stress tests, speed, narrated games |
 | `tests` | [README.md](tests/README.md) | Test suite and helpers |
 | `data/cards` | [README.md](data/cards/README.md) | `sets.json`, card JSON format, effects files |
@@ -105,9 +122,10 @@ legal actions.
 
 | Target | Kind | Contents |
 |---|---|---|
-| `pokebot_lib` | static library | `src/core`, `src/cards`, `src/engine`, `src/agents`, `src/harness`, `src/protocol` |
+| `pokebot_lib` | static library | `src/core`, `src/cards`, `src/engine`, `src/agents`, `src/harness`, `src/protocol`, `src/app/bridge.cpp` |
 | `pokebot_import_lib` | static library | `tools/import` except `main.cpp`, so tests can use it |
-| `pokebot` | executable | `src/client/main.cpp` |
+| `pokebot` | executable | `src/client/main.cpp`, with `pokebot_import_lib` for the deck lab |
+| `pokebot-app` | executable | `src/app/main.cpp`, built on Windows (`POKEBOT_BUILD_APP`), with `pokebot_import_lib` for the deck lab |
 | `pokebot-import` | executable | `tools/import/main.cpp` |
 | `pokebot-sim` | executable | `tools/sim/main.cpp` |
 | `pokebot_tests` | executable | `tests/*.cpp` |

@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Perfume Press": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Peck the Wound": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_damaged": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 80,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

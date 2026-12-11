@@ -5,7 +5,7 @@
 
 #include "engine/describe/describe.hpp"
 #include "engine/observation/observation.hpp"
-#include "harness/calibration.hpp"
+#include "harness/fitness/calibration.hpp"
 
 namespace pokebot::protocol {
 
@@ -103,6 +103,7 @@ namespace pokebot::protocol {
                         {"active", view.active ? pokemon_view(observation, *view.active) : Json(nullptr)},
                         {"bench", bench},
                         {"stadium", view.stadium == kNoCard ? Json(nullptr) : card_ref(observation, view.stadium)},
+                        {"stadium_half", view.stadium_half == kNoCard ? Json(nullptr) : card_ref(observation, view.stadium_half)},
                         {"mulligans", view.mulligans}};
         }
 

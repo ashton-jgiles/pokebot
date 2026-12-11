@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cctype>
 #include <charconv>
+#include <chrono>
 #include <cstdint>
 #include <exception>
 #include <filesystem>
@@ -21,11 +22,15 @@
 #include "cards/validator/deck_validator.hpp"
 #include "convert.hpp"
 #include "core/decklist.hpp"
+#include "deck_import.hpp"
 #include "engine/shared/rng.hpp"
 #include "http_client.hpp"
+#include "review.hpp"
 #include "standard.hpp"
 #include "tcgdex.hpp"
+#include "text_check.hpp"
 #include "translate.hpp"
+#include "worklist.hpp"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -44,13 +49,31 @@ namespace {
                      "       pokebot-import [--refresh] [--offline] --standard [--list-missing]\n"
                      "       pokebot-import [--refresh] [--offline] --check-translations\n"
                      "       pokebot-import [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]\n"
+                     "       pokebot-import --card-text [--decks | ID...]\n"
+                     "       pokebot-import --worklist\n"
+                     "       pokebot-import --review data/cards/batches/NNN.txt\n"
                      "  a directory means every .txt decklist in it and its subdirectories\n"
-                     "  --standard      download every card of every set in sets.json and report how many of the\n"
-                     "                  Standard-legal ones have all their effects\n"
+                     "  --standard      download every card of every set in sets.json, report how many of the\n"
+                     "                  Standard-legal ones have all their effects, and write every Standard-legal\n"
+                     "                  printing not already there to data/cards/generated\n"
                      "  --list-missing  with --standard: list every effect still missing\n"
+                     "  --commit-translations  with --standard: write each card complete by translation an effects\n"
+                     "                  file with its translation, marked \"source\": \"translator\"\n"
                      "  --check-translations  translate every hand-written card text and compare it, then all of Standard\n"
-                     "  --audit N  print N translated texts of Standard cards without an effects file, chosen at random\n"
+                     "  --audit N  print N translated texts of Standard cards, chosen at random\n"
                      "  --seed S   with --audit: the seed of the choice (default 1)\n"
+                     "  --card-text [ID...]  write each card's text from its effects, read it back with the translator,\n"
+                     "                  and compare, with the facts each text gives and whether the words match;\n"
+                     "                  with no ids, every card with its own effects and only the parts that don't\n"
+                     "                  come back the same\n"
+                     "  --decks    with --card-text: the cards of data/decks and data/archetypes, and only the parts\n"
+                     "             that don't come back the same or whose facts disagree\n"
+                     "  --worklist  write data/cards/work/worklist.json, every card still missing effects that isn't on\n"
+                     "             data/cards/engine-list.json or text-list.json, with its text and what the translator\n"
+                     "             read of it, the decks' cards first, and print the counts\n"
+                     "  --review FILE  write data/cards/work/review-NNN.md for a batch: its counts, then the cards to\n"
+                     "             look at (facts that disagree, a note, parts still missing, and others at random),\n"
+                     "             each part's real text beside the written one; exits with 1 if a card doesn't load\n"
                      "  --using WORD,...  with --audit: only texts whose effects use one of these words (an op, a key,\n"
                      "                    key:value, or damage_inside_if)\n"
                      "  --refresh  download every card again, ignoring the cache\n"
@@ -70,20 +93,6 @@ namespace {
         }
         std::sort(found.begin(), found.end());
         decklists.insert(decklists.end(), found.begin(), found.end());
-    }
-
-    // True if the card's effects file already states its rules (e.g. ["ex", "tera"]),
-    // meaning someone has checked the card. A broken file is reported later by CardDB::load.
-    bool effects_file_sets(const std::filesystem::path& effects_dir, const std::string& id, const char* key) {
-        std::ifstream in(effects_dir / (id + ".json"), std::ios::binary);
-        if (!in) {
-            return false;
-        }
-        try {
-            return nlohmann::json::parse(in).contains(key);
-        } catch (const nlohmann::json::exception&) {
-            return false;
-        }
     }
 
     template <typename T>
@@ -109,7 +118,8 @@ namespace {
         return whole == 0 ? 0.0 : 100.0 * static_cast<double>(part) / static_cast<double>(whole);
     }
 
-    int run_standard(pokebot::import::TcgdexClient& tcgdex, const nlohmann::json& corrections, const std::filesystem::path& effects_dir, bool list_missing) {
+    int run_standard(pokebot::import::TcgdexClient& tcgdex, const nlohmann::json& corrections, const std::filesystem::path& generated_dir,
+                     const std::filesystem::path& effects_dir, bool list_missing, bool commit) {
         using namespace pokebot;
         using namespace pokebot::import;
         const auto sets = read_standard_sets(tcgdex);
@@ -156,7 +166,7 @@ namespace {
                 ++by_translation;
             }
         }
-        std::cout << "Complete by translation, with no effects file: " << by_translation << '\n';
+        std::cout << "Complete by translation, committed or not: " << by_translation << '\n';
 
         std::size_t tera = 0;
         for (const StandardCard& entry : coverage.cards) {
@@ -178,7 +188,210 @@ namespace {
                 }
             }
         }
+
+        const PoolWrite pool = write_pool(sets, corrections, generated_dir);
+        std::cout << "\nThe pool: " << pool.written << " printings written to " << generated_dir.string() << ", " << pool.kept << " already there and kept\n";
+        for (const std::string& failure : pool.failed) {
+            std::cout << "  not written: " << failure << '\n';
+        }
+        if (commit) {
+            std::cout << commit_translations(coverage, generated_dir, effects_dir) << " translations committed to " << effects_dir.string() << '\n';
+        }
+        const std::map<std::string, std::string> links = link_reprints(generated_dir, effects_dir);
+        const StoredTranslations stored = translate_generated(generated_dir, effects_dir);
+        std::cout << links.size() << " printings use the effects of a reprint with the same rules\n";
+        std::cout << stored.cards.size() << " cards without effects have a translation, " << stored.complete << " of them with every text read\n";
+        for (const std::string& problem : stored.problems) {
+            std::cout << "  " << problem << '\n';
+        }
+        const auto started = std::chrono::steady_clock::now();
+        const CardDB db = CardDB::load(generated_dir, effects_dir);
+        const std::chrono::duration<double> took = std::chrono::steady_clock::now() - started;
+        std::cout << std::setprecision(2) << db.size() << " cards load in " << took.count() << " s\n";
+        return pool.failed.empty() ? 0 : 1;
+    }
+
+    std::vector<std::string> deck_card_ids(const std::vector<std::filesystem::path>& folders) {
+        std::set<std::string> ids;
+        for (const std::filesystem::path& folder : folders) {
+            std::vector<std::filesystem::path> lists;
+            add_decklists(folder, lists);
+            for (const std::filesystem::path& list : lists) {
+                for (const pokebot::DeckEntry& entry : pokebot::load_decklist(list).entries) {
+                    if (const std::string id = pokebot::import::printing_id(entry.set_code, std::to_string(entry.number)); !id.empty()) {
+                        ids.insert(id);
+                    }
+                }
+            }
+        }
+        return {ids.begin(), ids.end()};
+    }
+
+    int run_card_text(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir, const std::vector<std::string>& ids, bool only_problems) {
+        using namespace pokebot;
+        using namespace pokebot::import;
+        const auto read = [](const std::filesystem::path& file) {
+            std::ifstream in(file, std::ios::binary);
+            return in ? nlohmann::json::parse(in) : nlohmann::json::object();
+        };
+        const CardDB db = CardDB::load(generated_dir, effects_dir);
+        std::vector<std::string> chosen = ids;
+        if (chosen.empty()) {
+            for (const auto& file : std::filesystem::directory_iterator(generated_dir)) {
+                if (file.path().extension() == ".json") {
+                    chosen.push_back(file.path().stem().string());
+                }
+            }
+            std::sort(chosen.begin(), chosen.end());
+        }
+        const std::vector<std::string> results = {"same", "different", "not read", "doesn't load", "not written"};
+        std::map<std::string, std::map<std::string, int>> tally;
+        std::map<std::string, std::map<std::string, int>> measures;
+        for (const std::string& id : chosen) {
+            const CardDef* card = db.find(id);
+            if (card == nullptr) {
+                std::cout << id << ": not imported\n";
+                continue;
+            }
+            const nlohmann::json generated = read(generated_dir / (id + ".json"));
+            std::string source;
+            if (std::filesystem::exists(effects_dir / (id + ".json"))) {
+                source = read(effects_dir / (id + ".json")).value("source", "") == "translator" ? "committed translation" : "hand-written";
+            } else if (generated.contains("same_as")) {
+                source = "reprint";
+            } else if (generated.contains("translation")) {
+                source = "stored translation";
+            } else {
+                source = "no effects";
+            }
+            if (ids.empty() && (source == "reprint" || source == "no effects")) {
+                continue;
+            }
+            for (const TextCheck& check : check_card_text(*card)) {
+                ++tally[source][check.result];
+                if (check.result != "not written" && !check.real.empty()) {
+                    ++measures[source]["compared"];
+                    measures[source]["facts agree"] += check.facts.empty() ? 1 : 0;
+                    measures[source]["same words"] += check.same_wording ? 1 : 0;
+                }
+                const bool problem = check.result != "same" && check.result != "not written";
+                if (ids.empty() && !problem) {
+                    continue;
+                }
+                if (only_problems && !problem && check.facts.empty()) {
+                    continue;
+                }
+                std::cout << check.label << "  [" << source << "]\n";
+                std::cout << "  real:       " << check.real << '\n';
+                std::cout << "  written:    " << check.written << '\n';
+                std::cout << "  round trip: " << check.result << (check.why.empty() ? "" : ": " + check.why) << '\n';
+                for (const std::string& fact : check.facts) {
+                    std::cout << "  facts:      " << fact << '\n';
+                }
+                if (check.same_wording) {
+                    std::cout << "  wording:    the same\n";
+                }
+            }
+        }
+        std::cout << "\nParts, by where the card's effects come from:\n";
+        std::cout << std::left << std::setw(24) << "";
+        for (const std::string& result : results) {
+            std::cout << std::right << std::setw(14) << result;
+        }
+        std::cout << '\n';
+        for (const auto& [source, counts] : tally) {
+            std::cout << std::left << std::setw(24) << source;
+            for (const std::string& result : results) {
+                const auto found = counts.find(result);
+                std::cout << std::right << std::setw(14) << (found == counts.end() ? 0 : found->second);
+            }
+            std::cout << '\n';
+        }
+        const std::vector<std::string> columns = {"compared", "facts agree", "same words"};
+        std::cout << "\nWritten parts beside the real text:\n";
+        std::cout << std::left << std::setw(24) << "";
+        for (const std::string& column : columns) {
+            std::cout << std::right << std::setw(14) << column;
+        }
+        std::cout << '\n';
+        for (const auto& [source, counts] : measures) {
+            std::cout << std::left << std::setw(24) << source;
+            for (const std::string& column : columns) {
+                const auto found = counts.find(column);
+                std::cout << std::right << std::setw(14) << (found == counts.end() ? 0 : found->second);
+            }
+            std::cout << '\n';
+        }
         return 0;
+    }
+
+    std::vector<std::string> sets_newest_first(const std::filesystem::path& sets_file) {
+        std::ifstream in(sets_file, std::ios::binary);
+        if (!in) {
+            throw std::runtime_error("cannot open " + sets_file.string());
+        }
+        std::vector<std::string> codes;
+        const nlohmann::ordered_json sets = nlohmann::ordered_json::parse(in);
+        for (const auto& item : sets.items()) {
+            codes.push_back(item.key());
+        }
+        std::reverse(codes.begin(), codes.end());
+        return codes;
+    }
+
+    int run_worklist(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir, const std::vector<std::filesystem::path>& deck_folders) {
+        using namespace pokebot;
+        using namespace pokebot::import;
+        const std::filesystem::path cards_dir = generated_dir.parent_path();
+        const CardDB db = CardDB::load(generated_dir, effects_dir);
+        const CardLists lists = load_card_lists(cards_dir / "engine-list.json", cards_dir / "text-list.json", db);
+        const std::vector<std::string> deck_ids = deck_card_ids(deck_folders);
+        const std::vector<WorkCard> cards =
+            build_worklist(generated_dir, effects_dir, db, lists, sets_newest_first(cards_dir / "sets.json"), {deck_ids.begin(), deck_ids.end()});
+        const std::filesystem::path out_file = cards_dir / "work" / "worklist.json";
+        std::filesystem::create_directories(out_file.parent_path());
+        std::ofstream(out_file, std::ios::binary) << worklist_json(cards).dump(2) << '\n';
+
+        std::map<std::string, int> kinds;
+        std::map<std::string, int> groups;
+        int in_decks = 0;
+        for (const WorkCard& card : cards) {
+            ++kinds[card.kind];
+            ++groups[card.group];
+            in_decks += card.in_decks ? 1 : 0;
+        }
+        std::cout << cards.size() << " cards to draft, " << in_decks << " of them in the decks, written to " << out_file.generic_string() << '\n';
+        std::cout << "\nBy kind:\n";
+        for (const auto& [kind, count] : kinds) {
+            std::cout << "  " << std::left << std::setw(16) << kind << std::right << std::setw(6) << count << '\n';
+        }
+        std::vector<std::pair<int, std::string>> largest;
+        for (const auto& [group, count] : groups) {
+            largest.emplace_back(-count, group);
+        }
+        std::sort(largest.begin(), largest.end());
+        largest.resize(std::min<std::size_t>(largest.size(), 20));
+        std::cout << "\nThe 20 largest groups, of " << groups.size() << ":\n";
+        for (const auto& [count, group] : largest) {
+            std::cout << std::setw(6) << -count << "  " << group << '\n';
+        }
+        std::cout << "\nOn the engine list: " << lists.engine.size() << "; on the text list: " << lists.text.size() << '\n';
+        return 0;
+    }
+
+    int run_review(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir, const std::filesystem::path& batch_file) {
+        using namespace pokebot::import;
+        const std::string batch = batch_file.stem().string();
+        const Review review = build_review(batch, read_batch(batch_file), generated_dir, effects_dir);
+        const std::filesystem::path out_file = generated_dir.parent_path() / "work" / ("review-" + batch + ".md");
+        std::filesystem::create_directories(out_file.parent_path());
+        std::ofstream(out_file, std::ios::binary) << review_markdown(review);
+        std::cout << "Batch " << batch << ": " << review.failed.size() + review.to_look_at.size() + review.rest.size() << " cards, " << review.failed.size()
+                  << " that don't load, " << review.to_look_at.size() << " to look at, written to " << out_file.generic_string() << '\n';
+        for (const ReviewCard& card : review.failed) {
+            std::cout << "  doesn't load: " << card.id << ": " << card.error << '\n';
+        }
+        return review.failed.empty() ? 0 : 1;
     }
 
     std::string sentence_shape(const std::string& sentence) {
@@ -225,7 +438,10 @@ namespace {
         std::vector<std::filesystem::path> files;
         for (const auto& file : std::filesystem::directory_iterator(effects_dir)) {
             if (file.path().extension() == ".json") {
-                files.push_back(file.path().filename());
+                std::ifstream effects_in(file.path(), std::ios::binary);
+                if (nlohmann::json::parse(effects_in).value("source", "") != "translator") {
+                    files.push_back(file.path().filename());
+                }
             }
         }
         std::sort(files.begin(), files.end());
@@ -266,12 +482,13 @@ namespace {
         for (const std::string& code : tcgdex.set_codes()) {
             for (const nlohmann::json& tcgdex_card : tcgdex.set_cards(code)) {
                 const std::string id = printing_id(code, tcgdex_card.value("localId", ""));
-                if (!standard_legal(tcgdex_card) || id.empty()) {
+                const nlohmann::json corrected = apply_corrections(tcgdex_card, corrections);
+                if (!standard_legal(corrected) || id.empty()) {
                     continue;
                 }
                 CardDef card;
                 try {
-                    card = convert_card(apply_corrections(tcgdex_card, corrections), id).card;
+                    card = convert_card(corrected, id).card;
                 } catch (const std::exception&) {
                     continue;
                 }
@@ -450,11 +667,16 @@ int main(int argc, char** argv) {
     const std::filesystem::path effects_dir = "data/cards/effects";
     const std::filesystem::path corrections_file = "data/cards/corrections.json";
     const std::filesystem::path archetypes_dir = "data/archetypes";
-    std::map<std::string, std::vector<std::string>> review; // card label -> notes
     std::vector<std::filesystem::path> decklists;
     bool standard = false;
     bool list_missing = false;
+    bool commit = false;
     bool check_translations = false;
+    bool card_text = false;
+    bool decks = false;
+    bool worklist = false;
+    std::optional<std::filesystem::path> review_file;
+    std::vector<std::string> positional;
     std::optional<int> audit;
     std::optional<std::uint64_t> seed;
     std::vector<std::string> using_words;
@@ -466,8 +688,18 @@ int main(int argc, char** argv) {
             standard = true;
         } else if (arg == "--list-missing") {
             list_missing = true;
+        } else if (arg == "--commit-translations") {
+            commit = true;
         } else if (arg == "--check-translations") {
             check_translations = true;
+        } else if (arg == "--card-text") {
+            card_text = true;
+        } else if (arg == "--decks") {
+            decks = true;
+        } else if (arg == "--worklist") {
+            worklist = true;
+        } else if (arg == "--review" && i + 1 < argc) {
+            review_file = argv[++i];
         } else if (arg == "--audit" && i + 1 < argc) {
             audit = read_number<int>(argv[++i]);
             if (!audit || *audit < 1) {
@@ -492,11 +724,17 @@ int main(int argc, char** argv) {
             print_usage();
             return 2;
         } else {
+            positional.push_back(arg);
+        }
+    }
+    if (!card_text && !worklist && !review_file) {
+        for (const std::string& arg : positional) {
             add_decklists(arg, decklists);
         }
     }
-    const int modes = (standard ? 1 : 0) + (check_translations ? 1 : 0) + (audit ? 1 : 0);
-    if (modes > 1 || (modes == 0) == decklists.empty() || (list_missing && !standard) || ((seed || !using_words.empty()) && !audit)) {
+    const int modes = (standard ? 1 : 0) + (check_translations ? 1 : 0) + (audit ? 1 : 0) + (card_text ? 1 : 0) + (worklist ? 1 : 0) + (review_file ? 1 : 0);
+    if (modes > 1 || (modes == 0) == decklists.empty() || ((list_missing || commit) && !standard) || (decks && (!card_text || !positional.empty())) || ((seed || !using_words.empty()) && !audit) ||
+        ((worklist || review_file) && !positional.empty())) {
         print_usage();
         return 2;
     }
@@ -510,69 +748,47 @@ int main(int argc, char** argv) {
         }
         const nlohmann::json corrections = nlohmann::json::parse(corrections_in);
         if (standard) {
-            return run_standard(tcgdex, corrections, effects_dir, list_missing);
+            return run_standard(tcgdex, corrections, generated_dir, effects_dir, list_missing, commit);
         }
         if (check_translations) {
             return run_check_translations(tcgdex, corrections, generated_dir, effects_dir);
+        }
+        if (card_text) {
+            if (decks) {
+                return run_card_text(generated_dir, effects_dir, deck_card_ids({"data/decks", archetypes_dir}), true);
+            }
+            return run_card_text(generated_dir, effects_dir, positional, false);
+        }
+        if (review_file) {
+            return run_review(generated_dir, effects_dir, *review_file);
+        }
+        if (worklist) {
+            return run_worklist(generated_dir, effects_dir, {"data/decks", archetypes_dir});
         }
         if (audit) {
             return run_audit(tcgdex, corrections, effects_dir, *audit, seed.value_or(1), using_words);
         }
 
-        std::set<std::pair<std::string, int>> seen;
-        std::map<std::string, bool> standard_printing;
-        int failures = 0;
-        int name_mismatches = 0;
+        DeckImporter importer(tcgdex, corrections, CardPlaces{generated_dir, effects_dir});
 
         for (const auto& path : decklists) {
             std::cout << path.string() << '\n';
-            const Decklist deck = load_decklist(path);
-
-            for (const auto& entry : deck.entries) {
-                if (!seen.emplace(entry.set_code, entry.number).second) {
-                    continue;
+            for (const ImportedCard& card : importer.add(load_decklist(path))) {
+                if (!card.name.empty()) {
+                    std::cout << "  ok    " << card.label << "  " << card.name << '\n';
                 }
-                const std::string label = entry.set_code + " " + std::to_string(entry.number);
-                try {
-                    const auto card = apply_corrections(tcgdex.card({entry.set_code, entry.number}), corrections);
-                    const auto api_name = card.at("name").get<std::string>();
-                    std::cout << "  ok    " << label << "  " << api_name << '\n';
-
-                    if (api_name != expand_energy_symbols(entry.name) && !entry.name.starts_with("Basic {")) {
-                        ++name_mismatches;
-                        std::cout << "        warning: decklist says \"" << entry.name << "\"\n";
-                    }
-
-                    // Convert to our format and save it.
-                    const std::string id = card_id(entry);
-                    standard_printing[id] = standard_legal(card);
-                    const auto conversion = convert_card(card, id);
-                    std::filesystem::create_directories(generated_dir);
-                    std::ofstream(generated_dir / (id + ".json"), std::ios::binary)
-                        << nlohmann::json(conversion.card).dump(2) << '\n';
-                    const bool provides_written = effects_file_sets(effects_dir, id, "provides");
-                    for (const auto& problem : conversion.problems) {
-                        review[id + " " + api_name].push_back(problem);
-                    }
-                    for (const auto& note : conversion.notes) {
-                        if (provides_written && conversion.card.kind == CardKind::Energy) {
-                            continue; // the effects file already says what this Energy provides
-                        }
-                        review[id + " " + api_name].push_back(note);
-                    }
-                    if (conversion.tera_unknown && !effects_file_sets(effects_dir, id, "rules")) {
-                        review[id + " " + api_name].push_back("Pokemon ex: check whether it's Tera, then add effects/" + id + ".json with its rules");
-                    }
-                } catch (const std::exception& e) {
-                    ++failures;
-                    std::cout << "  FAIL  " << label << "  " << e.what() << '\n';
+                if (!card.decklist_name.empty()) {
+                    std::cout << "        warning: decklist says \"" << card.decklist_name << "\"\n";
+                }
+                if (!card.error.empty()) {
+                    std::cout << "  FAIL  " << card.label << "  " << card.error << '\n';
                 }
             }
         }
 
-        if (!review.empty()) {
+        if (!importer.review().empty()) {
             std::cout << "\nNeeds review:\n";
-            for (const auto& [card_label, notes] : review) {
+            for (const auto& [card_label, notes] : importer.review()) {
                 for (const auto& note : notes) {
                     std::cout << "  " << card_label << ": " << note << '\n';
                 }
@@ -580,13 +796,12 @@ int main(int argc, char** argv) {
         }
 
         std::cout << '\n'
-                  << seen.size() << " distinct cards, " << tcgdex.network_requests()
-                  << " network requests, " << failures << " failures, " << name_mismatches
-                  << " name mismatches\n";
+                  << importer.distinct() << " distinct cards, " << tcgdex.network_requests() << " network requests, " << importer.failures()
+                  << " failures, " << importer.name_mismatches() << " name mismatches\n";
 
-        const auto links = link_reprints(generated_dir, effects_dir);
-        std::cout << links.size() << " printings use the effects of a reprint with the same rules\n";
-        const StoredTranslations stored = translate_generated(generated_dir, effects_dir);
+        importer.finish();
+        std::cout << importer.links().size() << " printings use the effects of a reprint with the same rules\n";
+        const StoredTranslations& stored = importer.translations();
         std::cout << stored.cards.size() << " cards without effects have a translation, " << stored.complete << " of them with every text read\n";
         for (const std::string& problem : stored.problems) {
             std::cout << "  " << problem << '\n';
@@ -599,42 +814,10 @@ int main(int argc, char** argv) {
 
         std::cout << "\nDecks:\n";
         for (const auto& path : decklists) {
-            std::vector<std::string> ids;
-            for (const auto& entry : load_decklist(path).entries) {
-                if (const std::string id = card_id(entry); std::find(ids.begin(), ids.end(), id) == ids.end()) {
-                    ids.push_back(id);
-                }
-            }
-            std::size_t ready = 0;
-            std::size_t translated = 0;
-            std::vector<std::string> lines;
-            for (const std::string& id : ids) {
-                const CardDef* card = db.find(id);
-                if (card == nullptr) {
-                    lines.push_back("not imported: " + id);
-                    continue;
-                }
-                const auto card_missing = pokebot::missing_effects(*card);
-                if (card_missing.empty()) {
-                    ++ready;
-                }
-                if (stored.cards.contains(id)) {
-                    if (card_missing.empty()) {
-                        ++translated;
-                    }
-                    lines.push_back("translated: " + id + " " + card->name);
-                }
-                for (const auto& item : card_missing) {
-                    lines.push_back("needs effects: " + item);
-                }
-                if (const auto legal = standard_printing.find(id); legal != standard_printing.end() && !legal->second) {
-                    const auto link = links.find(id);
-                    lines.push_back(link != links.end() ? "older printing: " + id + " " + card->name + ", the same card as " + link->second
-                                                        : "TCGdex doesn't mark this printing Standard-legal: " + id + " " + card->name);
-                }
-            }
-            std::cout << "  " << path.string() << ": " << ready << " of " << ids.size() << " cards ready, " << translated << " of them by translation\n";
-            for (const auto& line : lines) {
+            const Readiness readiness = importer.readiness(load_decklist(path), db);
+            std::cout << "  " << path.string() << ": " << readiness.ready << " of " << readiness.cards << " cards ready, " << readiness.translated
+                      << " of them by translation\n";
+            for (const auto& line : readiness.lines) {
                 std::cout << "    " << line << '\n';
             }
             if (path.parent_path().filename() == "decks" && !std::filesystem::exists(archetypes_dir / path.stem())) {
@@ -658,7 +841,7 @@ int main(int argc, char** argv) {
             }
         }
 
-        return (failures == 0 && illegal_decks == 0) ? 0 : 1;
+        return (importer.failures() == 0 && illegal_decks == 0) ? 0 : 1;
     } catch (const std::exception& e) {
         std::cerr << "error: " << e.what() << '\n';
         return 1;

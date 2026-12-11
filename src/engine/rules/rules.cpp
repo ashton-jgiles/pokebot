@@ -521,9 +521,23 @@ namespace pokebot::rules {
         return !game.flags.supporter_played && (game.turn != 1 || first_turn_allowed);
     }
 
-    bool can_play_stadium(const GameState& game, int, CardIndex stadium) {
+    bool can_play_stadium(const GameState& game, int player, CardIndex stadium) {
         const CardIndex in_play = stadium_in_play(game);
-        return !game.flags.stadium_played && (in_play == kNoCard || game.def(in_play).name != game.def(stadium).name);
+        if (game.flags.stadium_played || (in_play != kNoCard && game.def(in_play).name == game.def(stadium).name)) {
+            return false;
+        }
+        return !game.def(stadium).two_halves || other_half(game, player, stadium) != kNoCard;
+    }
+
+    CardIndex other_half(const GameState& game, int player, CardIndex stadium) {
+        const CardDef& def = game.def(stadium);
+        for (const CardIndex card : game.player(player).hand) {
+            const CardDef& other = game.def(card);
+            if (card != stadium && other.name == def.name && other.id != def.id) {
+                return card;
+            }
+        }
+        return kNoCard;
     }
 
     bool can_attach_tool(const GameState&, const PokemonInPlay& pokemon) {

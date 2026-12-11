@@ -1,0 +1,46 @@
+{
+  "attacks": {
+    "Bounce Back": {
+      "effects": [
+        {
+          "chooser": "opponent",
+          "op": "switch_active",
+          "player": "opponent"
+        }
+      ]
+    },
+    "Metallic Hammer": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "count": 3,
+              "filter": {
+                "type": "metal"
+              },
+              "op": "move_attached_energy",
+              "to": "discard"
+            }
+          ],
+          "op": "may"
+        },
+        {
+          "condition": {
+            "moved_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 150,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

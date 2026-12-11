@@ -1,0 +1,31 @@
+{
+  "attacks": {
+    "Trick Portal": {
+      "effects": [
+        {
+          "op": "look_at_top",
+          "count": 9,
+          "take": 9,
+          "up_to": true,
+          "to": "bench",
+          "filter": {
+            "kind": "pokemon"
+          },
+          "rest": "shuffle"
+        }
+      ]
+    },
+    "Eerie Glow": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        },
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

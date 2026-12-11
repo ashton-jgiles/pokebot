@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Nitro Thunder": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_has_energy": {
+              "type": "fire"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 80
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

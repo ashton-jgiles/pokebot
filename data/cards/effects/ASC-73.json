@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Hadron Spark": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_is": {
+              "rule_box": true
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 120,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,22 @@
+{
+  "abilities": {
+    "Champion's Call": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "kind": "pokemon",
+            "name_prefix": "Cynthia's"
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

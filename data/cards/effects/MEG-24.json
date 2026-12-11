@@ -1,0 +1,25 @@
+{
+  "abilities": {
+    "Intimidating Fang": {
+      "passive": [
+        {
+          "add": -30,
+          "applies_to": "opponents",
+          "if_active": true,
+          "modify": "damage_dealt"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Searing Flame": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Strong Volt": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    },
+    "Wind Power Charge": {
+      "effects": [
+        {
+          "amount": 120,
+          "effect": "damage_bonus",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

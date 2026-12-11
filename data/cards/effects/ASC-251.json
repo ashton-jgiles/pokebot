@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Magical Leaf": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

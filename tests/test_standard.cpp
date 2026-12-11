@@ -12,17 +12,24 @@
 
 #include "cards/db/card_db.hpp"
 #include "standard.hpp"
+#include "worklist.hpp"
 
 using nlohmann::json;
+using pokebot::import::build_worklist;
 using pokebot::import::card_signature;
+using pokebot::import::commit_translations;
 using pokebot::import::Coverage;
 using pokebot::import::expand_energy_symbols;
 using pokebot::import::link_reprints;
+using pokebot::import::PoolWrite;
 using pokebot::import::printing_id;
 using pokebot::import::standard_coverage;
 using pokebot::import::StandardCard;
 using pokebot::import::StoredTranslations;
 using pokebot::import::translate_generated;
+using pokebot::import::WorkCard;
+using pokebot::import::worklist_json;
+using pokebot::import::write_pool;
 
 namespace {
 
@@ -208,4 +215,111 @@ TEST_CASE("cards without effects get a stored translation, and lose it once they
     CHECK(translate_generated(generated.path, effects.path).cards.empty());
     std::ifstream in(generated.path / "TST-2.json");
     CHECK_FALSE(json::parse(in).contains("translation"));
+}
+
+TEST_CASE("the pool writes every Standard printing not already written, and keeps those that are", "[standard]") {
+    TempDir dir;
+    const std::filesystem::path generated = dir.path / "generated";
+    std::filesystem::create_directories(generated);
+    std::ofstream(generated / "TST-3.json") << "kept";
+    json set = json::array();
+    set.push_back(pokemon("001", "Plainmon", "Basic", 70, ""));
+    set.push_back(pokemon("002", "Oldmon", "Basic", 60, "", false));
+    set.push_back(pokemon("C", "Promomon", "Basic", 60, ""));
+    set.push_back(pokemon("003", "Keptmon", "Basic", 60, ""));
+    set.push_back(json{{"id", "xx-005"}, {"localId", "005"}, {"name", "Weird"}, {"category", "Mystery"}, {"legal", {{"standard", true}}}});
+    json other = json::array();
+    other.push_back(pokemon("001", "Newmon", "Basic", 80, "", false));
+    const json corrections = json::parse(R"({"cards": {}, "evolves_from": {}, "standard_sets": ["yy"]})");
+    json listed = other[0];
+    listed["id"] = "yy-001";
+
+    const PoolWrite pool = write_pool({{"TST", set}, {"NEW", json::array({listed})}}, corrections, generated);
+    CHECK(pool.written == 2);
+    CHECK(pool.kept == 1);
+    REQUIRE(pool.failed.size() == 1);
+    CHECK(pool.failed[0].starts_with("TST-5 Weird: "));
+    CHECK(std::filesystem::is_regular_file(generated / "TST-1.json"));
+    CHECK(std::filesystem::is_regular_file(generated / "NEW-1.json"));
+    CHECK_FALSE(std::filesystem::exists(generated / "TST-2.json"));
+    std::ifstream kept(generated / "TST-3.json");
+    std::string text;
+    std::getline(kept, text);
+    CHECK(text == "kept");
+    std::ifstream written(generated / "TST-1.json");
+    CHECK(json::parse(written).at("name") == "Plainmon");
+}
+
+TEST_CASE("a card complete by translation gets its translation committed once, on its first printing", "[standard]") {
+    TempDir dir;
+    const std::filesystem::path generated = dir.path / "generated";
+    const std::filesystem::path effects = dir.path / "effects";
+    std::filesystem::create_directories(effects);
+    json set = json::array();
+    set.push_back(pokemon("001", "Drawmon", "Basic", 70, "Draw a card."));
+    set.push_back(pokemon("101", "Drawmon", "Basic", 70, "Draw a card."));
+    set.push_back(pokemon("002", "Oddmon", "Basic", 70, "Draw a card and win the game."));
+    set.push_back(pokemon("003", "Plainmon", "Basic", 70, ""));
+    write_pool({{"TST", set}}, kCorrections, generated);
+    translate_generated(generated, effects);
+
+    const Coverage before = standard_coverage({{"TST", set}}, kCorrections, effects);
+    CHECK(commit_translations(before, generated, effects) == 1);
+    std::ifstream in(effects / "TST-1.json");
+    const json committed = json::parse(in);
+    CHECK(committed.at("source") == "translator");
+    CHECK(committed.at("attacks").at("Hit").at("effects").size() == 1);
+    CHECK_FALSE(std::filesystem::exists(effects / "TST-101.json"));
+    CHECK_FALSE(std::filesystem::exists(effects / "TST-2.json"));
+
+    const Coverage after = standard_coverage({{"TST", set}}, kCorrections, effects);
+    CHECK(named(after, "Drawmon")->translated);
+    CHECK(named(after, "Drawmon")->effects_from == "TST-1");
+    CHECK(commit_translations(after, generated, effects) == 0);
+    link_reprints(generated, effects);
+    const pokebot::CardDB db = pokebot::CardDB::load(generated, effects);
+    CHECK(db.at("TST-101").attacks[0].effects.size() == 1);
+}
+
+TEST_CASE("the worklist has each card still missing effects once, the decks' first, then the newest sets, with what the translator read", "[standard]") {
+    TempDir generated;
+    TempDir effects;
+    const auto card = [](const std::string& id, int hp, const std::string& text) {
+        return json{{"id", id}, {"name", "Testmon"}, {"kind", "pokemon"}, {"rules", json::array()}, {"stage", "basic"}, {"hp", hp}, {"types", {"fire"}}, {"weakness", nullptr}, {"resistance", nullptr}, {"retreat", 1}, {"abilities", json::array()}, {"attacks", {{{"name", "Hit"}, {"cost", {"fire"}}, {"damage", 10}, {"damage_mod", "none"}, {"text", text}, {"effects", json::array()}}}}};
+    };
+    std::ofstream(generated.path / "TST-1.json") << card("TST-1", 70, "Draw a card. Win the game.").dump();
+    std::ofstream(generated.path / "OLD-5.json") << card("OLD-5", 70, "Draw a card. Win the game.").dump();
+    std::ofstream(generated.path / "TST-2.json") << card("TST-2", 60, "Draw 2 cards.").dump();
+    std::ofstream(generated.path / "TST-3.json") << card("TST-3", 80, "Win the game.").dump();
+    std::ofstream(generated.path / "TST-4.json") << card("TST-4", 90, "Win the game.").dump();
+    std::ofstream(generated.path / "NEW-7.json") << card("NEW-7", 100, "Win the game.").dump();
+    translate_generated(generated.path, effects.path);
+    const pokebot::CardDB db = pokebot::CardDB::load(generated.path, effects.path);
+    pokebot::CardLists lists;
+    lists.text.insert("TST-4");
+
+    const std::vector<WorkCard> cards = build_worklist(generated.path, effects.path, db, lists, {"NEW", "TST", "OLD"}, {"OLD-5"});
+    REQUIRE(cards.size() == 3);
+    CHECK(cards[0].id == "OLD-5");
+    CHECK(cards[1].id == "NEW-7");
+    CHECK(cards[2].id == "TST-3");
+    CHECK(cards[0].in_decks);
+    CHECK_FALSE(cards[1].in_decks);
+    CHECK(cards[0].printings == std::vector<std::string>{"TST-1", "OLD-5"});
+    CHECK(cards[0].kind == "pokemon");
+    CHECK(cards[0].missing == std::vector<std::string>{"OLD-5 Testmon: attack Hit"});
+    CHECK(cards[0].group == "attack: draw");
+    CHECK(cards[2].group == "attack: nothing read");
+    REQUIRE(cards[0].parts.size() == 1);
+    CHECK(cards[0].parts[0].part == "attack Hit");
+    CHECK(cards[0].parts[0].text == "Draw a card. Win the game.");
+    CHECK(cards[0].parts[0].cost == "fire");
+    CHECK(cards[0].parts[0].damage == "10");
+    CHECK(cards[0].parts[0].unread.size() == 1);
+    CHECK_FALSE(cards[0].parts[0].why.empty());
+
+    const json written = worklist_json(cards);
+    REQUIRE(written.at("cards").size() == 3);
+    CHECK(written.at("cards")[0].at("group") == "attack: draw");
+    CHECK(written.at("cards")[0].at("parts")[0].at("read")[0].at("op") == "draw");
 }

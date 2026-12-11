@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Dazzle Dance": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    },
+    "Energy Assist": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "on": "bench",
+          "op": "attach_to",
+          "up_to": true
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

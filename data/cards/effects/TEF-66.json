@@ -1,0 +1,20 @@
+{
+  "attacks": {
+    "Psychic Assault": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_damage_counters",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 10
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

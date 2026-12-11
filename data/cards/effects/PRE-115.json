@@ -1,0 +1,39 @@
+{
+  "effects": [
+    {
+      "op": "discard_hand"
+    },
+    {
+      "count": 1,
+      "filter": {
+        "kind": "pokemon"
+      },
+      "op": "search_deck",
+      "reveal": true,
+      "shuffle": false
+    },
+    {
+      "count": 1,
+      "filter": {
+        "trainer": "supporter"
+      },
+      "op": "search_deck",
+      "reveal": true,
+      "shuffle": false
+    },
+    {
+      "count": 1,
+      "filter": {
+        "basic": true,
+        "kind": "energy"
+      },
+      "op": "search_deck",
+      "reveal": true,
+      "shuffle": false
+    },
+    {
+      "op": "shuffle_deck"
+    }
+  ],
+  "source": "translator"
+}

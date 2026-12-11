@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Chew Off": {
+      "effects": [
+        {
+          "count": 3,
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "discard_random"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

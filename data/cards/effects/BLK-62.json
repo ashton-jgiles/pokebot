@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Hard Gears": {
+      "effects": [
+        {
+          "amount": 20,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

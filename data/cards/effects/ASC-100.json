@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Relentless Burrowing": {
+      "effects": [
+        {
+          "op": "flip_until_tails"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

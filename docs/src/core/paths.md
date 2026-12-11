@@ -40,16 +40,24 @@ What goes there so far: the player's own decks, in `decks/`, which the [client](
 finds by name. The [sim](../../tools/sim/main.md) uses data's decks only, so no run depends on a user's
 files.
 
+## The built UI
+
+`ui_dir()` is the first `ui/dist` holding an `index.html`, looked for as the data folder is: in the working
+folder, then next to the program and in each folder above it. So `pokebot-app` run from the repository, or
+from its build folder, finds the UI built there with `npm --prefix ui run build`. Finding none is an error
+that names every place looked and says how to build it. The [app](../app/main.md) serves it from there.
+
 ## Testing
 
-`find_data_dir(DataPlaces)` and `find_user_dir(UserPlaces)` do the searching from what they're given,
-and `data_dir()` and `user_dir()` call them with the environment, the working folder and
-`program_dir()`. So the tests can use made-up folders.
+`find_data_dir(DataPlaces)`, `find_user_dir(UserPlaces)` and `find_ui_dir(UiPlaces)` do the searching
+from what they're given, and `data_dir()`, `user_dir()` and `ui_dir()` call them with the environment, the
+working folder and `program_dir()`. So the tests can use made-up folders.
 
 [`tests/test_paths.cpp`](../../../tests/test_paths.cpp), tag `[paths]`: `POKEBOT_DATA` wins and must
 hold card effects; the working folder before the program's; next to the program, then above it (laid
 out like a build); a folder without card effects doesn't count, and none is an error; a test build finds
-the repository's data from its own folder; and the user folder's order.
+the repository's data from its own folder; the user folder's order; and the built UI, which needs an
+`index.html`, in the working folder before the program's, then above the program (laid out like a build).
 
 ## Linking
 

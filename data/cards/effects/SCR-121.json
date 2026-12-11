@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Send Back": {
+      "effects": [
+        {
+          "chooser": "opponent",
+          "op": "switch_active",
+          "player": "opponent"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

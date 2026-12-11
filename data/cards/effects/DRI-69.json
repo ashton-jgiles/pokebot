@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Dual Bolt": {
+      "effects": [
+        {
+          "amount": 50,
+          "op": "damage_to",
+          "targets": 2
+        }
+      ]
+    },
+    "High-Voltage Press": {
+      "effects": [
+        {
+          "condition": {
+            "extra_energy_at_least": 2
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 100,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

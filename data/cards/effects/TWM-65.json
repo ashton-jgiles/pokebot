@@ -1,0 +1,31 @@
+{
+  "attacks": {
+    "Thunder Wave": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "condition": "paralyzed",
+              "op": "special_condition"
+            }
+          ]
+        }
+      ]
+    },
+    "Thunderbolt": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

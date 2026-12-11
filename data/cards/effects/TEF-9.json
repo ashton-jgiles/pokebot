@@ -1,0 +1,27 @@
+{
+  "abilities": {
+    "Poison Point": {
+      "effects": [
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        }
+      ],
+      "once_per_turn": false,
+      "trigger": "damaged_by_attack"
+    }
+  },
+  "attacks": {
+    "Bind Down": {
+      "effects": [
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -34,7 +34,7 @@ Pokémon have different names, so they don't.
 |---|---|---|
 | Item | Any number per turn; its `"requires"` hold; its effects are written | Waits in `resolving` while its [effect](../effects/interpreter.md#trainers-are-effects) runs, then goes to the discard pile |
 | Supporter | One per turn, **not on the first player's first turn**; its `"requires"` hold; its effects are written | Same as an Item; sets the once-per-turn flag |
-| Stadium | One per turn; not the same name as the Stadium in play | Goes into play in its owner's `PlayerState::stadium`; the old Stadium goes to **its** owner's discard pile |
+| Stadium | One per turn; not the same name as the Stadium in play; one in two halves (`two_halves`) only with its other half (the same name, another printing) in the hand | Goes into play in its owner's `PlayerState::stadium`, with the other half taken from the hand into `stadium_half`; the old Stadium, and its other half, go to **its** owner's discard pile |
 | Tool | One per Pokémon | Attached to the target Pokémon (`PokemonInPlay::tool`) |
 
 An Item or Supporter whose card has text but no effects yet **can't be played**, so an unfinished

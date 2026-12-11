@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Shining Blaze": {
+      "effects": [
+        {
+          "condition": {
+            "bench_has": {
+              "tera": true
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 100,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

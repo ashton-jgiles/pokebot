@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Blaze Ball": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "fire"
+            },
+            "of": "self_energy"
+          },
+          "op": "add_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

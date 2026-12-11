@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Venoshock": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_has": "poisoned"
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 60,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,40 @@
+{
+  "attacks": {
+    "Charged Web": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_is": {
+              "rule_box": true
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 110,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Fulgurite": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        },
+        {
+          "effect": "no_items",
+          "on": "player",
+          "op": "lasting",
+          "player": "opponent",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

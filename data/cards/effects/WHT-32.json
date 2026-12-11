@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Electrobullet": {
+      "effects": [
+        {
+          "amount": 30,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

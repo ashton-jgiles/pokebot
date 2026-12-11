@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Aura Jab": {
+      "effects": [
+        {
+          "count": 3,
+          "filter": {
+            "basic": true,
+            "kind": "energy",
+            "type": "fighting"
+          },
+          "from": "discard",
+          "on": "bench",
+          "op": "attach_spread",
+          "up_to": true
+        }
+      ]
+    },
+    "Mega Brave": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "High Horsepower": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "damage_self"
+        }
+      ]
+    },
+    "Spike Draw": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "draw"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

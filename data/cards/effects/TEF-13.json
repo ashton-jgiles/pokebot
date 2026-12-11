@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Pinpoint Dive": {
+      "effects": [
+        {
+          "op": "damage_to",
+          "on": "bench",
+          "amount": 60,
+          "target": {
+            "rule_box": true
+          }
+        }
+      ]
+    }
+  }
+}

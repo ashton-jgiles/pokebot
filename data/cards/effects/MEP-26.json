@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Soothing Melody": {
+      "effects": [
+        {
+          "op": "heal_to",
+          "on": "bench",
+          "amount": 120,
+          "target": {
+            "type": "psychic"
+          }
+        }
+      ]
+    }
+  }
+}

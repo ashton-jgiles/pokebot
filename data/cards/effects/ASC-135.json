@@ -1,0 +1,29 @@
+{
+  "abilities": {
+    "Counterattacking Crest": {
+      "effects": [
+        {
+          "count": 5,
+          "on": "active",
+          "op": "counters_to"
+        }
+      ],
+      "once_per_turn": false,
+      "trigger": "damaged_by_attack"
+    }
+  },
+  "attacks": {
+    "Outlaw Leg": {
+      "effects": [
+        {
+          "op": "discard_random"
+        },
+        {
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

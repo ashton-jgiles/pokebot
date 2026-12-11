@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Get Angry": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "damage_counters"
+          },
+          "op": "set_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

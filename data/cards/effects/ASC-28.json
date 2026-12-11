@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Roasting Burn": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_has": "burned"
+          },
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    },
+    "Power Stomp": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

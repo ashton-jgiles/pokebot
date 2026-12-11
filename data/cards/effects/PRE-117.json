@@ -1,0 +1,9 @@
+{
+  "passive": [
+    {
+      "modify": "damage_dealt",
+      "add": 50,
+      "only_vs_ex": true
+    }
+  ]
+}

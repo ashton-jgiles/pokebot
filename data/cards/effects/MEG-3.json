@@ -1,0 +1,40 @@
+{
+  "abilities": {
+    "Solar Transfer": {
+      "effects": [
+        {
+          "filter": {
+            "basic": true,
+            "kind": "energy",
+            "type": "grass"
+          },
+          "op": "move_energy"
+        }
+      ],
+      "once_per_turn": false,
+      "requires": [
+        {
+          "your_energy_has": {
+            "basic": true,
+            "kind": "energy",
+            "type": "grass"
+          }
+        },
+        {
+          "has_benched": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Jungle Dump": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

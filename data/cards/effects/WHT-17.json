@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Fire Blast": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

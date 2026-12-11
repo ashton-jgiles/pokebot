@@ -1,0 +1,41 @@
+{
+  "attacks": {
+    "Bemusing Aroma": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "condition": "paralyzed",
+              "op": "special_condition"
+            },
+            {
+              "condition": "poisoned",
+              "op": "special_condition"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "else": [
+            {
+              "condition": "confused",
+              "op": "special_condition"
+            }
+          ],
+          "op": "if",
+          "then": []
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,39 @@
+{
+  "abilities": {
+    "Incandescent Body": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ],
+      "once_per_turn": false,
+      "trigger": "damaged_by_attack"
+    }
+  },
+  "attacks": {
+    "Steel Burst": {
+      "effects": [
+        {
+          "count": 60,
+          "filter": {
+            "type": "metal"
+          },
+          "op": "move_attached_energy",
+          "to": "discard"
+        },
+        {
+          "for_each": {
+            "of": "moved"
+          },
+          "op": "set_damage",
+          "per": 50
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

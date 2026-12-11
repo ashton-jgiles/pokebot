@@ -120,6 +120,12 @@ namespace pokebot {
                         fail(who + "Stadium in play isn't a stadium card");
                     }
                 }
+                if (player.stadium_half != kNoCard) {
+                    note(player.stadium_half, p, who + "Stadium's other half");
+                    if (player.stadium == kNoCard || game_.def(player.stadium_half).name != game_.def(player.stadium).name || !game_.def(player.stadium).two_halves) {
+                        fail(who + "Stadium's other half isn't the other half of the Stadium in play");
+                    }
+                }
                 if (!game_.is_over() && !player.resolving.empty() && game_.effects.empty()) {
                     fail(who + "card is still being played but no effect is running");
                 }

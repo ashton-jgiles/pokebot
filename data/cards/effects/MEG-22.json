@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Roasting Heat": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_has": "burned"
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 160,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Volcanic Meteor": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

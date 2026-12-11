@@ -43,6 +43,17 @@ namespace pokebot::import {
 
     std::map<std::string, std::string> link_reprints(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir);
 
+    struct PoolWrite {
+        int written = 0;
+        int kept = 0;
+        std::vector<std::string> failed;
+    };
+
+    int commit_translations(const Coverage& coverage, const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir);
+
+    PoolWrite write_pool(const std::vector<std::pair<std::string, nlohmann::json>>& sets, const nlohmann::json& corrections,
+                         const std::filesystem::path& generated_dir);
+
     struct StoredTranslations {
         std::set<std::string> cards;
         int complete = 0;

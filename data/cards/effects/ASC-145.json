@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Regi Charge": {
+      "effects": [
+        {
+          "op": "from_discard",
+          "count": 2,
+          "up_to": true,
+          "to": "self",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "metal"
+          }
+        }
+      ]
+    },
+    "Protecting Steel": {
+      "effects": [
+        {
+          "amount": 50,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "abilities": {
+    "Sky Hunt": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "op": "discard_random"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

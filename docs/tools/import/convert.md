@@ -56,8 +56,9 @@ nlohmann::json apply_corrections(nlohmann::json tcgdex, const nlohmann::json& co
 ```
 
 Returns the TCGdex card with [`corrections.json`](../../data/cards/README.md#correctionsjson) applied: the fields given
-for its id, then, for an evolution that doesn't say what it evolves from, the name given for its own. The
-importer calls it before `convert_card`.
+for its id, then, for an evolution that doesn't say what it evolves from, the name given for its own, and
+`legal.standard` set for a card of a set in `standard_sets`. The importer calls it before `convert_card`, and
+before asking whether a printing is Standard-legal.
 
 ## What it can't know: notes
 

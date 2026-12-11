@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Aqua Split": {
+      "effects": [
+        {
+          "amount": 30,
+          "on": "bench",
+          "op": "damage_to",
+          "targets": 2
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

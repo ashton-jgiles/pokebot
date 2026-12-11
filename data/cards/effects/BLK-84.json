@@ -1,0 +1,15 @@
+{
+  "effects": [
+    {
+      "op": "look_at_top",
+      "count": 7,
+      "take": 1,
+      "up_to": true,
+      "reveal": true,
+      "filter": {
+        "trainer": "supporter"
+      },
+      "rest": "shuffle"
+    }
+  ]
+}

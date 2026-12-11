@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Rampaging Hammer": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    },
+    "Snip Snip": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

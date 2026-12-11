@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Hangry Blaster": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "damage_counters"
+          },
+          "op": "add_damage",
+          "per": 40
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Wheely Draw": {
+      "effects": [
+        {
+          "op": "shuffle_hand_into_deck"
+        },
+        {
+          "count": 6,
+          "op": "draw"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Inferno Onrush": {
+      "effects": [
+        {
+          "amount": 70,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

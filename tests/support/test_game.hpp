@@ -15,6 +15,7 @@ namespace test {
     inline std::size_t cards_accounted_for(const pokebot::PlayerState& p) {
         std::size_t n = p.deck.size() + p.hand.size() + p.prizes.size() + p.discard.size() + p.lost_zone.size() + p.resolving.size();
         n += p.stadium != pokebot::kNoCard ? 1 : 0;
+        n += p.stadium_half != pokebot::kNoCard ? 1 : 0;
         if (p.active) {
             n += p.active->stack.size() + p.active->energy.size() + (p.active->tool != pokebot::kNoCard ? 1 : 0);
         }

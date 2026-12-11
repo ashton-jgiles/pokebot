@@ -1,0 +1,19 @@
+{
+  "effects": [
+    {
+      "count": 7,
+      "filter": {
+        "basic": true,
+        "kind": "energy",
+        "type": "fire"
+      },
+      "op": "search_deck",
+      "reveal": true,
+      "shuffle": false
+    },
+    {
+      "op": "shuffle_deck"
+    }
+  ],
+  "source": "translator"
+}

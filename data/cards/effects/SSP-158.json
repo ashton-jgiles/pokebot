@@ -1,0 +1,43 @@
+{
+  "attacks": {
+    "Familial March": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 2,
+          "to": "bench",
+          "filter": {
+            "any_of": [
+              {
+                "kind": "pokemon",
+                "name": "Maushold"
+              },
+              {
+                "kind": "pokemon",
+                "name": "Maushold ex"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "Incessant Incisors": {
+      "effects": [
+        {
+          "count": 4,
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

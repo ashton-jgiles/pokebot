@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "op": "draw",
+      "count": 2
+    },
+    {
+      "op": "if",
+      "condition": {
+        "hand_besides": 10
+      },
+      "then": [
+        {
+          "op": "draw",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

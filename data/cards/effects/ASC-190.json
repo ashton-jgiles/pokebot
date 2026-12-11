@@ -1,0 +1,18 @@
+{
+  "effects": [
+    {
+      "count": 1,
+      "op": "discard_from_hand"
+    },
+    {
+      "op": "draw",
+      "until": 6
+    }
+  ],
+  "requires": [
+    {
+      "hand_besides": 1
+    }
+  ],
+  "source": "translator"
+}

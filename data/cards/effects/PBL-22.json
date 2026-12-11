@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Knuckle Justice": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_prizes_at_most": 1
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 200
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

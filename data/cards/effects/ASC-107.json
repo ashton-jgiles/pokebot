@@ -1,0 +1,40 @@
+{
+  "attacks": {
+    "Regi Charge": {
+      "effects": [
+        {
+          "op": "from_discard",
+          "count": 2,
+          "up_to": true,
+          "to": "self",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fighting"
+          }
+        }
+      ]
+    },
+    "Giant Rock": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_is": {
+              "stage": "stage2"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 140
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

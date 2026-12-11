@@ -15,8 +15,9 @@ namespace pokebot::import {
 
         using nlohmann::json;
 
-        constexpr std::array<std::string_view, 4> kReminders = {
+        constexpr std::array<std::string_view, 5> kReminders = {
             "(Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "(Damage is not an effect.)",
             "(Your opponent chooses the new Active Pokémon.)",
             "(Pokémon ex, Pokémon V, etc. have Rule Boxes.)",
             "(Apply Weakness as \xC3\x97"
@@ -469,6 +470,9 @@ namespace pokebot::import {
             if (w.take("Energy attached to all of your Pokémon")) {
                 return json{{"of", "energy_in_play"}};
             }
+            if (w.take("Energy attached to all Pokémon")) {
+                return json{{"of", "energy_in_play"}, {"player", "each"}};
+            }
             if (w.take("card you discarded in this way")) {
                 return json{{"of", "moved"}};
             }
@@ -503,7 +507,8 @@ namespace pokebot::import {
             if (w.take("any of your Pokémon were Knocked Out during your opponent's last turn")) {
                 return json{{"knocked_out_last_turn", true}};
             }
-            if (w.take("you attached Energy to a Pokémon in this way") || w.take("they put any cards on the bottom of their deck in this way")) {
+            if (w.take("you attached Energy to a Pokémon in this way") || w.take("they put any cards on the bottom of their deck in this way") ||
+                w.take("either player put any cards on the bottom of their deck in this way")) {
                 return json{{"moved_at_least", 1}};
             }
             if (w.take("you drew any cards in this way")) {
@@ -514,6 +519,9 @@ namespace pokebot::import {
             }
             if (w.take("a Stadium is in play")) {
                 return json{{"stadium_in_play", true}};
+            }
+            if (w.take("you have no cards in your hand")) {
+                return json{{"hand_besides_at_most", 0}};
             }
             if (w.take("you have more Prize cards remaining than your opponent")) {
                 return json{{"more_prizes_than_opponent", true}};
@@ -960,7 +968,7 @@ namespace pokebot::import {
                     if (w.take("shuffle your hand into your deck")) {
                         return one({{"op", "shuffle_hand_into_deck"}});
                     }
-                    if (w.take("shuffle your deck") || w.take("then , shuffle your deck")) {
+                    if (w.take("shuffle your deck") || w.take("then , shuffle your deck") || w.take("then , that player shuffles their deck")) {
                         return one({{"op", "shuffle_deck"}});
                     }
                     return std::nullopt;
@@ -1722,6 +1730,9 @@ namespace pokebot::import {
                     if (w.take("your opponent shuffles their hand and puts it on the bottom of their deck")) {
                         return one({{"op", "hand_to_deck_bottom"}, {"player", "opponent"}});
                     }
+                    if (w.take("each player shuffles their hand and puts it on the bottom of their deck")) {
+                        return one({{"op", "hand_to_deck_bottom"}, {"player", "each"}});
+                    }
                     if (w.take("switch your Active Pokémon with 1 of your Benched Pokémon")) {
                         return one({{"op", "switch_active"}});
                     }
@@ -1950,8 +1961,57 @@ namespace pokebot::import {
                     return json::array({{{"op", "_requires"}, {"condition", cost->first}}, cost->second});
                 });
                 out.emplace_back([this](Words& w) -> std::optional<json> {
-                    if (w.take("as often as you like during your turn , you may use this Ability")) {
-                        return one({{"op", "_ability"}, {"once_per_turn", false}});
+                    const auto in_play_names = [](Words& words) -> std::optional<json> {
+                        const std::size_t start = words.mark();
+                        if (!words.take("you have")) {
+                            return std::nullopt;
+                        }
+                        const auto& tokens = words.tokens();
+                        json requirements = json::array();
+                        std::string name;
+                        for (std::size_t i = words.mark(); i + 2 < tokens.size(); ++i) {
+                            if (tokens[i] == "in" && tokens[i + 1] == "play" && tokens[i + 2] == ",") {
+                                if (name.empty() || requirements.empty()) {
+                                    break;
+                                }
+                                requirements.push_back({{"in_play_has", {{"name", name}}}});
+                                words.reset(i + 2);
+                                return requirements;
+                            }
+                            if (tokens[i] == "and") {
+                                if (name.empty()) {
+                                    break;
+                                }
+                                requirements.push_back({{"in_play_has", {{"name", name}}}});
+                                name.clear();
+                                continue;
+                            }
+                            name += (name.empty() ? "" : " ") + tokens[i];
+                        }
+                        words.reset(start);
+                        return std::nullopt;
+                    };
+                    if (w.take("as often as you like during your turn ,")) {
+                        json flags = {{"op", "_ability"}, {"once_per_turn", false}};
+                        if (w.take("if")) {
+                            const auto condition = condition_phrase(w);
+                            if (!condition || !w.take(",")) {
+                                return std::nullopt;
+                            }
+                            flags["requires"] = json::array({*condition});
+                        }
+                        if (w.take("you may use this Ability")) {
+                            return one(flags);
+                        }
+                        if (!w.take("you may")) {
+                            return std::nullopt;
+                        }
+                        auto body = rest_as_sentence(w);
+                        if (!body) {
+                            return std::nullopt;
+                        }
+                        body->insert(body->begin(), flags);
+                        return body;
                     }
                     if (!w.take("once during your turn ,")) {
                         return std::nullopt;
@@ -1964,11 +2024,15 @@ namespace pokebot::import {
                     } else if (w.take("if this Pokémon is in the Active Spot ,")) {
                         flags["active_only"] = true;
                     } else if (w.take("if")) {
-                        const auto condition = condition_phrase(w);
-                        if (!condition || !w.take(",")) {
-                            return std::nullopt;
+                        if (auto names = in_play_names(w); names && w.take(",")) {
+                            flags["requires"] = *names;
+                        } else {
+                            const auto condition = condition_phrase(w);
+                            if (!condition || !w.take(",")) {
+                                return std::nullopt;
+                            }
+                            flags["requires"] = json::array({*condition});
                         }
-                        flags["requires"] = json::array({*condition});
                     }
                     if (!w.take("you may")) {
                         return std::nullopt;
@@ -2266,66 +2330,73 @@ namespace pokebot::import {
 
     namespace {
 
+        bool read_sentence(const std::string& sentence, AttackReader& reader, json& blocks) {
+            Words words(tokenize(sentence));
+            if (words.take("if you do ,")) {
+                auto then = reader.sentence(words.slice(words.mark(), words.tokens().size()));
+                if (!then) {
+                    return false;
+                }
+                for (json& block : *then) {
+                    block["_if_you_do"] = true;
+                }
+                if (json* may = last_may(blocks)) {
+                    may->at("effects").insert(may->at("effects").end(), then->begin(), then->end());
+                    return true;
+                }
+                if (!blocks.empty() && blocks.back().value("op", "") == "switch_active") {
+                    blocks.insert(blocks.end(), then->begin(), then->end());
+                    return true;
+                }
+                if (!blocks.empty() && blocks.back().value("op", "") == "discard_from_hand") {
+                    blocks.push_back({{"op", "if"}, {"condition", {{"moved_at_least", 1}}}, {"then", *then}});
+                    return true;
+                }
+                return false;
+            }
+            words.reset(0);
+            const auto& tokens = words.tokens();
+            if (!tokens.empty() && same_word(tokens.back(), "instead") && words.take("if")) {
+                const auto condition = condition_phrase(words);
+                auto then = condition && words.take(",") ? reader.sentence(words.slice(words.mark(), tokens.size() - 1)) : std::nullopt;
+                if (then && !blocks.empty() && !blocks.back().value("op", "").starts_with("_")) {
+                    json otherwise = json::array({blocks.back()});
+                    blocks.back() = {{"op", "if"}, {"condition", *condition}, {"then", *then}, {"else", otherwise}};
+                    return true;
+                }
+            }
+            words.reset(0);
+            auto read = reader.sentence(std::move(words));
+            if (!read) {
+                return false;
+            }
+            if (read->size() == 1 && read->at(0).value("op", "") == "shuffle_deck") {
+                if (json* may = last_may(blocks); may && (uses(may->at("effects"), "search_deck") || uses(may->at("effects"), "attach_spread"))) {
+                    may->at("effects").push_back(read->at(0));
+                    return true;
+                }
+            }
+            if (read->size() == 1 && read->at(0).value("op", "") == "_attack_fails") {
+                if (blocks.empty() || blocks.back().value("effect", "") != "attack_flip") {
+                    return false;
+                }
+                return true;
+            }
+            if (read->size() == 1 && read->at(0).value("op", "") == "_rest") {
+                if (blocks.empty() || blocks.back().value("op", "") != "look_at_top") {
+                    return false;
+                }
+                return true;
+            }
+            blocks.insert(blocks.end(), read->begin(), read->end());
+            return true;
+        }
+
         std::optional<std::string> read_sentences(const std::string& text, AttackReader& reader, json& blocks) {
             for (const std::string& sentence : split_sentences(normalize_text(text))) {
-                Words words(tokenize(sentence));
-                if (words.take("if you do ,")) {
-                    auto then = reader.sentence(words.slice(words.mark(), words.tokens().size()));
-                    if (!then) {
-                        return sentence;
-                    }
-                    for (json& block : *then) {
-                        block["_if_you_do"] = true;
-                    }
-                    if (json* may = last_may(blocks)) {
-                        may->at("effects").insert(may->at("effects").end(), then->begin(), then->end());
-                        continue;
-                    }
-                    if (!blocks.empty() && blocks.back().value("op", "") == "switch_active") {
-                        blocks.insert(blocks.end(), then->begin(), then->end());
-                        continue;
-                    }
-                    if (!blocks.empty() && blocks.back().value("op", "") == "discard_from_hand") {
-                        blocks.push_back({{"op", "if"}, {"condition", {{"moved_at_least", 1}}}, {"then", *then}});
-                        continue;
-                    }
+                if (!read_sentence(sentence, reader, blocks)) {
                     return sentence;
                 }
-                words.reset(0);
-                const auto& tokens = words.tokens();
-                if (!tokens.empty() && same_word(tokens.back(), "instead") && words.take("if")) {
-                    const auto condition = condition_phrase(words);
-                    auto then = condition && words.take(",") ? reader.sentence(words.slice(words.mark(), tokens.size() - 1)) : std::nullopt;
-                    if (then && !blocks.empty() && !blocks.back().value("op", "").starts_with("_")) {
-                        json otherwise = json::array({blocks.back()});
-                        blocks.back() = {{"op", "if"}, {"condition", *condition}, {"then", *then}, {"else", otherwise}};
-                        continue;
-                    }
-                }
-                words.reset(0);
-                auto read = reader.sentence(std::move(words));
-                if (!read) {
-                    return sentence;
-                }
-                if (read->size() == 1 && read->at(0).value("op", "") == "shuffle_deck") {
-                    if (json* may = last_may(blocks); may && (uses(may->at("effects"), "search_deck") || uses(may->at("effects"), "attach_spread"))) {
-                        may->at("effects").push_back(read->at(0));
-                        continue;
-                    }
-                }
-                if (read->size() == 1 && read->at(0).value("op", "") == "_attack_fails") {
-                    if (blocks.empty() || blocks.back().value("effect", "") != "attack_flip") {
-                        return sentence;
-                    }
-                    continue;
-                }
-                if (read->size() == 1 && read->at(0).value("op", "") == "_rest") {
-                    if (blocks.empty() || blocks.back().value("op", "") != "look_at_top") {
-                        return sentence;
-                    }
-                    continue;
-                }
-                blocks.insert(blocks.end(), read->begin(), read->end());
             }
             return std::nullopt;
         }
@@ -2507,6 +2578,17 @@ namespace pokebot::import {
         Translation out;
         out.ok = true;
         out.effects = std::move(fields);
+        return out;
+    }
+
+    PartialRead read_what_it_can(const std::string& text, const AttackContext& context) {
+        PartialRead out;
+        AttackReader reader(context);
+        for (const std::string& sentence : split_sentences(normalize_text(text))) {
+            if (!read_sentence(sentence, reader, out.blocks)) {
+                out.unread.push_back(sentence);
+            }
+        }
         return out;
     }
 

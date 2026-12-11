@@ -1,0 +1,12 @@
+{
+  "attacks": {
+    "Gyro Shockwave": {
+      "effects": [
+        {
+          "op": "switch_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

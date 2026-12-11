@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Draining Kiss": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

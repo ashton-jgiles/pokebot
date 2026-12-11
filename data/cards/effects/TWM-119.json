@@ -1,0 +1,12 @@
+{
+  "attacks": {
+    "Big Storm": {
+      "effects": [
+        {
+          "op": "discard_stadium"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,5 +1,8 @@
 {
   "cards": {
+    "me06-132": {"energyType": "Special"},
+    "me06-133": {"energyType": "Special"},
+    "me06-134": {"energyType": "Special"},
     "30th-021": {"stage": "Stage2", "evolveFrom": "Frogadier"},
     "30th-148": {"stage": "Stage2", "evolveFrom": "Frogadier"},
     "30th-070": {"stage": "Stage1", "evolveFrom": "Eevee"},
@@ -64,5 +67,6 @@
     "Vivillon": "Spewpa",
     "Zoroark": "Zorua",
     "Zweilous": "Deino"
-  }
+  },
+  "standard_sets": ["me06"]
 }

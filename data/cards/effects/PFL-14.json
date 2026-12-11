@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Fighting Wings": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_is": {
+              "rule_box": true
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 90,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

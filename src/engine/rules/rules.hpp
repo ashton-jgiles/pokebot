@@ -54,6 +54,7 @@ namespace pokebot::rules {
     bool can_play_item(const GameState& game, int player);
     bool can_play_supporter(const GameState& game, int player, bool first_turn_allowed = false);
     bool can_play_stadium(const GameState& game, int player, CardIndex stadium);
+    CardIndex other_half(const GameState& game, int player, CardIndex stadium);
     bool can_attach_tool(const GameState& game, const PokemonInPlay& pokemon);
     CardIndex stadium_in_play(const GameState& game);
     int attacks_per_turn(const GameState& game, const PokemonInPlay& pokemon);

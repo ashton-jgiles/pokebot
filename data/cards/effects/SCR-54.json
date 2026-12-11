@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Electrifying Chance": {
+      "effects": [
+        {
+          "condition": {
+            "prizes_exactly": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "condition": "paralyzed",
+              "op": "special_condition"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

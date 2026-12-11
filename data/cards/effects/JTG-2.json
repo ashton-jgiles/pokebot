@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Harden": {
+      "effects": [
+        {
+          "amount": 60,
+          "effect": "prevent_damage",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

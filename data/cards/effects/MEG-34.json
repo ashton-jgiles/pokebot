@@ -1,0 +1,45 @@
+{
+  "attacks": {
+    "Riptide": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 20,
+          "for_each": {
+            "of": "discard",
+            "filter": {
+              "kind": "energy",
+              "basic": true,
+              "type": "water"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        },
+        {
+          "op": "from_discard",
+          "count": 60,
+          "to": "deck",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "water"
+          }
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    },
+    "Swirling Waves": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

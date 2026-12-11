@@ -1,0 +1,23 @@
+{
+  "abilities": {
+    "Fermented Juice": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_to"
+        }
+      ],
+      "requires": [
+        {
+          "self_has_energy": {
+            "type": "grass"
+          }
+        },
+        {
+          "has_damaged": true
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

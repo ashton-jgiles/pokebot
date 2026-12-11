@@ -45,7 +45,7 @@ When a run's last step is done, it's removed and its `then` runs.
 
 | Decision | Actions | Notes |
 |---|---|---|
-| `ChooseCards` | `ChooseCard` (one per different matching card), `ChooseDone` | `decision.amount` is the most still allowed and `decision.target` the fewest. Both are capped by how many cards match; with none, the step is skipped. Reaching the most ends the choice on its own; `ChooseDone` is offered once the fewest are chosen |
+| `ChooseCards` | `ChooseCard` (one per different matching card), `ChooseDone` | `decision.amount` is the most still allowed and `decision.target` the fewest. Both are capped by how many cards match; with none, the step is skipped. A step `to` the Bench matches only Basic Pokémon, whatever its filter says (a card that puts "a Pokémon" onto the Bench means a Basic one), and is capped by the Bench spaces left. Reaching the most ends the choice on its own; `ChooseDone` is offered once the fewest are chosen |
 | `ChoosePokemon` | `ChoosePokemon` with a slot (0 is the Active) | Depends on the step. **Switching**: a Benched Pokémon of the step's side. **Targets**: up to `decision.amount` different Pokémon, `ChooseDone` once `decision.target` are chosen. **Damage counters**: one per counter, each in a slot no lower than the last, so each spread of counters is offered once (6 counters on 5 Pokémon: 210 choices, not 15,625). Skipped when there's nothing to choose |
 | `ChooseAttack` | `ChooseAttack` with the card, Bench slot and attack index | Each attack of each matching Benched Pokémon, identical ones merged; copy attacks left out |
 | `ChooseYesNo` | `AnswerYes`, `AnswerNo` | No jumps past the `may` block |

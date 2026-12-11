@@ -1,0 +1,12 @@
+{
+  "attacks": {
+    "Reverse Thrust": {
+      "effects": [
+        {
+          "op": "switch_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

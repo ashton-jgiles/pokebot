@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Frosty Typhoon": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    },
+    "Ice Shot": {
+      "effects": [
+        {
+          "amount": 20,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

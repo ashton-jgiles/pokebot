@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Gunk Shot": {
+      "effects": [
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

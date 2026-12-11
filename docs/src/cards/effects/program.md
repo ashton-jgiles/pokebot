@@ -154,7 +154,8 @@ Each is an object with one key, from the point of view of the player the card be
 | `{"bench_has": filter}` | One of your Benched Pokémon matches |
 | `{"active_is": filter}` | Your Active Pokémon matches |
 | `{"self_has_energy": filter}` | An Energy attached to this Pokémon matches |
-| `{"has_damaged": true}` | One of your Pokémon in play has damage counters |
+| `{"has_damaged": true}` | One of your Pokémon in play has damage counters; with a filter instead of `true` (`{"has_damaged": {"type": "psychic"}}`), one matching it |
+| `{"active_damaged": true}` | Your Active Pokémon has damage counters |
 | `{"self_is": filter}` | "This Pokémon" matches |
 | `{"stadium_in_play": true}` | A Stadium is in play |
 | `{"more_prizes_than_opponent": true}` | You have more Prize cards left than your opponent |
@@ -301,6 +302,7 @@ steps.
 | `std::vector<Condition> compile_conditions(const json& requirements)` | Compiles a `"requires"` list |
 | `bool matches(const CardFilter&, const CardDef&)` | Whether a card passes a filter |
 | `const char* to_string(Op)` | A step's name, for printing |
+| `language_names()` | Every name the language has, by list: `op`, `condition`, `count`, `filter`, `lasting`, `modify`, `trigger` and `custom`. The compiler checks each name it reads against these lists, so a name missing from them is refused, and the [card text writer](../text/card_text.md)'s test has an example of each |
 
 `Step`, `CardFilter`, `Condition`, `Count`, `LastingSpec`, `Modifier` and `ConditionalProvides` compare with `==`, field by field, so two programs are equal
 exactly when they run the same steps. The [translator's check](../../../tools/import/translate.md#checking-it) uses it.

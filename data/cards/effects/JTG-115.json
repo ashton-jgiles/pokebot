@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Dragon's Fury": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "basic": true,
+            "kind": "energy",
+            "type": "fire"
+          },
+          "op": "attach_to",
+          "target": {
+            "type": "dragon"
+          }
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

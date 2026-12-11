@@ -1,0 +1,17 @@
+{
+  "effects": [
+    {
+      "op": "switch_active",
+      "player": "opponent"
+    },
+    {
+      "op": "switch_active"
+    }
+  ],
+  "requires": [
+    {
+      "opponent_has_benched": true
+    }
+  ],
+  "source": "translator"
+}

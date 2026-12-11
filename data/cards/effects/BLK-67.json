@@ -1,0 +1,35 @@
+{
+  "abilities": {
+    "Metallic Signal": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "kind": "pokemon",
+            "stage": "evolution",
+            "type": "metal"
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Protect Charge": {
+      "effects": [
+        {
+          "amount": 30,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

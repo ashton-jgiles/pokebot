@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Punishing Fang": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_is": {
+              "type": "darkness"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 100,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

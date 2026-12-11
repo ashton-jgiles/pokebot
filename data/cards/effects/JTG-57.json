@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Retaliate": {
+      "effects": [
+        {
+          "condition": {
+            "knocked_out_by_attack_last_turn": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 90,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Pull": {
+      "effects": [
+        {
+          "op": "switch_active",
+          "player": "opponent"
+        }
+      ]
+    },
+    "Reckless Charge": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

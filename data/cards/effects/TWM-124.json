@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Metal Coating": {
+      "effects": [
+        {
+          "op": "from_discard",
+          "count": 1,
+          "to": "self",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "metal"
+          }
+        }
+      ]
+    }
+  }
+}

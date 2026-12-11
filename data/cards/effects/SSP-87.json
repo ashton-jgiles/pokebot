@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Electromagnetic Sonar": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "kind": "trainer"
+          },
+          "op": "from_discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

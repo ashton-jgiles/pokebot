@@ -6,6 +6,7 @@ add_library(pokebot_lib
   cards/card/card.cpp
   cards/effects/program.cpp
   cards/db/card_db.cpp
+  cards/text/card_text.cpp
   cards/validator/deck_validator.cpp
   engine/game/game_state.cpp
   engine/engine.cpp
@@ -51,20 +52,23 @@ add_library(pokebot_lib
   agents/endgame/endgame_agent.cpp
   agents/set_weights.cpp
   harness/match.cpp
-  harness/replay.cpp
-  harness/self_play.cpp
-  harness/weight_fit.cpp
-  harness/evaluation_lab.cpp
-  harness/calibration.cpp
+  harness/random_deck.cpp
+  harness/replay/replay.cpp
+  harness/labs/self_play.cpp
+  harness/fitness/weight_fit.cpp
+  harness/labs/evaluation_lab.cpp
+  harness/fitness/calibration.cpp
   harness/arena.cpp
-  harness/planner_lab.cpp
-  harness/budget_lab.cpp
-  harness/endgame_lab.cpp
-  harness/store.cpp
-  harness/ratings.cpp
+  harness/labs/planner_lab.cpp
+  harness/labs/budget_lab.cpp
+  harness/labs/endgame_lab.cpp
+  harness/replay/store.cpp
+  harness/fitness/ratings.cpp
   protocol/views.cpp
+  protocol/lab.cpp
   protocol/session.cpp
   protocol/serve.cpp
+  app/bridge.cpp
 )
 target_include_directories(pokebot_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # card.hpp includes nlohmann/json, so anything using pokebot_lib needs it too.
@@ -76,4 +80,10 @@ target_link_libraries(pokebot_lib
 
 # Command-line client (play against the bot, run matches).
 add_executable(pokebot client/main.cpp)
-target_link_libraries(pokebot PRIVATE pokebot_lib pokebot_warnings)
+target_link_libraries(pokebot PRIVATE pokebot_lib pokebot_import_lib pokebot_warnings)
+
+if(POKEBOT_BUILD_APP)
+  add_executable(pokebot-app WIN32 app/main.cpp)
+  target_link_libraries(pokebot-app PRIVATE pokebot_lib pokebot_import_lib webview::core pokebot_warnings)
+  target_compile_definitions(pokebot-app PRIVATE POKEBOT_VERSION="${PROJECT_VERSION}")
+endif()

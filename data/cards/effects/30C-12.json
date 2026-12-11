@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Sacred Breath": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        },
+        {
+          "all": true,
+          "on": "bench",
+          "op": "heal_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

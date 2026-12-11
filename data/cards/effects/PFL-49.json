@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Poison Jab": {
+      "effects": [
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

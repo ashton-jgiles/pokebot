@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Mega Drain": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

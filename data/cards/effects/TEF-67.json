@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Allure": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "draw"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

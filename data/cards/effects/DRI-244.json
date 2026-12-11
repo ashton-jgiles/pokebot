@@ -1,0 +1,24 @@
+{
+  "effects": [
+    {
+      "count": 2,
+      "filter": {
+        "basic": true,
+        "kind": "energy",
+        "type": "lightning"
+      },
+      "op": "from_discard",
+      "up_to": true
+    }
+  ],
+  "requires": [
+    {
+      "discard_has": {
+        "basic": true,
+        "kind": "energy",
+        "type": "lightning"
+      }
+    }
+  ],
+  "source": "translator"
+}

@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Thunderous Fist": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "lightning"
+            },
+            "of": "self_energy"
+          },
+          "op": "set_damage",
+          "per": 60
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Zepto Turn": {
+      "effects": [
+        {
+          "op": "switch_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

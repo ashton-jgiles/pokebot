@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Metal Blast": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "metal"
+            },
+            "of": "self_energy"
+          },
+          "op": "add_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Time Bellow": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "draw"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

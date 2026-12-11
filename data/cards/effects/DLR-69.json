@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Eerie Wave": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    },
+    "Psychic Marionette": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "benched",
+            "player": "opponent"
+          },
+          "op": "set_damage",
+          "per": 70
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,11 @@
+{
+  "passive": [
+    {
+      "modify": "max_hp",
+      "add": 70,
+      "filter": {
+        "name_prefix": "Cynthia's"
+      }
+    }
+  ]
+}

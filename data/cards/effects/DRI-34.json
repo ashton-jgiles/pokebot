@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Buddy Blast": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 60,
+          "for_each": {
+            "of": "discard",
+            "filter": {
+              "kind": "trainer",
+              "name": "Ethan's Adventure"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

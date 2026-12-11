@@ -1,0 +1,7 @@
+{
+  "abilities": {
+    "Damp": {
+      "no_effect": "No Ability that works when its Pokemon is Knocked Out is drafted yet (Flygon's Sandy Flapping and Miraidon's Photon Cord wait on the engine list), so Damp changes nothing until they are; it must be built with them"
+    }
+  }
+}

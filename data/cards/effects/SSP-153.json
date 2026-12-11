@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Drag Off": {
+      "effects": [
+        {
+          "op": "switch_active",
+          "player": "opponent"
+        },
+        {
+          "amount": 40,
+          "on": "active",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

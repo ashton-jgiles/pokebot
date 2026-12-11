@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Chilling Wings": {
+      "effects": [
+        {
+          "amount": 20,
+          "each": true,
+          "op": "damage_to"
+        },
+        {
+          "condition": "asleep",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

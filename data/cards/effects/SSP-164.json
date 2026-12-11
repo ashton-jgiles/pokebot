@@ -1,0 +1,9 @@
+{
+  "effects": [
+    {
+      "op": "search_deck",
+      "count": 5,
+      "to": "discard"
+    }
+  ]
+}

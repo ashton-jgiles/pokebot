@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Dragon Impact": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    },
+    "Wide Blast": {
+      "effects": [
+        {
+          "amount": 50,
+          "each": true,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

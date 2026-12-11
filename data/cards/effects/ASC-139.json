@@ -1,0 +1,20 @@
+{
+  "attacks": {
+    "Bone Shot": {
+      "effects": [
+        {
+          "amount": 50,
+          "op": "damage_to"
+        }
+      ]
+    },
+    "Vulture Claw": {
+      "effects": [
+        {
+          "op": "discard_random"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

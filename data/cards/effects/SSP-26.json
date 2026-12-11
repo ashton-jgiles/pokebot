@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Energy Assist": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "on": "bench",
+          "op": "attach_to",
+          "up_to": true
+        }
+      ]
+    },
+    "Fireworks": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

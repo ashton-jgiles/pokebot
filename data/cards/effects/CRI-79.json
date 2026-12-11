@@ -1,0 +1,32 @@
+{
+  "effects": [
+    {
+      "count": 2,
+      "filter": {
+        "basic": true,
+        "kind": "energy",
+        "type": "metal"
+      },
+      "op": "attach_to",
+      "target": {
+        "type": "metal"
+      },
+      "up_to": true
+    }
+  ],
+  "requires": [
+    {
+      "discard_has": {
+        "basic": true,
+        "kind": "energy",
+        "type": "metal"
+      }
+    },
+    {
+      "in_play_has": {
+        "type": "metal"
+      }
+    }
+  ],
+  "source": "translator"
+}

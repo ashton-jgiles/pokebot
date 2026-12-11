@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Come and Get You": {
+      "effects": [
+        {
+          "op": "from_discard",
+          "count": 3,
+          "up_to": true,
+          "to": "bench",
+          "filter": {
+            "kind": "pokemon",
+            "name": "Duskull"
+          }
+        }
+      ]
+    }
+  }
+}

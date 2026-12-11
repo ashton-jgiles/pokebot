@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Steel Armament": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 1,
+          "to": "self",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "metal"
+          }
+        }
+      ]
+    },
+    "Slashing Strike": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

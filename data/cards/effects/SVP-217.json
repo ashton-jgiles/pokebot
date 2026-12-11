@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Tainted Horn": {
+      "effects": [
+        {
+          "op": "special_condition",
+          "condition": "poisoned",
+          "count": 8
+        }
+      ]
+    }
+  }
+}

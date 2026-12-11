@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Geo Storm": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 30,
+          "for_each": {
+            "of": "energy_in_play",
+            "filter": {
+              "type": "psychic"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

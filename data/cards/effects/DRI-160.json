@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Push Down": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "chooser": "opponent",
+              "op": "switch_active",
+              "player": "opponent"
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

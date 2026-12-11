@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Lightning Crash": {
+      "effects": [
+        {
+          "op": "move_attached_energy",
+          "count": 60,
+          "to": "discard",
+          "filter": {
+            "kind": "energy",
+            "type": "lightning"
+          }
+        },
+        {
+          "op": "damage_to",
+          "amount": 90
+        }
+      ]
+    }
+  }
+}

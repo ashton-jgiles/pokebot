@@ -1,0 +1,20 @@
+{
+  "attacks": {
+    "Snipping Pincers": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "on": "active",
+          "op": "discard_target_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

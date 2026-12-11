@@ -13,7 +13,7 @@
 
 #include "agents/random/random_agent.hpp"
 #include "harness/match.hpp"
-#include "harness/self_play.hpp"
+#include "harness/labs/self_play.hpp"
 #include "support/real_decks.hpp"
 #include "support/test_cards.hpp"
 

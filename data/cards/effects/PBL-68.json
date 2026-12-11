@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Aerial Draw": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "draw"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Feather Rondo": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "benched",
+            "player": "each"
+          },
+          "op": "add_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

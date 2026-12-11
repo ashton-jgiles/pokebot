@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Tool Drop": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 40,
+          "for_each": {
+            "of": "tools_in_play",
+            "player": "each"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Triple Draw": {
+      "effects": [
+        {
+          "count": 3,
+          "op": "draw"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "attacks": {
+    "Splashing Turn": {
+      "effects": [
+        {
+          "op": "switch_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

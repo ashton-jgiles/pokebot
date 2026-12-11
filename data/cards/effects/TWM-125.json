@@ -1,0 +1,41 @@
+{
+  "attacks": {
+    "Rally Back": {
+      "effects": [
+        {
+          "condition": {
+            "knocked_out_by_attack_last_turn": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 90,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Running Charge": {
+      "effects": [
+        {
+          "op": "flip_until_tails"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 100
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Superpower": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "amount": 30,
+              "op": "add_damage"
+            },
+            {
+              "amount": 30,
+              "op": "damage_self"
+            }
+          ],
+          "op": "may"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

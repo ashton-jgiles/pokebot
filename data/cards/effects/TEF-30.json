@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Flippity Flap": {
+      "effects": [
+        {
+          "op": "shuffle_hand_into_deck"
+        },
+        {
+          "count": 6,
+          "op": "draw"
+        }
+      ]
+    },
+    "Singe Off": {
+      "effects": [
+        {
+          "filter": {
+            "special": true
+          },
+          "on": "active",
+          "op": "discard_target_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

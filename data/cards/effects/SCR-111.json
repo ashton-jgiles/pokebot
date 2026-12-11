@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Thunderburst Storm": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy"
+          },
+          "op": "damage_to",
+          "per": 30
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

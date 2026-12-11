@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Hydro Pump": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "water"
+            },
+            "of": "self_energy"
+          },
+          "op": "add_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Empower": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "op": "attach_to",
+          "up_to": true
+        }
+      ]
+    },
+    "Psydrive": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

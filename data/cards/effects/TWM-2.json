@@ -1,0 +1,29 @@
+{
+  "abilities": {
+    "Thicket Body": {
+      "passive": [
+        {
+          "add": -30,
+          "modify": "damage_taken"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Loom Over": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "damage_counters"
+          },
+          "op": "add_damage",
+          "per": -10
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

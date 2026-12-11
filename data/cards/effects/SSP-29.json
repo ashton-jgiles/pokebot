@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Heat Burn": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

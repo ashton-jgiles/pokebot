@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Iron Defense": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "effect": "prevent_damage",
+              "op": "lasting",
+              "until": "opponents_next_turn"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

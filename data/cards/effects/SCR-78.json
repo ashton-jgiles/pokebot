@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Calm Mind": {
+      "effects": [
+        {
+          "amount": 20,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Fist of Focus": {
+      "effects": [
+        {
+          "op": "from_discard",
+          "count": 1,
+          "to": "self",
+          "filter": {
+            "kind": "energy"
+          }
+        }
+      ]
+    },
+    "Buster Swing": {
+      "effects": [
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

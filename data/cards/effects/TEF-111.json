@@ -1,0 +1,38 @@
+{
+  "attacks": {
+    "Cross Breaker": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "type": "metal"
+          },
+          "op": "move_attached_energy",
+          "to": "discard",
+          "up_to": true
+        },
+        {
+          "for_each": {
+            "of": "moved"
+          },
+          "op": "set_damage",
+          "per": 120
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Steel Wing": {
+      "effects": [
+        {
+          "amount": 50,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

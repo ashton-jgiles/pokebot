@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Covert Flight": {
+      "effects": [
+        {
+          "effect": "prevent_damage",
+          "from_basic": true,
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Hammer Whip": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    },
+    "Pluck Off": {
+      "effects": [
+        {
+          "count": 3,
+          "filter": {
+            "basic": true,
+            "kind": "energy",
+            "type": "grass"
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

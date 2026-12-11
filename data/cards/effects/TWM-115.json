@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Spit Poison": {
+      "effects": [
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

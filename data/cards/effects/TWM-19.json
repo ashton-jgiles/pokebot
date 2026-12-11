@@ -1,0 +1,36 @@
+{
+  "attacks": {
+    "Avenging Edge": {
+      "effects": [
+        {
+          "condition": {
+            "knocked_out_by_attack_last_turn": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 60,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Recovery Net": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "kind": "pokemon"
+          },
+          "op": "from_discard",
+          "up_to": true
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

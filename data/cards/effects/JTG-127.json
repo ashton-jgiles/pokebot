@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Rapid Draw": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "draw"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

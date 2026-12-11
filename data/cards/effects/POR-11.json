@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Feather Shot": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        },
+        {
+          "amount": 90,
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

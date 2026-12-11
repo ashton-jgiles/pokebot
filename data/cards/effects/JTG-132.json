@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Gluttonous Tail": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "draw"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

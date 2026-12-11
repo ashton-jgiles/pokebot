@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Energized Tail": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "kind": "energy"
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

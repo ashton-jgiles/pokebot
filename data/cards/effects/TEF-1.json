@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Slashing Strike": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

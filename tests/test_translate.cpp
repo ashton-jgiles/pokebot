@@ -8,6 +8,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "cards/db/card_db.hpp"
+#include "review.hpp"
 #include "translate.hpp"
 
 using nlohmann::json;
@@ -307,22 +308,36 @@ TEST_CASE("Tools, Stadiums and Special Energy", "[translate]") {
     CHECK_FALSE(translate_card(json::parse(trainer("item", "Draw a card and win the game.")).get<pokebot::CardDef>()).unread.empty());
 }
 
-TEST_CASE("every hand-written card text the translator reads loads the same, and it reads all but the known ones", "[translate]") {
+TEST_CASE("every hand-written card text the translator reads loads the same, and it reads all but the known ones and the batches' cards", "[translate]") {
     const std::filesystem::path root = POKEBOT_SOURCE_DIR;
     if (!std::filesystem::exists(root / "data/cards/generated")) {
         SKIP("no generated card data; run pokebot-import first");
     }
     const pokebot::CardDB db = pokebot::CardDB::load(root / "data/cards/generated", root / "data/cards/effects");
+    std::set<std::string> batched;
+    if (std::filesystem::exists(root / "data/cards/batches")) {
+        for (const auto& batch : std::filesystem::directory_iterator(root / "data/cards/batches")) {
+            for (const std::string& id : pokebot::import::read_batch(batch.path())) {
+                batched.insert(id);
+            }
+        }
+    }
     std::string different;
     std::set<std::string> unread;
     int read = 0;
     for (const auto& file : std::filesystem::directory_iterator(root / "data/cards/effects")) {
+        std::ifstream effects_in(file.path(), std::ios::binary);
+        if (json::parse(effects_in).value("source", "") == "translator") {
+            continue;
+        }
         std::ifstream in(root / "data/cards/generated" / file.path().filename(), std::ios::binary);
         const pokebot::CardDef card = json::parse(in).get<pokebot::CardDef>();
         const auto translation = translate_card(card);
         read += translation.parts - static_cast<int>(translation.unread.size());
         for (const auto& [part, why] : translation.unread) {
-            unread.insert(part);
+            if (!batched.contains(card.id)) {
+                unread.insert(part);
+            }
         }
         pokebot::CardDB translated;
         translated.add(pokebot::merge_effects(json(card), translation.overlay).get<pokebot::CardDef>());

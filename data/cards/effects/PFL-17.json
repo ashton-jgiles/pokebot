@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Burning Flare": {
+      "effects": [
+        {
+          "amount": 60,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

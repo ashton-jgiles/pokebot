@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Battle Claw": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_is": {
+              "stage": "evolution"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 30,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Gaia Impact": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

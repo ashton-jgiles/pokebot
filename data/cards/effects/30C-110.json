@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Screech": {
+      "effects": [
+        {
+          "amount": 30,
+          "effect": "takes_more",
+          "on": "defending",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

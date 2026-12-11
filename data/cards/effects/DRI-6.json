@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Damage Rush": {
+      "effects": [
+        {
+          "op": "flip_until_tails"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "add_damage",
+          "per": 50
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Mega Drain": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

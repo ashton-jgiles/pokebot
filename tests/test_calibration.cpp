@@ -11,7 +11,7 @@
 
 #include "agents/flat_mc/deck_model.hpp"
 #include "agents/random/random_agent.hpp"
-#include "harness/calibration.hpp"
+#include "harness/fitness/calibration.hpp"
 #include "harness/match.hpp"
 #include "support/real_decks.hpp"
 

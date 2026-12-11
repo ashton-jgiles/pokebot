@@ -1,0 +1,51 @@
+{
+  "abilities": {
+    "Punk Up": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "count": 5,
+              "filter": {
+                "basic": true,
+                "kind": "energy",
+                "type": "darkness"
+              },
+              "from": "deck",
+              "op": "attach_spread",
+              "shuffle": false,
+              "target": {
+                "name_prefix": "Marnie's"
+              },
+              "up_to": true
+            },
+            {
+              "op": "shuffle_deck"
+            }
+          ],
+          "op": "may"
+        }
+      ],
+      "requires": [
+        {
+          "in_play_has": {
+            "name_prefix": "Marnie's"
+          }
+        }
+      ],
+      "trigger": "evolved"
+    }
+  },
+  "attacks": {
+    "Shadow Bullet": {
+      "effects": [
+        {
+          "amount": 30,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

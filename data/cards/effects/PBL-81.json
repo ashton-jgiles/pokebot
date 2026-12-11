@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "op": "discard_target_energy"
+    }
+  ],
+  "requires": [
+    {
+      "knocked_out_last_turn": true
+    }
+  ],
+  "source": "translator"
+}

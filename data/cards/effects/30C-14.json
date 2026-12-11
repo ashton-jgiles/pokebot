@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Laser Flame": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_has_energy": {
+              "type": "lightning"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 80
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

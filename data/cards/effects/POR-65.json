@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Earthquake": {
+      "effects": [
+        {
+          "amount": 30,
+          "each": true,
+          "on": "bench",
+          "op": "damage_to",
+          "player": "you"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

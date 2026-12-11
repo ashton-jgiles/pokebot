@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "R Command": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 20,
+          "for_each": {
+            "of": "discard",
+            "filter": {
+              "trainer": "supporter",
+              "name_prefix": "Team Rocket"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

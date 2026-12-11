@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Loom Over": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "damage_counters"
+          },
+          "op": "add_damage",
+          "per": -10
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Nosh": {
+      "effects": [
+        {
+          "amount": 40,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

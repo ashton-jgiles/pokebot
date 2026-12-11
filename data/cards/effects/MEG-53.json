@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Dazzle Blast": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

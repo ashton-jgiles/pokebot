@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Mini Drain": {
+      "effects": [
+        {
+          "amount": 10,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

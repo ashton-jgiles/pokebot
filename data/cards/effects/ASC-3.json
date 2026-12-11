@@ -1,0 +1,33 @@
+{
+  "abilities": {
+    "Lovely Fragrance": {
+      "effects": [
+        {
+          "amount": 30,
+          "each": true,
+          "op": "heal_to"
+        }
+      ],
+      "requires": [
+        {
+          "has_damaged": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Bloom Powder": {
+      "effects": [
+        {
+          "condition": "asleep",
+          "op": "special_condition"
+        },
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

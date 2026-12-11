@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Mirror Attack": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_is": {
+              "type": "psychic"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 30,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

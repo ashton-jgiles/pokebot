@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Stomp Off": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,11 @@
+{
+  "passive": [
+    {
+      "modify": "retreat_cost",
+      "add": 1,
+      "applies_to": "all",
+      "if_active": true,
+      "target_active": true
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Steel Anchor": {
+      "effects": [
+        {
+          "condition": {
+            "bench_has": {
+              "type": "metal"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 80,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

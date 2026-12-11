@@ -1,0 +1,42 @@
+{
+  "abilities": {
+    "Happy Switch": {
+      "effects": [
+        {
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "op": "move_energy"
+        }
+      ],
+      "requires": [
+        {
+          "your_energy_has": {
+            "basic": true,
+            "kind": "energy"
+          }
+        },
+        {
+          "has_benched": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Return": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "draw",
+              "until": 6
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

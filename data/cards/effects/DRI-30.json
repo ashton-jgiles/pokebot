@@ -1,0 +1,13 @@
+{
+  "abilities": {
+    "Hurried Gait": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "draw"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

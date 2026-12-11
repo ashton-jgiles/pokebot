@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Send Flowers": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "kind": "energy"
+          },
+          "from": "deck",
+          "on": "bench",
+          "op": "attach_to",
+          "shuffle": false,
+          "target": {
+            "type": "grass"
+          }
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,37 @@
+{
+  "attacks": {
+    "Cursed Drop": {
+      "effects": [
+        {
+          "count": 4,
+          "op": "place_counters"
+        }
+      ]
+    },
+    "Spill the Tea": {
+      "effects": [
+        {
+          "count": 3,
+          "filter": {
+            "type": "grass"
+          },
+          "from": "your_pokemon",
+          "op": "move_attached_energy",
+          "to": "discard",
+          "up_to": true
+        },
+        {
+          "for_each": {
+            "of": "moved"
+          },
+          "op": "set_damage",
+          "per": 70
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

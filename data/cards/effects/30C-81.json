@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Strolls So Much": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "count": 1,
+              "op": "search_deck",
+              "shuffle": false
+            }
+          ]
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,31 @@
+{
+  "attacks": {
+    "Licking Catch": {
+      "effects": [
+        {
+          "count": 3,
+          "filter": {
+            "any_of": [
+              {
+                "kind": "pokemon",
+                "type": "fire"
+              },
+              {
+                "basic": true,
+                "kind": "energy",
+                "type": "fire"
+              }
+            ]
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Nutrients": {
+      "effects": [
+        {
+          "amount": 40,
+          "op": "heal_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

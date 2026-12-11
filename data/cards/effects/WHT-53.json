@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Smash Uppercut": {
+      "effects": [
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

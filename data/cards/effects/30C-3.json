@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Luring Glow": {
+      "effects": [
+        {
+          "op": "switch_active",
+          "player": "opponent"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

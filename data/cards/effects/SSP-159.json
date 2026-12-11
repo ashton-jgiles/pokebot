@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Break Through": {
+      "effects": [
+        {
+          "amount": 30,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    },
+    "Zircon Road": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "count": 5,
+              "op": "draw"
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

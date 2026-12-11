@@ -1,0 +1,28 @@
+{
+  "effects": [
+    {
+      "count": 1,
+      "filter": {
+        "any_of": [
+          {
+            "basic": true,
+            "kind": "energy",
+            "type": "fighting"
+          },
+          {
+            "kind": "pokemon",
+            "stage": "basic",
+            "type": "fighting"
+          }
+        ]
+      },
+      "op": "search_deck",
+      "reveal": true,
+      "shuffle": false
+    },
+    {
+      "op": "shuffle_deck"
+    }
+  ],
+  "source": "translator"
+}

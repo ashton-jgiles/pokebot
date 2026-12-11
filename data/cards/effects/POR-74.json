@@ -1,0 +1,9 @@
+{
+  "effects": [
+    {
+      "count": 2,
+      "op": "discard_deck_top"
+    }
+  ],
+  "source": "translator"
+}

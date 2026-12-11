@@ -1,0 +1,43 @@
+{
+  "abilities": {
+    "Excited Turbo": {
+      "once_per_turn": false,
+      "requires": [
+        {
+          "in_play_has": {
+            "type": "fire",
+            "mega": true
+          }
+        },
+        {
+          "hand_has": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fire"
+          }
+        },
+        {
+          "bench_has": {
+            "type": "fire"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "hand",
+          "on": "bench",
+          "target": {
+            "type": "fire"
+          },
+          "count": 1,
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fire"
+          }
+        }
+      ]
+    }
+  }
+}

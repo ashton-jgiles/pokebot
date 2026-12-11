@@ -1,0 +1,12 @@
+{
+  "passive": [
+    {
+      "modify": "damage_dealt",
+      "add": 50,
+      "filter": {
+        "name": "Pikachu ex"
+      },
+      "only_vs_ex": true
+    }
+  ]
+}

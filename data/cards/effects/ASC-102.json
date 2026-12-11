@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Spin and Draw": {
+      "effects": [
+        {
+          "op": "shuffle_hand_into_deck"
+        },
+        {
+          "count": 6,
+          "op": "draw"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

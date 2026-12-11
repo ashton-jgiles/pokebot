@@ -1,0 +1,36 @@
+{
+  "abilities": {
+    "Seething Spirit": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "op": "attach_to"
+        }
+      ],
+      "requires": [
+        {
+          "discard_has": {
+            "basic": true,
+            "kind": "energy"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Smolder-sault": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

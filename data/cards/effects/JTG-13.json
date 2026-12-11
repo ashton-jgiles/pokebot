@@ -1,0 +1,20 @@
+{
+  "attacks": {
+    "Poisonous Ploy": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        },
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        },
+        {
+          "op": "switch_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

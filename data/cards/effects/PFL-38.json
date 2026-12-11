@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Finishing Blow": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_damaged": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 90,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

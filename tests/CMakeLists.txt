@@ -14,7 +14,12 @@ add_executable(pokebot_tests
   test_tcgdex.cpp
   test_convert.cpp
   test_standard.cpp
+  test_deck_import.cpp
+  test_deck_check.cpp
+  test_deck_lab.cpp
   test_translate.cpp
+  test_card_text.cpp
+  test_review.cpp
   test_card_db.cpp
   test_deck_validator.cpp
   test_engine_state.cpp
@@ -52,6 +57,7 @@ add_executable(pokebot_tests
   test_replay.cpp
   test_client.cpp
   test_stress.cpp
+  test_random_deck.cpp
   test_coverage.cpp
   test_action_class.cpp
   test_state_hash.cpp
@@ -82,7 +88,10 @@ add_executable(pokebot_tests
   test_ratings.cpp
   test_protocol_views.cpp
   test_protocol_session.cpp
+  test_protocol_lab.cpp
   test_protocol_serve.cpp
+  test_protocol_replays.cpp
+  test_app_bridge.cpp
 )
 target_link_libraries(pokebot_tests PRIVATE
   pokebot_lib pokebot_import_lib pokebot_warnings Catch2::Catch2WithMain)

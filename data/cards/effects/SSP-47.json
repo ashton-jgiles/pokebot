@@ -1,0 +1,40 @@
+{
+  "attacks": {
+    "Call Sign": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "kind": "pokemon"
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    },
+    "Ice Beam": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "condition": "paralyzed",
+              "op": "special_condition"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

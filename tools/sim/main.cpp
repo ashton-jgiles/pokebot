@@ -31,16 +31,17 @@
 #include "core/decklist.hpp"
 #include "core/paths.hpp"
 #include "harness/arena.hpp"
-#include "harness/budget_lab.hpp"
-#include "harness/calibration.hpp"
-#include "harness/endgame_lab.hpp"
-#include "harness/evaluation_lab.hpp"
+#include "harness/labs/budget_lab.hpp"
+#include "harness/fitness/calibration.hpp"
+#include "harness/labs/endgame_lab.hpp"
+#include "harness/labs/evaluation_lab.hpp"
 #include "harness/match.hpp"
-#include "harness/planner_lab.hpp"
-#include "harness/ratings.hpp"
-#include "harness/replay.hpp"
-#include "harness/self_play.hpp"
-#include "harness/store.hpp"
+#include "harness/random_deck.hpp"
+#include "harness/labs/planner_lab.hpp"
+#include "harness/fitness/ratings.hpp"
+#include "harness/replay/replay.hpp"
+#include "harness/labs/self_play.hpp"
+#include "harness/replay/store.hpp"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -60,6 +61,7 @@ namespace {
 
     struct Options {
         long long games = 1000;
+        long long random_decks = 0; // games between random decks from the pool's complete cards
         std::string agent = "biased";
         std::uint64_t seed = 1;
         bool check = true;
@@ -143,7 +145,12 @@ namespace {
                      "                   [--endgame-prizes P] [--endgame-worlds M] [--endgame-depth D] [--endgame-nodes N]\n"
                      "                   [--endgame-min-depth D]\n"
                      "                   [--endgame-lab N [--every K]]\n"
+                     "                   [--random-decks N [--agent random|biased] [--seed S] [--no-check]]\n"
                      "  --games N            games to play (default 1000)\n"
+                     "  --random-decks N     play N games, each between two legal decks built at random from the pool's\n"
+                     "                       complete cards, and report how many of those cards were played; a game that\n"
+                     "                       throws, breaks an invariant or reaches the action limit is saved to\n"
+                     "                       replays/random-seed-S.json and the run exits with 1\n"
                      "  --agent A            random, biased, greedy, planner, flatmc, ismcts or endgame (default biased)\n"
                      "  --seed S             first game's seed; game i uses S + i (default 1)\n"
                      "  --decks D,E,...      play only these decks from data/decks, by name; agents then know only\n"
@@ -235,6 +242,8 @@ namespace {
             const bool has_value = i + 1 < argc;
             if (arg == "--games" && has_value) {
                 options.games = std::stoll(argv[++i]);
+            } else if (arg == "--random-decks" && has_value) {
+                options.random_decks = std::stoll(argv[++i]);
             } else if (arg == "--agent" && has_value) {
                 options.agent = argv[++i];
             } else if (arg == "--agents" && has_value) {
@@ -505,6 +514,13 @@ namespace {
                    !options.check_games.empty()) {
             return false;
         }
+        if (options.random_decks < 0 ||
+            (options.random_decks > 0 &&
+             ((options.agent != "random" && options.agent != "biased") || !options.agents.empty() || options.print || options.check_replays ||
+              !options.decks.empty() || !options.replay.empty() || !options.check_games.empty() || !options.evaluate.empty() || !options.calibrate.empty() ||
+              options.lab_games > 0 || options.budget_lab_games > 0 || options.endgame_lab_games > 0 || store_modes > 0 || !options.weights_file.empty()))) {
+            return false;
+        }
         return options.games > 0 && known(options.agent);
     }
 
@@ -674,8 +690,110 @@ namespace {
         return same;
     }
 
+    const CardDef* played_card(const GameState& before, const Action& action) {
+        switch (action.kind) {
+            case ActionKind::SetupPlaceActive:
+            case ActionKind::SetupPlaceBench:
+            case ActionKind::PlayBasic:
+            case ActionKind::Evolve:
+            case ActionKind::AttachEnergy:
+            case ActionKind::PlayTrainer:
+            case ActionKind::AttachTool:
+            case ActionKind::UseAbility:
+            case ActionKind::UseStadium:
+                return action.card == kNoCard ? nullptr : &before.def(action.card);
+            case ActionKind::Attack: {
+                const auto& active = before.player(before.decision().player).active;
+                return active ? &before.def(active->top()) : nullptr;
+            }
+            default:
+                return nullptr;
+        }
+    }
+
     double percent(long long part, long long whole) {
         return whole == 0 ? 0.0 : 100.0 * static_cast<double>(part) / static_cast<double>(whole);
+    }
+
+    // Plays games between random decks, saving every game that fails as a replay.
+    int run_random_decks(const CardDB& db, const Options& options) {
+        const RandomDeckPool pool = random_deck_pool(db);
+        Rng deck_rng(options.seed);
+        std::vector<char> played(pool.cards.size(), 0);
+        std::array<long long, 5> ends{};
+        long long turns = 0;
+        long long actions = 0;
+        long long finished = 0;
+        long long failures = 0;
+        const auto start = std::chrono::steady_clock::now();
+        for (long long i = 0; i < options.random_decks; ++i) {
+            const std::uint64_t seed = options.seed + static_cast<std::uint64_t>(i);
+            Replay replay;
+            replay.seed = seed;
+            replay.players[0] = ReplayPlayer{"random-" + std::to_string(seed) + "-a", options.agent, random_deck(pool, db, deck_rng)};
+            replay.players[1] = ReplayPlayer{"random-" + std::to_string(seed) + "-b", options.agent, random_deck(pool, db, deck_rng)};
+            const auto agent0 = make_agent(options.agent, seed * 2, options);
+            const auto agent1 = make_agent(options.agent, seed * 2 + 1, options);
+            std::vector<Action> moves;
+            MatchOptions match;
+            match.check_invariants = options.check;
+            match.on_action = [&](const GameState& before, const Action& action, const GameState&) {
+                moves.push_back(action);
+                if (const CardDef* card = played_card(before, action)) {
+                    if (const auto found = pool.card_of.find(card->id); found != pool.card_of.end()) {
+                        played[found->second] = 1;
+                    }
+                }
+            };
+            std::string failure;
+            std::optional<GameRecord> record;
+            try {
+                const CardTable table(db, replay.players[0].deck, replay.players[1].deck);
+                record = play_game(table, seed, *agent0, *agent1, match);
+                if (record->end == GameEnd::ActionLimit) {
+                    failure = "the game reached the action limit";
+                    replay.result = record->result;
+                }
+            } catch (const InvariantError& e) {
+                moves = e.moves;
+                failure = e.what();
+            } catch (const std::exception& e) {
+                failure = e.what();
+            }
+            if (!failure.empty()) {
+                ++failures;
+                replay.actions = moves;
+                replay.note = failure;
+                const std::string path = "replays/random-seed-" + std::to_string(seed) + ".json";
+                save_replay(replay, path);
+                std::cerr << "game " << seed << ": " << failure << "; saved it to " << path << '\n';
+            }
+            if (record) {
+                ++finished;
+                ++ends[static_cast<std::size_t>(record->end)];
+                turns += record->turns;
+                actions += record->actions;
+            }
+        }
+        const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+        const long long covered = std::count(played.begin(), played.end(), 1);
+        const long long games = std::max(finished, 1LL);
+
+        std::cout << std::fixed << std::setprecision(1);
+        std::cout << "Played " << options.random_decks << " games (" << options.agent << " vs " << options.agent << ") between random decks from "
+                  << pool.cards.size() << " complete cards in " << seconds << " s\n";
+        std::cout << "  " << static_cast<double>(options.random_decks) / seconds << " games/s; average " << static_cast<double>(turns) / static_cast<double>(games)
+                  << " turns, " << static_cast<double>(actions) / static_cast<double>(games) << " actions per finished game\n";
+        std::cout << "Ended by:\n";
+        for (std::size_t end = 0; end < ends.size(); ++end) {
+            std::cout << "  " << std::setw(16) << std::left << to_string(static_cast<GameEnd>(end)) << std::right << std::setw(8) << ends[end] << "  ("
+                      << percent(ends[end], options.random_decks) << "%)\n";
+        }
+        std::cout << "Failed: " << failures << (failures == 0 ? "" : ", saved to replays/random-seed-S.json") << '\n';
+        std::cout << "Complete cards played at least once: " << covered << " of " << pool.cards.size() << " ("
+                  << percent(covered, static_cast<long long>(pool.cards.size())) << "%)\n";
+        std::cout << (options.check ? "Invariants checked after every action\n" : "Invariant checks were off (--no-check)\n");
+        return failures == 0 ? 0 : 1;
     }
 
     std::string percent_text(double rate) {
@@ -1508,6 +1626,9 @@ int main(int argc, char** argv) {
         }
         if (!options.evaluate.empty()) {
             return options.score_weights.empty() ? run_evaluate(db, options) : run_score_weights(db, options);
+        }
+        if (options.random_decks > 0) {
+            return run_random_decks(db, options);
         }
         const auto files = deck_files(data / "decks", options.decks);
         if (files.size() < 2) {

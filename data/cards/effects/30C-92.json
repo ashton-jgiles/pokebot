@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Lunatic Claw": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_damaged": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 140,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

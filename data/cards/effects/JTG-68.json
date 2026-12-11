@@ -1,0 +1,35 @@
+{
+  "attacks": {
+    "Fade Out": {
+      "effects": [
+        {
+          "op": "return_self_to_hand"
+        }
+      ]
+    },
+    "Inviting Flowers": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "count": 60,
+              "filter": {
+                "kind": "pokemon",
+                "name_prefix": "Lillie's",
+                "stage": "basic"
+              },
+              "op": "search_deck",
+              "shuffle": false,
+              "to": "bench"
+            },
+            {
+              "op": "shuffle_deck"
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

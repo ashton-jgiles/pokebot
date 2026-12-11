@@ -1,0 +1,38 @@
+{
+  "abilities": {
+    "Shell Spikes": {
+      "trigger": "damaged_by_attack",
+      "once_per_turn": false,
+      "effects": [
+        {
+          "op": "discard_target_energy",
+          "on": "active"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Heat Breath": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 80,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

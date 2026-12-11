@@ -1,0 +1,47 @@
+{
+  "abilities": {
+    "Frosty Flapping": {
+      "requires": [
+        {
+          "in_play_has": {
+            "name": "Moltres"
+          }
+        },
+        {
+          "in_play_has": {
+            "name": "Zapdos"
+          }
+        },
+        {
+          "hand_has": {
+            "kind": "energy",
+            "basic": true,
+            "type": "water"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "attach_from_hand",
+          "count": 1,
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "water"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Hail": {
+      "effects": [
+        {
+          "amount": 30,
+          "each": true,
+          "op": "damage_to"
+        }
+      ]
+    }
+  }
+}

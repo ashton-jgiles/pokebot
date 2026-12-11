@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "No Reprieve": {
+      "effects": [
+        {
+          "amount": 120,
+          "effect": "damage_bonus",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    },
+    "Smashing Headbutt": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

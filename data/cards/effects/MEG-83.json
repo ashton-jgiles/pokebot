@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Rock Hurl": {
+      "effects": [
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

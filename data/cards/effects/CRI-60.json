@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Guard Press": {
+      "effects": [
+        {
+          "amount": 30,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

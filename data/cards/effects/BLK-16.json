@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Torrid Scales": {
+      "requires": [
+        {
+          "hand_has": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fire"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "discard_from_hand",
+          "count": 1,
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fire"
+          }
+        },
+        {
+          "op": "special_condition",
+          "condition": "burned"
+        }
+      ]
+    }
+  }
+}

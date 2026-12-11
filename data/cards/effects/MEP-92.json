@@ -1,0 +1,12 @@
+{
+  "passive": [
+    {
+      "modify": "retreat_cost",
+      "add": -1,
+      "applies_to": "all",
+      "filter": {
+        "name": "Psyduck"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "abilities": {
+    "Flash-Pop Flapping": {
+      "requires": [
+        {
+          "in_play_has": {
+            "name": "Moltres"
+          }
+        },
+        {
+          "in_play_has": {
+            "name": "Articuno"
+          }
+        },
+        {
+          "hand_has": {
+            "kind": "energy",
+            "basic": true,
+            "type": "lightning"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "attach_from_hand",
+          "count": 1,
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "lightning"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Thundering Lightning": {
+      "effects": [
+        {
+          "amount": 60,
+          "op": "damage_self"
+        }
+      ]
+    }
+  }
+}

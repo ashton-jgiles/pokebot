@@ -1,0 +1,12 @@
+{
+  "attacks": {
+    "Wander About": {
+      "effects": [
+        {
+          "op": "switch_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -96,6 +96,7 @@ returns `nullptr` once it has left play.
 | `bench` | Up to `kMaxBenchSize` (8) Pokémon; how many are allowed is [`rules::bench_size`](../rules/rules.md) |
 | `resolving` | Up to 2 Trainer cards being played, while their effect runs |
 | `stadium` | This player's Stadium in play, or `kNoCard`. At most one player has one |
+| `stadium_half` | The other half of a Stadium printed on two cards (Legendary Pyroduct), or `kNoCard` |
 | `mulligans` | Mulligans taken during setup |
 
 ## `TurnFlags`

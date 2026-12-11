@@ -1675,7 +1675,7 @@ that.
 | A1 | Run the 8-deck reference again (it was measured before 3b.8's Knock Out fixes) | The result is recorded as the baseline. ✅ 2026-12-01 |
 | A2 | Refit θ on all 8 decks (M10's was fitted on four) | The new θ beats M10's in the arena. ✅ 2026-12-06 |
 | A3 | Speed: explain why new-deck games cost about 3× the old decks' | The cause is found and fixed. ✅ 2026-12-05 |
-| A4 | Make the engine ready to install | Data is found next to the program, user files go in `%LOCALAPPDATA%\pokebot`, release builds link statically. ✅ 2026-12-07 |
+| A4 | Make the engine ready to install | Data is found next to the program, user files go in `%LOCALAPPDATA%\pokebot`, release builds link statically |
 
 **A1's rules (before the runs):** the old reference must repeat exactly, or it's a bug. The 8-deck run becomes the baseline
 whatever it gives: the same as before means the new Knock Out check never fired on these seeds, and a difference is put down to
@@ -1869,15 +1869,6 @@ machine, so speed is a lab feature, not only a research one.
 - **Checks:** tests of the search order and of `user_dir()` with made-up folders, and that a test build finds the repo's data;
   all tests pass; both references repeat exactly from the repo; and the release sim, run from another folder, plays the
   old-deck reference identically.
-- **The change (2026-12-07):** [`paths`](src/core/paths.md) is built (`data_dir`, `user_dir`, `program_dir`), the client and
-  the sim read through it, the client also finds the player's decks, and the MSVC preset uses the static runtime. 6 tests are
-  added.
-- **Its checks (2026-12-07):** all tests pass. Both references repeat exactly from the repo (150–170, 18.6 turns, 145.7
-  actions, 283/23/14; 303–337, 18.6 turns, 184.9 actions, 524/87/29), and the old-deck reference repeats exactly run from the
-  folder above the repo, which has no `data`: the sim found the repo's by looking above itself. The client found a deck by name in
-  the user folder: `pokebot watch --deck my-dragapult` played `my-dragapult.txt` from `%LOCALAPPDATA%\pokebot\decks`. No
-  test covers that lookup.
-- **A4 is done (2026-12-07).** Bundling the data with the program is D11's installer.
 
 ### B: The engine as a service
 
@@ -1891,231 +1882,12 @@ machine, so speed is a lab feature, not only a research one.
 The arena keeps iteration budgets, so its results repeat; time budgets are for live play. The best agents should move in a few
 seconds, on machines slower than the development one.
 
-**B1's rules (2026-12-07, before any code):**
-- **What it is:** the messages the client and the engine exchange, as JSON, and a `Session` that answers them. It knows nothing
-  of how messages travel: the client's `webview` bridge (D1), a pipe or a test all hand it one request and get back its reply,
-  plus any messages it sends on its own (the game's progress) through a callback. One message is one JSON object.
-- **The envelope:** a request is `{"id": n, "type": "...", ...}`; its reply has the same `id` and `"ok": true` with the
-  answer, or `"ok": false` with an `error` message. Messages the engine sends on its own have no `id`. The first exchange,
-  `hello`, gives the protocol's version, so the client can refuse an engine it doesn't understand.
-- **Views, not engine structs:** everything sent is built for showing, from what the viewer can see (an `Observation`, never
-  the `GameState`), so the protocol can't leak a hidden card. A card in a game is sent as its id and name, never by the
-  engine's number for it; a card id's facts come once from `card`. The client never needs the
-  engine's enums: each action, decision and event comes with its own text (from `describe`), and its kind as a name.
-- **The card view:** name, kind, stage, HP, types, Weakness, Resistance, Retreat Cost, attacks (name, cost, damage, text) and
-  Abilities (name, text), Trainer and Energy kinds, and the rule flags (ex, Mega, Tera, ACE SPEC). Its text comes through one
-  swappable source, marked with where it's from. Until C1 writes our own, that's the text imported locally from TCGdex, which
-  stays out of git and out of any installer.
-- **Legal actions:** a list, each with its text and kind, and the client answers with the action's place in the list, so it
-  never builds an action itself. A list is good only for the decision it was made for, and an answer to an older one is an
-  error.
-- **Events:** after every action, each viewer gets what they saw of it (`describe` as that player), and the new view.
-- **Analysis:** IS-MCTS's ranked plans for the viewer's decision: each plan's actions as text, its visits and its mean e. A
-  win chance waits for B3's calibration, and a time budget for B2; until then analysis takes an iteration count.
-- **The commands:** `hello`; `decks` (data's and the player's, as A4 finds them); `card`; `new_game` (two decks, who plays each
-  side: a person or an agent and its settings, the seed, and whose view is shown); `view`; `act` (the person's answer, after
-  which agents play until a person must decide or the game ends, each action sent as an event); `analyze`; and `close`.
-- **Slices:** B1.1 the views (card, observation, actions, events, analysis) as functions to JSON, with tests; B1.2 the
-  `Session` and its commands, with tests that play whole games through it, including one that checks no message to a viewer
-  names a card that viewer can't see; B1.3 `pokebot serve`, the same session over standard input and output, one message a
-  line, for trying it by hand and for D1 to start from; then [`docs/src/protocol`](src/protocol) describes every message.
-- **Checks:** every test passes, and the references repeat exactly, since nothing in the engine or the agents changes.
-- **B1.1 (2026-12-07):** the [views](src/protocol/views.md) are built, with 4 tests. A card is sent as `{id, name}`, or `null`
-  when the viewer can't see it, and never by the engine's number. Checked: all 541 tests pass, and both references repeat
-  exactly (150 to 170 and 303 to 337, with the same turns, actions, endings and playout actions).
-- **B1.2 (2026-12-07):** the [session](src/protocol/session.md) answers every command, with 5 tests. Agents get the seeds
-  play_game's callers give them, so a seed plays the same game everywhere; at most one person plays, and they are the viewer;
-  a deck is named, never given as a path. The first run found two bugs, fixed: a seed stored as a signed JSON number was
-  refused, and the views left out the cards being played (a Trainer while it resolves), which the leak test caught as
-  names the person couldn't see. Checked: all 546 tests pass, and both references repeat exactly.
-- **B1.3 (2026-12-07):** `pokebot serve` runs the session over standard input and output, one message a line, with 2
-  tests; [session.md](src/protocol/session.md) describes every message. Checked: all 548 tests pass, both references
-  repeat exactly, and `pokebot serve` answers `hello` by hand.
-- **B1 is done (2026-12-07).** A game's actions already reach the client as they're played (each is sent, and `serve`
-  flushes it); time budgets and streamed analysis are B2's.
-
-**B2's rules (2026-12-07, before any code):**
-- **What it is:** a search can stop by its iterations (the arena, which must repeat) or by time (live play), whichever comes
-  first, and can say how it's going while it runs. With no time set, nothing changes: the same seed searches the same, and
-  the references repeat exactly.
-- **The budget:** IS-MCTS's options gain `seconds` (0, the default, is no time limit); its `iterations` stay the cap. A time
-  limit never stops the search before every root plan has been tried once, so the ranking covers them all. The endgame
-  solver gains `seconds` too, checked as its node budget is: a depth it can't finish is dropped, as now.
-- **Progress:** a search can be given a callback, called at most every `report_seconds` (0.25 by default) with the
-  iterations so far, the time, and the root plans ranked as the final answer ranks them. The callback only reads, so it
-  changes nothing in the search.
-- **Stopping:** a search can be given a stop flag, read before each iteration, so a client can end an analysis it no longer
-  wants; the search answers with what it has.
-- **Agents:** the IS-MCTS and endgame agents take a time for each search; the sim gets `--seconds` for them. A timed run
-  doesn't repeat, since it depends on the machine and its load, so the arena's references stay on iterations.
-- **The protocol:** `analyze` takes `seconds` or `iterations`, and sends `{"type": "analysis", ...}` messages with the ranked
-  plans as the search goes, before its reply with the final ones. An agent in `new_game` can take `seconds`. The session
-  gets a thread-safe `stop()` for the app's bridge (D1); over `serve`, one request at a time, nothing can arrive mid-search.
-- **Slices:** B2.1 IS-MCTS's time budget, progress and stop flag, with tests; B2.2 the endgame solver's time budget, the
-  agents' times and the sim's `--seconds`; B2.3 the protocol; B2.4 a measurement: how many iterations a second the search
-  makes, how a timed agent plays against the 42-iteration one, and how long the reference agent's searches take at worst.
-- **Checks:** every test passes, and the references repeat exactly. B2.4's timed runs are recorded with the machine they ran
-  on, as measurements, not references.
-- **B2.1 (2026-12-07):** [IS-MCTS](src/agents/is_mcts/is_mcts.md#time-progress-and-stopping-b2) takes `seconds`, a progress
-  callback and a stop flag, with 3 tests; the final ranking and the reports' are one function. Checked: all 551 tests pass,
-  and both references repeat exactly.
-- **B2.2 (2026-12-07):** the [endgame solver](src/agents/endgame/endgame_solver.md) takes `seconds`, checked as its node
-  budget is; the agents take their times through their options, with no change of their own; the sim gets `--seconds`,
-  `--seconds-a` and `--seconds-b`, with 1 test. An endgame agent's decision can take up to twice its time (a solve, then
-  IS-MCTS). Checked: all 552 tests pass, and both references repeat exactly, with no time line in their output.
-- **B2.3 (2026-12-07):** the [session](src/protocol/session.md) takes `seconds` for `analyze` and for `ismcts` agents, sends
-  `analysis` messages as the search goes, and has a thread-safe `stop()`, with 2 tests. Checked: all 554 tests pass, and
-  both references repeat exactly.
-- **B2.4 (2026-12-07):** IS-MCTS counts its searches over 0.25 s and over 1 s, since the arena adds counters up and a
-  slowest time wouldn't survive that. Checked: all 554 tests pass, and both references repeat exactly.
-- **B2.4's measurements (2026-12-07, the development machine, 16 threads unless said; they don't repeat):**
-
-  | Run | Iterations a search | Search time | Searches over 0.25 s / 1 s, a game | A's score |
-  |---|---|---|---|---|
-  | Reference agent, 1 thread, 64 games (old decks) | 42 | 0.037 s (about 1,140 iterations a second) | 0.02–0.12 / 0 | 50.0% (self-play) |
-  | Reference agent, 16 threads, 320 games (old decks) | 42 | 0.069 s (about 600 a second) | 0.24–0.32 / 0 | 46.9% (self-play) |
-  | Reference agent, 16 threads, 640 games (8 decks) | 42 | 0.091 s | 0.75 / 0.01 | 47.3% (self-play) |
-  | A at 0.1 s against 42 iterations (old decks) | 73 | 0.10 s | 0 / 0 | 50.3% (44.9% to 55.8%) |
-  | A at 0.5 s against 42 iterations (old decks) | 344 | 0.50 s | all / 0 | **67.2% (61.9% to 72.1%)** |
-
-  - **The reference agent is fast:** about 0.04 s a search on one thread, rarely over 0.25 s and almost never over 1 s, so
-    it moves at once even on a machine several times slower.
-  - **Time buys strength:** at 0.5 s a search (about 8 times the iterations) it wins 67.2% against itself at 42 iterations,
-    beyond its interval, while 0.1 s (73 iterations) is no measurably better. Under 16 threads at once a search gets about
-    600–700 iterations a second; alone it would get nearly twice that.
-  - **The time limit holds:** no 0.5 s search went over 1 s.
-  - With about 8 times the iterations, 9.15 moves a game were unplayable in the world they were tried in (none at 42), as
-    larger trees meet more worlds; the search skips them, as it was built to.
-- **B2 is done (2026-12-07).** The arena stays on 42 iterations, so its results repeat; live play can afford far more,
-  so the session's `analyze` and `ismcts` agents search 0.5 s by default (`iterations` alone still repeats exactly).
-  Checked: all 554 tests pass.
-
-**B3's rules (2026-12-07, before any code or run):**
-- **What it is:** the chance of winning shown beside each plan of an analysis, honest in the sense that of the positions
-  shown 70%, about 70% are won. What analysis shows today is IS-MCTS's mean, an average of e (`tanh(θ·f)`) at its playouts'
-  ends and ±1 at games' ends. A2 fitted θ so that `(1 + e) / 2` is a win chance for a position as it stands, but the
-  search's mean is e further on, for the best plan of several, so it can be too sure, or not sure enough. B3 measures that
-  and fits a map from the mean to a chance.
-- **The data:** new self-play games of the reference agent (IS-MCTS at 42 iterations, the learned θ), all eight decks,
-  `--games 20` (1,280 games) a part. Part 1, seeds from 4,200,001, is for fitting; part 2, seeds from 4,200,101, is looked at
-  once, to check. Both are saved with `--save-games` and checked with `--check-games`. In each game, the positions are A2's:
-  each turn's first main phase and one later. At each, a fresh IS-MCTS search from that player's observation, seeded by the
-  game and the action, gives the mean of its first plan; the result is the game's for that player, a draw counting a half.
-- **The budget searched:** 344 iterations, what a 0.5 s search made in B2.4, as the stand-in for live analysis; and 42, the
-  arena's, to see whether one map serves both. Iteration budgets, so the measurements repeat.
-- **The map:** `chance = σ(2 (a · atanh(mean) + b))`, which is `(1 + mean) / 2` at a = 1, b = 0 (the mean clamped to
-  ±0.999 first). Fitted by log loss with ten folds by seed, as A2 was; scored against the raw `(1 + mean) / 2` on log loss,
-  Brier score and calibration error (the gap between shown and won, over ten bins of the shown chance, weighted by the
-  positions in each). The fitted map is kept unless the raw one is within its error. A plan the search proves won (a win the
-  or-tree finds) is shown as certain, outside the map.
-- **Slices:** B3.1 the calibration lab: the positions' searches, the map's fit and the scores, with tests and a sim command;
-  B3.2 the runs and the chosen map; B3.3 `win_chance` beside each plan in the protocol's analysis, and in its progress
-  messages, with the map's numbers kept in a file a test reads, as A2's θ is.
-- **Checks:** every test passes, and the references repeat exactly, since no agent changes.
-- **B3.1 (2026-12-07):** the [calibration lab](src/harness/calibration.md) is built, with 5 tests, and the sim's
-  `--calibrate` and `--calibration`. Checked: all 559 tests pass, and both references repeat exactly.
-- **B3.2 (2026-12-07), part 1:** both parts saved and played back to their results, 1,280 games each (part 1: 45,043
-  positions, 43,711 searched with a visited first plan; part 2: 42,553, 41,413). On part 1:
-
-  | Budget | Raw log loss | Fitted (10 folds) | Fitted minus raw | Raw Brier | Raw error | Map on every position | Time |
-  |---|---|---|---|---|---|---|---|
-  | 42 | 0.5009 | 0.5000 | -0.0008 ± 0.0010 | 0.1661 | 0.9% | a 0.893, b -0.018 | 230 s |
-  | 344 | 0.4908 | 0.4911 | +0.0003 ± 0.0003 | 0.1641 | 0.7% | a 0.978, b 0.005 | 2,075 s |
-
-  `(1 + e) / 2` at the position itself scores 0.5556, Brier 0.1901, error 3.3%: the search's mean is the better chance at
-  both budgets. At both, the raw map is within the fitted one's error, so by the rule the raw one is kept:
-  **a = 1, b = 0**, `chance = (1 + mean) / 2`, one map for both budgets. Its worst bins at 344 are 10-30% (shown up to 1.3
-  points above won) and 90-100% (shown 97.2%, won 96.3%).
-- **B3.2, part 2 (looked at once, at 344 iterations, with a = 1, b = 0):** log loss 0.4941, Brier 0.1671, error 1.0%,
-  against `(1 + e) / 2`'s 0.5611, 0.1927 and 3.5%. A map fitted on part 2 alone would be worse than raw by
-  0.0004 ± 0.0002 a position (on every position: a 0.966, b -0.004), so the raw map holds. The widest bins are 0-10%
-  (shown 4.0%, won 2.8%) and 20-40% (shown up to 2.0 points below won); 90-100% is exact (97.2% and 97.2%). B3.2 is done:
-  the shown chance is `(1 + mean) / 2`, honest to about a point at 344 iterations.
-- **B3.3 (2026-12-07):** each plan of the protocol's analysis, and of its progress messages, has `win_chance`: the
-  [chosen map](src/harness/calibration.md#the-chosen-map) of its mean, null for a plan with no visits. The map's numbers
-  are in `data/calibration/b3/map.txt`, which a test checks against the code's. The rule's proven win doesn't arise:
-  `analyze` runs IS-MCTS only, not the agent's or-tree, so nothing is shown certain; the clamp keeps a mean of ±1 at
-  0.05% or 99.95%. Showing the or-tree's win in analysis is left for D5, the assistant. Checked: all 561 tests pass, and
-  both references repeat exactly.
-- **B3 is done (2026-12-07).** A plan's shown chance of winning is `(1 + mean) / 2`, within about a point of the share won
-  at 344 iterations on games it wasn't chosen on. The map is checked at 42 and 344 iterations; a time budget far past
-  0.5 s may need it measured again.
-
-**B4's rules (2026-12-07, before any code or run):**
-- **What it is:** a place where arena runs are kept, so a result is measured once and then looked up: D6's matchup reports
-  read their games from it, and D9's ratings are fitted on it. Today a run's numbers live only in the sim's printout, and
-  its games in a file passed to `--save-games`.
-- **The store is a folder of plain files,** with no database: `runs/<id>/run.json` (what was run, and its totals) and
-  `runs/<id>/games.jsonl` (every game, one saved replay a line, as `--save-games` writes). The sim takes `--store DIR`;
-  the app's store will be `results/` in the user folder ([paths](src/core/paths.md)). A run is written in full or not at
-  all: to a temporary folder first, renamed when done.
-- **What a run records:** each agent's name, its settings as the sim prints them and a label (`--label-a`, `--label-b`,
-  default the program version, 0.1.0), so an agent changed in code is told apart by its label; each deck's name and list;
-  the first seed, the games a pairing and the threads; the program version; a fingerprint of the data (a hash of the card
-  files the card database loads and of the archetypes the agents know, line endings aside); the time and seconds taken; and the totals the sim prints (overall, by who went first,
-  by pairing, how games ended). The totals that need no play-back (overall, by pairing, the games and actions) are
-  recomputed from `games.jsonl` whenever its games are read, and must match; checking a run plays them back for the rest.
-- **A game is counted once.** A game is fixed by its two agents (name, settings, label), its two decks' lists, its seed and
-  which agent sat first; a second run holding the same game adds nothing to a total or a rating. A run whose agents and
-  decks are another's, with the same seeds and on the same data, is refused; the same run on new data is a new run.
-- **Stale runs:** a run whose card fingerprint differs from the current data is listed as on older data and left out of
-  totals and ratings unless asked for. `--check-store DIR` plays back every stored game, as `--check-games` does.
-- **Ratings:** Bradley–Terry over agents (name, settings and label), from every current game in the store, a draw counting
-  a half each way; shown on the Elo scale (400 · log10 of the odds), with the reference agent (IS-MCTS at 42 iterations,
-  the learned weights) at 0 when it's there, otherwise the most-played agent. A 95% interval comes from the fit's
-  curvature, with the agent at 0 held fixed. An agent isn't rated if it played none of the rated agents, or only won or only lost against them (its rating
-  would be infinite), which is the same as rating the anchor's group of agents that have each won and lost against the
-  rest; its score is shown instead. Decks aren't rated:
-  their results are matchups (D6), and every run plays every pairing with both seats, so an agent's rating isn't skewed by
-  the decks it drew.
-- **Slices:** B4.1 the store: writing, reading and checking runs, the fingerprint, and counting each game once, with tests;
-  B4.2 the sim's `--store`, `--label-a`, `--label-b`, `--runs DIR` (a list of runs and their totals) and `--check-store`;
-  B4.3 the ratings, with tests and `--ratings DIR`; B4.4 a first ladder in a store: random, greedy, planner, flatmc and
-  IS-MCTS at 8 and 344 iterations, each against the reference on all eight decks, `--games 10` (640 games a run), seeds
-  from 4,300,001, and its ratings recorded here.
-- **Checks:** every test passes, and the references repeat exactly, since storing a run doesn't change it.
-- **B4.1 (2026-12-07):** the [store](src/harness/store.md) is built, with 5 tests: runs written whole and read back, their
-  totals checked against their games (quickly on reading, in full by playing them back), the data fingerprint, and each game
-  counted once across runs. Checked: all 566 tests pass, and both references repeat exactly.
-- **B4.2 (2026-12-07):** the sim's `--store`, `--label-a`, `--label-b`, `--runs` and `--check-store`. A stored agent's
-  settings are one line of everything that changes its play, fuller than the sim's printout; a weights file is named by
-  its path. The fingerprint is of `data/cards/generated`, `data/cards/effects` and `data/archetypes`. Checked: all 566
-  tests pass and both references repeat exactly; a small greedy-against-random run was stored, the same run again was
-  refused, `--runs` listed it, and `--check-store` played its 8 games back to their totals.
-- **B4.3 (2026-12-08):** [ratings](src/harness/ratings.md), with 4 tests, and the sim's `--ratings`. Agents that only won
-  or only lost against the rated group are listed with their score instead, as the rule now says. Checked: all 570 tests
-  pass and both references repeat exactly; on the greedy-against-random store, greedy (the most played, tied) sat alone at
-  0 and random, which lost every game, was listed unrated.
-- **B4.4 (2026-12-08):** the sim's `--mcts-iterations-a` and `--mcts-iterations-b`, so IS-MCTS at 8 and 344 iterations
-  can meet the reference at 42. The ladder is six runs in `replays/b4-ladder`, 3,840 games, as the rule says. The first
-  run's games were written but Windows refused the folder's rename (a scanner holding the new file, most likely); it was
-  renamed by hand, and `store_run` now tries the rename up to 10 times before giving up. All six runs play back to their
-  totals. The ratings (Elo, 95% intervals, the reference at 0), with each agent's score against the reference:
-
-  | Agent | Elo | Score |
-  |---|---|---|
-  | IS-MCTS, 344 iterations | +72 ± 27 | 60.2% |
-  | IS-MCTS, 42 iterations (the reference) | 0 | |
-  | IS-MCTS, 8 iterations | −106 ± 28 | 35.2% |
-  | flatmc | −108 ± 28 | 35.0% |
-  | planner | −273 ± 36 | 17.2% |
-  | greedy | −490 ± 58 | 5.6% |
-  | random | −673 ± 95 | 2.0% |
-
-  Eight times the reference's iterations is worth about 70 Elo, and a fifth of them costs about 105, so more search keeps
-  paying but less each time. Flatmc plays as well as IS-MCTS at 8 iterations. Random won 13 of 640, 12 of them by its
-  opponent's deck running out. With each agent playing only the reference, each rating is just its one score on the Elo
-  scale; games between the other agents would test whether the ratings agree with each other. Checked: all 570 tests
-  pass and both references repeat exactly.
-- **B4 is done (2026-12-08).** Runs are stored whole, counted once and checked by playing them back, and agents are rated
-  from every game in a store. D6's matchup reports and D9's model lab can read from it.
-
 ### C: Card content and the gauntlet
 
 | | Goal | Depends on |
 |---|---|---|
-| C1 | Card text generator: rules text written from the effects files, checked locally against the real text | — |
-| C2 | More coverage: the translator's top sentence shapes, then an LLM drafting pipeline (draft, compile, cross-check with the translator, a person's review), with a report of the primitives drafts keep needing | C1 helps check |
+| C1 | Card text generator: rules text written from the effects files, checked locally against the real text. *Built as C3.3, for C3's review (2026-12-10)* | — |
+| C2 | More coverage: the translator's top sentence shapes, then an LLM drafting pipeline (draft, compile, cross-check with the translator, a person's review), with a report of the primitives drafts keep needing. *Taken into C3 (2026-12-10): the drafting is C3's batches, done by Claude in sessions, and the report is C3's engine list. The translator's sentence shapes move to C7, where they complete new sets' cards on their own* | C1 helps check |
 | C3 | Effects for every Standard card (62.3% at M3b) | C2 |
 | C4 | A meta gauntlet: the archetypes people play now, each with variants, kept current; a decklist becomes playable cheaply | C2 |
 | C5 | The card-text layer: our text by default, official text only when imported locally | C1 |
@@ -2135,6 +1907,726 @@ results; any automated fetching waits until the source's terms are checked.
 
 Steps 1–3 and 5 need only the existing importer, so they can come before C2. New sets bring new mechanics, and a card that needs a
 new primitive shows up in C2's report. An installed copy gets new effects files with a new installer version.
+
+**C3's rules (2026-12-10, before any code).** The first real deck built in the app (2026-12-09) needed an import, a
+correction for a set TCGdex doesn't mark legal yet, two effects files from text the user typed, and an engine change, before
+53 of its 60 cards were ready. The goal is that a deck of Standard cards is ready as soon as it's pasted: every Standard card
+has its effects in a committed file, and every Standard card is already imported. C3 comes before D4, takes in C2's
+drafting, and builds C1 for its review.
+- **The pool:** every distinct card in the catalog (2,201 with Delta Reign, by the Deck screen's count on 2026-12-10), each
+  printing of it included. "Done" means [`readiness_gaps`](src/cards/db/card_db.md#readiness_gapsconst-carddef) finds
+  nothing for any of them, except the cards named on two lists: those waiting for their text, and those waiting for an
+  engine change.
+- **Effects live in `data/cards/effects/`,** committed, one file for each distinct card, on its first printing; the other
+  printings use it through `same_as`, as reprints do today. Effects files hold no card text, so nothing from The Pokémon
+  Company enters git. The translator stays, for new sets (C7) and as a check, but a card in the pool no longer depends on it
+  at import time.
+- **Everything is imported:** `pokebot-import` writes every printing in the pool to `generated/` from the cached sets, not
+  only the decks' cards, so a fresh clone gets the whole pool with one command, an effects file never lacks its card, and
+  the app's Import is only needed for printings outside the Standard sets (older printings of reprints).
+- **Drafting:** Claude writes the effects of the cards still missing, in batches of 30 to 50 grouped by what they do, from
+  a worklist of the cards' text kept out of git. Each batch is checked by loading it (the compiler rejects anything
+  malformed), by the translator where it reads part of a card, and by the stress run below; the user reviews a sample of
+  each batch against a review sheet, also kept out of git, showing each card's text beside the text [C1](#c-card-content-and-the-gauntlet)
+  writes from its effects. C1 also flags each card whose written text differs from the real text in a way that changes
+  what it does (a number, a target, a condition), before the user looks. A batch the user finds wrong in is fixed and its
+  whole batch looked at again.
+- **Cards that need the engine:** a card whose text the effect language can't say goes on the engine list with what it
+  needs, and is built in an engine slice of its own, rules first, as Legendary Pyroduct's two halves were. Cards that need
+  the same thing are done together.
+- **Cards without text:** TCGdex has no text for some cards (Delta Reign's Trainers). They go on the text list; the user
+  gives their text in chat, or a source is chosen once its terms are checked. Their text is used for drafting and never
+  committed.
+- **Order:** cards in the user's decks and the archetype library first, then the rest by set, newest first, since new
+  sets are what players build with.
+- **Approximations:** where an effect can only be close (as with Crispin's two Energy not checked to differ), the
+  effects file says so in a `"note"` field, and the review sheet shows it. The known ones stay in M3b's sections.
+- **Checks:** every test passes, and the references repeat exactly after each slice, since the decks' cards keep the same
+  effects (a translated card's committed file is its translation); a stress run plays random legal decks drawn from the
+  pool's complete cards, with every invariant checked, after each batch; each batch reports the count done, the lists
+  and how long `CardDB::load` takes for the whole pool.
+- **Slices:**
+  - **C3.1 The whole pool imported:** `pokebot-import` writes every printing in the pool, reprints linked and
+    translations stored; the coverage report counts the pool. Measured: the load time and the app's start.
+  - **C3.2 The translations committed:** each card complete by translation gets an effects file with its translation, so
+    the count of complete cards doesn't change, but it no longer depends on the translator.
+  - **C3.3 C1, the card text generator:** rules text written from any effects file, for every op, condition, filter and
+    passive the effect language has, checked against the real text of the cards complete today (hand-written and
+    translated), with a measure of how often it matches. Its own rules come first, and it may take several slices.
+  - **C3.4 The worklist, the review sheet and the stress run:** the cards missing, with their text and what the
+    translator read; the sheet for a batch, built on C1; random legal decks from the pool for `pokebot-sim`.
+  - **C3.5 onward, the batches,** with engine slices between them as the engine list needs, until the pool is done.
+- **C3.1 (2026-12-10):** [`write_pool`](tools/import/standard.md#the-pool), run by `pokebot-import --standard` after its
+  report: every Standard printing not already in `generated/` is written, those already there are kept (so the decks'
+  cards, written from TCGdex's single cards, don't change), then reprints are linked, translations stored, and every
+  card loaded and timed. 1 test. Run on the cached sets: 3,243 printings written, 144 kept, 3 not written (Delta Reign's
+  Special Energies, which TCGdex gives no `energyType`), 182 printings linked to a reprint, and all 3,392 cards load in
+  0.55 s. All 599 tests pass.
+- **C3.2 (2026-12-10):** [`commit_translations`](tools/import/standard.md#committed-translations), run by
+  `pokebot-import --standard --commit-translations`: each card complete by translation gets an effects file with
+  `"source": "translator"`, exactly its stored translation, so nothing plays differently. The loader skips such a file
+  whose card isn't imported; the translator's checks compare only hand-written files; the report still counts committed
+  ones as translated. Delta Reign's three Special Energies get `energyType` in `corrections.json`, and a Special Energy
+  with no text isn't ready, as a Trainer isn't. 1 test, and checks added to two. Run on the cached sets: the three
+  Energies written, 950 translations committed (a second run commits none), 550 printings linked to a reprint, and all
+  3,395 cards load in 0.59 s. All 600 tests pass.
+
+**C3.3's rules: C1, the card text generator (2026-12-10, before any code).**
+- **What it does:** writes a card's rules text from its effects alone: each attack's text, each Ability's, and a
+  Trainer's or Special Energy's card text, in the wording of the current sets ("Search your deck for up to 2 Basic
+  {R} Energy cards, reveal them, and put them into your hand. Then, shuffle your deck."), with Energy as `{R}` as
+  TCGdex writes it. It reads only the effects (the JSON of an effects file, a translation, or a `CardDef`'s), never
+  the card's real text, so what it writes is ours and can be shown or committed.
+- **Where:** `src/cards/text/`, in `pokebot_lib`, since C5 will show it in the app. One function gives a card's parts,
+  each with its label as `missing_effects` writes it (`TWM-130 Dragapult ex: attack Phantom Dive`) and its text.
+- **Everything is written:** every op, count, filter field, condition, passive modifier and its fields, trigger,
+  requirement, `provides_when`, `custom` name and lasting effect the language has. A test goes through the compiler's
+  own lists of names, so a new op can't be added without its text; until then a part it can't write says so, as
+  `[no text for op x]`, and is counted.
+- **Checked three ways,** on the real cards, in a test that skips itself without `generated/`, and in a command:
+  - **Round trip:** the [translator](tools/import/translate.md) reads the written text back, and what it reads must
+    load the same as the effects it was written from (the same check `--check-translations` uses). Every part of the
+    950 committed translations must come back the same: they're effects the translator can say, so it must read
+    what C1 says for them. For hand-written effects it's reported, since the translator doesn't read every card.
+  - **Facts:** each number in the real text (damage, counts, HP, Prize cards) is in the written text, and the other
+    way round, and the side (yours or your opponent's) and the place (Active, Bench, hand, deck, discard pile) of
+    each sentence agree. A part where they don't is a disagreement, listed with both texts.
+  - **Wording:** how many parts match the real text exactly, once case, spacing, punctuation and accents are set
+    aside. Reported, with no threshold: wording is for people, and the two checks above are for correctness.
+- **The command:** `pokebot-import --card-text [ID...]` prints, for the cards named (or every card in `generated/`),
+  each part's real and written text side by side with its disagreements, then the three measures. It prints card text
+  to the terminal only; nothing with real text is written into the repository.
+- **Sub-slices:**
+  - **C3.3.1:** attacks and Trainers: the ops, counts, filters, conditions, `may`, `if`, `choose_one` and lasting
+    effects, with tests on made-up cards; the command with the round trip.
+  - **C3.3.2:** Abilities and everything always on: passives, triggers, once-per-turn and costs, requirements,
+    `provides_when`, `custom`, `rules`, `two_halves`; the test over the compiler's lists.
+  - **C3.3.3:** the facts check and the wording measure; then the sign-off: the round trip is complete on the
+    committed translations, every disagreement on the cards of the project's decks and archetype lists is fixed or
+    explained, and the measures are recorded here.
+- **Before C3.3 (2026-12-10):** the coverage report counts a card complete by `readiness_gaps`, as C3's rules say, not
+  `missing_effects`: the run above counted Delta Reign's three Special Energies, which have no text, as complete.
+- **C3.3.1 (2026-12-10):** [`write_card_text`](src/cards/text/card_text.md) in `src/cards/text/` writes attacks and
+  Trainers from their effects: every op, count, filter, condition and lasting effect, in the translator's words, with
+  `[no text for …]` for Abilities, always-on effects, triggers, `two_halves` and Special Energy (C3.3.2).
+  [`check_card_text`](tools/import/text_check.md) reads it back; `pokebot-import --card-text [ID...]` prints both texts
+  and counts the results by where each card's effects come from. 4 tests, one of them that every committed
+  translation's attacks and Trainer text read back the same. Run (`--card-text`): committed translations 1,074 same,
+  0 different, 0 not read, 64 not written; hand-written 68 same, 4 not read (Wally's Compassion, Solrock, Kieran,
+  Ogerpon), 57 not written; stored translations 492 same, 229 not written.
+- **C3.3.2 (2026-12-10):** the writer covers the rest of the language. Abilities (once a turn or as often as you like,
+  Active-only, discard costs, triggers, one-per-name), every always-on effect on Abilities, Tools, Stadiums and Special
+  Energy, Special Energy's `provides` and `provides_when`, Stadium triggers, `two_halves`, `custom`, and every filter
+  field and count; `write_rule_box` writes the rule box. Solrock's damage inside an `if` is "This attack does nothing
+  unless …", and Ogerpon's longer `may` is followed by "If you do, …". `language_names()` lists every name the
+  compiler knows, and the compiler checks against it; the new test has an example of each, written in full.
+  `check_card_text` clears an Ability's and a card's always-on fields before reading back. 7 tests. The first
+  run found 3 committed Abilities that didn't read back: an Ability's steps after the first are now their own sentences
+  (Vivillon, Samurott), and "your NOUN in play have no Retreat Cost" is used for Abilities too (Altaria).
+- **C3.3.3 (2026-12-10):** the facts check and the wording measure,
+  [`fact_differences` and `same_wording`](tools/import/text_check.md#facts-and-wording), run on every written part
+  with real text. Numbers are compared over the whole part; sides and places sentence by sentence when the two texts
+  have as many sentences, otherwise over the whole part; reminder text is left out. `--card-text` prints each part's
+  disagreements and a second table (compared, facts agree, same words); `--card-text --decks` lists only the
+  disagreements on the cards of `data/decks` and `data/archetypes`, for the sign-off. The writer now matches the
+  printed wording in four more places: an Ability's discard cost ("you may discard … in order to use this Ability."),
+  "(both yours and your opponent's)", "if your Active Pokémon has the … Ability", and a Special Energy's attach trigger.
+  8 tests.
+- **C3.3 signed off (2026-12-10):** the first `--card-text --decks` run listed 39 parts. The writer misstated 11 of
+  them, now fixed, with a test of each shape (9 tests):
+  - Alakazam's damage counters went on "the new Active Pokémon": now "your opponent's Active Pokémon".
+  - Pecharunt ex's Poison after its switch went on "this Pokémon": now "The new Active Pokémon is now Poisoned."
+  - Special Red Card's draw followed "If you attached Energy to a Pokémon in this way": now "If they put any cards on
+    the bottom of their deck in this way, they draw 3 cards."
+  - Wally's Compassion dropped its Mega Evolution Pokémon ex and put the Energy into "its owner's hand": now both as
+    printed.
+  - A Tool's or Special Energy's filter on its Pokémon was dropped: Growing Grass and Rocky Fighting Energy's {G} and
+    {F}, Lillie's Pearl's Lillie's Pokémon, and Brave Bangle's "doesn't have a Rule Box".
+  - Battle Cage was "each Pokémon in play": now the Benched Pokémon of both players, as the engine applies it.
+  - Festival Grounds left out that Pokémon recover from Special Conditions, which the engine does.
+  - Lunatone's "any Solrock" is now "Solrock".
+
+  The rest are explained:
+  - **Effects simpler than the card, known:** Crispin's two Energy not checked to differ (M3b), and Area Zero
+    Underdepths' discards when a player has no Tera Pokémon left or the Stadium leaves (nothing in our decks makes a
+    Bench shrink).
+  - **The same effect told another way:**
+    - Festival Lead (Seaking, Dipplin, Goldeen) as "can use 2 attacks during each of your turns".
+    - Kieran's "Active Pokémon V", which Standard has none of.
+    - Ignition Energy's sentences in another order.
+    - N's Zoroark ex's discard cost in Lunatone's form.
+    - Munkidori's "any of your Pokémon have damage counters on them", which the card leaves unsaid.
+    - Solrock's "This attack does nothing unless Lunatone is on your Bench".
+    - Genesect's "As long as" for "If".
+    - Rabsca's damage and effects as two sentences.
+    - Team Rocket's Watchtower, Shaymin, Flutter Mane, Meganium, Forest of Vitality, Rare Candy, Transformation
+      Tome, Gladion's Final Battle and Cornerstone Mask Ogerpon ex with small wording differences.
+  - **Wording the translator has no form for,** so these hand-written cards don't read back even where the written
+    text is the printed text: Premium Power Pro, Gravity Mountain, Thwackey, Telepathic Psychic and Enriching Energy,
+    Mist Energy and the rest above. The translator is C3.4's to grow; C1 isn't held to it.
+
+  Measured before the fixes:
+
+  | | Same | Different | Not read | Not written | Compared | Facts agree | Same words |
+  |---|---|---|---|---|---|---|---|
+  | Committed translations | 1,138 | 0 | 0 | 0 | 1,138 | 1,137 | 972 |
+  | Hand-written | 90 | 0 | 35 | 4 | 122 | 108 | 68 |
+  | Stored translations | 499 | 0 | 0 | 222 | 499 | 498 | 443 |
+
+  The decks' and archetypes' cards: 16 committed parts and 13 reprints, all with facts that agree, and the 122
+  hand-written ones above. The round trip is complete on the committed translations.
+
+  After the fixes, on the decks' and archetypes' cards: hand-written 89 same, 33 not read, 4 not written; facts agree on
+  113 of 122 (108 before), the same words on 72 (68 before). Wally's Compassion, Lunatone and Growing Grass Energy now
+  read word for word as printed. All 609 tests pass.
+
+**C3.4's rules: the worklist, the review sheet and the stress run (2026-12-10, before any code).** These are the tools
+the batches (C3.5 on) are drafted, reviewed and tested with. No card's effects change in C3.4, so the references repeat
+exactly.
+- **The two lists,** committed, since they hold no card text: `data/cards/engine-list.json` maps a card's id to what
+  the engine needs for it ("a Pokémon put back into the deck from play"), and `data/cards/text-list.json` lists the cards
+  waiting for their text. A card on either list isn't drafted. The loader checks both: every id is a card in the pool,
+  and no card is on both.
+- **The worklist:** `pokebot-import --worklist` writes `data/cards/work/worklist.json` (the `work/` folder is ignored by
+  git, since it holds card text) and prints a summary. It works from `generated/` and the effects files, without the
+  network.
+  - **Which cards:** every distinct card in the pool that `readiness_gaps` finds anything for and that isn't on either
+    list, with reprints as one card under the printing the effects file would be named for.
+  - **In C3's order:** the cards of `data/decks` and `data/archetypes` first, then by set, newest first, then by number.
+  - **Each card:** its id, name, kind (a Pokémon, or a Trainer's or Energy's kind), the missing parts as
+    `readiness_gaps` labels them, each missing part's real text (with an attack's cost and damage), and what the
+    translator read of it: the effects it read and the sentences it couldn't.
+  - **A group,** so a batch can be cards that do the same thing: what the card is (attack, Ability, Item, Supporter,
+    Tool, Stadium, Special Energy) and the ops the translator read, or "nothing read".
+  - **The summary:** the count of cards to draft, by kind and by group (the 20 largest), and the counts on the two
+    lists.
+- **Batches:** a batch is a committed list of ids, `data/cards/batches/NNN.txt`, one card a line, so a batch found wrong
+  can be looked at again as a whole. An effects file may have a `"note"`: an approximation said in our own words ("the
+  two Energy aren't checked to be of different types"). The loader ignores it.
+- **The review sheet:** `pokebot-import --review data/cards/batches/NNN.txt` writes
+  `data/cards/work/review-NNN.md`, for reading in the editor:
+  - **At the top:** the batch's counts (cards, parts, round trip and facts results), then the cards the user should
+    look at: every card whose facts disagree or that has a note, then others chosen at random (seeded by the batch
+    number) up to 10 cards or a fifth of the batch, whichever is more.
+  - **Each card:** each part's real text beside the text C1 writes from its effects, the round trip's result, the
+    facts disagreements, and the note.
+  - **A card of the batch that doesn't load** (a missing card, an effects file the compiler rejects) is listed first,
+    and the command exits with 1.
+- **The stress run:** `pokebot-sim --random-decks N` plays N games, each between two decks built at random from the
+  pool's complete cards, with every invariant checked (as `--check-replays` does).
+  - **A random deck is legal and can play:** it passes the deck validator; it has 1 or 2 Pokémon types; each Evolution
+    Pokémon comes with what it evolves from (a Stage 2 with its Stage 1, or with Rare Candy); it has 12 to 20 Pokémon,
+    25 to 35 Trainers and at least 8 Basic Energy of the types its attacks need, with Special Energy among them at
+    random. Cards are drawn with equal chance from the complete ones that fit, so a run covers the pool, not only the
+    strong cards.
+  - **Agents:** `biased` by default, or `random`. The agents that model the opponent's deck need an archetype, so
+    they're refused.
+  - **The report:** the games played and how they ended, how long they took, and the share of the pool's complete
+    cards that were played at least once (from hand or as an attack or Ability), so a run shows how much it covered.
+  - **A game that breaks an invariant or throws** is saved to `replays/` as a replay, which holds both decks, and the
+    run exits with 1. `--seed S` makes a run repeat exactly.
+- **Sub-slices:**
+  - **C3.4.1:** the two lists and the worklist.
+  - **C3.4.2:** batches, `note` and the review sheet.
+  - **C3.4.3:** the stress run.
+- **C3.4.1 (2026-12-10):** the two lists, committed empty, and
+  [`load_card_lists`](src/cards/db/card_db.md#load_card_lists), which checks them; `data/cards/work/` ignored by git;
+  [`pokebot-import --worklist`](tools/import/worklist.md), which writes the worklist and prints its counts. To show what
+  the translator read of a part it can't read whole, the translator gained `read_what_it_can`, which goes on past a
+  sentence it can't read; `translate_attack` and `translate_text` read as before. The sets come newest first as
+  `sets.json` lists them from the bottom up, so the promo sets come first. 3 tests (the lists, the committed lists
+  against the pool, the worklist). Run on the pool: 835 cards to draft (674 Pokémon, 49 Items, 45 Supporters, 32 Tools,
+  23 Stadiums, 12 Special Energy), none of them in the decks, in 72 groups; the largest are "attack: nothing read"
+  (349), "Ability: nothing read" (167) and "attack: shuffle_deck" (39).
+- **C3.4.2 (2026-12-10):** [`pokebot-import --review`](tools/import/review.md) and `"note"`, which `merge_effects` now
+  leaves out. The loader's merge for one card became [`card_with_effects`](src/cards/db/card_db.md), so the sheet loads a
+  batch's cards one at a time and one bad card doesn't hide the rest; a card with no effects file of its own counts as
+  not loading, since a batch is of drafted cards. One addition to the rules: a card that `readiness_gaps` still finds
+  parts missing on is also one to look at. `data/cards/batches/` is made with the first batch (C3.5). 2 tests, and a
+  check in `[card_db]`. All 614 tests pass.
+- **C3.4.3 (2026-12-10):** [`random_deck`](src/harness/random_deck.md) and
+  [`pokebot-sim --random-decks N`](tools/sim/main.md#random-decks). Decisions within the rules: a Stage 2 always
+  comes with its Stage 1 (Rare Candy is added as well, not instead); the decks are drawn from one `Rng` seeded with
+  `--seed`; a game that reaches the action limit is saved and fails the run, as it does in the plain run; the run goes
+  on past a failure, so one run finds them all. `CardDB::ids()` added for the pool. 3 tests. All 617 tests pass.
+- **C3.4 signed off (2026-12-10):** all 617 tests pass, and both references repeat exactly (150–170, 18.6 turns, 145.7
+  actions, 283/23/14, playout actions 22,362.33 and 22,583.99; 303–337, 18.6 turns, 184.9 actions, 524/87/29, 20,697.90 and
+  20,992.41). The first stress run, `--random-decks 1000 --seed 1` (biased, invariants checked): 0 failures in 1.6 s
+  (630.6 games/s), 39.9 turns and 98.3 actions a game, ended by Prize cards 262, no Pokémon left 465, deck-out 270, draw 3,
+  action limit 0. 1,310 of the 1,370 complete cards (95.6%) were played at least once. The random decks are weak (more
+  games end with no Pokémon left or a deck-out than by Prize cards), which is what a run that covers the pool, not the
+  strong cards, looks like. This is the baseline C3.5's batches are run against: each batch's cards join the pool, and
+  the run must stay at 0 failures.
+
+**C3.5's rules: the batches (2026-12-10, before any batch).** How C3's drafting runs, batch by batch, with the tools C3.4
+built, until the worklist is empty except for the two lists. 835 cards are to draft: 674 Pokémon, 49 Items, 45
+Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
+- **What a batch is:** 30 to 50 cards of one kind, taken in the worklist's order: Supporters, Items, Tools, Stadiums and
+  Special Energy, or Pokémon (a Pokémon's whole card is one entry, every missing attack and Ability). A kind is what
+  C3's "grouped by what they do" means here: the worklist's groups by op are mostly "nothing read" (536 of the 674
+  Pokémon), so they don't make batches; within a batch, the cards of a group are drafted the same way.
+- **Pokémon batches are 80 (decided 2026-12-10, after batch 006):** to finish sooner, the user doubled the Pokémon
+  batches from batch 007 on, so the 634 Pokémon left take 8 batches (007–014) instead of 16. The checks don't change;
+  the sheet's random sample and the engine-list entries to read double with it.
+- **The order of the kinds:** the Trainers and Special Energy first, 161 cards in about 4 batches (Supporters; Items;
+  Tools; Stadiums with Special Energy), since every deck plays 25 to 35 Trainers and a deck with one missing isn't ready.
+  Then the Pokémon, 40 a batch in the worklist's order (newest sets first), about 17 batches. The decks' cards are all
+  complete, so the decks-first rule takes nothing.
+- **Numbering:** batch `NNN` is C3.5.N (batch 001 is C3.5.1), its ids in `data/cards/batches/NNN.txt`. An engine slice
+  between batches takes the next number with "engine" in its name, and its rules come first, as every slice's do.
+- **Drafting a batch (Claude):**
+  - From `data/cards/work/worklist.json`, which the user writes with `pokebot-import --worklist`; it's read locally and
+    nothing from it is committed or quoted outside the terminal.
+  - One effects file per card, named for the printing the worklist lists, in the effect language as it is, using the
+    forms the translator reads where there's a choice, so the round trip reads it back. The file holds effects only, no
+    text: no card text enters git.
+  - An effect that can only be close gets a `"note"` in our own words saying how it differs.
+  - A card whose effect the language can't say leaves the batch and goes on `engine-list.json` with what the engine
+    needs; a card with no text, or text that's plainly wrong, goes on `text-list.json`. The user gives such text in
+    chat, or it waits.
+  - The batch file is written last, holding the cards that have an effects file.
+- **Checking a batch (the user):**
+  1. Build, and every test passes.
+  2. `pokebot-import --standard --offline`: links the batch's reprints to its new files, drops their stored
+     translations, and reports the complete count and the load time.
+  3. `pokebot-import --review data/cards/batches/NNN.txt`: every card loads (exit 0), and the user reads the sheet's
+     cards to look at in `data/cards/work/review-NNN.md`.
+  4. `pokebot-sim --random-decks 1000 --seed 1`: 0 failures. A failure's replay is looked at before anything else.
+  5. Both references, which must repeat exactly: a batch changes no deck card.
+- **A card found wrong:** fixed, and its whole batch looked at again, from a fresh review sheet, before the batch is
+  signed off. A drafting mistake that recurs becomes a rule here for the batches after it.
+- **Each batch's entry in this roadmap:** the cards drafted, those moved to each list, the notes, the review's counts
+  (facts agree, same words), what the user found, the complete count and percentage of the pool, the load time, and the
+  stress run's failures and coverage.
+- **Done:** the worklist is empty but for the two lists, every test passes, and the references repeat. Then the engine
+  slices take the engine list, and the text list waits for its text.
+- **What a draft must have (decided reviewing batch 001):** every effect, requirement and restriction the card prints,
+  bonuses and "instead"s included. A card missing any of them goes on the engine list, however small the missing part.
+  A note may only name a difference no player could act on (the order of steps that come to the same choices). This
+  replaces the first rule, written while drafting the batch, which let a draft leave out a bonus with a note: the user's
+  review found all six such cards wrong.
+- **What an engine-list entry says (decided reviewing batch 001):** the whole card, not only the piece the engine
+  lacks, so an engine slice can build and draft it from the entry alone: its requirements and costs (`Requires:`,
+  `Cost:`), every effect with its numbers, targets, choices and who makes them (`Effect:`, `Lasting:`), then what the
+  engine needs (`Needs:`), noting the parts that already exist. It's a spec in our own words and structure, never the
+  printed sentences; card names and the game's standard terms are fine.
+- **C3.5.1, batch 001, the Supporters (2026-12-10, signed off):** of the 45, 15 drafted, 25 on the engine
+  list and 5 on the text list at first; after the user's review, 9 drafted and 31 on the engine list (below).
+  - **Drafted exactly:** Jacinthe, Emcee's Hype (DRI), Billy & O'Nare, Brock's Scouting, Clemont's Quick Wit,
+    Cassiopeia, Hassel and Lucian (whose coins are flipped only if a card went to the bottom of a deck, as printed).
+  - **Drafted with a note (7):** Gwynn (the two discards are one at a time, before any draw), AZ's Tranquility (no heal
+    of 80), Naveen (the discard is the whole hand or none of it), Team Rocket's Ariana (no draw to 8), Grimsley's Move
+    (the rest go to the bottom unshuffled; usable on the second player's first turn), Pokémon Center Lady (no recovery
+    from Special Conditions) and Caretaker (not shuffled back with Community Center).
+  - **The engine list (25), by what they need:** draw with `for_each` (Jett, Morty's Conviction, and Emma with a look
+    at the opponent's hand); lasting effects from a Trainer on Pokémon or prizes (Roxie's Performance, Jasmine's Gaze,
+    Acerola's Mischief, Anthea & Concordia, Briar); looking at the top cards in new ways (Waitress, Explorer's Guidance,
+    Drayton); the opponent's hand (Eri, Xerosic's Machinations); hand to deck (Kofu, Perrin); and one each for ending
+    the turn (Misty's Vitality), the opponent's choice (Lt. Surge's Bargain), Energy from Bench to Active (N's Plan), a
+    chosen Pokémon's Tool (Ruffian), an end-of-turn effect (Amarys), a guess (Tyme), a filtered Knock Out last turn
+    (Team Rocket's Archer), a filter on the opponent's Bench (Lisia's Appeal), HP remaining (Bianca's Devotion) and
+    evolving from the deck (Salvatore).
+  - **The text list (5):** Delta Reign's Aarune, Emcee's Hype, Grisham, Tate & Liza's Training and Zinnia's Trust, which
+    TCGdex gives no text. Delta Reign's Emcee's Hype may be a reprint of Destined Rivals', drafted here; the user can say.
+  - **The checks (2026-12-10):** 616 of 617 tests passed. The one that failed pinned the hand-written parts the
+    translator can't read, and every batch card is one of those, so the batches' cards are now left out of that pin (they
+    still must load the same where the translator reads them); the review sheet is their check. `--standard --offline`:
+    1,379 of 2,201 distinct cards complete (62.7%), 570 printings linked to a reprint, the pool loads in 1.19 s. The
+    review: 15 cards, all load; 6 round trips the same, 7 not read and 2 not written; the facts agree on 8 of 13, and
+    every disagreement is a noted approximation or the writer. The stress run: 0 failures, 1,320 of 1,385 complete cards
+    played (95.3%).
+  - **What the sheet showed about the tools, not the drafts:** C1 writes Lucian's "if any cards went to the bottom" as
+    "if you attached Energy" (its "in this way" phrase doesn't know `hand_to_deck_bottom` for each player), has no words
+    for `look_at_top` to the Bench with a filter or with `"rest": "shuffle"` and `up_to` (Grimsley's Move, Hassel), and
+    the translator can't read back several of C1's sentences ("Heal 150 damage from 1 of your {P} Pokémon").
+  - **The user's review of the engine list:** the needs were right, but the entries left out the rest of each card (Morty's
+    Conviction's discard to play it, Misty's Vitality's search and attach, Jasmine's Gaze's 30, Acerola's Mischief's
+    Prize requirement, the six N's Pokémon and the 3 Prizes, Briar's exactly 2, Archer's draws, Waitress's 6 and shuffle,
+    Lt. Surge's two outcomes, N's Plan's 2, Ruffian's either-or-both). All 25 were rewritten to the rule above. The user then found the rest of the list right.
+  - **C1 fixed before sign-off:** each player's hand to the bottom and the "either player … in this way" phrase are
+    written (and read by the translator), and `look_at_top` is written with a filter, to the Bench, and with the rest
+    shuffled back. 1 test in `[card_text]`; all 618 tests pass. The fresh sheet: 6 round trips the same and 9 not read, none not written; the facts agree on 10 of 15 (8 of 13 before) and the words are the same on 3 (Hassel now word for word). What's left to disagree is the noted approximations and Lucian's "that player", which C1 writes as "you" and "your opponent". The translator's other gaps stay; the round trip counts them as not read, and the facts check still compares.
+  - **The user's review of the drafts:** Brock's Scouting and Cassiopeia right. Wrong, each for a part its note left
+    out: AZ's Tranquility (the heal of 80), Naveen (the discard of any number), Team Rocket's Ariana (the 8), Grimsley's
+    Move (not on your first turn, going second included), Pokémon Center Lady (the Special Conditions) and Caretaker
+    (Community Center). All six moved to the engine list, in full, and their files taken out; the rule above changed.
+    Gwynn was right in effect but playable with no Pokémon to discard: it now needs a Pokémon without a Rule Box in the
+    hand and the first discard is made, so 1 discard draws 3 and 2 draw 6, with no note. Lucian was right but hard to
+    read: C1 now writes a flip's `if` with both branches as "If heads, … If tails, …", and the clauses after "in this
+    way" as their own sentences when they flip coins ("… flip a coin. If heads, draw 6 cards. If tails, draw 3 cards.
+    Flip a coin. …"), in the same `[card_text]` test.
+  - **Batch 001 now:** 9 drafted (Gwynn, Jacinthe, Emcee's Hype, Billy & O'Nare, Brock's Scouting, Clemont's Quick Wit,
+    Cassiopeia, Hassel, Lucian), 31 on the engine list, 5 on the text list. Both references repeated exactly (150–170
+    and 303–337, every count the same). Still to do: the tests, a fresh review sheet read as a whole, as the rules say
+    for a batch found wrong, and the stress run.
+  - **The checks after the review:** `--standard --offline` relinked the reprints (1,373 of 2,201 complete), all 618
+    tests pass, and the sheet has 9 cards, 0 that don't load. The stress run (`--random-decks 1000 --seed 1`) failed 1
+    game of 1000: game 872 left a Stage 1 Cinccino on the Bench with no Basic under it. Not a batch 001 card: Bombirdier
+    (PBL-71)'s Challenging Delivery searches for "a Pokémon" onto the Bench, and the interpreter took the filter as
+    written. A card that puts a Pokémon onto the Bench means a Basic one, so the interpreter now offers only Basic
+    Pokémon for a step `to` the Bench, whatever its filter; 1 test in `[trainers]`, 619 in all. The other 1,317 cards
+    played were fine (1,318 of 1,379, 95.6%).
+  - **After the fix:** all 619 tests pass, and the stress run has 0 failures (1,318 of 1,379 played, 95.6%).
+  - **The fresh sheet, read whole:** the user found Gwynn right (its first discard is written as the condition to play
+    it, as C1 writes a cost) and Lucian right in effect; the sheet they read was made before the rebuild, and the new
+    build writes Lucian's flips as "If heads, … If tails, …", as the `[card_text]` test checks.
+  - **Signed off (2026-12-10):** 9 drafted, 31 on the engine list, 5 on the text list; all checks pass.
+- **C3.5.2, batch 002, the Items (2026-12-10, signed off):** of the 49, 11 drafted, 35 on the engine list
+  and 3 on the text list, under the rules batch 001 settled (every printed part, or the engine list; specs in full).
+  - **Drafted (11), with no notes:** Great Haul Net (each half an "up to 3", which covers "choose 1 or both"), Energy
+    Recycler, Mega Signal, Team Rocket's Transceiver, Pokégear 3.0, Arven's Sandwich (100 instead of 30 on an Arven's
+    Active), Team Rocket's Venture Bomb, TM Machine, Roto-Stick, Brilliant Blender and Dragon Elixir.
+  - **The engine list (35), by what they need:** the seven Antique Fossils (an Item played as a Pokémon, discarded from
+    play at will); Tools and Special Energy on chosen Pokémon (Tool Scrapper, Blowtorch, Megaton Blower); the
+    opponent's hand (Energy Swatter, Team Rocket's Bother-Bot with face-up Prizes); going second on the first turn
+    (Call Bell, Chill Teaser Toy); Trainer lasting effects on Pokémon (Iron Defender); the deck's top or bottom in new
+    ways (Deduction Kit, Dusk Ball, Redeemable Ticket, Accompanying Flute); draw with `for_each` (Awakening Drum,
+    Meddling Memo); ending the turn (Boxed Order); hand sizes (Hand Trimmer); filters for Ancient, Future and names in
+    play (Awakening Drum, Reboot Pod, Love Ball); and one each for both Actives Confused (Dark Bell), the Active's
+    Energy count (Jumbo Ice Cream), removing a Special Condition (Lumiose Galette), devolving (Strange Timepiece),
+    Energy off the healed Pokémon (Super Potion), swapping with the discard pile (Ogre's Mask), a Pokémon to the hand
+    (Scoop Up Cyclone), different types (Energy Search Pro), Energy after a switch (Scramble Switch) and a card that
+    can't leave the discard pile (Poké Vital A).
+  - **The text list (3):** Tasty Rice Ball and Pokémon Catcher (DLR) and Ultra Ball (30C), which have no text yet.
+  - **C1 for the batch:** a revealed `look_at_top` and a Trainer named by part of its name are written (Pokégear 3.0,
+    Roto-Stick, Team Rocket's Transceiver, TM Machine); 1 test in `[card_text]`, 620 in all.
+  - **The first checks:** `--standard --offline` 1,384 of 2,201 complete (62.9%); the stress run 0 failures, 1,319 of
+    1,390 played (94.9%). The tests and the sheet ran on a debug build from before C1's change, so the sheet showed
+    four cards not written; it also showed three real gaps, fixed in the same test: cards shuffled from the discard
+    pile into the deck (Great Haul Net, Energy Recycler), a search that discards (Brilliant Blender), and "your Active
+    Pokémon" for your own side (Venture Bomb, written as "the new Active Pokémon"). The references don't need running:
+    C1 only writes text, and no deck card changed.
+  - **A heal needs damage where it heals (asked for by the user reviewing the sheet):** `has_damaged` asked only for
+    any damaged Pokémon, so Arven's Sandwich and Dragon Elixir could be played with an undamaged Active, and Jacinthe
+    (batch 001), Clemont's Quick Wit and MEG-132 with no damaged Pokémon of their kind. New: `{"active_damaged": true}`
+    and `has_damaged` with a filter; those five files use them. C1 leaves a requirement a heal implies unsaid (the
+    printed cards do), and writes a filtered heal on the Active ("your Active {N} Pokémon"). Tests: 1 in `[trainers]`,
+    more checks in `[card_text]` and `[effects]`; 621 in all. Not changed: the translator still adds
+    `{"has_damaged": true}` for every heal it reads, and TWM-147, a translated heal on the Active, still has no
+    requirement.
+  - **The fresh sheet, read whole:** all 621 tests pass and nothing is unwritten. The user found every draft right;
+    Great Haul Net reads a little off (its requirement, any {W} Pokémon or Basic {W} Energy in the discard pile, is
+    written out, and "choose 1 or both" is two "up to 3" sentences) but does what the card does.
+  - **Two tests fixed:** the decks' MEG-132 text test still had the old `{"has_damaged": true}`, and the batch 002 test
+    had "Pokémon" in its name, which ctest's filter can't match on Windows, so it never ran. Both now pass; all 621.
+  - **Signed off (2026-12-10):** the user found the 35 engine-list entries right, the Fossils' setup ruling included.
+    11 drafted, 35 on the engine list, 3 on the text list; all checks pass.
+- **C3.5.3, batch 003, the Tools (2026-12-10, signed off):** of the 32, 4 drafted, 26 on the engine list
+  and 2 on the text list. Tools can only have passives today: no Tool has a trigger, and the engine runs triggers only
+  for Abilities, Special Energy and Stadiums. So most Tools wait for that one need.
+  - **Drafted (4), with no notes:** Cynthia's Power Weight (+70 HP on a Cynthia's Pokémon), Light Ball (+50 to an
+    opponent's Active Pokémon ex, on Pikachu ex), Maximum Belt (the same on any Pokémon) and Gravity Gemstone (both
+    Actives retreat for {C} more while the holder is Active).
+  - **The engine list (26), by what they need:** Tools with triggers (17): the bombs and helmets that answer being
+    damaged while Active (Tremendous Bomb, Deluxe Bomb, Punk Helmet, Lucky Helmet, Team Rocket's Hypnotizer, Adversity
+    Policy, Handheld Fan), the six Berries (a one-time -60 against one type, then discarded), the Knock Out ones
+    (Amulet of Hope, Heavy Baton), Survival Brace and Powerglass; attack cost reductions (Counter Gain, Hop's Choice
+    Band, Sparkling Crystal); a takes-less passive against an attacker filter (Thick Scale, Sacred Charm); attacks
+    printed on Tools (Core Memory, Technical Machine: Fluorite); and one each for re-flipping coins (Backtrack Badge)
+    and a Retreat Cost that depends on HP left (Rescue Board).
+  - **The text list (2):** Custom Vest and Mega Rayquaza Cap (DLR), which have no text yet.
+  - **C1 for the batch:** "both Active Pokémon" for a passive on both Actives (Gravity Gemstone); 1 test in
+    `[card_text]`, 622 in all.
+  - **The checks:** all 622 tests pass; `--standard --offline` 1,388 of 2,201 complete (63.1%); the sheet has 4 cards, 0
+    that don't load, and all 4 written word for word as printed (the translator reads none of them back); the stress
+    run 0 failures, 1,334 of 1,394 played (95.7%). The references weren't run: only C1 changed.
+  - **Signed off (2026-12-10):** the user found the 4 drafts and the 26 engine-list entries right. 4 drafted, 26 on the
+    engine list, 2 on the text list.
+- **C3.5.4, batch 004, the Stadiums (2026-12-10, signed off):** of the 23, 5 drafted, 16 on the engine
+  list and 2 on the text list.
+  - **Drafted (5), with no notes:** Paradise Resort (each Psyduck retreats for {C} less), Lively Stadium (+30 HP on each
+    Basic Pokémon), Postwick (+30 from each Hop's Pokémon to the opponent's Active), and two Stadium actions: Spikemuth
+    Gym (a Marnie's Pokémon from the deck) and Prism Tower (discard 2 to draw 1, needing 2 cards to discard).
+  - **The engine list (16), by what they need:** ending the turn (Celebratory Fanfare, Lumiose City); a condition on
+    the Supporter played this turn (Community Center, Team Rocket's Factory); a takes-less passive limited to the
+    opponent's attacks, as `damage_taken` also cuts damage from a player's own attacks (Full Metal Lab, Granite Cave);
+    and one each for the Fossils as Pokémon (Fossil Quarry), replacing a named Stadium (Ange Floette), draw-until a
+    counted size (Mystery Garden), attack costs (Nighttime Mine), switching off Tools (Jamming Tower), Confusion kept
+    through evolving (Dizzying Valley), evolving from the deck (Grand Tree), a hand card to the deck's top (Academy at
+    Night), a card that can't leave the discard pile (Neutralization Zone) and extra Poison (Perilous Jungle).
+  - **The text list (2):** Legendary Summit and Legendary Trench (DLR), which have no text yet.
+  - **The checks:** `--standard --offline` 1,393 of 2,201 complete (63.3%); the stress run 0 failures, 1,331 of 1,399
+    played (95.1%). The sheet: 5 cards, 0 that don't load, Paradise Resort and Lively Stadium word for word; three C1
+    gaps. Prism Tower's discard was written as a cost to play it ("You can use this card only if you discard 2 other
+    cards"), Spikemuth Gym's shuffle was joined on with "and", and Postwick said "your opponent's Active" on a Stadium
+    for both sides. C1 now writes a Stadium's first discard as "discard 2 cards from their hand in order to …", its
+    shuffle as "Then, that player shuffles their deck.", and a `damage_dealt` on `all` as "Hop's Pokémon (both yours
+    and your opponent's) … the opponent's Active Pokémon"; 1 test in `[card_text]`, 623 in all.
+  - **A round trip broke and was fixed:** a Stadium's search to the Bench (in `[card_text]`) no longer read back, as the
+    translator didn't know the shuffle on its own; it now reads "Then, that player shuffles their deck." as
+    `shuffle_deck`, the printed Stadiums' own words.
+  - **After the fixes:** all 623 tests pass, and the fresh sheet has all 5 Stadiums word for word as printed.
+  - **Signed off (2026-12-10):** the user found the 5 drafts and the 16 engine-list entries right. 5 drafted, 16 on the
+    engine list, 2 on the text list.
+- **C3.5.5, batch 005, the Special Energy (2026-12-10, signed off):** of the 12, 4 drafted, 5 on the engine
+  list and 3 on the text list. The last batch of Trainers and Special Energy; Pokémon come next, 40 at a time.
+  - **Drafted (4), with no notes:** Shadowy Darkness Energy (no attack damage to its {D} holder on the Bench), Voltaic
+    Lightning Energy (+20 from its {L} holder to the opponent's Active), Bubbly Water Energy (its {W} holder recovers
+    from and can't get Special Conditions) and Magnetic Metal Energy (its {M} holder has no Retreat Cost).
+  - **The engine list (5):** Special Energy that answers its holder's attack discarding it (Nitro Fire, Boomerang),
+    being damaged while Active (Spiky Energy), an attach restriction with two-type units (Team Rocket's Energy) and a
+    once-per-game Prize reduction (Legacy Energy).
+  - **The text list (3):** Bubbly Water, Growing Grass and Nitro Fire Energy (DLR), which have no text yet.
+  - **C1 for the batch:** a `prevent_damage` on the Bench names its holder and then says "it"; 1 test in `[card_text]`,
+    624 in all.
+  - **The checks:** all 624 tests pass; `--standard --offline` 1,397 of 2,201 complete (63.5%; Energy 20 of 28); the
+    sheet has 4 cards, 0 that don't load, all 4 word for word as printed; the stress run 0 failures, 1,340 of 1,403
+    played (95.5%). The references weren't run: only C1 changed.
+  - **Signed off (2026-12-10):** the user found the 4 drafts and the 5 engine-list entries right. 4 drafted, 5 on the
+    engine list, 3 on the text list. With it, every Trainer and Special Energy in the worklist is drafted or listed.
+- **C3.5.6, batch 006, the first 40 Pokémon (2026-12-10, signed off):** the worklist's first 40 Pokémon
+  (MEP, then SVP), 16 drafted and 24 on the engine list. A Pokémon's effects file replaces its stored translation, so
+  each draft carries the parts the translator already read (Hydro Pump, Regal Command, Fire Spin and the rest) as well
+  as the new ones.
+  - **Drafted (16), with no notes:** Drifloon, Psyduck, Golduck, Mega Charizard X ex, Oricorio ex, Meloetta, Mega
+    Gardevoir ex, Serperior, Barbaracle, Delphox, Crobat, Slowbro, Moltres, Articuno, Zapdos and Pikachu with Grey Felt
+    Hat. Psyduck's and Golduck's Damp is `no_effect`: no Ability that works on its own Pokémon's Knock Out is drafted
+    yet (Flygon's and Miraidon's wait on the engine list), so Damp changes nothing until they're built, and it must be
+    built with them.
+  - **The engine list (24), by what they need:** Abilities triggered by a Knock Out (Flygon, Miraidon); passives with a
+    condition (Tyrantrum's Special Energy, Alolan Exeggutor's Energy count, Ampharos's hand sizes); conditions on HP
+    left, hand or discard counts with a filter, or Energy on the Bench (Weavile, Ceruledge, Dhelmise, Zarude); Knock
+    Outs by an effect (Inteleon, Mega Darkrai ex); and one each for counters on the Pokémon just attached to
+    (Toxtricity), revealing hand cards (Doublade), a coin per opponent's Pokémon (Mega Zygarde ex), Ability-effect
+    prevention and an up-to hand discard (Mega Clefable ex), a typed Prize reduction (Mega Gengar ex), answering a
+    retreat (Goodra), an attacker Energy-count filter (Bastiodon), one Special Condition's immunity (Slowpoke),
+    counting Energy types (Sylveon ex), swapping with the deck (Ditto), attaching past 6 (Pikachu ex), an Ability's
+    damage bonus for this Pokémon (Feraligatr) and attaching from the top cards (Metang).
+  - **C1 for the batch:** Energy from the hand to one of your Pokémon, and from the deck to each Benched Pokémon; 1
+    test in `[card_text]`, 625 in all.
+  - **The first checks:** all 625 tests pass; `--standard --offline` 1,413 of 2,201 complete (64.2%); the stress run 0
+    failures, 1,346 of 1,419 played (94.9%). The sheet: 16 cards, 0 that don't load, the facts agreeing on 20 of 22
+    parts, and five C1 gaps, fixed with more checks in the same test: Delphox's count of all Energy read "all of your
+    Pokémon"; Crobat's search said "1 cards"; Slowbro's empty hand read "this is the last card in your hand"; Moltres,
+    Articuno and Zapdos wrote each named Pokémon as its own "You can use this Ability only if" sentence, and Oricorio
+    ex its one requirement outside "As often as you like". The translator now reads "Energy attached to all
+    Pokémon", "you have no cards in your hand", "if you have A and B in play" and an as-often Ability's condition.
+    Psyduck's and Golduck's Damp show as not written, as a `no_effect` Ability is.
+  - **After the fixes:** all 625 tests pass; the fresh sheet has the facts agreeing on all 22 written parts, 13 round
+    trips the same, and only Damp's two not written.
+  - **Signed off (2026-12-10):** the user found the 16 drafts and the 24 engine-list entries right. 16 drafted, 24 on
+    the engine list.
+- **C3.5.7, batch 007, Pokémon 41–120 (2026-12-10, signed off):** the first batch of 80 (the rest of SVP,
+  then DLR's first Pokémon), 16 drafted and 64 on the engine list, which now has 201 entries. As in batch 006, each
+  draft carries the parts the translator already read.
+  - **Drafted (16), with no notes:** Tatsugiri, Kingdra ex, Drifblim, Noctowl, Wooper, Iono's Kilowattrel, Iono's
+    Bellibolt ex, Zacian ex, Thundurus (SVP), Team Rocket's Nidoking ex, Surskit, Cacturne, Heat Rotom ex, Pawmot,
+    Ariados and Darkrai. Nidoking ex's and Ariados's stronger Poison use `special_condition`'s `count`, which C1
+    already writes.
+  - **The engine list (64), by what they need:** attack-cost changes (Crabominable, Bloodmoon Ursaluna ex and the four
+    Incarnate Solidarity Pokémon); Ancient and Future filters (Koraidon, Miraidon, Iron Thorns, Iron Crown ex);
+    attaching from the top cards (Lapras ex, Kommo-o, Mega Rayquaza ex); Bug Out's bottom-of-deck look (Masquerain,
+    Combee, Spinarak); evolving from the deck (Reuniclus, Sandshrew); Stadium-name conditions (Kyogre, Groudon);
+    attack restrictions from Abilities (Team Rocket's Mewtwo ex, Mega Golurk ex); passives that don't stack
+    (Bouffalant, Hop's Snorlax); one-of-each-type attaches (Infernape, Magmortar); revealing the opponent's hand
+    (Yanma, Lillie's Ribombee); and one each for the rest: a Checkup trigger, play only by another Ability, a holder
+    ignoring defender effects, stronger Poison from a passive, HP left, a lock until it leaves the Active Spot, an
+    answer to being damaged, Knocking itself Out, removing Special Conditions, a filtered moved-card count, heads-
+    counted attaches, first-turn rules both ways, healing the attached-to Pokémon, a delayed end-of-turn effect,
+    shuffling an opponent's Pokémon into the deck, evolution timing, Eevee ex's evolutions, devolving, taking a Prize,
+    a search counted by Pokémon, moving all counters with a filter, a Bench count, move_energy from this Pokémon, the
+    opponent's shuffle-and-draw, using an attack from the opponent's deck, a conditional Retreat Cost, a damaged
+    filter, one hand card to the bottom, evolving this turn, a same-name lock, full HP, benching from the opponent's
+    deck, shuffling the rest before the bottom (Delibird), counting revealed types, and an Ability used from the hand.
+  - **The first checks:** `--standard --offline` 1,431 of 2,201 complete (65.0%); the stress run 0 failures, 1,366 of
+    1,437 played (95.1%). The sheet: 16 cards, 0 that don't load, the facts agreeing on 14 of 17 written parts, 6
+    parts not written. All were C1's: searches that attach to this Pokémon (Thundurus, Zacian ex, Darkrai), the
+    Bench from the discard pile (Kingdra ex), Drifblim's damage to its own line, Tatsugiri's revealed look, the
+    order of the stronger-Poison sentence (Nidoking ex, Ariados), Iono's Kilowattrel's Energy cost, Noctowl's
+    requirement inside its trigger, Rewarm's shuffle back and Cacturne's Ability count. C1 now writes each; 1 test in
+    `[card_text]`, 626 in all. Iono's Bellibolt ex keeps "you may use this Ability." after "As often as you like",
+    which says the same.
+  - **After the fixes:** two tests needed updating (Rewarm's rule had to run before the general shuffle-back, and
+    batch 002's unwritten look became a 2-card one); then all 626 pass. The fresh sheet has every part written and
+    the facts agreeing on all 23; 15 aren't read back, since the translator doesn't know batch 007's wordings yet.
+  - **Signed off (2026-12-10):** the user found the 16 drafts and the 64 engine-list entries right.
+- **C3.5.8, batch 008, Pokémon 121–200 (2026-12-10, signed off):** 30C's Pokémon, PBL's first and CRI's
+  first, 27 drafted and 53 on the engine list, which now has 254 entries.
+  - **Drafted (28), with no notes:** 30C's Moltres, Articuno and Zapdos and CRI's Delphox take the effects of their
+    MEP printings (signed off in batch 006), whose rules say the same in older words. The others: Reshiram, Zekrom,
+    Palkia (its opponent's switch only if it switched itself, so wrapped in `has_benched`), Pikachu (Pika Chain and
+    Lightning Crash), Miraidon, Mewtwo ex (Pokémon ex as `rule_box`, the only Rule Box Pokémon in Standard), Koraidon,
+    Scraggy, Zoroark, Dialga, Salamence ex, Lugia, Tropius, Mega Delphox ex, Palafin (exactly 1 Prize left as at
+    most 1, the same while the game goes on), Vikavolt, Malamar, Silvally, Beedrill ex, Quilladin,
+    Chesnaught and Ho-Oh.
+  - **The engine list (53), by what they need:** Hide 'n' Sneak's effect prevention (Poltchageist, Sinistcha,
+    Shuppet, Banette) and its discard counts (Sinistcha, Spiritomb); Retreat Cost counts and conditions (Mega
+    Chandelure ex, Marshadow, Carnivine); Knock Out triggers and answers (Gengar ex, Miraidon, Annihilape); damage
+    answered by a lasting effect (Mega Slowbro ex) or by another Wishiwashi (Wishiwashi); delayed end-of-turn effects
+    (Jynx); prevention or reduction from Burned or Evolution attackers (Heatran, Manectric, Bronzong); revealing the
+    opponent's hand (Pikachu, Eevee); devolving (Espeon); Bench counts with filters (Igglybuff, Relicanth,
+    Armarouge); up-to hand discards (Slowpoke, Skarmory); Bug Out (Sizzlipede); and one each for the rest.
+  - **C1:** nothing new yet; the sheet will show what the drafts need.
+  - **The first checks:** Mabosstiff's draft didn't load (`takes_more` lasts only on the Defending Pokémon, not on
+    this one), which failed every test that loads the pool; it moved to the engine list. The sheet, written for the
+    other 27, had the facts agreeing on 38 of 39 parts. C1 now fixes Mewtwo ex's dropped "ex" (it read as every
+    Pokémon), Lightning Crash's sentence, Mega Delphox ex's "any number", Zoroark's "your Active Pokémon's Retreat
+    Cost", Chesnaught's "the Attacking Pokémon" and Silvally's empty hand; 1 test in `[card_text]`, 627 in all.
+  - **After the fixes:** all 627 tests pass; `--standard --offline` 1,456 of 2,201 complete (66.2%); the stress run 0
+    failures, 1,391 of 1,462 played (95.1%). The fresh sheet: 27 cards, all load, the facts agreeing on all 39 parts.
+  - **Signed off (2026-12-10):** the user found the 27 drafts and the 53 engine-list entries right.
+- **C3.5.9, batch 009, Pokémon 201–280 (2026-12-10, signed off):** the rest of CRI, POR's first and ASC's
+  first, 14 drafted and 66 on the engine list, which now has 320 entries.
+  - **Drafted (14), with no notes:** Deoxys (Genome Charge), Xerneas, Sudowoodo, Turtonator, Haunter, Mega Skarmory
+    ex, Erika's Victreebel, Team Rocket's Spidops, Ethan's Ho-Oh ex, Camerupt, Golduck, Regice ex, Regirock ex and
+    Registeel ex. ASC's Golduck has a different Damp from MEP's: it takes away Abilities that Knock Out their own
+    Pokémon, and none is drafted yet (Magneton's waits on the engine list), so it's `no_effect` with that reason and
+    must be built with them.
+  - **The engine list (66), by what they need:** using an opponent's attack (Clefable, Team Rocket's Mimikyu);
+    locking a chosen attack (Klefki, Team Rocket's Murkrow); a Supporter played this turn (Espurr, Hippowdon,
+    Heliolisk); Knock Out triggers and answers (Gengar, Togekiss, Pecharunt, Pikachu ex, Mega Hawlucha ex); Knocking
+    Out by an effect (Yveltal ex, Team Rocket's Exeggutor); moving Energy (Meowstic, Dewgong, Frosmoth, Azumarill
+    ex); counts of counters on filtered Benched Pokémon (Raticate, Cynthia's Spiritomb); deck searches counted by
+    heads (Snorlax); names containing a word (Tauros, Rotom); devolving and multiplying counters (Claydol, N's
+    Vanilluxe); exact hand counts (Medicham); attack-cost changes (Decidueye ex); and one each for the rest. Mega
+    Floette ex waits on healing both sides' Pokémon, and Mega Eelektross ex on an optional discard that needs its
+    full count.
+  - **C1 so far:** `from_discard` to this Pokémon (the three Regis, Spidops), checked in the batch 008 test.
+  - **The first checks:** all 627 tests pass; `--standard --offline` 1,470 of 2,201 complete (66.8%); the stress run 0
+    failures, 1,413 of 1,476 played (95.7%). The sheet: 14 cards, all load, the facts agreeing on all 23 written
+    parts. C1 now says "the Attacking Pokémon" for Turtonator's Energy discard and joins Mega Skarmory ex's shuffle
+    and damage in one sentence (2 more checks in the batch 008 test). Sudowoodo's "2 Transformation Tome" stays
+    without "cards": a plural Trainer name would change how committed translations read back.
+  - **Reminders (decided 2026-12-10, from the user's read of Mega Skarmory ex):** the Weakness and Resistance reminder
+    matters and must be the same on every Pokémon, so C1 now ends every attack whose damage can reach a Benched
+    Pokémon with "(Don't apply Weakness and Resistance for Benched Pokémon.)", and every attack with a switch the
+    opponent chooses with "(Your opponent chooses the new Active Pokémon.)". The rule itself was already the
+    engine's for every card (damage to a Benched Pokémon ignores both); only the written text left it out. 5 checks
+    updated in `[card_text]`.
+  - **After the fixes:** all tests pass; the fresh sheet has the facts agreeing on all 23 written parts and the words
+    the same on 19, Mega Skarmory ex's reminder included.
+  - **Signed off (2026-12-10):** the user found the 14 drafts and the 66 engine-list entries right.
+- **C3.5.10, batch 010, Pokémon 281–360 (2026-12-10, signed off):** the rest of ASC, PFL, MEG's first and
+  BLK's first, 19 drafted and 61 on the engine list, which now has 381 entries.
+  - **Drafted (19), with no notes:** Dragonair, Ludicolo, Mega Charizard X ex (PFL, the effects of its MEP printing),
+    Pawmot, Cresselia, Brambleghast, Empoleon ex, Bronzong, Ambipom, Exeggcute, Kyogre, Garganacl, Dialga, Serperior
+    ex, Volcarona, Alomomola, Munna, Musharna and Landorus. Empoleon ex's Emperor's Stance is `prevent_effects`,
+    which the engine limits to the opponent's attacks, as the card does; Hide 'n' Sneak, which also covers
+    Abilities, stays on the engine list. Serperior ex's and Garganacl's damage passives stack, as they don't say
+    otherwise.
+  - **The engine list (61), by what they need:** Energy-in-play count conditions (Suicune, Raikou); being healed this
+    turn (Vileplume, Maractus); being promoted this turn (Rayquaza, Mega Lopunny ex); moving random hand cards to the
+    deck (Team Rocket's Meowth, Aipom, Houndstone); the opponent's own discard (Sandile, Krokorok); Abilities usable
+    only from the Bench (Larry's Komala, Linoone); attaches counted by heads (Mega Audino ex, Smeargle); Knock Out
+    answers (Shedinja, Crustle) and lasting shields after a Knock Out (Marshadow); and one each for the rest.
+  - **C1 so far:** a `tools_in_play` count for both players (Bronzong), checked in the batch 008 test.
+  - **The first checks:** all tests pass; `--standard --offline` 1,489 of 2,201 complete (67.7%); the stress run 0
+    failures, 1,419 of 1,495 played (94.9%). The sheet: 19 cards, all load, the facts agreeing on 23 of 25 parts.
+    C1 wrote "you may" before a statement (Pawmot's "You may this Pokémon also does…", Brambleghast's "you may your
+    opponent's Active Pokémon is now Confused"); a `may` now writes its steps as things to do ("have this Pokémon also
+    do…", "make … Confused", "have this attack do … more damage"), drops the shuffle after Energy shuffled into the
+    deck (Dialga), and ends with "Then, shuffle your deck." after a search (Musharna, Serperior ex). Also: "has any
+    Energy attached" for 1 (Dragonair); "attacks used by your … Pokémon" for a damage passive on yours (Garganacl,
+    Serperior ex); and an Energy discard then damage to a chosen Pokémon joined with ", and" for any count
+    (Ambipom). Alomomola's `bench_not_full` came out of its draft: the card doesn't print it, and with a full Bench
+    the Ability puts nothing there. 6 checks in the batch 008 test. Volcarona keeps the "Once during your turn, you
+    may discard … in order to use this Ability." form, the one Delphox prints; its own "You must discard" form says
+    the same.
+    The new `may` form first broke 3 committed translations (Dondozo ex, Gurdurr, Poliwrath), whose optional bonus
+    comes first and are printed "You may do N more damage. If you do, …"; a `may` that starts with its bonus keeps
+    that form.
+  - **After the fixes:** all 627 tests pass; the fresh sheet has the facts agreeing on 24 of 25 parts (Volcarona's
+    cost form, above) and the words the same on 16.
+  - **Signed off (2026-12-10):** the user found the 19 drafts and the 61 engine-list entries right.
+- **C3.5.11, batch 011, Pokémon 361–440 (2026-12-10, signed off 2026-12-11):** the rest of BLK, WHT, DRI's first and
+  JTG's first, 14 drafted and 66 on the engine list, which now has 447 entries.
+  - **Drafted (14), with no notes:** Leavanny, Emboar, Sawk, Scrafty, Cynthia's Roserade, Ethan's Quilava, Ethan's
+    Typhlosion, Manectric, Zeraora, Team Rocket's Raticate, Team Rocket's Porygon2, Team Rocket's Porygon-Z, Arven's
+    Greedent and Lilligant. Sawk's "isn't a Pokémon ex" is `opponent_active_is` `rule_box`, as with Mewtwo ex.
+  - **The engine list (66), by what they need:** names containing a word (Team Rocket's Nidoqueen, Koffing, Weezing);
+    evolving from the deck (Dwebble, Team Rocket's Pupitar, Team Rocket's Nidorina); using an opponent's attack
+    (Zoroark, Ethan's Sudowoodo); reordering the opponent's top cards (Gothorita, Team Rocket's Dottler); healing by
+    the damage done (Virizion, Paras); the opponent's own discard (Krookodile, Team Rocket's Porygon); moving Energy
+    (Yanmega ex, Team Rocket's Zapdos, Forretress); damage to both Benches (Hippowdon); and one each for the rest.
+  - **C1 so far:** damage to one of your own Benched Pokémon (Manectric) and a filtered target (Zeraora's "Benched
+    Pokémon ex"), checked in the batch 008 test.
+  - **The first checks:** all tests pass; `--standard --offline` 1,503 of 2,201 complete (68.3%); the stress run 0
+    failures, 1,428 of 1,509 played (94.6%). The sheet: 14 cards, all load, the facts agreeing on 13 of 16 parts.
+    Fixed in C1, with 8 checks: Sawk's "If your opponent's Active Pokémon isn't a Pokémon ex, this attack does
+    nothing." before its Weakness sentence; "for each {D} Pokémon you have in play" (Scrafty); "If both of them are
+    tails" after 2 coins (Team Rocket's Raticate); a named Trainer is "… card" (Ethan's Adventure, Arven's Sandwich);
+    "2 cards", not "2 other cards", for an Ability's discard (Team Rocket's Porygon-Z); an as-often Ability with no
+    cost is one sentence, "As often as you like during your turn, you may attach…" (Emboar), which the translator now
+    reads too; the Energy discard joined with ", and" for `discard_all_attached_energy` (Zeraora); and "your {G}
+    Pokémon and {R} Pokémon" (Lilligant). The Porygon2 and Porygon-Z drafts count Supporters named "Team Rocket", not
+    "Team Rocket's", as printed. Porygon-Z keeps the "Once during your turn, you may discard…" form: the Scarlet &
+    Violet sets print "You must discard…" first and the Mega Evolution sets don't, and an effects file can't tell them
+    apart.
+  - **After the fixes:** all tests pass; the fresh sheet has the facts agreeing on 15 of 16 parts (Porygon-Z's cost
+    form, above) and the words the same on 15.
+  - **Signed off (2026-12-11):** the user found the 14 drafts and the 66 engine-list entries right.
+- **C3.5.12, batch 012, Pokémon 441–520 (2026-12-11, signed off):** the rest of JTG, PRE's and SSP's
+  first, 10 drafted and 70 on the engine list, which now has 517 entries.
+  - **Drafted (10), with no notes:** Articuno, Bronzong, Regigigas, Duskull, Shiinotic, Zarude, Paldean Tauros (Fire),
+    Victini, Skeledirge and Black Kyurem ex.
+  - **The engine list (70), by what they need:** moving this Pokémon's Energy to the Bench (Volcanion ex, Iron Thorns
+    ex, Shaymin, Castform Sunny Form, Kilowattrel); the opponent's Energy to their hand (Octillery, Slowking, Paldean
+    Tauros (Water)); Knocking Out by an effect (Iono's Electrode, Glaceon ex, Dusclops, Dusknoir); evolving from the
+    deck (Exeggcute, Vivillon); a deck-size condition (Rabsca, Wo-Chien); a Retreat Cost count (Grimmsnarl, Iron
+    Bundle); a Bench condition naming two Pokémon (Metagross, Mesprit); a condition on last turn's attack (Weezing,
+    Miltank); and one each for the rest.
+  - **C1 so far:** "All of your Pokémon take N less damage from attacks from your opponent's Pokémon" for a
+    `damage_taken` passive on yours (Bronzong), checked in the batch 008 test.
+  - **The first checks:** all tests pass; `--standard --offline` 1,513 of 2,201 complete (68.7%); the stress run 0
+    failures, 1,439 of 1,519 played (94.7%). The sheet: 10 cards, all load, the facts agreeing on all 14 parts and
+    the words the same on 10. Fixed in C1, with 4 checks: a once-a-turn Ability that starts with a Special Condition
+    is "you may make your opponent's Active Pokémon Asleep" (Shiinotic); a condition on the opponent's Active then a
+    Special Condition is "it is now Paralyzed" (Black Kyurem ex); Energy put into the hand for a bonus is "… into your
+    hand to have this attack do …" (Zarude); and a `prevent_effects` passive ends with the reminder "(Damage is not an
+    effect.)" (Skeledirge, and Empoleon ex from batch 010), which the translator now strips like the others.
+  - **After the fixes:** all tests pass; the fresh sheet has the facts agreeing on all 14 parts and the words the same
+    on all 14, the first batch with every written part matching its card.
+  - **Signed off (2026-12-11):** the user found the 10 drafts and the 70 engine-list entries right.
+- **C3.5.13, batch 013, Pokémon 521–600 (2026-12-11, signed off):** the rest of SSP, SCR, SFA and TWM's
+  first, 8 drafted and 72 on the engine list, which now has 589 entries.
+  - **Drafted (8):** Landorus, Passimian, Turtonator, Maushold, Charjabug, Diancie, Zoroark and Bewear.
+    The `in_play` and `energy_in_play` counts apply their filters on either side, which Passimian, Zoroark and
+    Diancie use.
+  - **Flygon ex moved to the engine list:** its first draft didn't load. Sonic Peridot has no base damage, and the
+    ignore steps count as changing damage, which needs a `damage` step; even with one, the ignore applies to the main
+    hit, not to `damage_to`. The first checks ran with it failing to load; they need running again.
+  - **Orthworm ex moved to the engine list:** the sheet wrote "if this Pokémon is in the Active Spot and is damaged",
+    and the engine's `damaged_by_attack` trigger does fire only for the Active Pokémon; the card answers damage on
+    the Bench too.
+  - **C1 from the sheet:** "Discard an Energy from your opponent's Active Pokémon ex." (Turtonator), with a check.
+    Zoroark's count says "Pokémon ex" where the card says "Pokémon ex and Pokémon V"; with no V in Standard, it's left.
+  - **The checks:** a first `ctest` ran while the drafts were being removed and failed on Flygon ex; a second ran before
+    `--standard` had cleared the reprints' `same_as` links to the removed drafts (SCR-162 to Orthworm ex, SSP-222 to
+    Flygon ex) and failed 9 tests. After `--standard`: all tests pass; 1,521 of 2,201 complete (69.1%); the stress run
+    0 failures, 1,444 of 1,527 played (94.6%). The sheet: 8 cards, all load, the facts agreeing on all 10 parts and the
+    words the same on 9 (Zoroark, above). When a draft is removed, `--standard` runs before `ctest`.
+  - **Signed off (2026-12-11):** the user found the 8 drafts and the 72 engine-list entries right.
+- **C3.5.14, batch 014, Pokémon 601–674 (2026-12-11, signed off):** the rest of TWM and TEF, the last of
+  the worklist's Pokémon, 11 drafted and 63 on the engine list, which now has 652 entries.
+  - **Drafted (11), with no notes:** Froakie, Girafarig, Farigiraf, Slurpuff, Varoom, Chansey, Torterra ex, Shaymin,
+    Grubbin, Centiskorch and Cinccino. Shaymin's "Benched Pokémon ex or Benched Pokémon V" is `rule_box`, as with
+    Zeraora.
+  - **The engine list (63), by what they need:** revealing the opponent's hand (Shinx, Luxray ex, Hoothoot,
+    Lickitung); shuffling a Pokémon into its deck (Illumise, Chimecho, Shiftry); moving random hand cards to the deck
+    (Snorunt, Ambipom); attack cost changes (Conkeldurr, Incineroar ex); a first-turn-only attack (Illumise, Scream
+    Tail ex); a Stadium condition (Chi-Yu, Ting-Lu); healing by the damage done (Trevenant); and one each for the
+    rest.
+  - **The first checks:** all tests pass; the stress run 0 failures, 1,457 of 1,538 played (94.7%). The sheet: 11
+    cards, all load, the facts agreeing on all 15 parts and the words the same on 12. Fixed in C1, with 2 checks:
+    "If your opponent's Active Pokémon isn't Burned, this attack does nothing." (Centiskorch) and "Special Energy card
+    attached to this Pokémon" (Cinccino). Shaymin's "or Benched Pokémon V" is left, as with Zoroark, and Slurpuff's
+    printed text has a double space.
+  - **After the fixes:** all tests pass; the fresh sheet has the facts agreeing on all 15 parts and the words the same
+    on 14 (Shaymin, above; the facts check ignores Slurpuff's double space).
+  - **Signed off (2026-12-11):** the user found the 11 drafts and the 63 engine-list entries right. Every Pokémon on
+    the worklist now has an effects file or an engine-list entry.
+- **A dead-file sweep (2026-12-11),** before the engine slices. Every source file is built and every header included;
+  every doc has its source or topic; every data file is read by code, tests or the docs (archetype variants by
+  folder, the weight files as the evaluation lab's set); every effects file is a card in the pool. The only dead files
+  were two effects files copied onto a reprint with the same rules: `POR-81` (Poké Pad, as `ASC-198`) and `DLR-95`
+  (Legendary Pyroduct, as `DLR-94`). They were kept: removing them gains little, and the branch is merged to main
+  instead to keep its diff small. The branch's size is the card data: 1,122 effects files and the batch files.
+  - **The engine list (70), by what they need:** revealing the opponent's hand (Espurr, Drowzee); Knocking Out by an
+    effect (Annihilape, Alolan Exeggutor ex, Haxorus); an attack cost change (Grapploct, Veluza, Kyurem); a condition
+    on last turn's attack (Koraidon, Falinks); a condition on a Supporter played this turn (Crobat, Malamar); an
+    Energy-count comparison (Flamigo ex, Swalot); counters up to a remaining HP (Palossand ex, Medicham ex);
+    prevention of Trainer effects (Rhyperior, Fraxure); healing by the damage done (Iron Moth); and one each for the
+    rest.
 
 ### D: The client and the deck lab
 
@@ -2158,6 +2650,209 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
 - **The assistant works from the player's own observation,** as every agent does, so it gives only advice a player could really
   use. It shows visit counts and ranges, not just one verdict, since the agents' strength against people isn't measured.
 
+**D1's rules (2026-12-08, before any code):**
+- **What it is:** `pokebot-app`, a window that shows the web UI and answers it through B1's `Session`, built by CMake with
+  the rest. It plays no game and draws no card yet; D2 and D3 are the first screens that do. Nothing in the engine, the
+  agents or the protocol changes.
+- **Where it lives:** the shell in `src/app/` (its `main.cpp` and the bridge); the UI in `ui/` at the top of the repository,
+  a Vite project in React, TypeScript and Tailwind, with its own `package.json` and lock file. `ui/node_modules` and
+  `ui/dist` stay out of git.
+- **The window:** the [webview](https://github.com/webview/webview) library (MIT), fetched by CMake at a pinned version, as
+  nlohmann/json and Catch2 are; on Windows it uses WebView2, which Windows 11 already has. The first slice checks it builds
+  with the MinGW presets; if it can't, the app builds with the MSVC preset only and the rest stays on MinGW.
+- **The bridge:** the UI calls one bound function, `pokebot(request)`, which returns a promise of the reply. Requests go to
+  one worker thread and are answered in order, since a `Session` handles one at a time, so the window never waits on a
+  search. Messages the session sends on its own (events, `analysis`) are handed to the window's thread and delivered to
+  `window.pokebot.receive`. A `stop` request skips the queue and calls the session's thread-safe `stop()`, so an analysis can
+  be ended while it runs. Closing the window stops any search and waits for the worker.
+- **The bridge is testable without a window:** the queue, the order of replies, messages reaching the UI, and `stop` ending a
+  running `analyze` are tested in C++ with a stand-in for the window; the webview code around it stays as thin as it can.
+- **Loading the UI:** in development the window opens Vite's dev server (`--dev`, `http://localhost:5173`), so a change to
+  the UI shows at once (hot reload) and a change to C++ needs a rebuild. Otherwise it loads the built UI, `ui/dist`, found as
+  the data folder is (the working folder, then next to the program and the folders above it). WebView2 maps the folder to a
+  made-up host (`https://pokebot.example/`), since modules can't load from `file://`. The UI is built with npm, not by
+  CMake, so a C++ build never needs Node; a missing `ui/dist` is an error that says how to build it.
+- **The UI's first screen:** the engine's protocol version from `hello`, the decks from `decks` with where each is from,
+  and a developer panel that sends any request as JSON and shows every reply and message. The protocol's messages get
+  TypeScript types, written from [session.md](src/protocol/session.md), in one module that every later screen uses.
+- **The UI's checks:** `npm run build` type-checks and builds; Vitest tests the protocol module (replies matched to requests
+  by id, messages passed on, an error reply rejecting its promise).
+- **Slices:** D1.1 the build: webview fetched, `pokebot-app` opening a window on a placeholder page, with the MinGW question
+  settled; D1.2 the bridge, with tests; D1.3 the `ui/` project, its protocol module with tests, and the first screen; D1.4
+  dev and built loading, and the docs (`docs/src/app`, `ui/README.md`, the README's build steps).
+- **Checks:** every C++ and UI test passes; the references repeat exactly, since nothing they run changes; the app opens
+  with `--dev` and a UI change shows without a restart, and opens from `ui/dist` with no dev server running.
+- **D1.1 (2026-12-08):** [`pokebot-app`](src/app/main.md) opens a window on a placeholder page. CMake fetches webview
+  0.12.0, used header-only with its MinGW compatibility header, both as system headers; the app is built on Windows only
+  (`POKEBOT_BUILD_APP`), and CMake 3.25 is now the minimum, for `SYSTEM`. Checked: it builds with the MinGW presets, so the
+  MSVC fallback isn't needed, and the window opens on the placeholder page; all 570 tests pass and both references
+  repeat exactly.
+- **D1.2 (2026-12-08):** the [bridge](src/app/bridge.md), with 5 tests: the window's calls go to the session one at a
+  time on a thread of their own, `stop` is answered at once, and closing stops a running analysis and waits for it.
+  `pokebot-app` now loads what `pokebot serve` does and its placeholder page asks the engine for `hello` and `decks`.
+  Checked: all 575 tests pass, and the window shows the engine's replies.
+- **D1.3 (2026-12-08):** the `ui/` project ([README](../ui/README.md)): React 19.3, TypeScript 7.0, Vite 8.4, Tailwind
+  4.3 and Vitest 5.1, each pinned. Its [protocol module](ui/protocol.md) types every request, reply and message and
+  sends them through `window.pokebot`, with 7 tests; the first screen shows the engine's version and the decks, beside
+  a developer panel that sends any request and shows every reply and message. Checked: `npm install` finds no
+  vulnerabilities, all 7 UI tests pass, and `npm run build` type-checks and builds (223 kB of script, 70 kB gzipped).
+- **D1.4 (2026-12-08):** [`pokebot-app`](src/app/main.md) loads the UI: with `--dev` from Vite's dev server, with the
+  developer tools on, and otherwise from `ui/dist`, found as the data folder is (`ui_dir()`, with 1 test) and served
+  by WebView2 at `https://pokebot.example/`. The placeholder page is gone; the README, `ui/README.md` and the app's doc
+  say how to run each. Checked: all 576 tests pass; the app opens the built UI, with the engine's version and the
+  player's and data's decks, and with `--dev` a change to the UI shows in the window without a restart.
+- **D1 is done (2026-12-08).** `pokebot-app` is one MinGW-built program: a webview window showing the React UI, which
+  talks to the engine through the bridge, with a dev loop that reloads the UI as it changes. Closing the window waits
+  for agents playing their turns, since only a search can be stopped; D2's watch mode should play agents in steps.
+
+**D2's rules (2026-12-08, before any code):**
+- **What it is:** in the app, two agents play a game you can follow (paused, stepped or at a chosen speed), and any
+  finished game, watched or saved, can be reviewed: the board at any action, the evaluation across the game, and the
+  turns where it fell most. Saved games are the [replays](src/harness/replay.md) the sim and the client already write.
+- **Agents play in steps.** With no person playing, `new_game` no longer plays the whole game; a new request,
+  `advance`, plays the next agent action (or `actions` of them, or to the end of the turn with `"turn": true`), sending
+  each as an event as now, and answers with the game's state. The session checks its stop flag between actions, so
+  `stop` ends an `advance` after the action under way, and closing the window waits for one agent decision at most.
+  With a person playing, `new_game` and `act` play the agents' turns as now. This changes what `new_game` does, so the
+  protocol becomes version 2.
+- **Watching both sides.** With no person, the viewer may be `"both"`: each player's side is shown as that player
+  sees it (their own hand in full, the other's as they know it), and each action as the player who took it saw it.
+  Nothing either player couldn't see is shown: deck order and face-down Prize cards stay hidden. Views of one player
+  stay as they are, and the no-leak test covers `"both"` too.
+- **The evaluation:** e, from player 0's side, with the learned weights the agents use (A2's θ). Every feature is a
+  count or a card in play, which both players can see, so e is sent beside any view without leaking a card. It's
+  shown as e, from −1 to 1, not as a win chance: B3's map calibrates a search's mean, not e itself.
+- **Review:** a new request, `review`, answers with the whole game so far for the current viewer: its seed, decks and
+  players, then every action with its turn, player, text, the view after it and e. The UI works out, for each
+  player, the turns where e fell most for them (from the start of a turn to the start of the next), lists the three
+  biggest with the actions taken, and draws e across the game with Observable Plot, the turns marked.
+- **Replays in the app:** `save_replay` writes the current game to `replays/` in the user folder under a name (the
+  same rules as a deck's name, and never over an existing file); `replays` lists them; `open_replay` loads one as a
+  finished game, with the viewer `"both"` unless asked, for `review`. A replay that no longer plays back (the cards or
+  the engine changed) is refused with the replay's own error.
+- **The UI:** a bar to move between the screens: Decks (D1's list), Watch, Replays and the developer panel. Watch picks
+  both decks, both agents (an IS-MCTS agent's time a decision too), a seed if wanted, and the viewer, then shows the
+  board, the actions as they come, and the controls: play and pause, one action, to the end of the turn, the speed,
+  and stop. The board draws each side from its view (Prize cards left, deck and hand sizes, the hand as names or face
+  down, discard, Active and Bench with HP, damage, Energy, Tool and Special Conditions, the Stadium); clicking a card
+  shows its card view. When the game ends, or from Replays, the review shows the chart, the biggest falls (each a
+  link to that turn), a slider through every action, and a button to save the game.
+- **Slices:** D2.1 the protocol's `advance`, the stop between actions and the viewer `"both"`, with tests; D2.2
+  `review` and the replay requests, with tests; D2.3 the UI's screens bar, board and Watch, with the protocol
+  module's new types and tests; D2.4 the review and Replays screens, with the falls worked out in a tested function.
+- **Checks:** every C++ and UI test passes; the references repeat exactly, since no agent or engine code changes; a
+  watched IS-MCTS game can be paused, stepped and stopped, and closing the window mid-game is quick; a watched game
+  saved and opened again reviews the same, and a replay saved by the sim opens in the app.
+- **D2.1 (2026-12-08):** the [session](src/protocol/session.md)'s `advance`, which plays agents one action, a number of
+  actions or a turn at a time and is stopped between actions, and the viewer `"both"`; protocol version 2, since a
+  `new_game` with no person no longer plays the game. 3 new tests, and the 3 that played agent games in `new_game`
+  now `advance` them. Checked: all 579 tests pass, and both references repeat exactly.
+- **D2.2 (2026-12-08):** the [session](src/protocol/session.md#review-and-replays)'s `review` (the whole game so far,
+  each action with its view and e from player 0's side), `save_replay`, `replays` and `open_replay`, in `replays/` in
+  the user folder for the app and `pokebot serve`. An opened replay can be reviewed but not played on. 3 tests.
+  Checked: all 582 tests pass, and both references repeat exactly.
+- **D2.3 (2026-12-08):** the UI's screens bar (Decks, [Watch](ui/watch.md), Replays to come, Developer), the board
+  and card view, and Watch's setup and controls, with their logic in `watcher.ts`; the protocol module's version 2
+  types. 6 UI tests. Checked: all 13 UI tests pass, and the Watch screen works in the app.
+- **D2.4 (2026-12-08):** the [review](ui/review.md): e drawn across the game with Observable Plot 0.6.19 (the UI's
+  first chart dependency), a slider through every action, each player's three biggest falls linking to their turns,
+  and saving; and the Replays screen, opening a saved game into its review. The falls are worked out in `falls.ts`.
+  5 UI tests. Checked: all 18 UI tests pass, and a game saved from its review and opened from Replays reviews the same.
+- **D2 is done (2026-12-08).** The app watches two agents play, a step, a turn or a game at a time, stops a search
+  between actions, and reviews any game, watched or saved, with e across it and each player's biggest falls. Games are
+  saved to and opened from `replays/` in the user folder, the same format the sim writes.
+
+**D3's rules (2026-12-08, before any code):**
+- **What it is:** a Deck screen where you paste a list, edit it, or build one from scratch by searching cards; it checks the
+  list as you go, says how ready it is to play, imports the cards the app doesn't have yet, and saves it to `decks/` in the
+  user folder, where Watch (and later D4 and D6) find it. Nothing in the engine or the agents changes.
+- **The catalog:** every Standard-legal printing in the cached whole sets (`data/cards/raw/bulk/`, the ones `pokebot-import
+  --standard` reads), grouped into distinct cards as [`standard_coverage`](tools/import/standard.md) groups them, each with
+  its printings and whether it's complete (hand-written effects, or every text read by the translator). The app builds it
+  at start from the cache only. With no cache yet, the Deck screen offers to download the Standard sets (about 25 requests
+  to TCGdex), and does so only when asked.
+- **Search** looks up the catalog by name (any part of it, case and accents ignored), and can keep one kind (Pokémon,
+  Trainer, Energy). Each result shows its printings and whether it's complete; adding one adds its newest printing, and any
+  printing can be chosen instead.
+- **Pasting and editing:** the list is TCG Live's export format, as [`parse_decklist`](src/core/decklist.md) reads it. The
+  screen shows the text and the parsed list side by side; a count changed or a card added in the list rewrites the text,
+  and text typed is parsed again. A line that doesn't parse is named with its line number, and the rest still checks.
+- **The check** runs on every change and gives:
+  - **Legality:** [`validate_deck`](src/cards/validator/deck_validator.md)'s rules (60 cards, at most 4 of a name but
+    Basic Energy, a Basic Pokémon, one ACE SPEC), plus the format: a printing not marked Standard-legal is a problem. It
+    uses the catalog's cards, so a list can be checked before its cards are imported. A printing that isn't in the catalog
+    is named as unknown. *Added with D3.2 (2026-12-09):* an older printing with the same rules as a card in the catalog
+    (a reprint) is legal, as the format allows; some of the project's lists use such printings, from SVI, PAL and PAF. While
+    some sets aren't cached, printings outside the catalog aren't judged.
+  - **Readiness:** how many of the cards the engine can play as printed ("57 of 60 ready"), how many by translation, and
+    for each card that isn't, what it still needs (the [`missing_effects`](src/cards/db/card_db.md#missing_effects) lines).
+    Cards not imported yet are counted from the catalog, and said to need importing.
+- **Importing:** the importer's per-deck work (fetch, correct, convert, write to `generated/`, link reprints, store
+  translations) moves from `pokebot-import`'s `main.cpp` into `pokebot_import_lib`, so the tool and the app run the same
+  code, and `pokebot-import`'s output doesn't change. The app imports from the cache first, and asks TCGdex only for
+  printings it hasn't cached, and only when Import is pressed. Only card ids go to TCGdex. Cards are written where
+  `pokebot-import` writes them (`data/cards/` in the data folder); an installed copy's place for them is D11's to decide.
+- **Swapping the cards:** a game's `CardTable` points into the card data, so after an import the session builds new card
+  data, archetype library and deck model, and swaps them in as a whole. A game already open keeps the ones it started with
+  until it's closed. An import that fails swaps nothing.
+- **Saving:** to `decks/` in the user folder, under a deck's name rules, as text in the export format. A data deck can be
+  opened and saved as a new user deck, never over itself. Saving over your own deck asks first. A deck may be saved
+  illegal or not ready: the check is shown beside it, and Watch refuses to start a game with it, with the problems named.
+- **The protocol, version 3:** `deck` (a deck's text, to edit), `check_deck` (the check of a text), `search`, `catalog`
+  (whether it's loaded, and downloading the sets when asked), `import_cards` and `save_deck`. `decks` adds each deck's
+  check (legal, ready count).
+- **Slices:** D3.1 the import moved into `pokebot_import_lib`, with tests, `pokebot-import`'s output unchanged; D3.2 the
+  catalog, search and the check, with `CardDB` built from a list of cards, with tests; D3.3 the session's requests and
+  the cards swapped after an import, version 3, with tests; D3.4 the Deck screen, with the editing worked out in a tested
+  module, and the decks list kept current after a save.
+- **Checks:** every C++ and UI test passes; the references repeat exactly; `pokebot-import --offline data/decks
+  data/archetypes` prints the same before and after D3.1; in the app, a list pasted with cards not imported yet is
+  checked, imported, saved, and watched in a game; a list built from scratch by search is legal and ready.
+- **D3.1 (2026-12-09):** [`DeckImporter`](tools/import/deck_import.md) in `pokebot_import_lib`: what `pokebot-import`
+  did with decklists (import each card once, link reprints, store translations, and each deck's readiness), returned
+  instead of printed. `pokebot-import` prints the same from it. 2 tests.
+  Checked: all 584 tests pass, and `pokebot-import --offline data/decks data/archetypes` prints exactly the same
+  before and after.
+- **D3.2 (2026-12-09):** the [catalog](tools/import/catalog.md) of Standard cards, read from the cached sets in release
+  order (a set not cached is named, and an online client downloads it), with search by any part of a name, case and
+  accents ignored; and the [deck check](tools/import/deck_check.md): a list read a line at a time, legality with
+  `validate_deck` on a [`CardDB::from`](src/cards/db/card_db.md) its cards, imported or from the catalog, plus the
+  format, and readiness counted in copies with the printings still to import. `validate_deck` takes the hint for
+  unknown cards. 5 tests.
+  Checked: all 589 tests pass.
+- **D3.3 (2026-12-09):** protocol version 3: the [session](src/protocol/session.md#decks)'s `deck`, `save_deck`,
+  `check_deck`, `search`, `catalog` and `import_cards`, and `decks` with each deck's check. The card data, archetype
+  library and deck model are held as one [`Cards`](src/protocol/lab.md) the session shares with each game, so an
+  import swaps them for new games while an open game keeps its own. The deck requests go to a
+  [`Lab`](src/protocol/lab.md#lab), [`DeckLab`](tools/import/deck_lab.md) in the app and `pokebot serve`.
+  `new_game` refuses a deck that breaks the rules or has a card the engine can't play, naming the problems. curl
+  starts with no console window on Windows. 6 tests.
+  Checked: all 595 tests pass.
+- **D3.4 (2026-12-09):** the [Deck screen](ui/decks.md): the decks with their checks, a list's text beside its
+  cards with counts to change, search with Add, the check as the text changes, Import, Download the sets, and
+  Save (asking before replacing a deck of yours); the decks listed again after a save or an import, so Watch has
+  them at once. The editing is in `decklist.ts`. The UI's protocol types are version 3. 6 UI tests.
+  Checked: all 24 UI tests pass, and the Deck screen works in the app.
+- **Delta Reign (2026-12-09):** a set TCGdex doesn't mark Standard-legal yet can be made so by listing it in
+  `corrections.json`'s new `standard_sets`, applied before legality is asked in the importer, the coverage report
+  and the catalog. Delta Reign (`me06`) is listed: TCGdex still marks all 141 of its cards not legal, with no
+  regulation marks. Its Pokémon convert, but TCGdex's whole-set data has no text for its 24 Trainers. 1 test.
+- **Two fixes from the first real deck (2026-12-09):** TCGdex's single cards have no text for Delta Reign's Trainers
+  either, and a Trainer with no text counted as ready, so it would have played as doing nothing:
+  [`readiness_gaps`](src/cards/db/card_db.md#readiness_gapsconst-carddef) adds it as not ready for the deck check
+  and `new_game`. And a printing outside the catalog (SVI's Ultra Ball) was named unknown but not offered for
+  import; it's now in `to_import`, since TCGdex may have it, and once imported it's legal as a reprint. 1 test.
+- **A Stadium in two halves (2026-12-09, rules before code):** Legendary Pyroduct (DLR 94 and 95) is one Stadium
+  printed on two cards. It's played only with both halves in the hand, both go into play together, and both leave
+  play together (replaced by another Stadium, or discarded by an effect) to their owner's discard pile. Its
+  effects file sets `"two_halves": true`; the other half is a card of the same name but another printing, so two
+  copies of one half don't make it. In the engine, a player's `stadium_half` holds the second card beside
+  `stadium`, and the observation shows it to both players, as the card is face up. Nothing changes for a Stadium
+  of one card, and no project deck uses one in two halves, so the references repeat. Its effect: no Evolution
+  Pokémon in play, either player's, has its Abilities. Built the same day: `two_halves` on the card,
+  `rules::other_half`, `stadium_half` in the state, its observation, views, invariants and the agents' worlds and
+  hashes (added to a hash only when there is one, so other games hash as before). 1 test.
+
 ### E: Model research
 
 | | Goal | Depends on |
@@ -2178,10 +2873,12 @@ new primitive shows up in C2's report. An installed copy gets new effects files 
 ### Phases
 
 1. **Foundation:** A1, then A2, A3, A4 and B1.
-2. **A first app:** D1, D2 and D3, then B2 and C1, with C7's steps 1–3 and 5.
-3. **The lab's core:** D4 (prepared mode first), B4, D6 and D7, then B3 and D5.
-4. **Coverage and the gauntlet:** C2, C3, C4 and the rest of C7; E1 and E2 (honest mode); D8.
-5. **Depth and release:** D9, E3, E4 and D10, then D11.
+2. **A first app:** D1, D2 and D3.
+3. **Coverage (moved up, 2026-12-10):** C3, with C2's drafting and C1 built inside it, so a pasted Standard deck is ready
+   at once; then B2, with C7's steps 1–3 and 5.
+4. **The lab's core:** D4 (prepared mode first), B4, D6 and D7, then B3 and D5.
+5. **The gauntlet:** C4 and the rest of C7 (with the translator's sentence shapes from C2); E1 and E2 (honest mode); D8.
+6. **Depth and release:** D9, E3, E4 and D10, then D11.
 
 Tracks C and D can run side by side from phase 2. The engine stays the only place the rules live.
 

@@ -1,0 +1,29 @@
+{
+  "abilities": {
+    "Slippery Oil": {
+      "effects": [
+        {
+          "chooser": "opponent",
+          "op": "switch_active",
+          "player": "opponent"
+        }
+      ],
+      "requires": [
+        {
+          "opponent_has_benched": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Mega Drain": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

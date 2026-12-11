@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Regi Charge": {
+      "effects": [
+        {
+          "op": "from_discard",
+          "count": 2,
+          "up_to": true,
+          "to": "self",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "water"
+          }
+        }
+      ]
+    },
+    "Ice Prison": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        },
+        {
+          "condition": "paralyzed",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

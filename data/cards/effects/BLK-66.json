@@ -1,0 +1,35 @@
+{
+  "attacks": {
+    "Metal Arms": {
+      "effects": [
+        {
+          "condition": {
+            "self_has_tool": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 40,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Righteous Edge": {
+      "effects": [
+        {
+          "filter": {
+            "special": true
+          },
+          "on": "active",
+          "op": "discard_target_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

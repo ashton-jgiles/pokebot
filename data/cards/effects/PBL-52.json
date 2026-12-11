@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Brain Crush": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_has": "confused"
+          },
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    },
+    "Perplex": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

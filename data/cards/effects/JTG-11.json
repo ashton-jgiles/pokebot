@@ -1,0 +1,35 @@
+{
+  "attacks": {
+    "Champignon's Swing": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 80,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Spore Ball": {
+      "effects": [
+        {
+          "condition": "asleep",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

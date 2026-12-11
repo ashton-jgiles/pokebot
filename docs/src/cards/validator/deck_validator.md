@@ -15,7 +15,8 @@ struct DeckValidation {
     bool legal() const;
 };
 
-DeckValidation validate_deck(const Decklist& deck, const CardDB& db);
+DeckValidation validate_deck(const Decklist& deck, const CardDB& db,
+                             std::string_view unknown_hint = "; run pokebot-import on this deck");
 ```
 
 It never throws for an illegal deck. Every problem becomes a message in `problems`, so a
@@ -39,7 +40,8 @@ legal in the Standard format, and the card format doesn't represent them.
 - **Names come from the card database, not the decklist.** All printings of a name count together:
   3 Greninja ex (TWM-106) plus 2 Greninja ex (30C-21) is 5 cards named "Greninja ex".
 - **Basic Energy** is exempt from the 4-copy rule. Special Energy is not.
-- **Unknown cards** are reported and skipped for the other checks. The "no Basic Pokémon" check is
+- **Unknown cards** are reported, followed by `unknown_hint` (the app's [deck check](../../../tools/import/deck_check.md)
+  passes its own), and skipped for the other checks. The "no Basic Pokémon" check is
   also skipped when any card is unknown, because the missing card might be the Basic.
 - **Watch out for names that include a level** ("Gengar LV.43"). The rulebook counts it as the
   same name as "Gengar", but the validator compares names exactly. None of the current decks use

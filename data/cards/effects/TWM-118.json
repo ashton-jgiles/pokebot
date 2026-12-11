@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Poison Spray": {
+      "effects": [
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        }
+      ]
+    },
+    "Relentless Punches": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_damage_counters",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 50
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

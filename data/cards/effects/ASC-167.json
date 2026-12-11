@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Spike Draw": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "draw"
+        }
+      ]
+    },
+    "Wild Scissors": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

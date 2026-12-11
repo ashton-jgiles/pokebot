@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Gadget Show": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "tools_in_play"
+          },
+          "op": "set_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Manual Wash": {
+      "effects": [
+        {
+          "amount": 10,
+          "each": true,
+          "op": "heal_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

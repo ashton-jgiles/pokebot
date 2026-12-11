@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Nitpick": {
+      "effects": [
+        {
+          "op": "shuffle_hand_into_deck",
+          "player": "opponent"
+        },
+        {
+          "op": "draw",
+          "player": "opponent",
+          "count": 4
+        }
+      ]
+    }
+  }
+}

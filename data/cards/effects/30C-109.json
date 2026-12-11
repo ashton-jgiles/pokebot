@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Booming Call": {
+      "effects": [
+        {
+          "op": "from_discard",
+          "count": 3,
+          "up_to": true,
+          "to": "bench",
+          "filter": {
+            "kind": "pokemon",
+            "type": "dragon"
+          }
+        }
+      ]
+    },
+    "Dragon Pulse": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "discard_deck_top"
+        }
+      ]
+    }
+  }
+}

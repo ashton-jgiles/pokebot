@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Dual Tail": {
+      "effects": [
+        {
+          "op": "move_attached_energy",
+          "count": 2,
+          "to": "discard"
+        },
+        {
+          "op": "damage_to",
+          "targets": 2,
+          "amount": 60
+        }
+      ]
+    }
+  }
+}

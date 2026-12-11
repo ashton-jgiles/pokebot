@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Calm Mind": {
+      "effects": [
+        {
+          "amount": 40,
+          "op": "heal_self"
+        }
+      ]
+    },
+    "Psychic": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

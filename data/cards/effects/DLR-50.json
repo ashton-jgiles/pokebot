@@ -1,0 +1,26 @@
+{
+  "abilities": {
+    "Counterattack Quills": {
+      "effects": [
+        {
+          "count": 3,
+          "on": "active",
+          "op": "counters_to"
+        }
+      ],
+      "once_per_turn": false,
+      "trigger": "damaged_by_attack"
+    }
+  },
+  "attacks": {
+    "Digging Claw": {
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

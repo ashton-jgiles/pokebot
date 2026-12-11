@@ -1,0 +1,39 @@
+{
+  "attacks": {
+    "Solar Coiling": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "discard_has": {
+              "name": "Rosa's Encouragement"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 150
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Regal Command": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "in_play"
+          },
+          "op": "set_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

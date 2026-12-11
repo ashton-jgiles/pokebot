@@ -1,0 +1,33 @@
+{
+  "abilities": {
+    "Enriching Melody": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "all": true,
+              "op": "heal_to"
+            }
+          ],
+          "op": "may"
+        }
+      ],
+      "requires": [
+        {
+          "has_damaged": true
+        }
+      ],
+      "trigger": "evolved"
+    }
+  },
+  "attacks": {
+    "Aqua Return": {
+      "effects": [
+        {
+          "op": "shuffle_self_into_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

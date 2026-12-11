@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Turbo Edge": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "basic": true,
+            "kind": "energy",
+            "type": "fighting"
+          },
+          "from": "discard",
+          "on": "bench",
+          "op": "attach_spread",
+          "up_to": true
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Cruel Coal": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        },
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    },
+    "Scorching Fire": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

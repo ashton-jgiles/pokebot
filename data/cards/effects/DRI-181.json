@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "op": "search_deck",
+      "count": 3,
+      "reveal": true,
+      "filter": {
+        "trainer": "tool",
+        "name_prefix": "Technical Machine"
+      }
+    }
+  ]
+}

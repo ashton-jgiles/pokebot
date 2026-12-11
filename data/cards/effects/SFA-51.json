@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Energy Assist": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "on": "bench",
+          "op": "attach_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

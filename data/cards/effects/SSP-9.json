@@ -1,0 +1,32 @@
+{
+  "abilities": {
+    "Calming Light": {
+      "active_only": true,
+      "effects": [
+        {
+          "op": "special_condition",
+          "condition": "asleep"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Spiral Rush": {
+      "effects": [
+        {
+          "op": "flip_until_tails"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "add_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

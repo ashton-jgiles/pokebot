@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Hypnosis": {
+      "effects": [
+        {
+          "condition": "asleep",
+          "op": "special_condition"
+        }
+      ]
+    },
+    "Jumping Uppercut": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "amount": 120,
+              "op": "add_damage"
+            },
+            {
+              "op": "shuffle_self_into_deck"
+            }
+          ],
+          "op": "may"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

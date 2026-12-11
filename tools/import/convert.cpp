@@ -1,5 +1,6 @@
 #include "convert.hpp"
 
+#include <algorithm>
 #include <cctype>
 #include <charconv>
 #include <string_view>
@@ -230,8 +231,15 @@ namespace pokebot::import {
 
     json apply_corrections(json tcgdex, const json& corrections) {
         const auto& cards = corrections.at("cards");
-        if (const auto card = cards.find(tcgdex.at("id").get<std::string>()); card != cards.end()) {
+        const std::string id = tcgdex.at("id").get<std::string>();
+        if (const auto card = cards.find(id); card != cards.end()) {
             tcgdex.update(*card);
+        }
+        const json standard_sets = corrections.value("standard_sets", json::array());
+        if (const std::size_t dash = id.rfind('-'); dash != std::string::npos) {
+            if (std::find(standard_sets.begin(), standard_sets.end(), json(id.substr(0, dash))) != standard_sets.end()) {
+                tcgdex["legal"]["standard"] = true;
+            }
         }
         const auto& evolves_from = corrections.at("evolves_from");
         const json stage = tcgdex.value("stage", json());

@@ -1,0 +1,27 @@
+{
+  "effects": [
+    {
+      "count": 1,
+      "op": "discard_from_hand"
+    },
+    {
+      "count": 4,
+      "filter": {
+        "kind": "pokemon",
+        "type": "lightning"
+      },
+      "op": "search_deck",
+      "reveal": true,
+      "shuffle": false
+    },
+    {
+      "op": "shuffle_deck"
+    }
+  ],
+  "requires": [
+    {
+      "hand_besides": 1
+    }
+  ],
+  "source": "translator"
+}

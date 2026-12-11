@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Gadget Show": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "tools_in_play"
+          },
+          "op": "set_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Singe": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

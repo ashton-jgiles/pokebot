@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Proud Fangs": {
+      "effects": [
+        {
+          "condition": {
+            "bench_damaged": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 90,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Searing Flame": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

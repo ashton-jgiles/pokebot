@@ -1,0 +1,17 @@
+{
+  "abilities": {
+    "Victory Cheer": {
+      "passive": [
+        {
+          "modify": "damage_dealt",
+          "applies_to": "yours",
+          "add": 10,
+          "filter": {
+            "stage": "evolution",
+            "type": "fire"
+          }
+        }
+      ]
+    }
+  }
+}

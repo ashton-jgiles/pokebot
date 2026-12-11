@@ -1,0 +1,29 @@
+{
+  "abilities": {
+    "Sneaky Bite": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "count": 2,
+              "op": "counters_to"
+            }
+          ],
+          "op": "may"
+        }
+      ],
+      "trigger": "evolved"
+    }
+  },
+  "attacks": {
+    "Confuse Ray": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

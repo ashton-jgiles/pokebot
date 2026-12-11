@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Guard Press": {
+      "effects": [
+        {
+          "amount": 30,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    },
+    "Stomping Wood": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "grass"
+            },
+            "of": "self_energy"
+          },
+          "op": "add_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

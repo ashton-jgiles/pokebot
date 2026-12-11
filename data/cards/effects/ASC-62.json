@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Pouncing Trap": {
+      "effects": [
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        },
+        {
+          "amount": 100,
+          "effect": "takes_more",
+          "on": "defending",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

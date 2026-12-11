@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Crashing Headbutt": {
+      "effects": [
+        {
+          "count": 3,
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    },
+    "Obsidian": {
+      "effects": [
+        {
+          "amount": 130,
+          "on": "bench",
+          "op": "damage_to",
+          "targets": 2
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

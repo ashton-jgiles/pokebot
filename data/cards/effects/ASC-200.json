@@ -1,0 +1,17 @@
+{
+  "effects": [
+    {
+      "op": "switch_active"
+    },
+    {
+      "op": "draw",
+      "until": 5
+    }
+  ],
+  "requires": [
+    {
+      "has_benched": true
+    }
+  ],
+  "source": "translator"
+}

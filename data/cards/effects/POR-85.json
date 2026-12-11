@@ -1,0 +1,40 @@
+{
+  "effects": [
+    {
+      "count": 4,
+      "filter": {
+        "any_of": [
+          {
+            "kind": "pokemon",
+            "type": "fighting"
+          },
+          {
+            "basic": true,
+            "kind": "energy",
+            "type": "fighting"
+          }
+        ]
+      },
+      "op": "from_discard",
+      "up_to": true
+    }
+  ],
+  "requires": [
+    {
+      "discard_has": {
+        "any_of": [
+          {
+            "kind": "pokemon",
+            "type": "fighting"
+          },
+          {
+            "basic": true,
+            "kind": "energy",
+            "type": "fighting"
+          }
+        ]
+      }
+    }
+  ],
+  "source": "translator"
+}

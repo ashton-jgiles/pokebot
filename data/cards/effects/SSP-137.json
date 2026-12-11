@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Fully Singe": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_is": {
+              "rule_box": true
+            }
+          },
+          "then": [
+            {
+              "op": "discard_target_energy",
+              "on": "active"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

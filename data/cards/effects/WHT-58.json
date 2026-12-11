@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Ruffians Attack": {
+      "effects": [
+        {
+          "op": "flip_coins",
+          "for_each": {
+            "of": "in_play",
+            "filter": {
+              "type": "darkness"
+            }
+          }
+        },
+        {
+          "op": "set_damage",
+          "per": 60,
+          "for_each": {
+            "of": "heads"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Controlled Burn": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    },
+    "Heat Tackle": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "damage_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

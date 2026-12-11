@@ -136,6 +136,9 @@ TEST_CASE("unknown cards are reported with a hint", "[deck_validator]") {
     REQUIRE(v.problems.size() == 1);
     CHECK(mentions(v, "unknown card TST-999"));
     CHECK(mentions(v, "pokebot-import"));
+    const auto other = validate_deck(deck, sample_db(), ": not imported");
+    REQUIRE(other.problems.size() == 1);
+    CHECK(other.problems[0] == "unknown card TST-999 (\"Mystery Card\"): not imported");
 }
 
 TEST_CASE("every problem is reported at once", "[deck_validator]") {

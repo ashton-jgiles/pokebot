@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Toxic Spore": {
+      "effects": [
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

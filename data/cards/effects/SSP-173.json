@@ -1,0 +1,36 @@
+{
+  "effects": [
+    {
+      "op": "shuffle_hand_into_deck"
+    },
+    {
+      "op": "flip_coins"
+    },
+    {
+      "condition": {
+        "heads_at_least": 1
+      },
+      "op": "if",
+      "then": [
+        {
+          "count": 8,
+          "op": "draw"
+        }
+      ]
+    },
+    {
+      "condition": {
+        "heads_at_least": 1
+      },
+      "else": [
+        {
+          "count": 3,
+          "op": "draw"
+        }
+      ],
+      "op": "if",
+      "then": []
+    }
+  ],
+  "source": "translator"
+}

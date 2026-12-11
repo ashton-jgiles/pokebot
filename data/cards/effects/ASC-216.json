@@ -1,0 +1,16 @@
+{
+  "provides": [
+    "colorless"
+  ],
+  "provides_when": [
+    {
+      "holder": {
+        "stage": "basic"
+      },
+      "provides": [
+        "any"
+      ]
+    }
+  ],
+  "source": "translator"
+}

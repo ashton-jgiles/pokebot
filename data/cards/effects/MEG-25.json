@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Backfire": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "type": "fire"
+          },
+          "op": "move_attached_energy",
+          "to": "hand"
+        }
+      ]
+    },
+    "Singe": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

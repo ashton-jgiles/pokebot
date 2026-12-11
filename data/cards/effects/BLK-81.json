@@ -1,0 +1,30 @@
+{
+  "effects": [
+    {
+      "count": 2,
+      "op": "flip_coins"
+    },
+    {
+      "condition": {
+        "heads_at_least": 2
+      },
+      "op": "if",
+      "then": [
+        {
+          "count": 1,
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "from": "deck",
+          "op": "attach_to",
+          "shuffle": false
+        }
+      ]
+    },
+    {
+      "op": "shuffle_deck"
+    }
+  ],
+  "source": "translator"
+}

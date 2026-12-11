@@ -1,0 +1,17 @@
+{
+  "effects": [
+    {
+      "count": 5,
+      "filter": {
+        "trainer": "tool"
+      },
+      "op": "search_deck",
+      "reveal": true,
+      "shuffle": false
+    },
+    {
+      "op": "shuffle_deck"
+    }
+  ],
+  "source": "translator"
+}

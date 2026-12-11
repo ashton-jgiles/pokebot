@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Space Crash": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "basic": true
+            },
+            "of": "self_energy"
+          },
+          "op": "set_damage",
+          "per": 40
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

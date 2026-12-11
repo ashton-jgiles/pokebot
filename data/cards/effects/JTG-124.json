@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Beckon": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "trainer": "supporter"
+          },
+          "op": "from_discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

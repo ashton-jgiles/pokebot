@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Sweet Circle": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "in_play"
+          },
+          "op": "set_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

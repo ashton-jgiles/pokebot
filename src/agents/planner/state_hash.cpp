@@ -55,6 +55,9 @@ namespace pokebot {
                     add(player.bench);
                     add(player.resolving);
                     add(player.stadium);
+                    if (player.stadium_half != kNoCard) {
+                        add(player.stadium_half);
+                    }
                     add(player.mulligans);
                 }
 

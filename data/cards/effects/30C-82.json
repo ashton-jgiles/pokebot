@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Break Ground": {
+      "effects": [
+        {
+          "amount": 20,
+          "each": true,
+          "on": "bench",
+          "op": "damage_to",
+          "player": "you"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

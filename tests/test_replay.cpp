@@ -11,7 +11,7 @@
 #include "engine/engine.hpp"
 #include "engine/knowledge/knowledge.hpp"
 #include "harness/match.hpp"
-#include "harness/replay.hpp"
+#include "harness/replay/replay.hpp"
 #include "support/real_decks.hpp"
 #include "support/test_cards.hpp"
 #include "support/test_game.hpp"

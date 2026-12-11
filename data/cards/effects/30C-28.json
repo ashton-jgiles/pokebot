@@ -1,0 +1,15 @@
+{
+  "abilities": {
+    "Lonely Gaze": {
+      "passive": [
+        {
+          "add": -20,
+          "applies_to": "opponents",
+          "if_active": true,
+          "modify": "damage_dealt"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

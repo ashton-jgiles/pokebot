@@ -1,0 +1,35 @@
+{
+  "attacks": {
+    "Elemental Blast": {
+      "effects": [
+        {
+          "op": "move_attached_energy",
+          "count": 1,
+          "to": "discard",
+          "filter": {
+            "kind": "energy",
+            "type": "fire"
+          }
+        },
+        {
+          "op": "move_attached_energy",
+          "count": 1,
+          "to": "discard",
+          "filter": {
+            "kind": "energy",
+            "type": "water"
+          }
+        },
+        {
+          "op": "move_attached_energy",
+          "count": 1,
+          "to": "discard",
+          "filter": {
+            "kind": "energy",
+            "type": "lightning"
+          }
+        }
+      ]
+    }
+  }
+}

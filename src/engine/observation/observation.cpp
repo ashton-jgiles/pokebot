@@ -45,6 +45,7 @@ namespace pokebot {
             out.lost_zone = player.lost_zone;
             out.resolving = player.resolving;
             out.stadium = player.stadium;
+            out.stadium_half = player.stadium_half;
             const auto add = [&](const PokemonInPlay& pokemon, auto put) {
                 if (knows(pokemon.id())) {
                     put(PokemonView{pokemon, static_cast<std::int16_t>(rules::max_hp(game, pokemon))});

@@ -1,0 +1,39 @@
+{
+  "attacks": {
+    "Quick Blow": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 50,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Strong Volt": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "type": "lightning"
+          },
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

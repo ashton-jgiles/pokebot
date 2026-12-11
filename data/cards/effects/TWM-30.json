@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Fire Spin": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    },
+    "Ramming Shell": {
+      "effects": [
+        {
+          "amount": 30,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

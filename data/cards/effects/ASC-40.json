@@ -1,0 +1,26 @@
+{
+  "abilities": {
+    "Damp": {
+      "no_effect": "No Ability that has its own Pokemon Knock Itself Out is drafted yet (Magneton's Overvolt Discharge waits on the engine list), so Damp changes nothing until one is; it must be built with them"
+    }
+  },
+  "attacks": {
+    "Hydro Pump": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "water"
+            },
+            "of": "self_energy"
+          },
+          "op": "add_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -18,11 +18,18 @@ namespace pokebot {
         std::optional<std::filesystem::path> home;
     };
 
+    struct UiPlaces {
+        std::filesystem::path working_dir;
+        std::filesystem::path program_dir;
+    };
+
     std::filesystem::path find_data_dir(const DataPlaces& places);
     std::filesystem::path find_user_dir(const UserPlaces& places);
+    std::filesystem::path find_ui_dir(const UiPlaces& places);
 
     std::filesystem::path program_dir();
     std::filesystem::path data_dir();
     std::filesystem::path user_dir();
+    std::filesystem::path ui_dir();
 
 } // namespace pokebot

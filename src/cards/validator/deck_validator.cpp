@@ -36,7 +36,7 @@ namespace pokebot {
         }
     } // namespace
 
-    DeckValidation validate_deck(const Decklist& deck, const CardDB& db) {
+    DeckValidation validate_deck(const Decklist& deck, const CardDB& db, std::string_view unknown_hint) {
         DeckValidation result;
 
         const int total = deck.total_cards();
@@ -55,7 +55,7 @@ namespace pokebot {
             const CardDef* card = db.find(id);
             if (card == nullptr) {
                 ++unknown_cards;
-                result.problems.push_back("unknown card " + id + " (\"" + entry.name + "\"); run pokebot-import on this deck");
+                result.problems.push_back("unknown card " + id + " (\"" + entry.name + "\")" + std::string(unknown_hint));
                 continue;
             }
 

@@ -1,0 +1,39 @@
+{
+  "attacks": {
+    "Avenging Billow": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "damage_counters"
+          },
+          "op": "add_damage",
+          "per": 10
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Dynamic Dive": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "amount": 120,
+              "op": "add_damage"
+            },
+            {
+              "amount": 50,
+              "op": "damage_self"
+            }
+          ],
+          "op": "may"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

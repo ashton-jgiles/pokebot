@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Hyper Lariat": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 2
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 100,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,47 @@
+{
+  "abilities": {
+    "Electric Streamer": {
+      "once_per_turn": false,
+      "requires": [
+        {
+          "hand_has": {
+            "kind": "energy",
+            "basic": true,
+            "type": "lightning"
+          }
+        },
+        {
+          "in_play_has": {
+            "name_prefix": "Iono's"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "hand",
+          "target": {
+            "name_prefix": "Iono's"
+          },
+          "count": 1,
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "lightning"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Thunderous Bolt": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

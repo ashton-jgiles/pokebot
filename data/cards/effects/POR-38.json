@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Obliterating Nose": {
+      "effects": [
+        {
+          "count": 3,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

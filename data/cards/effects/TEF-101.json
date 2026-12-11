@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Panic Poison": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        },
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        },
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,47 @@
+{
+  "attacks": {
+    "Body Slam": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "condition": "paralyzed",
+              "op": "special_condition"
+            }
+          ]
+        }
+      ]
+    },
+    "Voltaic Hammer": {
+      "effects": [
+        {
+          "count": 60,
+          "filter": {
+            "basic": true
+          },
+          "op": "move_attached_energy",
+          "to": "discard",
+          "up_to": true
+        },
+        {
+          "for_each": {
+            "of": "moved"
+          },
+          "op": "set_damage",
+          "per": 60
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

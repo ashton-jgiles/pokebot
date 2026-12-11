@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Incessant Onslaught": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "prizes_taken"
+          },
+          "op": "set_damage",
+          "per": 70
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Strong Volt": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

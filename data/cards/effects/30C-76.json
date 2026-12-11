@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Geonavigation": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "trainer": "stadium"
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

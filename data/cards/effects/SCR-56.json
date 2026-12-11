@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Targeted Spark": {
+      "effects": [
+        {
+          "amount": 20,
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Call for Family": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "kind": "pokemon",
+            "stage": "basic"
+          },
+          "op": "search_deck",
+          "shuffle": false,
+          "to": "bench"
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

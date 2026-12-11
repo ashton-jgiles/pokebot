@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Break Through": {
+      "effects": [
+        {
+          "amount": 30,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

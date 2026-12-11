@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Explosion Y": {
+      "effects": [
+        {
+          "count": 3,
+          "op": "move_attached_energy",
+          "to": "discard"
+        },
+        {
+          "amount": 280,
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

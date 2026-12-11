@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Multiply": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 2,
+          "to": "bench",
+          "filter": {
+            "kind": "pokemon",
+            "name": "Surskit"
+          }
+        }
+      ]
+    }
+  }
+}

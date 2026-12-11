@@ -12,8 +12,9 @@ const Coverage coverage = standard_coverage({{"TWM", tcgdex.set_cards("TWM")}}, 
 
 ## What counts
 
-- **Standard-legal** means TCGdex marks the printing `legal.standard`. Delta Reign isn't marked yet, so it's left out and counted
-  in `not_legal`, as are the classic reprints of 30th Celebration and old promos.
+- **Standard-legal** means TCGdex marks the printing `legal.standard`, after [corrections](../../data/cards/README.md#correctionsjson):
+  Delta Reign isn't marked yet, so `corrections.json` lists its set in `standard_sets`. The classic reprints of 30th Celebration
+  and old promos are left out and counted in `not_legal`.
 - **One card, many printings:** printings with the same name, kind, stage, HP, card text, Abilities and attacks (name, damage
   and text) are one card. HTML tags and spacing in the text don't count, so `Draw a <em>card</em>.` is `Draw a card.`
 - **A printing needs a number:** its id is the set code and its number, as decklists write it (`TWM-130`, `MEE-7`). A card with
@@ -45,8 +46,34 @@ const Coverage coverage = standard_coverage({{"TWM", tcgdex.set_cards("TWM")}}, 
 | `printing_id(set_code, local_id)` | `"TWM"`, `"130"` → `"TWM-130"`; `""` if the local id isn't a positive number |
 | `card_signature(card)` | The text that decides which printings are one card |
 | `standard_coverage(sets, corrections, effects_dir)` | Converts every legal, numbered printing of the sets (pairs of set code and TCGdex card list), groups them, and checks each card |
+| `PoolWrite` | How many printings were `written`, how many were already there and `kept`, and those `failed` (`<id> <name>: <why>`) |
+| `commit_translations(coverage, generated_dir, effects_dir)` | [Commits](#committed-translations) each card complete by translation as an effects file; returns how many it wrote |
+| `write_pool(sets, corrections, generated_dir)` | [Writes the pool](#the-pool): every legal, numbered printing of the sets not already in `generated/` |
 
-Problems are found before effects are checked; a card with a problem has no `missing` list.
+Problems are found before effects are checked; a card with a problem has no `missing` list. `missing` is what
+[`readiness_gaps`](../../src/cards/db/card_db.md#readiness_gapsconst-carddef) finds, so a Special Energy with no text
+and no effects isn't complete.
+
+## The pool
+
+`write_pool` writes every printing `standard_coverage` counts (Standard-legal after corrections, with a number) to
+`generated/<id>.json`, as the importer writes a decklist's cards, so every Standard card is imported (C3.1). A printing
+already there is kept as it is: the decks' cards were written from TCGdex's single cards, and keeping them keeps the
+games they play the same. A printing that can't be converted is named and the rest are still written. Reprints are
+linked and translations stored afterwards, as for decklists.
+
+## Committed translations
+
+`commit_translations` takes each card of a coverage that is complete by translation (`translated`, nothing missing,
+no problem) and has no effects file in any printing. It translates its first printing's card in `generated/` again,
+without its stored `translation` or `same_as`, and if every text is read and the card loads, writes the overlay to
+`effects/<first printing>.json` with `"source": "translator"` (C3.2). The other printings then use it through
+[`same_as`](#reprints). A committed file is exactly the stored translation, so a card plays as it did. A card that
+already has an effects file is left alone, so running it again writes nothing.
+
+`standard_coverage` marks a card whose effects file says `"source": "translator"` as `translated`, so the report's
+count of cards complete by translation, and `--audit`, still include it. `--check-translations` and the translator's
+test compare only the files without it, the hand-written ones.
 
 ## Reprints
 

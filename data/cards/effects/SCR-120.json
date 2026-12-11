@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Storm Barrier": {
+      "effects": [
+        {
+          "amount": 50,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

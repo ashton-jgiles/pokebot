@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Inferno Onrush": {
+      "effects": [
+        {
+          "amount": 60,
+          "op": "damage_self"
+        }
+      ]
+    },
+    "Ring of Fire": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        },
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

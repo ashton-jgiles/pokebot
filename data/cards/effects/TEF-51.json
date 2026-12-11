@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Random Spark": {
+      "effects": [
+        {
+          "amount": 10,
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

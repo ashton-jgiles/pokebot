@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Hypnotic Ray": {
+      "effects": [
+        {
+          "condition": "asleep",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,13 @@
+{
+  "abilities": {
+    "Solid Body": {
+      "passive": [
+        {
+          "add": -30,
+          "modify": "damage_taken"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

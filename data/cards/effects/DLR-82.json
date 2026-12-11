@@ -1,0 +1,17 @@
+{
+  "abilities": {
+    "Cottony Carrier": {
+      "passive": [
+        {
+          "applies_to": "yours",
+          "filter": {
+            "stage": "basic"
+          },
+          "modify": "retreat_cost",
+          "set": 0
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

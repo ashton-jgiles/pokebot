@@ -1,0 +1,12 @@
+{
+  "attacks": {
+    "Thunderbolt": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

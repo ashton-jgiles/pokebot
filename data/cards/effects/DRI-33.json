@@ -1,0 +1,17 @@
+{
+  "abilities": {
+    "Bonded by the Journey": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 1,
+          "reveal": true,
+          "filter": {
+            "kind": "trainer",
+            "name": "Ethan's Adventure"
+          }
+        }
+      ]
+    }
+  }
+}

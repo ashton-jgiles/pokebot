@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Minor Errand-Running": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "op": "search_deck",
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    },
+    "Sky Return": {
+      "effects": [
+        {
+          "op": "return_self_to_hand"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

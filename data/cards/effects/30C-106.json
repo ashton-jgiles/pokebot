@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Hardened Blade": {
+      "effects": [
+        {
+          "condition": {
+            "self_has_tool": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 40,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Slashing Strike": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

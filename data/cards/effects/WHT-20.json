@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Blazing Burst": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "prizes_taken",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 50
+        },
+        {
+          "op": "damage"
+        },
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

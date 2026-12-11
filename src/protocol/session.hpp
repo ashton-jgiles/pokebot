@@ -10,6 +10,7 @@
 
 #include "agents/flat_mc/deck_model.hpp"
 #include "cards/db/card_db.hpp"
+#include "protocol/lab.hpp"
 #include "protocol/views.hpp"
 
 namespace pokebot::protocol {
@@ -28,7 +29,10 @@ namespace pokebot::protocol {
     public:
         using Send = std::function<void(const Json& message)>;
 
-        Session(const CardDB& db, const DeckModel& model, std::vector<DeckFolder> decks, const CardTextSource& text, Send send);
+        Session(const CardDB& db, const DeckModel& model, std::vector<DeckFolder> decks, const CardTextSource& text, Send send,
+                std::filesystem::path replays = {});
+        Session(std::shared_ptr<const Cards> cards, std::vector<DeckFolder> decks, const CardTextSource& text, Send send,
+                std::filesystem::path replays = {}, Lab* lab = nullptr);
         ~Session();
         Session(const Session&) = delete;
         Session& operator=(const Session&) = delete;
@@ -46,20 +50,36 @@ namespace pokebot::protocol {
         Json new_game(const Json& request);
         Json view() const;
         Json act(const Json& request);
+        Json advance(const Json& request);
         Json analyze(const Json& request) const;
         Json close();
+        Json review() const;
+        Json store_replay(const Json& request) const;
+        Json list_replays() const;
+        Json open_replay(const Json& request);
+        std::filesystem::path replay_path(const std::string& name) const;
+        Json deck_text(const Json& request) const;
+        Json check_deck(const Json& request);
+        Json search_cards(const Json& request);
+        Json catalog_state(const Json& request);
+        Json import_cards(const Json& request);
+        Json save_deck(const Json& request);
+        Lab& lab() const;
 
-        std::filesystem::path find_deck(const Json& deck) const;
+        DeckFolder find_deck(const Json& deck) const;
         Game& game() const;
         void play_agents();
+        void play_agent();
         void play(const Action& action);
         Json state() const;
 
-        const CardDB& db_;
-        const DeckModel& model_;
+        std::shared_ptr<const CardDB> db_;
+        std::shared_ptr<const DeckModel> model_;
         std::vector<DeckFolder> decks_;
+        std::filesystem::path replays_;
         const CardTextSource& text_;
         Send send_;
+        Lab* lab_ = nullptr;
         std::unique_ptr<Game> game_;
         mutable std::atomic<bool> stop_{false};
     };

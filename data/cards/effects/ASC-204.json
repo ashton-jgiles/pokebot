@@ -1,0 +1,30 @@
+{
+  "effects": [
+    {
+      "filter": {
+        "kind": "pokemon",
+        "name_prefix": "Team Rocket's"
+      },
+      "op": "switch_active"
+    },
+    {
+      "op": "switch_active",
+      "player": "opponent"
+    }
+  ],
+  "requires": [
+    {
+      "active_is": {
+        "kind": "pokemon",
+        "name_prefix": "Team Rocket's"
+      }
+    },
+    {
+      "bench_has": {
+        "kind": "pokemon",
+        "name_prefix": "Team Rocket's"
+      }
+    }
+  ],
+  "source": "translator"
+}

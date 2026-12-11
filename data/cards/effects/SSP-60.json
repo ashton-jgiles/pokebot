@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Mighty Magnetism": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        },
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    },
+    "Zap Cannon": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

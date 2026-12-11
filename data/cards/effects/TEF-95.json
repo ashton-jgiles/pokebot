@@ -1,0 +1,31 @@
+{
+  "attacks": {
+    "Cragalanche": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    },
+    "Gatling Tar": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "fire"
+            },
+            "of": "self_energy"
+          },
+          "op": "add_damage",
+          "per": 80
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

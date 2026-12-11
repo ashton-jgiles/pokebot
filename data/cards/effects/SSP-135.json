@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Time Manipulation": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "search_to_top"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

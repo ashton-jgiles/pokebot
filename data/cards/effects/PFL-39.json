@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Swelling Light": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 2,
+          "to": "self",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "psychic"
+          }
+        }
+      ]
+    }
+  }
+}

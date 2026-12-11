@@ -24,8 +24,9 @@ Information-Set MCTS for looking several turns ahead, and an expectiminimax solv
 
 ## Building
 
-Requires CMake 3.24+ and a C++20 compiler. The default presets use MinGW g++.
-The test framework (Catch2) is downloaded automatically on the first configure.
+Requires CMake 3.25+ and a C++20 compiler. The default presets use MinGW g++.
+The test framework (Catch2) is downloaded automatically on the first configure, and on Windows so are
+the app's window library (webview) and Microsoft's WebView2 headers.
 
 ```bash
 cmake --preset debug
@@ -37,10 +38,11 @@ Other presets: `release` (optimized MinGW build) and `msvc` (Visual Studio 2026)
 
 ## Running
 
-From the repository root. Import the cards for every deck first (needs network once, then cached):
+From the repository root. Import the cards for every deck, then every Standard card (needs network once, then cached):
 
 ```bash
-./build/debug/tools/import/pokebot-import.exe data/decks/*.txt
+./build/debug/tools/import/pokebot-import.exe data/decks data/archetypes
+./build/debug/tools/import/pokebot-import.exe --standard
 ```
 
 Play 1,000 games between random agents and report how they went, or narrate one game:
@@ -61,3 +63,12 @@ either side:
 
 Agents never see the game itself, only an observation of what their player could see at the table;
 see [observation](docs/src/engine/observation/observation.md).
+
+The app (Windows) shows the deck lab's web UI, which is built with npm (Node 20.19 or later) rather than
+CMake; see [`ui/`](ui/README.md):
+
+```bash
+npm --prefix ui install
+npm --prefix ui run build
+./build/release/src/pokebot-app.exe
+```

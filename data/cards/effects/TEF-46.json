@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Freezing Chill": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

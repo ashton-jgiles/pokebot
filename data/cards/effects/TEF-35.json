@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Spit-Out Shot": {
+      "effects": [
+        {
+          "amount": 40,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

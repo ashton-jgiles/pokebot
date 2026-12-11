@@ -1,0 +1,22 @@
+{
+  "abilities": {
+    "Evolutionary Guidance": {
+      "requires": [
+        {
+          "self_energy_at_least": 1
+        }
+      ],
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 1,
+          "reveal": true,
+          "filter": {
+            "kind": "pokemon",
+            "stage": "evolution"
+          }
+        }
+      ]
+    }
+  }
+}

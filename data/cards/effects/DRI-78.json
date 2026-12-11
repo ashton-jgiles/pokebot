@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Thunder Raid": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        },
+        {
+          "op": "damage_to",
+          "on": "bench",
+          "amount": 210,
+          "target": {
+            "rule_box": true
+          }
+        }
+      ]
+    }
+  }
+}

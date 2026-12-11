@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Chrono Burst": {
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "move_attached_energy",
+              "count": 60,
+              "to": "deck"
+            },
+            {
+              "op": "shuffle_deck"
+            },
+            {
+              "op": "add_damage",
+              "amount": 80
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

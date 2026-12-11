@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Dire Nails": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        },
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        },
+        {
+          "op": "switch_self"
+        }
+      ]
+    },
+    "Nasty Plot": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "search_deck",
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

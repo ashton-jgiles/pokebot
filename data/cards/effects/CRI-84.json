@@ -1,0 +1,13 @@
+{
+  "provides": [
+    "water"
+  ],
+  "passive": [
+    {
+      "modify": "special_condition_immune",
+      "filter": {
+        "type": "water"
+      }
+    }
+  ]
+}

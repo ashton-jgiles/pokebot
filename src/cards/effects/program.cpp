@@ -75,9 +75,17 @@ namespace pokebot {
             return block.contains("player") ? side_of(block) : Side::Opponent;
         }
 
+        void check_known(std::string_view kind, const std::string& name, const std::string& message) {
+            const auto& names = language_names().find(kind)->second;
+            if (std::find(names.begin(), names.end(), name) == names.end()) {
+                throw CardDataError(message);
+            }
+        }
+
         LastingSpec lasting_of(const json& block) {
             LastingSpec spec;
             const std::string effect = block.at("effect").get<std::string>();
+            check_known("lasting", effect, "unknown lasting effect '" + effect + "'");
             if (effect == "cant_attack") {
                 spec.kind = LastingKind::CantAttack;
             } else if (effect == "cant_use_attack") {
@@ -162,6 +170,7 @@ namespace pokebot {
         }
 
         CustomEffect custom_of(const std::string& name) {
+            check_known("custom", name, "unknown custom effect '" + name + "'");
             if (name == "rare_candy") {
                 return CustomEffect::RareCandy;
             }
@@ -225,6 +234,7 @@ namespace pokebot {
         CardFilter parse_filter_fields(const json& fields) {
             CardFilter filter;
             for (const auto& [key, value] : fields.items()) {
+                check_known("filter", key, "unknown filter field '" + key + "'");
                 if (key == "kind") {
                     filter.kind = card_kind_from_string(value.get<std::string>());
                 } else if (key == "trainer") {
@@ -277,6 +287,7 @@ namespace pokebot {
         Count parse_count(const json& each) {
             Count count;
             const std::string of = each.at("of").get<std::string>();
+            check_known("count", of, "unknown thing to count '" + of + "'");
             if (of == "heads" || of == "moved") {
                 count.kind = CountKind::Value;
             } else if (of == "hand") {
@@ -316,6 +327,7 @@ namespace pokebot {
                 throw CardDataError("a condition is an object with one key");
             }
             const auto& [key, value] = *item.items().begin();
+            check_known("condition", key, "unknown condition '" + key + "'");
             Condition condition;
             if (key == "hand_besides") {
                 condition.kind = ConditionKind::HandBesides;
@@ -341,6 +353,13 @@ namespace pokebot {
                 condition.filter = parse_filter_fields(value);
             } else if (key == "has_damaged") {
                 condition.kind = ConditionKind::YouHaveDamaged;
+                if (value.is_object()) {
+                    condition.filter = parse_filter_fields(value);
+                } else if (!value.is_boolean() || !value.get<bool>()) {
+                    throw CardDataError("has_damaged is true or a filter");
+                }
+            } else if (key == "active_damaged") {
+                condition.kind = ConditionKind::ActiveDamaged;
             } else if (key == "self_is") {
                 condition.kind = ConditionKind::SelfIs;
                 condition.filter = parse_filter_fields(value);
@@ -610,6 +629,7 @@ namespace pokebot {
                     throw CardDataError("every effect needs an \"op\"");
                 }
                 const std::string op = block.at("op").get<std::string>();
+                check_known("op", op, "unknown effect op '" + op + "'");
                 if (op == "damage") {
                     if (!attack_) {
                         throw CardDataError("only attacks do damage");
@@ -1146,6 +1166,7 @@ namespace pokebot {
             for (const auto& item : passive) {
                 Modifier m;
                 const std::string what = item.at("modify").get<std::string>();
+                check_known("modify", what, "unknown thing to modify '" + what + "'");
                 if (what == "max_hp") {
                     m.what = Modifies::MaxHp;
                 } else if (what == "retreat_cost") {
@@ -1244,6 +1265,7 @@ namespace pokebot {
         if (name == "none") {
             return Trigger::None;
         }
+        check_known("trigger", name, "unknown trigger '" + name + "'");
         if (name == "played_to_bench") {
             return Trigger::PlayedToBench;
         }
@@ -1260,6 +1282,153 @@ namespace pokebot {
             return Trigger::AttachedFromHand;
         }
         throw CardDataError("unknown trigger '" + name + "'");
+    }
+
+    const std::map<std::string, std::vector<std::string>, std::less<>>& language_names() {
+        static const std::map<std::string, std::vector<std::string>, std::less<>> names = {
+            {"op",
+             {"damage",
+              "draw",
+              "discard_hand",
+              "shuffle_deck",
+              "shuffle_hand_into_deck",
+              "search_deck",
+              "discard_from_hand",
+              "from_discard",
+              "move_attached_energy",
+              "switch_self",
+              "switch_active",
+              "discard_tools",
+              "discard_random",
+              "discard_deck_top",
+              "special_condition",
+              "set_damage",
+              "add_damage",
+              "flip_coins",
+              "flip_until_tails",
+              "hand_to_deck_bottom",
+              "search_to_top",
+              "damage_to",
+              "place_counters",
+              "discard_all_attached_energy",
+              "return_self_to_hand",
+              "discard_target_energy",
+              "attach_spread",
+              "use_attack",
+              "custom",
+              "attach_to",
+              "move_energy",
+              "counters_on_self",
+              "discard_stadium",
+              "switch_to_active",
+              "counters_to",
+              "target_energy_to_hand",
+              "choose_one",
+              "shuffle_self_into_deck",
+              "look_at_top",
+              "attach_from_hand",
+              "move_counters",
+              "ignore_defender_effects",
+              "ignore_weakness",
+              "ignore_resistance",
+              "damage_self",
+              "heal_self",
+              "heal_to",
+              "lasting",
+              "may",
+              "if"}},
+            {"condition",
+             {"hand_besides",
+              "prizes_exactly",
+              "knocked_out_last_turn",
+              "knocked_out_by_attack_last_turn",
+              "hand_has",
+              "bench_has",
+              "active_is",
+              "self_has_energy",
+              "has_damaged",
+              "active_damaged",
+              "self_is",
+              "stadium_in_play",
+              "more_prizes_than_opponent",
+              "in_play_has",
+              "your_energy_has",
+              "attached_to_active",
+              "custom",
+              "has_benched",
+              "opponent_has_benched",
+              "bench_not_full",
+              "discard_has",
+              "heads_at_least",
+              "moved_at_least",
+              "drew_at_least",
+              "opponent_prizes_at_most",
+              "shares_type",
+              "self_energy_at_least",
+              "opponent_active_is",
+              "opponent_active_damaged",
+              "opponent_active_has",
+              "self_damaged",
+              "self_has_tool",
+              "bench_damaged",
+              "extra_energy_at_least",
+              "hand_besides_at_most"}},
+            {"count",
+             {"heads",
+              "moved",
+              "hand",
+              "discard",
+              "benched",
+              "prizes_taken",
+              "active_energy",
+              "damage_counters",
+              "target_damage_counters",
+              "active_damage_counters",
+              "in_play",
+              "tools_in_play",
+              "energy_in_play",
+              "self_energy"}},
+            {"filter",
+             {"kind",
+              "trainer",
+              "type",
+              "stage",
+              "basic",
+              "rule_box",
+              "max_hp",
+              "name",
+              "name_prefix",
+              "not_name",
+              "not_type",
+              "tera",
+              "special",
+              "has_attack",
+              "mega",
+              "has_ability",
+              "has_any_ability",
+              "any_of"}},
+            {"lasting", {"cant_attack", "cant_use_attack", "cant_retreat", "no_items", "damage_bonus", "takes_less", "prevent_damage", "deals_less", "takes_more", "attack_flip"}},
+            {"modify",
+             {"max_hp",
+              "retreat_cost",
+              "weakness_type",
+              "damage_dealt",
+              "bench_size",
+              "damage_taken",
+              "prevent_damage",
+              "prevent_effects",
+              "prevent_bench_counters",
+              "no_abilities",
+              "no_ace_spec",
+              "prizes_given",
+              "attacks_per_turn",
+              "special_condition_immune",
+              "evolve_same_turn",
+              "energy_provides"}},
+            {"trigger", {"played_to_bench", "put_on_bench", "evolved", "damaged_by_attack", "attached_from_hand"}},
+            {"custom", {"rare_candy", "transformation_tome"}},
+        };
+        return names;
     }
 
     const char* to_string(Trigger trigger) {

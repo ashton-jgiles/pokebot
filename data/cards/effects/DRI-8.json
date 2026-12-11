@@ -1,0 +1,16 @@
+{
+  "abilities": {
+    "Cheer On to Glory": {
+      "passive": [
+        {
+          "modify": "damage_dealt",
+          "applies_to": "yours",
+          "add": 30,
+          "filter": {
+            "name_prefix": "Cynthia's"
+          }
+        }
+      ]
+    }
+  }
+}

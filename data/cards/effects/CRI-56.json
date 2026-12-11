@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Acid Spray": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "on": "active",
+              "op": "discard_target_energy"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

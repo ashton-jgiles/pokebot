@@ -1,0 +1,49 @@
+{
+  "requires": [
+    {
+      "hand_has": {
+        "kind": "pokemon",
+        "rule_box": false
+      }
+    }
+  ],
+  "effects": [
+    {
+      "op": "discard_from_hand",
+      "count": 1,
+      "filter": {
+        "kind": "pokemon",
+        "rule_box": false
+      }
+    },
+    {
+      "op": "may",
+      "effects": [
+        {
+          "op": "discard_from_hand",
+          "count": 1,
+          "filter": {
+            "kind": "pokemon",
+            "rule_box": false
+          }
+        },
+        {
+          "op": "if",
+          "condition": {
+            "moved_at_least": 1
+          },
+          "then": [
+            {
+              "op": "draw",
+              "count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "draw",
+      "count": 3
+    }
+  ]
+}

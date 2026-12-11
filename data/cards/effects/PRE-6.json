@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Moss Agate": {
+      "effects": [
+        {
+          "amount": 100,
+          "each": true,
+          "on": "bench",
+          "op": "heal_to"
+        }
+      ]
+    },
+    "Verdant Storm": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "energy_in_play",
+            "player": "opponent"
+          },
+          "op": "set_damage",
+          "per": 60
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

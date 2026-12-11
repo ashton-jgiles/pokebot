@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Fire Fang": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

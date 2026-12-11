@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Zapping Short": {
+      "effects": [
+        {
+          "op": "discard_tools"
+        },
+        {
+          "op": "damage"
+        },
+        {
+          "condition": {
+            "moved_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "condition": "paralyzed",
+              "op": "special_condition"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -13,7 +13,7 @@
 #include "agents/random/random_agent.hpp"
 #include "engine/engine.hpp"
 #include "harness/arena.hpp"
-#include "harness/replay.hpp"
+#include "harness/replay/replay.hpp"
 #include "support/test_cards.hpp"
 
 using Catch::Approx;

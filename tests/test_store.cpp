@@ -11,7 +11,7 @@
 
 #include "agents/random/random_agent.hpp"
 #include "harness/arena.hpp"
-#include "harness/store.hpp"
+#include "harness/replay/store.hpp"
 #include "support/real_decks.hpp"
 
 using pokebot::ArenaDeck;

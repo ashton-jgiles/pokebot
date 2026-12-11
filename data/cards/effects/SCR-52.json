@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Parallel Placement": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 3,
+          "to": "bench",
+          "filter": {
+            "kind": "pokemon",
+            "name": "Charjabug"
+          }
+        }
+      ]
+    }
+  }
+}

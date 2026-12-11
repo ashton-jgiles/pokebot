@@ -1,0 +1,22 @@
+{
+  "requires": [
+    {
+      "active_is": {
+        "type": "dragon"
+      }
+    },
+    {
+      "active_damaged": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "heal_to",
+      "on": "active",
+      "amount": 60,
+      "target": {
+        "type": "dragon"
+      }
+    }
+  ]
+}

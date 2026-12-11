@@ -1,0 +1,27 @@
+{
+  "abilities": {
+    "Nighttime Maneuvers": {
+      "active_only": true,
+      "effects": [
+        {
+          "op": "search_to_top",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Poison Sound Wave": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        },
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

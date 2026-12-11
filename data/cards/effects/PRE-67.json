@@ -1,0 +1,13 @@
+{
+  "abilities": {
+    "Protective Bell": {
+      "passive": [
+        {
+          "modify": "damage_taken",
+          "applies_to": "yours",
+          "add": -10
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "attacks": {
+    "Everyone Explode Now": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 50,
+          "for_each": {
+            "of": "in_play",
+            "filter": {
+              "any_of": [
+                {
+                  "kind": "pokemon",
+                  "name": "Drifloon"
+                },
+                {
+                  "kind": "pokemon",
+                  "name": "Drifblim"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "damage"
+        },
+        {
+          "op": "damage_to",
+          "player": "you",
+          "each": true,
+          "amount": 30,
+          "target": {
+            "any_of": [
+              {
+                "kind": "pokemon",
+                "name": "Drifloon"
+              },
+              {
+                "kind": "pokemon",
+                "name": "Drifblim"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

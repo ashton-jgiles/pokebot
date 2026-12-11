@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Trials and Trip-ulations": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 2,
+          "reveal": true,
+          "filter": {
+            "kind": "trainer",
+            "name": "Transformation Tome"
+          }
+        }
+      ]
+    },
+    "Rock Hurl": {
+      "effects": [
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

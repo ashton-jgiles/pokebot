@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Rumbling Bees": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 110,
+          "for_each": {
+            "of": "in_play",
+            "filter": {
+              "any_of": [
+                {
+                  "kind": "pokemon",
+                  "name": "Beedrill"
+                },
+                {
+                  "kind": "pokemon",
+                  "name": "Beedrill ex"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

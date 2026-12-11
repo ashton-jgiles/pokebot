@@ -1,0 +1,20 @@
+{
+  "attacks": {
+    "Combat Thunder": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "benched",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Shoot Through": {
+      "effects": [
+        {
+          "amount": 50,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    },
+    "Steel Wing": {
+      "effects": [
+        {
+          "amount": 60,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

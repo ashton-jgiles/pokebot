@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Discharge": {
+      "effects": [
+        {
+          "count": 60,
+          "filter": {
+            "type": "lightning"
+          },
+          "op": "move_attached_energy",
+          "to": "discard"
+        },
+        {
+          "for_each": {
+            "of": "moved"
+          },
+          "op": "set_damage",
+          "per": 50
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

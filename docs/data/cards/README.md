@@ -6,9 +6,12 @@
 | `corrections.json` | Fixes to TCGdex's data | hand | yes |
 | `raw/` | Unmodified TCGdex responses (cache) | `pokebot-import` | **no** |
 | `generated/` | Cards in our format | `pokebot-import` | **no** |
-| `effects/` | Hand-written effects, rules and labels | hand | yes |
+| `effects/` | Effects, rules and labels: hand-written, or the translator's, committed | hand and `pokebot-import` | yes |
+| `engine-list.json`, `text-list.json` | The cards waiting for the engine, and for their text | hand | yes |
+| `batches/` | C3's batches: the ids of the cards drafted together, one a line | hand | yes |
+| `work/` | The worklist and review sheets, with card text | `pokebot-import` | **no** |
 
-`raw/` and `generated/` contain card text, which belongs to The Pokémon Company, so they stay
+`raw/`, `generated/` and `work/` contain card text, which belongs to The Pokémon Company, so they stay
 out of git. Anyone who clones the repo recreates them by running `pokebot-import`.
 
 ## `sets.json`
@@ -24,7 +27,29 @@ Maps the set codes used in decklists to TCGdex set ids:
 ```
 
 Each entry was checked against TCGdex's `abbreviation.official` field. To add a set, see
-[Adding a new set](../../tools/import/tcgdex.md#adding-a-new-set).
+[Adding a new set](../../tools/import/tcgdex.md#adding-a-new-set). The [worklist](../../tools/import/worklist.md) reads
+the file from the bottom up as newest first. The promo sets are listed last, so it puts them first.
+
+## The engine list and the text list
+
+Two committed lists of the cards C3's batches can't draft yet. They hold ids and our own words, no card text.
+`engine-list.json` maps a card's id to what the engine needs for it:
+
+```json
+{
+  "XXX-12": "a Pokémon put back into the deck from play"
+}
+```
+
+`text-list.json` lists the cards waiting for their text (TCGdex gave none, or a wrong one):
+
+```json
+["XXX-170", "XXX-171"]
+```
+
+[`load_card_lists`](../../src/cards/db/card_db.md#load_card_lists) checks that every id is a card in the pool and that
+no card is on both. Either file may name any printing of a card; the [worklist](../../tools/import/worklist.md) leaves
+out every printing of it.
 
 ## `corrections.json`
 
@@ -33,13 +58,18 @@ Fixes to what TCGdex gets wrong, applied to its card before it's converted, in T
 ```json
 {
   "cards": { "30th-021": { "stage": "Stage2", "evolveFrom": "Frogadier" } },
-  "evolves_from": { "Arcanine": "Growlithe" }
+  "evolves_from": { "Arcanine": "Growlithe" },
+  "standard_sets": ["me06"]
 }
 ```
 
 - `cards`: by TCGdex id; the fields given replace the card's. The ones there are the six Pokémon ex of 30th
-  Celebration that TCGdex stores as Basic, checked on Limitless.
+  Celebration that TCGdex stores as Basic, checked on Limitless, and Delta Reign's three Special Energies (DLR 132 to
+  134), which TCGdex gives no `energyType`.
 - `evolves_from`: by card name, used only for a Stage 1 or Stage 2 whose `evolveFrom` is empty.
+- `standard_sets`: TCGdex set ids whose every card is Standard-legal, whatever TCGdex marks. TCGdex can take weeks
+  to mark a new set: Delta Reign (`me06`, DLR, out 2026-11-06) was still marked not legal, with no regulation
+  marks, on 2026-12-09. A set can be taken off the list once TCGdex marks it.
 
 The importer stops if the file is missing. A test checks that Greninja ex (30C 21) comes out as a Stage 2.
 
@@ -125,7 +155,17 @@ Any other value is rejected when the card is loaded.
 ## `effects/<id>.json` — hand-written effects
 
 Optional, one per card, with the same file name as the generated card. It's merged on top of the
-generated card when the card database loads (see [`merge_effects`](../../src/cards/db/card_db.md)):
+generated card when the card database loads (see [`merge_effects`](../../src/cards/db/card_db.md)).
+
+A file may have a `"note"`: an approximation said in our own words ("the two Energy aren't checked to be of different
+types"). The loader ignores it; the [review sheet](../../tools/import/review.md) shows it and puts the card among those to
+look at.
+
+A file with `"source": "translator"` is a [committed translation](../../tools/import/standard.md#committed-translations):
+written by `pokebot-import --standard --commit-translations`, exactly what the translator reads of the card, on the
+card's first printing. It holds no card text. Edit it like any other, and take `"source"` out once it's been changed
+by hand, so the translator's checks compare against it. A committed translation whose card isn't imported is skipped
+when the cards load, so a clone that has imported only its decks still loads.
 
 ```json
 {
@@ -188,6 +228,10 @@ list instead:
 
 With passive effects so far: Air Balloon, Hero's Cape and Binding Mochi (Tools), N's Castle
 (Stadium), and Latias ex's Skyliner and Lillie's Clefairy ex's Fairy Zone (Abilities).
+
+A Stadium printed on two cards sets `"two_halves": true` in both halves' files: it's played only with the other
+half (the same name, another printing) in the hand, and both go into play and leave it together. So far:
+Legendary Pyroduct (DLR 94 and 95), whose passive turns off every Evolution Pokémon's Abilities.
 
 An Ability you choose to use has `effects`, optional `requires`, and `active_only`, `one_per_name`
 or `once_per_turn` (see [Abilities](../../src/engine/actions/abilities.md)). So far: N's Zoroark ex

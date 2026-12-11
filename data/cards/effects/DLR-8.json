@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Overrun": {
+      "effects": [
+        {
+          "amount": 20,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

@@ -1,0 +1,12 @@
+{
+  "attacks": {
+    "Jumping Shot": {
+      "effects": [
+        {
+          "op": "shuffle_self_into_deck"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

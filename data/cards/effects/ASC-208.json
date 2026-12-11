@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "count": 3,
+      "filter": {
+        "kind": "pokemon",
+        "name_prefix": "Team Rocket's",
+        "stage": "basic"
+      },
+      "op": "search_deck",
+      "reveal": true,
+      "shuffle": false
+    },
+    {
+      "op": "shuffle_deck"
+    }
+  ],
+  "first_turn": true,
+  "source": "translator"
+}
