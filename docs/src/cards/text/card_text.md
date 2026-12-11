@@ -115,6 +115,17 @@ const std::string text = write_attack_text(card.attacks[0]);
   translator reads both back. In an attack, `hand_besides_at_most` 0 is "you have no cards in your hand", an
   `energy_in_play` count for `each` is "Energy attached to all Pokémon", and `search_to_top` for 1 is "search your
   deck for a card. Shuffle your deck, then put that card on top of it".
+- **Batch 007's wordings:** a `search_deck` `to` self is "search your deck for … and attach it to this Pokémon";
+  `from_discard` `to` the Bench is "put … from your discard pile onto your Bench"; Poison with a `count` is "During
+  Pokémon Checkup, put N damage counters on that Pokémon instead of 1."; a `from_discard` of every card to the deck,
+  after a count of the same cards in the discard pile, is "Then, shuffle those cards into your deck."; an `in_play`
+  count of Pokémon with an Ability ends "in play that has an Ability"; an `any_of` of Pokémon names is joined with
+  "and" in counts and `each` targets; a revealed `look_at_top` of 1 card that isn't `up_to` is "look at the top N
+  cards of your deck, reveal … you find there, and put it into your hand"; an Ability whose first step discards one
+  Energy from this Pokémon (its `self_has_energy` implied) opens "You must discard … from this Pokémon in order to use
+  this Ability." before its once-a-turn sentence; and a played-to-Bench or evolved Ability with one requirement and a
+  `may` is "Once during your turn, when you play this Pokémon …, if …, you may …". The translator doesn't read these
+  back yet.
 - **Both Actives:** a passive on `all` with `target_active` and no filter is "both Active Pokémon" ("the Retreat Cost of
   both Active Pokémon is {C} more").
 - **A Trainer named by part of its name** (`trainer` with `name_prefix`) is "Supporter card that has "Team Rocket" in

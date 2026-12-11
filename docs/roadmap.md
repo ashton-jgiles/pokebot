@@ -2406,6 +2406,39 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     trips the same, and only Damp's two not written.
   - **Signed off (2026-12-10):** the user found the 16 drafts and the 24 engine-list entries right. 16 drafted, 24 on
     the engine list.
+- **C3.5.7, batch 007, Pokémon 41–120 (2026-12-10, drafted; checks to run):** the first batch of 80 (the rest of SVP,
+  then DLR's first Pokémon), 16 drafted and 64 on the engine list, which now has 201 entries. As in batch 006, each
+  draft carries the parts the translator already read.
+  - **Drafted (16), with no notes:** Tatsugiri, Kingdra ex, Drifblim, Noctowl, Wooper, Iono's Kilowattrel, Iono's
+    Bellibolt ex, Zacian ex, Thundurus (SVP), Team Rocket's Nidoking ex, Surskit, Cacturne, Heat Rotom ex, Pawmot,
+    Ariados and Darkrai. Nidoking ex's and Ariados's stronger Poison use `special_condition`'s `count`, which C1
+    already writes.
+  - **The engine list (64), by what they need:** attack-cost changes (Crabominable, Bloodmoon Ursaluna ex and the four
+    Incarnate Solidarity Pokémon); Ancient and Future filters (Koraidon, Miraidon, Iron Thorns, Iron Crown ex);
+    attaching from the top cards (Lapras ex, Kommo-o, Mega Rayquaza ex); Bug Out's bottom-of-deck look (Masquerain,
+    Combee, Spinarak); evolving from the deck (Reuniclus, Sandshrew); Stadium-name conditions (Kyogre, Groudon);
+    attack restrictions from Abilities (Team Rocket's Mewtwo ex, Mega Golurk ex); passives that don't stack
+    (Bouffalant, Hop's Snorlax); one-of-each-type attaches (Infernape, Magmortar); revealing the opponent's hand
+    (Yanma, Lillie's Ribombee); and one each for the rest: a Checkup trigger, play only by another Ability, a holder
+    ignoring defender effects, stronger Poison from a passive, HP left, a lock until it leaves the Active Spot, an
+    answer to being damaged, Knocking itself Out, removing Special Conditions, a filtered moved-card count, heads-
+    counted attaches, first-turn rules both ways, healing the attached-to Pokémon, a delayed end-of-turn effect,
+    shuffling an opponent's Pokémon into the deck, evolution timing, Eevee ex's evolutions, devolving, taking a Prize,
+    a search counted by Pokémon, moving all counters with a filter, a Bench count, move_energy from this Pokémon, the
+    opponent's shuffle-and-draw, using an attack from the opponent's deck, a conditional Retreat Cost, a damaged
+    filter, one hand card to the bottom, evolving this turn, a same-name lock, full HP, benching from the opponent's
+    deck, shuffling the rest before the bottom (Delibird), counting revealed types, and an Ability used from the hand.
+  - **The first checks:** `--standard --offline` 1,431 of 2,201 complete (65.0%); the stress run 0 failures, 1,366 of
+    1,437 played (95.1%). The sheet: 16 cards, 0 that don't load, the facts agreeing on 14 of 17 written parts, 6
+    parts not written. All were C1's: searches that attach to this Pokémon (Thundurus, Zacian ex, Darkrai), the
+    Bench from the discard pile (Kingdra ex), Drifblim's damage to its own line, Tatsugiri's revealed look, the
+    order of the stronger-Poison sentence (Nidoking ex, Ariados), Iono's Kilowattrel's Energy cost, Noctowl's
+    requirement inside its trigger, Rewarm's shuffle back and Cacturne's Ability count. C1 now writes each; 1 test in
+    `[card_text]`, 626 in all. Iono's Bellibolt ex keeps "you may use this Ability." after "As often as you like",
+    which says the same.
+  - **After the fixes:** two tests needed updating (Rewarm's rule had to run before the general shuffle-back, and
+    batch 002's unwritten look became a 2-card one); then all 626 pass. The fresh sheet has every part written and
+    the facts agreeing on all 23; 15 aren't read back, since the translator doesn't know batch 007's wordings yet.
 
 ### D: The client and the deck lab
 

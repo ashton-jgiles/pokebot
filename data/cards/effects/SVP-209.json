@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Charge": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 1,
+          "to": "self",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "lightning"
+          }
+        }
+      ]
+    },
+    "Disaster Volt": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

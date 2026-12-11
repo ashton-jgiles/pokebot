@@ -1,0 +1,19 @@
+{
+  "abilities": {
+    "Attract Customers": {
+      "active_only": true,
+      "effects": [
+        {
+          "op": "look_at_top",
+          "count": 6,
+          "take": 1,
+          "reveal": true,
+          "filter": {
+            "trainer": "supporter"
+          },
+          "rest": "shuffle"
+        }
+      ]
+    }
+  }
+}

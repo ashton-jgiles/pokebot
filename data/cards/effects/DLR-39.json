@@ -1,0 +1,27 @@
+{
+  "abilities": {
+    "Generator's Touch": {
+      "requires": [
+        {
+          "discard_has": {
+            "kind": "energy",
+            "basic": true,
+            "type": "lightning"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "discard",
+          "count": 1,
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "lightning"
+          }
+        }
+      ]
+    }
+  }
+}

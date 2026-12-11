@@ -1,0 +1,29 @@
+{
+  "abilities": {
+    "Jewel Seeker": {
+      "trigger": "evolved",
+      "requires": [
+        {
+          "in_play_has": {
+            "tera": true
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "search_deck",
+              "count": 2,
+              "reveal": true,
+              "filter": {
+                "kind": "trainer"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

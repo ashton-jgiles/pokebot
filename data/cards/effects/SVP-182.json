@@ -1,0 +1,31 @@
+{
+  "abilities": {
+    "Flashing Draw": {
+      "requires": [
+        {
+          "self_has_energy": {
+            "kind": "energy",
+            "basic": true,
+            "type": "lightning"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "move_attached_energy",
+          "count": 1,
+          "to": "discard",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "lightning"
+          }
+        },
+        {
+          "op": "draw",
+          "until": 6
+        }
+      ]
+    }
+  }
+}

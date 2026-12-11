@@ -136,6 +136,20 @@ namespace pokebot {
             return out;
         }
 
+        std::string names_and(const json& filter) {
+            if (!filter.contains("any_of") || filter.size() != 1) {
+                return "";
+            }
+            std::string out;
+            for (const json& option : filter.at("any_of")) {
+                if (option.value("kind", "pokemon") != "pokemon" || !option.contains("name") || option.size() > 2) {
+                    return "";
+                }
+                out += (out.empty() ? "" : " and ") + option.at("name").get<std::string>();
+            }
+            return out;
+        }
+
         std::string pokemon_noun(json filter, bool plural) {
             filter.erase("kind");
             if (filter.contains("any_of") && filter.size() == 1) {
@@ -386,6 +400,12 @@ namespace pokebot {
                 }
                 if (filter.empty()) {
                     return opponent ? "of your opponent's Pokémon in play" : "of your Pokémon in play";
+                }
+                if (filter == json{{"has_any_ability", true}}) {
+                    return opponent ? "of your opponent's Pokémon in play that has an Ability" : "of your Pokémon in play that has an Ability";
+                }
+                if (const std::string names = names_and(filter); !names.empty()) {
+                    return (opponent ? "of your opponent's " : "of your ") + names + " in play";
                 }
                 return (opponent ? "of your opponent's " : "of your ") + pokemon_noun(filter, true) + " in play";
             }
@@ -692,6 +712,16 @@ namespace pokebot {
                 for (std::size_t i = 0; i < list.size(); ++i) {
                     const json& b = list[i];
                     const std::string op = b.value("op", "");
+                    if (op == "from_discard" && b.value("to", "hand") == "deck" && b.value("count", 1) >= 60 && !b.value("up_to", false) && i + 1 < list.size() &&
+                        list[i + 1].value("op", "") == "shuffle_deck" &&
+                        std::any_of(list.begin(), list.begin() + static_cast<std::ptrdiff_t>(i), [&](const json& earlier) {
+                            return earlier.contains("for_each") && earlier.at("for_each").value("of", "") == "discard" &&
+                                   earlier.at("for_each").value("filter", json::object()) == b.value("filter", json::object());
+                        })) {
+                        out.emplace_back("then, shuffle those cards into your deck");
+                        ++i;
+                        continue;
+                    }
                     if (op == "from_discard" && b.value("to", "hand") == "deck") {
                         std::size_t last = i;
                         while (last + 1 < list.size() && list[last + 1].value("op", "") == "from_discard" && list[last + 1].value("to", "hand") == "deck") {
@@ -947,6 +977,9 @@ namespace pokebot {
                     if (to == "discard" && !b.value("reveal", false)) {
                         return shuffled("search your deck for " + what + " and discard " + it);
                     }
+                    if (to == "self" && !b.value("reveal", false)) {
+                        return shuffled("search your deck for " + what + " and attach " + it + " to this Pokémon");
+                    }
                     std::string where = unwritten("a search to " + to);
                     if (to == "hand" || to == "bench") {
                         where = to == "hand" ? "into your hand" : "onto your Bench";
@@ -971,6 +1004,9 @@ namespace pokebot {
                 }
                 if (op == "from_discard") {
                     const std::string to = b.value("to", "hand");
+                    if (to == "bench") {
+                        return {"put " + card_list(filter, count, up_to) + " from your discard pile onto your Bench"};
+                    }
                     if (to != "hand") {
                         return {unwritten("from_discard to " + to)};
                     }
@@ -1097,7 +1133,7 @@ namespace pokebot {
                     const std::string who = b.value("player", "opponent") == "opponent" ? "your opponent's Active Pokémon" : "this Pokémon";
                     std::string out = who + " is now " + condition_word(b.value("condition", ""));
                     if (b.value("count", 1) != 1) {
-                        return {out, "put " + text_of(count) + " damage counters instead of 1 on that Pokémon during Pokémon Checkup"};
+                        return {out, "during Pokémon Checkup, put " + text_of(count) + " damage counters on that Pokémon instead of 1"};
                     }
                     return {out};
                 }
@@ -1195,7 +1231,7 @@ namespace pokebot {
                     const std::string rest = b.value("rest", "bottom");
                     const bool reveal = b.value("reveal", false);
                     if ((to != "hand" && to != "bench") || (to == "bench" && filter.empty()) || (rest != "bottom" && rest != "shuffle") ||
-                        (reveal && (to != "hand" || filter.empty() || !up_to))) {
+                        (reveal && (to != "hand" || filter.empty() || (!up_to && take != 1)))) {
                         return {unwritten("look_at_top with these choices")};
                     }
                     if (reveal) {
@@ -1205,6 +1241,9 @@ namespace pokebot {
                         }
                         const std::string back =
                             rest == "shuffle" ? "shuffle the other cards back into your deck" : "put the other cards on the bottom of your deck";
+                        if (!up_to) {
+                            return {"look at the top " + text_of(count) + " cards of your deck, reveal " + found + " you find there, and put it into your hand", back};
+                        }
                         return {"look at the top " + text_of(count) + " cards of your deck",
                                 "you may reveal " + found + " you find there and put " + (take > 1 ? "them" : "it") + " into your hand", back};
                     }
@@ -1284,6 +1323,9 @@ namespace pokebot {
                 if (b.value("each", false)) {
                     if (player == "you" && on == "bench") {
                         return "each of your Benched Pokémon";
+                    }
+                    if (const std::string names = names_and(b.value("target", json::object())); player == "you" && on == "any" && !names.empty()) {
+                        return "each of your " + names;
                     }
                     if (player == "opponent") {
                         return on == "bench" ? "each of your opponent's Benched Pokémon" : "each of your opponent's Pokémon";
@@ -1742,6 +1784,11 @@ namespace pokebot {
         }
 
         std::string discard_cost(const json& effects, json& requirements, const std::string& lead, const std::string& tail) {
+            if (!effects.empty() && effects[0].value("op", "") == "move_attached_energy" && effects[0].value("to", "") == "discard" &&
+                effects[0].value("from", "self") == "self" && effects[0].value("count", 1) == 1 && effects[0].contains("filter") &&
+                take(requirements, json{{"self_has_energy", effects[0].at("filter")}})) {
+                return lead + article(energy_noun(effects[0].at("filter"), false, false)) + " from this Pokémon" + tail;
+            }
             if (effects.empty() || effects[0].value("op", "") != "discard_from_hand") {
                 return "";
             }
@@ -1802,13 +1849,24 @@ namespace pokebot {
                     reaction = "put " + text_of(n) + (n == 1 ? " damage counter on the Attacking Pokémon" : " damage counters on the Attacking Pokémon");
                 }
                 sentences.push_back(trigger_when(ability.trigger) + reaction);
+            } else if (!effects.empty() && ability.trigger != Trigger::None && requirements.size() == 1 && effects.size() == 1 && effects[0].value("op", "") == "may" &&
+                       (ability.trigger == Trigger::Evolved || ability.trigger == Trigger::PlayedToBench)) {
+                std::vector<std::string> steps = writer.sentences(effects[0].at("effects"));
+                const std::string when = ability.trigger == Trigger::Evolved ? "when you play this Pokémon from your hand to evolve 1 of your Pokémon, "
+                                                                             : "when you play this Pokémon from your hand onto your Bench, ";
+                sentences.push_back("once during your turn, " + when + "if " + condition_text(requirements[0]) + ", you may " + (steps.empty() ? std::string() : steps.front()));
+                for (std::size_t i = 1; i < steps.size(); ++i) {
+                    sentences.push_back(std::move(steps[i]));
+                }
+                requirements = json::array();
             } else if (!effects.empty() && ability.trigger != Trigger::None) {
                 const bool wrapped = effects.size() == 1 && effects[0].value("op", "") == "may";
                 sentences.push_back(trigger_when(ability.trigger) + (wrapped ? "you may " + writer.joined(effects[0].at("effects")) : writer.joined(effects)));
             } else if (!effects.empty()) {
                 const std::string cost = discard_cost(effects, requirements, "discard ", " in order to use this Ability");
                 const json body = cost.empty() ? effects : after_first(effects);
-                if (!cost.empty() && !ability.once_per_turn) {
+                const bool energy_cost = !cost.empty() && effects[0].value("op", "") == "move_attached_energy";
+                if (!cost.empty() && (!ability.once_per_turn || energy_cost)) {
                     sentences.push_back("you must " + cost);
                 }
                 std::string condition;
@@ -1833,7 +1891,7 @@ namespace pokebot {
                     std::vector<std::string> steps = writer.sentences(body);
                     std::size_t next = 1;
                     std::string first = steps.empty() ? std::string() : steps.front();
-                    if (!cost.empty()) {
+                    if (!cost.empty() && !energy_cost) {
                         first = cost;
                         next = 0;
                     }

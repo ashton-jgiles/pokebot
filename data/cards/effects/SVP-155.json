@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Scoop Water": {
+      "effects": [
+        {
+          "op": "from_discard",
+          "count": 3,
+          "up_to": true,
+          "to": "deck",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "water"
+          }
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Tormenting Poison": {
+      "effects": [
+        {
+          "op": "special_condition",
+          "condition": "poisoned",
+          "count": 4
+        }
+      ]
+    },
+    "Stealthy Sting": {
+      "effects": [
+        {
+          "effect": "prevent_damage",
+          "from_basic": true,
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

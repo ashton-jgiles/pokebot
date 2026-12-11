@@ -238,7 +238,7 @@ TEST_CASE(
           "your deck.");
     CHECK(item_text(R"([{"op": "search_deck", "count": 3, "reveal": true, "filter": {"trainer": "tool", "name_prefix": "Technical Machine"}}])") ==
           "Search your deck for up to 3 Pokémon Tool cards that have \"Technical Machine\" in their name, reveal them, and put them into your hand. Then, shuffle your deck.");
-    CHECK(item_text(R"([{"op": "look_at_top", "count": 7, "take": 1, "reveal": true, "filter": {"trainer": "supporter"}}])").find("no text") != std::string::npos);
+    CHECK(item_text(R"([{"op": "look_at_top", "count": 7, "take": 2, "reveal": true, "filter": {"trainer": "supporter"}}])").find("no text") != std::string::npos);
     CHECK(item_text(R"([{"op": "from_discard", "count": 5, "up_to": true, "to": "deck", "filter": {"kind": "energy", "basic": true}}, {"op": "shuffle_deck"}])") ==
           "Shuffle up to 5 Basic Energy cards from your discard pile into your deck.");
     CHECK(item_text(R"([{"op": "from_discard", "count": 5, "up_to": true, "to": "deck"}])").find("no text") != std::string::npos);
@@ -322,6 +322,40 @@ TEST_CASE("batch 006's Pokemon are written in their printed words: Energy from t
     CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"once_per_turn": false, "requires": [{"in_play_has": {"type": "fire", "mega": true}}],
         "effects": [{"op": "attach_to", "from": "hand", "on": "bench", "target": {"type": "fire"}, "count": 1, "filter": {"kind": "energy", "basic": true, "type": "fire"}}]})"))))[0]
               .text.starts_with("As often as you like during your turn, if you have any "));
+}
+
+TEST_CASE("batch 007's Pokemon are written in their printed words: searches that attach, Bench from the discard pile, stronger Poison and costs", "[card_text]") {
+    CHECK(attack_text(json::parse(R"([{"op": "search_deck", "count": 1, "to": "self", "filter": {"kind": "energy", "basic": true, "type": "metal"}}])")) ==
+          "Search your deck for a Basic {M} Energy card and attach it to this Pokémon. Then, shuffle your deck.");
+    CHECK(attack_text(json::parse(R"([{"op": "from_discard", "count": 3, "up_to": true, "to": "bench", "filter": {"kind": "pokemon", "type": "water"}}])")) ==
+          "Put up to 3 {W} Pokémon from your discard pile onto your Bench.");
+    CHECK(attack_text(json::parse(R"([{"op": "special_condition", "condition": "poisoned", "count": 8}])")) ==
+          "Your opponent's Active Pokémon is now Poisoned. During Pokémon Checkup, put 8 damage counters on that Pokémon instead of 1.");
+    CHECK(attack_text(json::parse(R"([{"op": "set_damage", "per": 30, "for_each": {"of": "discard", "filter": {"kind": "energy", "basic": true, "type": "fire"}}}, {"op": "damage"},
+        {"op": "from_discard", "count": 60, "to": "deck", "filter": {"kind": "energy", "basic": true, "type": "fire"}}, {"op": "shuffle_deck"}])"),
+                      "times", 30) ==
+          "This attack does 30 damage for each Basic {R} Energy card in your discard pile. Then, shuffle those cards into your deck.");
+    CHECK(attack_text(json::parse(R"([{"op": "add_damage", "per": 50, "for_each": {"of": "in_play", "player": "opponent", "filter": {"has_any_ability": true}}}, {"op": "damage"}])"), "plus", 10) ==
+          "This attack does 50 more damage for each of your opponent's Pokémon in play that has an Ability.");
+    const std::string drift = R"({"any_of": [{"kind": "pokemon", "name": "Drifloon"}, {"kind": "pokemon", "name": "Drifblim"}]})";
+    CHECK(attack_text(json::parse(R"([{"op": "set_damage", "per": 50, "for_each": {"of": "in_play", "filter": )" + drift + R"(}}, {"op": "damage"},
+        {"op": "damage_to", "player": "you", "each": true, "amount": 30, "target": )" +
+                                  drift + "}]"),
+                      "times", 50) ==
+          "This attack does 50 damage for each of your Drifloon and Drifblim in play. This attack also does 30 damage to each of your Drifloon and Drifblim.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"active_only": true, "effects": [{"op": "look_at_top", "count": 6, "take": 1, "reveal": true,
+        "filter": {"trainer": "supporter"}, "rest": "shuffle"}]})"))))[0]
+              .text ==
+          "Once during your turn, if this Pokémon is in the Active Spot, you may look at the top 6 cards of your deck, reveal a Supporter card you find there, and put it "
+          "into your hand. Shuffle the other cards back into your deck.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"requires": [{"self_has_energy": {"kind": "energy", "basic": true, "type": "lightning"}}],
+        "effects": [{"op": "move_attached_energy", "count": 1, "to": "discard", "filter": {"kind": "energy", "basic": true, "type": "lightning"}}, {"op": "draw", "until": 6}]})"))))[0]
+              .text == "You must discard a Basic {L} Energy from this Pokémon in order to use this Ability. Once during your turn, you may draw cards until you have 6 cards in your hand.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"trigger": "evolved", "requires": [{"in_play_has": {"tera": true}}],
+        "effects": [{"op": "may", "effects": [{"op": "search_deck", "count": 2, "reveal": true, "filter": {"kind": "trainer"}}]}]})"))))[0]
+              .text ==
+          "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, if you have any Tera Pokémon in play, you may search your "
+          "deck for up to 2 Trainer cards, reveal them, and put them into your hand. Then, shuffle your deck.");
 }
 
 TEST_CASE("a part the writer can't say says so", "[card_text]") {
