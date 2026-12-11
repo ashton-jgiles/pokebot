@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Fruity Aroma": {
+      "effects": [
+        {
+          "op": "look_at_top",
+          "count": 6,
+          "take": 6,
+          "up_to": true,
+          "reveal": true,
+          "filter": {
+            "kind": "pokemon"
+          },
+          "rest": "shuffle"
+        }
+      ]
+    }
+  }
+}

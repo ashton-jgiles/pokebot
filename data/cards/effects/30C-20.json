@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Wormhole": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "has_benched": true
+          },
+          "then": [
+            {
+              "op": "switch_self"
+            },
+            {
+              "op": "switch_active",
+              "player": "opponent",
+              "chooser": "opponent"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

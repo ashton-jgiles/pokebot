@@ -1,0 +1,32 @@
+{
+  "abilities": {
+    "Call a Buddy": {
+      "requires": [
+        {
+          "hand_besides_at_most": 0
+        }
+      ],
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 1,
+          "reveal": true,
+          "filter": {
+            "trainer": "supporter"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Air Slash": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

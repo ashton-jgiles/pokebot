@@ -358,6 +358,23 @@ TEST_CASE("batch 007's Pokemon are written in their printed words: searches that
           "deck for up to 2 Trainer cards, reveal them, and put them into your hand. Then, shuffle your deck.");
 }
 
+TEST_CASE("batch 008's Pokemon are written in their printed words: each Pokemon ex, discarding all then damage, the Bench from the top, and an empty hand", "[card_text]") {
+    CHECK(attack_text(json::parse(R"([{"op": "damage_to", "each": true, "amount": 50, "target": {"rule_box": true}}])"), "none", 0) ==
+          "This attack does 50 damage to each of your opponent's Pokémon ex.");
+    CHECK(attack_text(json::parse(R"([{"op": "move_attached_energy", "count": 60, "to": "discard", "filter": {"kind": "energy", "type": "lightning"}}, {"op": "damage_to", "amount": 90}])"),
+                      "none", 0) == "Discard all {L} Energy from this Pokémon, and this attack does 90 damage to 1 of your opponent's Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "look_at_top", "count": 9, "take": 9, "up_to": true, "to": "bench", "filter": {"kind": "pokemon"}, "rest": "shuffle"}])")) ==
+          "Look at the top 9 cards of your deck, and you may put any number of Pokémon you find there onto your Bench. Shuffle the other cards back into your deck.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"passive": [{"modify": "retreat_cost", "applies_to": "yours", "add": -2, "if_benched": true, "target_active": true}]})"))))[0]
+              .text == "As long as this Pokémon is on your Bench, your Active Pokémon's Retreat Cost is {C}{C} less.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"trigger": "damaged_by_attack", "once_per_turn": false,
+        "effects": [{"op": "counters_to", "on": "active", "per": 3, "for_each": {"of": "self_energy", "filter": {"type": "grass"}}}]})"))))[0]
+              .text.ends_with("put 3 damage counters on the Attacking Pokémon for each {G} Energy attached to this Pokémon."));
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"requires": [{"hand_besides_at_most": 0}], "effects": [{"op": "search_deck", "count": 1, "reveal": true,
+        "filter": {"trainer": "supporter"}}]})"))))[0]
+              .text.starts_with("Once during your turn, if you have no cards in your hand, you may search your deck for a Supporter card"));
+}
+
 TEST_CASE("a part the writer can't say says so", "[card_text]") {
     CHECK(pokebot::write_effects_text(json::parse(R"([{"op": "frobnicate"}])")) == "[no text for the op frobnicate].");
     const json damp = ability(json::parse(R"({"no_effect": "nothing it stops is in our pool"})"));

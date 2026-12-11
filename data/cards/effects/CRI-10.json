@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Flames of Revival": {
+      "effects": [
+        {
+          "op": "from_discard",
+          "count": 3,
+          "up_to": true,
+          "to": "bench",
+          "filter": {
+            "kind": "pokemon",
+            "stage": "basic"
+          }
+        }
+      ]
+    },
+    "Bright Wing": {
+      "effects": [
+        {
+          "count": 1,
+          "filter": {
+            "type": "fire"
+          },
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

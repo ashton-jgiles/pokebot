@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Photon Bullets": {
+      "effects": [
+        {
+          "op": "damage_to",
+          "each": true,
+          "amount": 50,
+          "target": {
+            "rule_box": true
+          }
+        }
+      ]
+    },
+    "Psychic Powers": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

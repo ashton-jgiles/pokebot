@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Reversed Clock": {
+      "effects": [
+        {
+          "op": "from_discard",
+          "count": 3,
+          "up_to": true,
+          "to": "deck",
+          "filter": {
+            "any_of": [
+              {
+                "kind": "pokemon"
+              },
+              {
+                "kind": "energy",
+                "basic": true
+              }
+            ]
+          }
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  }
+}

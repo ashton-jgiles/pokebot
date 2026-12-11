@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Electro Drift": {
+      "effects": [
+        {
+          "op": "move_attached_energy",
+          "count": 2,
+          "to": "discard",
+          "filter": {
+            "kind": "energy",
+            "type": "lightning"
+          }
+        }
+      ]
+    }
+  }
+}

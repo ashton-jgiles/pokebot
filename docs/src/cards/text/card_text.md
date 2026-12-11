@@ -126,6 +126,12 @@ const std::string text = write_attack_text(card.attacks[0]);
   this Ability." before its once-a-turn sentence; and a played-to-Bench or evolved Ability with one requirement and a
   `may` is "Once during your turn, when you play this Pokémon …, if …, you may …". The translator doesn't read these
   back yet.
+- **Batch 008's wordings:** an `each` target of the opponent's with a `target` filter names it ("each of your
+  opponent's Pokémon ex"); discarding all of a type from this Pokémon then `damage_to`, in an attack with no damage
+  of its own, is one sentence joined by ", and"; an `up_to` `look_at_top` that may take every card looked at is "and
+  you may put any number of … you find there"; a `retreat_cost` passive on your Active from the Bench is "your Active
+  Pokémon's Retreat Cost is … less"; a damage answer with `counters_to` for each is "put N damage counters on the
+  Attacking Pokémon for each …"; and an Ability's `hand_besides_at_most` 0 is "you have no cards in your hand".
 - **Both Actives:** a passive on `all` with `target_active` and no filter is "both Active Pokémon" ("the Retreat Cost of
   both Active Pokémon is {C} more").
 - **A Trainer named by part of its name** (`trainer` with `name_prefix`) is "Supporter card that has "Team Rocket" in

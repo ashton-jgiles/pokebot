@@ -2406,7 +2406,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     trips the same, and only Damp's two not written.
   - **Signed off (2026-12-10):** the user found the 16 drafts and the 24 engine-list entries right. 16 drafted, 24 on
     the engine list.
-- **C3.5.7, batch 007, Pokémon 41–120 (2026-12-10, drafted; checks to run):** the first batch of 80 (the rest of SVP,
+- **C3.5.7, batch 007, Pokémon 41–120 (2026-12-10, signed off):** the first batch of 80 (the rest of SVP,
   then DLR's first Pokémon), 16 drafted and 64 on the engine list, which now has 201 entries. As in batch 006, each
   draft carries the parts the translator already read.
   - **Drafted (16), with no notes:** Tatsugiri, Kingdra ex, Drifblim, Noctowl, Wooper, Iono's Kilowattrel, Iono's
@@ -2439,6 +2439,32 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
   - **After the fixes:** two tests needed updating (Rewarm's rule had to run before the general shuffle-back, and
     batch 002's unwritten look became a 2-card one); then all 626 pass. The fresh sheet has every part written and
     the facts agreeing on all 23; 15 aren't read back, since the translator doesn't know batch 007's wordings yet.
+  - **Signed off (2026-12-10):** the user found the 16 drafts and the 64 engine-list entries right.
+- **C3.5.8, batch 008, Pokémon 121–200 (2026-12-10, signed off):** 30C's Pokémon, PBL's first and CRI's
+  first, 27 drafted and 53 on the engine list, which now has 254 entries.
+  - **Drafted (28), with no notes:** 30C's Moltres, Articuno and Zapdos and CRI's Delphox take the effects of their
+    MEP printings (signed off in batch 006), whose rules say the same in older words. The others: Reshiram, Zekrom,
+    Palkia (its opponent's switch only if it switched itself, so wrapped in `has_benched`), Pikachu (Pika Chain and
+    Lightning Crash), Miraidon, Mewtwo ex (Pokémon ex as `rule_box`, the only Rule Box Pokémon in Standard), Koraidon,
+    Scraggy, Zoroark, Dialga, Salamence ex, Lugia, Tropius, Mega Delphox ex, Palafin (exactly 1 Prize left as at
+    most 1, the same while the game goes on), Vikavolt, Malamar, Silvally, Beedrill ex, Quilladin,
+    Chesnaught and Ho-Oh.
+  - **The engine list (53), by what they need:** Hide 'n' Sneak's effect prevention (Poltchageist, Sinistcha,
+    Shuppet, Banette) and its discard counts (Sinistcha, Spiritomb); Retreat Cost counts and conditions (Mega
+    Chandelure ex, Marshadow, Carnivine); Knock Out triggers and answers (Gengar ex, Miraidon, Annihilape); damage
+    answered by a lasting effect (Mega Slowbro ex) or by another Wishiwashi (Wishiwashi); delayed end-of-turn effects
+    (Jynx); prevention or reduction from Burned or Evolution attackers (Heatran, Manectric, Bronzong); revealing the
+    opponent's hand (Pikachu, Eevee); devolving (Espeon); Bench counts with filters (Igglybuff, Relicanth,
+    Armarouge); up-to hand discards (Slowpoke, Skarmory); Bug Out (Sizzlipede); and one each for the rest.
+  - **C1:** nothing new yet; the sheet will show what the drafts need.
+  - **The first checks:** Mabosstiff's draft didn't load (`takes_more` lasts only on the Defending Pokémon, not on
+    this one), which failed every test that loads the pool; it moved to the engine list. The sheet, written for the
+    other 27, had the facts agreeing on 38 of 39 parts. C1 now fixes Mewtwo ex's dropped "ex" (it read as every
+    Pokémon), Lightning Crash's sentence, Mega Delphox ex's "any number", Zoroark's "your Active Pokémon's Retreat
+    Cost", Chesnaught's "the Attacking Pokémon" and Silvally's empty hand; 1 test in `[card_text]`, 627 in all.
+  - **After the fixes:** all 627 tests pass; `--standard --offline` 1,456 of 2,201 complete (66.2%); the stress run 0
+    failures, 1,391 of 1,462 played (95.1%). The fresh sheet: 27 cards, all load, the facts agreeing on all 39 parts.
+  - **Signed off (2026-12-10):** the user found the 27 drafts and the 53 engine-list entries right.
 
 ### D: The client and the deck lab
 

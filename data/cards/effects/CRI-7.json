@@ -1,0 +1,33 @@
+{
+  "abilities": {
+    "Needly Armor": {
+      "trigger": "damaged_by_attack",
+      "once_per_turn": false,
+      "effects": [
+        {
+          "op": "counters_to",
+          "on": "active",
+          "per": 3,
+          "for_each": {
+            "of": "self_energy",
+            "filter": {
+              "type": "grass"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Impound": {
+      "effects": [
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

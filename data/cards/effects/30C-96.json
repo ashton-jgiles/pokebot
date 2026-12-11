@@ -1,0 +1,15 @@
+{
+  "abilities": {
+    "Nighttime Byway": {
+      "passive": [
+        {
+          "modify": "retreat_cost",
+          "applies_to": "yours",
+          "add": -2,
+          "if_benched": true,
+          "target_active": true
+        }
+      ]
+    }
+  }
+}

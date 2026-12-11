@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Giga Railgun": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_has_energy": {
+              "name": "Voltaic Lightning Energy"
+            }
+          },
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    },
+    "Quick Dive": {
+      "effects": [
+        {
+          "amount": 50,
+          "op": "damage_to"
+        }
+      ]
+    }
+  }
+}

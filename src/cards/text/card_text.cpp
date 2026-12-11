@@ -712,6 +712,16 @@ namespace pokebot {
                 for (std::size_t i = 0; i < list.size(); ++i) {
                     const json& b = list[i];
                     const std::string op = b.value("op", "");
+                    if (op == "move_attached_energy" && b.value("to", "") == "discard" && b.value("count", 1) >= 60 && !b.value("up_to", false) && i + 1 < list.size() &&
+                        list[i + 1].value("op", "") == "damage_to" && !list[i + 1].contains("for_each") && !context_.deals_damage) {
+                        const std::vector<std::string> discard = block(b);
+                        const std::vector<std::string> hit = block(list[i + 1]);
+                        if (discard.size() == 1 && hit.size() == 1) {
+                            out.push_back(discard[0] + ", and " + hit[0]);
+                            ++i;
+                            continue;
+                        }
+                    }
                     if (op == "from_discard" && b.value("to", "hand") == "deck" && b.value("count", 1) >= 60 && !b.value("up_to", false) && i + 1 < list.size() &&
                         list[i + 1].value("op", "") == "shuffle_deck" &&
                         std::any_of(list.begin(), list.begin() + static_cast<std::ptrdiff_t>(i), [&](const json& earlier) {
@@ -1250,6 +1260,11 @@ namespace pokebot {
                     std::string put = std::string(up_to ? "up to " : "") + text_of(take) + " of them";
                     if (!filter.empty()) {
                         put = take == 1 ? article(noun(filter, false)) + " you find there" : std::string(up_to ? "up to " : "") + text_of(take) + " " + noun(filter, true) + " you find there";
+                        if (up_to && take >= count && take > 1) {
+                            return {"look at the top " + text_of(count) + " cards of your deck, and you may put any number of " + noun(filter, true) + " you find there" +
+                                        (to == "bench" ? " onto your Bench" : " into your hand"),
+                                    rest == "shuffle" ? "shuffle the other cards back into your deck" : "put the other cards on the bottom of your deck"};
+                        }
                     }
                     std::string other = take + 1 == count ? "put the other card on the bottom of your deck" : "put the other cards on the bottom of your deck";
                     if (rest == "shuffle") {
@@ -1326,6 +1341,9 @@ namespace pokebot {
                     }
                     if (const std::string names = names_and(b.value("target", json::object())); player == "you" && on == "any" && !names.empty()) {
                         return "each of your " + names;
+                    }
+                    if (player == "opponent" && b.contains("target")) {
+                        return "each of your opponent's " + std::string(on == "bench" ? "Benched " : "") + pokemon_noun(b.at("target"), false);
                     }
                     if (player == "opponent") {
                         return on == "bench" ? "each of your opponent's Benched Pokémon" : "each of your opponent's Pokémon";
@@ -1688,6 +1706,10 @@ namespace pokebot {
             if (what == "max_hp") {
                 return prefix + subject + (has_set ? " has " + text_of(set) + " HP" : " gets " + std::string(add < 0 ? "-" : "+") + text_of(add < 0 ? -add : add) + " HP");
             }
+            if (what == "retreat_cost" && !has_set && modifier.value("applies_to", "holder") == "yours" && modifier.value("target_active", false) &&
+                modifier.value("filter", json::object()).empty() && !modifier.contains("except")) {
+                return prefix + "your Active Pokémon's Retreat Cost is " + colorless(add < 0 ? -add : add) + (add < 0 ? " less" : " more");
+            }
             if (what == "retreat_cost") {
                 if (has_set) {
                     return prefix + (set == 0 ? subject + " has no Retreat Cost" : "the Retreat Cost of " + subject + " is " + colorless(set));
@@ -1847,6 +1869,9 @@ namespace pokebot {
                 } else if (effects.size() == 1 && first.value("op", "") == "counters_to" && first.value("on", "") == "active" && !first.contains("for_each")) {
                     const int n = first.value("count", 1);
                     reaction = "put " + text_of(n) + (n == 1 ? " damage counter on the Attacking Pokémon" : " damage counters on the Attacking Pokémon");
+                } else if (effects.size() == 1 && first.value("op", "") == "counters_to" && first.value("on", "") == "active" && first.contains("for_each")) {
+                    const int per = first.value("per", 1);
+                    reaction = "put " + text_of(per) + (per == 1 ? " damage counter" : " damage counters") + " on the Attacking Pokémon for each " + count_text(first.at("for_each"));
                 }
                 sentences.push_back(trigger_when(ability.trigger) + reaction);
             } else if (!effects.empty() && ability.trigger != Trigger::None && requirements.size() == 1 && effects.size() == 1 && effects[0].value("op", "") == "may" &&
@@ -1881,7 +1906,7 @@ namespace pokebot {
                     condition = "if you have " + listed(names) + " in play, ";
                     requirements = json::array();
                 } else if (requirements.size() == 1 && !ability.active_only) {
-                    condition = "if " + condition_text(requirements[0]) + ", ";
+                    condition = "if " + (requirements[0] == json{{"hand_besides_at_most", 0}} ? std::string("you have no cards in your hand") : condition_text(requirements[0])) + ", ";
                     requirements = json::array();
                 }
                 for (const json& requirement : requirements) {
