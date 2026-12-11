@@ -80,13 +80,21 @@ const std::string text = write_attack_text(card.attacks[0]);
   "if your Active Pokémon has the Festival Lead Ability". A named Pokémon in play is "if you have Solrock in play".
 - **`custom`** steps (Rare Candy, Transformation Tome) are written in full, and their `custom` requirement isn't, as
   the step already says it.
+- **Each player's hand to the bottom** (`hand_to_deck_bottom` for `each`) is "Each player shuffles their hand and puts
+  it on the bottom of their deck.", and an `if` on `moved_at_least` 1 after it is "If either player put any cards on the
+  bottom of their deck in this way, …"; the translator reads both.
+- **A coin's two branches:** an `if` on `heads_at_least` 1 with both `then` and `else` is "If heads, …" and "If tails,
+  …", and after an "in this way" phrase, a list that flips coins is written as its own sentences ("If either player put
+  any cards on the bottom of their deck in this way, flip a coin. If heads, draw 6 cards. If tails, draw 3 cards.").
+- **`look_at_top`** with a `filter` is "put a {D} Pokémon you find there" (or "up to 3 … you find there"), to the Bench
+  "onto your Bench", and with `"rest": "shuffle"` "Shuffle the other cards back into your deck.".
 
 ## What it can't write yet
 
 A part it can't write says so in its text, as `[no text for …]`, and the [check](../../../tools/import/text_check.md)
 counts it as not written. Every name in [`language_names()`](../effects/program.md#functions) has words; what's left
 is a few shapes of a step (an `if` whose `else` has more than one step, `look_at_top` to somewhere other than the
-hand, a heal on several Pokémon) and an Ability with no effects, whose `no_effect` says why it does nothing here.
+hand or the Bench, or revealing, a heal on several Pokémon) and an Ability with no effects, whose `no_effect` says why it does nothing here.
 
 ## Tests
 

@@ -1,0 +1,13 @@
+{
+  "requires": [
+    {
+      "hand_besides_at_most": 0
+    }
+  ],
+  "effects": [
+    {
+      "op": "search_deck",
+      "count": 2
+    }
+  ]
+}

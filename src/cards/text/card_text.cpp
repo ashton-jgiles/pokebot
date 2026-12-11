@@ -770,9 +770,22 @@ namespace pokebot {
                             phrase = "if you discarded a Pokémon Tool in this way, ";
                         } else if (before == "hand_to_deck_bottom" && list[i - 1].value("player", "you") == "opponent") {
                             phrase = "if they put any cards on the bottom of their deck in this way, ";
+                        } else if (before == "hand_to_deck_bottom" && list[i - 1].value("player", "you") == "each") {
+                            phrase = "if either player put any cards on the bottom of their deck in this way, ";
                         }
                         if (!phrase.empty()) {
-                            out.push_back(phrase + in_this_way(before, joined(b.value("then", json::array()))));
+                            const json then = b.value("then", json::array());
+                            if (uses(then, "flip_coins")) {
+                                std::vector<std::string> parts = clauses(then);
+                                if (!parts.empty()) {
+                                    parts.front() = phrase + in_this_way(before, parts.front());
+                                }
+                                for (std::string& part : parts) {
+                                    out.push_back(std::move(part));
+                                }
+                                continue;
+                            }
+                            out.push_back(phrase + in_this_way(before, joined(then)));
                             continue;
                         }
                     }
@@ -885,6 +898,9 @@ namespace pokebot {
                 if (op == "hand_to_deck_bottom") {
                     if (player == "opponent") {
                         return {"your opponent shuffles their hand and puts it on the bottom of their deck"};
+                    }
+                    if (player == "each") {
+                        return {"each player shuffles their hand and puts it on the bottom of their deck"};
                     }
                     return {"shuffle your hand and put it on the bottom of your deck"};
                 }
@@ -1131,11 +1147,20 @@ namespace pokebot {
                 }
                 if (op == "look_at_top") {
                     const int take = b.value("take", 1);
-                    if (!filter.empty() || b.value("to", "hand") != "hand" || b.value("rest", "bottom") != "bottom" || b.value("reveal", false)) {
+                    const std::string to = b.value("to", "hand");
+                    const std::string rest = b.value("rest", "bottom");
+                    if ((to != "hand" && to != "bench") || (to == "bench" && filter.empty()) || (rest != "bottom" && rest != "shuffle") || b.value("reveal", false)) {
                         return {unwritten("look_at_top with these choices")};
                     }
-                    return {"look at the top " + text_of(count) + " cards of your deck and put " + (up_to ? "up to " : "") + text_of(take) + " of them into your hand",
-                            take + 1 == count ? "put the other card on the bottom of your deck" : "put the other cards on the bottom of your deck"};
+                    std::string put = std::string(up_to ? "up to " : "") + text_of(take) + " of them";
+                    if (!filter.empty()) {
+                        put = take == 1 ? article(noun(filter, false)) + " you find there" : std::string(up_to ? "up to " : "") + text_of(take) + " " + noun(filter, true) + " you find there";
+                    }
+                    std::string other = take + 1 == count ? "put the other card on the bottom of your deck" : "put the other cards on the bottom of your deck";
+                    if (rest == "shuffle") {
+                        other = "shuffle the other cards back into your deck";
+                    }
+                    return {"look at the top " + text_of(count) + " cards of your deck and put " + put + (to == "bench" ? " onto your Bench" : " into your hand"), other};
                 }
                 if (op == "target_energy_to_hand") {
                     return {"put all Energy attached to that Pokémon into its owner's hand"};
@@ -1257,6 +1282,9 @@ namespace pokebot {
                 }
                 if (then.empty() && !otherwise.empty() && condition == json{{"heads_at_least", 1}}) {
                     return {"if tails, " + joined(otherwise)};
+                }
+                if (!then.empty() && !otherwise.empty() && condition == json{{"heads_at_least", 1}}) {
+                    return {"if heads, " + joined(then), "if tails, " + joined(otherwise)};
                 }
                 if (otherwise.empty()) {
                     return {"if " + condition_text(condition) + ", " + joined(then)};

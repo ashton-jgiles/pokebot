@@ -1,0 +1,31 @@
+{
+  "effects": [
+    {
+      "op": "choose_one",
+      "options": [
+        [
+          {
+            "op": "search_deck",
+            "count": 2,
+            "reveal": true,
+            "filter": {
+              "kind": "pokemon",
+              "stage": "basic"
+            }
+          }
+        ],
+        [
+          {
+            "op": "search_deck",
+            "count": 1,
+            "reveal": true,
+            "filter": {
+              "kind": "pokemon",
+              "stage": "evolution"
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

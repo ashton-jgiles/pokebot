@@ -85,13 +85,20 @@ namespace pokebot {
                 return const_cast<CardZone*>(zone_of(static_cast<const GameState&>(game), run, zone));
             }
 
+            bool fits(const Step& step, const CardDef& def) {
+                if (step.to == Zone::Bench && (def.kind != CardKind::Pokemon || def.stage != Stage::Basic)) {
+                    return false;
+                }
+                return matches(step.filter, def);
+            }
+
             std::vector<CardIndex> choosable(const GameState& game, const EffectRun& run, const Step& step) {
                 std::vector<CardIndex> cards;
                 if (step.from == Zone::DeckTop) {
                     const auto& deck = game.player(run.who.player).deck;
                     const std::size_t look = std::min<std::size_t>(static_cast<std::size_t>(step.amount), deck.size());
                     for (std::size_t i = deck.size() - look; i < deck.size(); ++i) {
-                        if (!run.chosen.contains(deck[i]) && matches(step.filter, game.def(deck[i]))) {
+                        if (!run.chosen.contains(deck[i]) && fits(step, game.def(deck[i]))) {
                             cards.push_back(deck[i]);
                         }
                     }
@@ -101,7 +108,7 @@ namespace pokebot {
                     const PlayerState& p = game.player(run.who.player);
                     for (const Slot slot : in_play_slots(p)) {
                         for (const CardIndex card : pokemon_at(p, slot).energy) {
-                            if (!run.chosen.contains(card) && matches(step.filter, game.def(card))) {
+                            if (!run.chosen.contains(card) && fits(step, game.def(card))) {
                                 cards.push_back(card);
                             }
                         }
@@ -113,7 +120,7 @@ namespace pokebot {
                     return cards;
                 }
                 for (const CardIndex card : *zone) {
-                    if (!run.chosen.contains(card) && matches(step.filter, game.def(card))) {
+                    if (!run.chosen.contains(card) && fits(step, game.def(card))) {
                         cards.push_back(card);
                     }
                 }

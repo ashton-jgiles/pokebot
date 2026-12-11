@@ -503,7 +503,8 @@ namespace pokebot::import {
             if (w.take("any of your Pokémon were Knocked Out during your opponent's last turn")) {
                 return json{{"knocked_out_last_turn", true}};
             }
-            if (w.take("you attached Energy to a Pokémon in this way") || w.take("they put any cards on the bottom of their deck in this way")) {
+            if (w.take("you attached Energy to a Pokémon in this way") || w.take("they put any cards on the bottom of their deck in this way") ||
+                w.take("either player put any cards on the bottom of their deck in this way")) {
                 return json{{"moved_at_least", 1}};
             }
             if (w.take("you drew any cards in this way")) {
@@ -1721,6 +1722,9 @@ namespace pokebot::import {
                 out.emplace_back([](Words& w) -> std::optional<json> {
                     if (w.take("your opponent shuffles their hand and puts it on the bottom of their deck")) {
                         return one({{"op", "hand_to_deck_bottom"}, {"player", "opponent"}});
+                    }
+                    if (w.take("each player shuffles their hand and puts it on the bottom of their deck")) {
+                        return one({{"op", "hand_to_deck_bottom"}, {"player", "each"}});
                     }
                     if (w.take("switch your Active Pokémon with 1 of your Benched Pokémon")) {
                         return one({{"op", "switch_active"}});

@@ -1,0 +1,16 @@
+{
+  "requires": [
+    {
+      "has_damaged": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "heal_to",
+      "amount": 150,
+      "target": {
+        "type": "psychic"
+      }
+    }
+  ]
+}

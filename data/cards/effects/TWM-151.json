@@ -1,0 +1,16 @@
+{
+  "requires": [
+    {
+      "knocked_out_last_turn": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "look_at_top",
+      "count": 8,
+      "take": 3,
+      "up_to": true,
+      "rest": "shuffle"
+    }
+  ]
+}

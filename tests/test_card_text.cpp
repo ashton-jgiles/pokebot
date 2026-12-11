@@ -192,6 +192,38 @@ TEST_CASE("the writer says what the decks' cards do, in their printed words", "[
           "Each Pokémon in play (both yours and your opponent's) that has any Energy attached recovers from all Special Conditions and can't be affected by any Special Conditions.");
 }
 
+TEST_CASE("batch 001's Supporters are written in their printed words: each player's hand to the bottom, and the top cards to the Bench or shuffled back", "[card_text]") {
+    const json each_bottom = trainer("supporter", json::parse(R"([{"op": "hand_to_deck_bottom", "player": "each"}])"), json::array());
+    CHECK(pokebot::write_card_rules_text(compiled(each_bottom)) == "Each player shuffles their hand and puts it on the bottom of their deck.");
+    CHECK(round_trip(each_bottom).empty());
+
+    const std::string lucian = pokebot::write_card_rules_text(compiled(trainer("supporter", json::parse(R"([{"op": "hand_to_deck_bottom", "player": "each"},
+        {"op": "if", "condition": {"moved_at_least": 1}, "then": [{"op": "draw", "count": 3}]}])"),
+                                                                               json::array())));
+    CHECK(lucian == "Each player shuffles their hand and puts it on the bottom of their deck. If either player put any cards on the bottom of their deck in this way, draw 3 cards.");
+
+    const std::string flips = pokebot::write_card_rules_text(compiled(trainer("supporter", json::parse(R"([{"op": "hand_to_deck_bottom", "player": "each"},
+        {"op": "if", "condition": {"moved_at_least": 1}, "then": [
+            {"op": "flip_coins"}, {"op": "if", "condition": {"heads_at_least": 1}, "then": [{"op": "draw", "count": 6}], "else": [{"op": "draw", "count": 3}]},
+            {"op": "flip_coins"}, {"op": "if", "condition": {"heads_at_least": 1}, "then": [{"op": "draw", "count": 6, "player": "opponent"}],
+                                   "else": [{"op": "draw", "count": 3, "player": "opponent"}]}]}])"),
+                                                                              json::array())));
+    CHECK(flips ==
+          "Each player shuffles their hand and puts it on the bottom of their deck. If either player put any cards on the bottom of their deck in this way, flip a "
+          "coin. If heads, draw 6 cards. If tails, draw 3 cards. Flip a coin. If heads, your opponent draws 6 cards. If tails, your opponent draws 3 cards.");
+
+    const std::string hassel = pokebot::write_card_rules_text(
+        compiled(trainer("supporter", json::parse(R"([{"op": "look_at_top", "count": 8, "take": 3, "up_to": true, "rest": "shuffle"}])"), json::array())));
+    CHECK(hassel == "Look at the top 8 cards of your deck and put up to 3 of them into your hand. Shuffle the other cards back into your deck.");
+
+    const std::string grimsley = pokebot::write_card_rules_text(compiled(trainer(
+        "supporter", json::parse(R"([{"op": "look_at_top", "count": 7, "take": 1, "up_to": true, "to": "bench", "filter": {"kind": "pokemon", "stage": "basic", "type": "darkness"}}])"),
+        json::array())));
+    CHECK(grimsley.starts_with("Look at the top 7 cards of your deck and put a "));
+    CHECK(grimsley.find(" you find there onto your Bench. Put the other cards on the bottom of your deck.") != std::string::npos);
+    CHECK(grimsley.find("no text") == std::string::npos);
+}
+
 TEST_CASE("a part the writer can't say says so", "[card_text]") {
     CHECK(pokebot::write_effects_text(json::parse(R"([{"op": "frobnicate"}])")) == "[no text for the op frobnicate].");
     const json damp = ability(json::parse(R"({"no_effect": "nothing it stops is in our pool"})"));

@@ -37,7 +37,8 @@ namespace {
     // TST-9 Ball (discard 2, search a Pokemon), TST-10 Boss (gust), TST-11 Poffin (Basic with 70 HP or less to Bench),
     // TST-12 Choice (draw 3 with exactly 6 Prizes, else 1), TST-13 Judge (each shuffles and draws 4),
     // TST-14 Stretcher (a Pokemon or Basic Energy from discard), TST-15 Unwritten (text but no effects),
-    // TST-16 and TST-17 Split Stadium (one Stadium in two halves).
+    // TST-16 and TST-17 Split Stadium (one Stadium in two halves), TST-18 Evolvedmon (Stage 1 from Basicmon),
+    // TST-19 Delivery (any Pokemon to the Bench).
     CardDB sample_db() {
         CardDB db;
         db.add(test::basic_pokemon("TST-1", "Basicmon", 60));
@@ -67,6 +68,8 @@ namespace {
             half.two_halves = true;
             db.add(half);
         }
+        db.add(test::evolution("TST-18", "Evolvedmon", pokebot::Stage::Stage1, "Basicmon"));
+        db.add(trainer("TST-19", "Delivery", TrainerKind::Item, "[]", R"([{"op": "search_deck", "count": 2, "to": "bench", "filter": {"kind": "pokemon"}}])"));
         return db;
     }
 
@@ -74,6 +77,8 @@ namespace {
         test::deck({{4, 1}, {4, 2}, {16, 3}, {3, 4}, {3, 5}, {3, 6}, {3, 7}, {3, 8}, {3, 9}, {3, 10}, {3, 11}, {3, 12}, {3, 13}, {3, 14}, {3, 15}});
 
     const pokebot::Decklist kHalvesDeck = test::deck({{4, 1}, {4, 2}, {42, 3}, {3, 6}, {3, 7}, {2, 16}, {2, 17}});
+
+    const pokebot::Decklist kEvolvedDeck = test::deck({{4, 1}, {4, 2}, {4, 18}, {44, 3}, {4, 19}});
 
     // Turn 2: `me` has Basicmon Active and an empty Bench; `them` has Basicmon Active and Bigmon on the Bench.
     struct Fixture {
@@ -288,6 +293,29 @@ TEST_CASE("Poffin puts Basic Pokemon with 70 HP or less onto the Bench, as many 
     CHECK(f.mine().bench.size() == 5);
     CHECK(f.game.def(f.mine().bench[4].top()).id == "TST-1");
     CHECK_FALSE(f.can_play("TST-11")); // Bench full
+    f.check_cards();
+}
+
+TEST_CASE("only a Basic Pokemon can be put onto the Bench, whatever the filter", "[trainers]") {
+    Fixture f(kEvolvedDeck);
+    test::put_in_hand(f.game, f.me, "TST-19");
+    f.play("TST-19");
+
+    REQUIRE(f.game.decision().kind == DecisionKind::ChooseCards);
+    bool any = false;
+    for (const auto& action : pokebot::legal_actions(f.game)) {
+        if (action.kind == ActionKind::ChooseCard) {
+            any = true;
+            CHECK(f.game.def(action.card).stage == pokebot::Stage::Basic);
+        }
+    }
+    CHECK(any);
+    for (int step = 0; step < 10 && f.game.decision().kind == DecisionKind::ChooseCards; ++step) {
+        pokebot::apply(f.game, pokebot::legal_actions(f.game).front());
+    }
+    for (const auto& pokemon : f.mine().bench) {
+        CHECK(f.game.def(pokemon.top()).stage == pokebot::Stage::Basic);
+    }
     f.check_cards();
 }
 

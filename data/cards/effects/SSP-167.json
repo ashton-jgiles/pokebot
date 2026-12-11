@@ -1,0 +1,17 @@
+{
+  "requires": [
+    {
+      "has_damaged": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "heal_to",
+      "amount": 60,
+      "each": true,
+      "target": {
+        "type": "lightning"
+      }
+    }
+  ]
+}

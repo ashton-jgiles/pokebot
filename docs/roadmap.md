@@ -2148,7 +2148,126 @@ exactly.
   [`pokebot-sim --random-decks N`](tools/sim/main.md#random-decks). Decisions within the rules: a Stage 2 always
   comes with its Stage 1 (Rare Candy is added as well, not instead); the decks are drawn from one `Rng` seeded with
   `--seed`; a game that reaches the action limit is saved and fails the run, as it does in the plain run; the run goes
-  on past a failure, so one run finds them all. `CardDB::ids()` added for the pool. 3 tests; 617 in all.
+  on past a failure, so one run finds them all. `CardDB::ids()` added for the pool. 3 tests. All 617 tests pass.
+- **C3.4 signed off (2026-12-10):** all 617 tests pass, and both references repeat exactly (150–170, 18.6 turns, 145.7
+  actions, 283/23/14, playout actions 22,362.33 and 22,583.99; 303–337, 18.6 turns, 184.9 actions, 524/87/29, 20,697.90 and
+  20,992.41). The first stress run, `--random-decks 1000 --seed 1` (biased, invariants checked): 0 failures in 1.6 s
+  (630.6 games/s), 39.9 turns and 98.3 actions a game, ended by Prize cards 262, no Pokémon left 465, deck-out 270, draw 3,
+  action limit 0. 1,310 of the 1,370 complete cards (95.6%) were played at least once. The random decks are weak (more
+  games end with no Pokémon left or a deck-out than by Prize cards), which is what a run that covers the pool, not the
+  strong cards, looks like. This is the baseline C3.5's batches are run against: each batch's cards join the pool, and
+  the run must stay at 0 failures.
+
+**C3.5's rules: the batches (2026-12-10, before any batch).** How C3's drafting runs, batch by batch, with the tools C3.4
+built, until the worklist is empty except for the two lists. 835 cards are to draft: 674 Pokémon, 49 Items, 45
+Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
+- **What a batch is:** 30 to 50 cards of one kind, taken in the worklist's order: Supporters, Items, Tools, Stadiums and
+  Special Energy, or Pokémon (a Pokémon's whole card is one entry, every missing attack and Ability). A kind is what
+  C3's "grouped by what they do" means here: the worklist's groups by op are mostly "nothing read" (536 of the 674
+  Pokémon), so they don't make batches; within a batch, the cards of a group are drafted the same way.
+- **The order of the kinds:** the Trainers and Special Energy first, 161 cards in about 4 batches (Supporters; Items;
+  Tools; Stadiums with Special Energy), since every deck plays 25 to 35 Trainers and a deck with one missing isn't ready.
+  Then the Pokémon, 40 a batch in the worklist's order (newest sets first), about 17 batches. The decks' cards are all
+  complete, so the decks-first rule takes nothing.
+- **Numbering:** batch `NNN` is C3.5.N (batch 001 is C3.5.1), its ids in `data/cards/batches/NNN.txt`. An engine slice
+  between batches takes the next number with "engine" in its name, and its rules come first, as every slice's do.
+- **Drafting a batch (Claude):**
+  - From `data/cards/work/worklist.json`, which the user writes with `pokebot-import --worklist`; it's read locally and
+    nothing from it is committed or quoted outside the terminal.
+  - One effects file per card, named for the printing the worklist lists, in the effect language as it is, using the
+    forms the translator reads where there's a choice, so the round trip reads it back. The file holds effects only, no
+    text: no card text enters git.
+  - An effect that can only be close gets a `"note"` in our own words saying how it differs.
+  - A card whose effect the language can't say leaves the batch and goes on `engine-list.json` with what the engine
+    needs; a card with no text, or text that's plainly wrong, goes on `text-list.json`. The user gives such text in
+    chat, or it waits.
+  - The batch file is written last, holding the cards that have an effects file.
+- **Checking a batch (the user):**
+  1. Build, and every test passes.
+  2. `pokebot-import --standard --offline`: links the batch's reprints to its new files, drops their stored
+     translations, and reports the complete count and the load time.
+  3. `pokebot-import --review data/cards/batches/NNN.txt`: every card loads (exit 0), and the user reads the sheet's
+     cards to look at in `data/cards/work/review-NNN.md`.
+  4. `pokebot-sim --random-decks 1000 --seed 1`: 0 failures. A failure's replay is looked at before anything else.
+  5. Both references, which must repeat exactly: a batch changes no deck card.
+- **A card found wrong:** fixed, and its whole batch looked at again, from a fresh review sheet, before the batch is
+  signed off. A drafting mistake that recurs becomes a rule here for the batches after it.
+- **Each batch's entry in this roadmap:** the cards drafted, those moved to each list, the notes, the review's counts
+  (facts agree, same words), what the user found, the complete count and percentage of the pool, the load time, and the
+  stress run's failures and coverage.
+- **Done:** the worklist is empty but for the two lists, every test passes, and the references repeat. Then the engine
+  slices take the engine list, and the text list waits for its text.
+- **What a draft must have (decided reviewing batch 001):** every effect, requirement and restriction the card prints,
+  bonuses and "instead"s included. A card missing any of them goes on the engine list, however small the missing part.
+  A note may only name a difference no player could act on (the order of steps that come to the same choices). This
+  replaces the first rule, written while drafting the batch, which let a draft leave out a bonus with a note: the user's
+  review found all six such cards wrong.
+- **What an engine-list entry says (decided reviewing batch 001):** the whole card, not only the piece the engine
+  lacks, so an engine slice can build and draft it from the entry alone: its requirements and costs (`Requires:`,
+  `Cost:`), every effect with its numbers, targets, choices and who makes them (`Effect:`, `Lasting:`), then what the
+  engine needs (`Needs:`), noting the parts that already exist. It's a spec in our own words and structure, never the
+  printed sentences; card names and the game's standard terms are fine.
+- **C3.5.1, batch 001, the Supporters (2026-12-10, signed off):** of the 45, 15 drafted, 25 on the engine
+  list and 5 on the text list at first; after the user's review, 9 drafted and 31 on the engine list (below).
+  - **Drafted exactly:** Jacinthe, Emcee's Hype (DRI), Billy & O'Nare, Brock's Scouting, Clemont's Quick Wit,
+    Cassiopeia, Hassel and Lucian (whose coins are flipped only if a card went to the bottom of a deck, as printed).
+  - **Drafted with a note (7):** Gwynn (the two discards are one at a time, before any draw), AZ's Tranquility (no heal
+    of 80), Naveen (the discard is the whole hand or none of it), Team Rocket's Ariana (no draw to 8), Grimsley's Move
+    (the rest go to the bottom unshuffled; usable on the second player's first turn), Pokémon Center Lady (no recovery
+    from Special Conditions) and Caretaker (not shuffled back with Community Center).
+  - **The engine list (25), by what they need:** draw with `for_each` (Jett, Morty's Conviction, and Emma with a look
+    at the opponent's hand); lasting effects from a Trainer on Pokémon or prizes (Roxie's Performance, Jasmine's Gaze,
+    Acerola's Mischief, Anthea & Concordia, Briar); looking at the top cards in new ways (Waitress, Explorer's Guidance,
+    Drayton); the opponent's hand (Eri, Xerosic's Machinations); hand to deck (Kofu, Perrin); and one each for ending
+    the turn (Misty's Vitality), the opponent's choice (Lt. Surge's Bargain), Energy from Bench to Active (N's Plan), a
+    chosen Pokémon's Tool (Ruffian), an end-of-turn effect (Amarys), a guess (Tyme), a filtered Knock Out last turn
+    (Team Rocket's Archer), a filter on the opponent's Bench (Lisia's Appeal), HP remaining (Bianca's Devotion) and
+    evolving from the deck (Salvatore).
+  - **The text list (5):** Delta Reign's Aarune, Emcee's Hype, Grisham, Tate & Liza's Training and Zinnia's Trust, which
+    TCGdex gives no text. Delta Reign's Emcee's Hype may be a reprint of Destined Rivals', drafted here; the user can say.
+  - **The checks (2026-12-10):** 616 of 617 tests passed. The one that failed pinned the hand-written parts the
+    translator can't read, and every batch card is one of those, so the batches' cards are now left out of that pin (they
+    still must load the same where the translator reads them); the review sheet is their check. `--standard --offline`:
+    1,379 of 2,201 distinct cards complete (62.7%), 570 printings linked to a reprint, the pool loads in 1.19 s. The
+    review: 15 cards, all load; 6 round trips the same, 7 not read and 2 not written; the facts agree on 8 of 13, and
+    every disagreement is a noted approximation or the writer. The stress run: 0 failures, 1,320 of 1,385 complete cards
+    played (95.3%).
+  - **What the sheet showed about the tools, not the drafts:** C1 writes Lucian's "if any cards went to the bottom" as
+    "if you attached Energy" (its "in this way" phrase doesn't know `hand_to_deck_bottom` for each player), has no words
+    for `look_at_top` to the Bench with a filter or with `"rest": "shuffle"` and `up_to` (Grimsley's Move, Hassel), and
+    the translator can't read back several of C1's sentences ("Heal 150 damage from 1 of your {P} Pokémon").
+  - **The user's review of the engine list:** the needs were right, but the entries left out the rest of each card (Morty's
+    Conviction's discard to play it, Misty's Vitality's search and attach, Jasmine's Gaze's 30, Acerola's Mischief's
+    Prize requirement, the six N's Pokémon and the 3 Prizes, Briar's exactly 2, Archer's draws, Waitress's 6 and shuffle,
+    Lt. Surge's two outcomes, N's Plan's 2, Ruffian's either-or-both). All 25 were rewritten to the rule above. The user then found the rest of the list right.
+  - **C1 fixed before sign-off:** each player's hand to the bottom and the "either player … in this way" phrase are
+    written (and read by the translator), and `look_at_top` is written with a filter, to the Bench, and with the rest
+    shuffled back. 1 test in `[card_text]`; all 618 tests pass. The fresh sheet: 6 round trips the same and 9 not read, none not written; the facts agree on 10 of 15 (8 of 13 before) and the words are the same on 3 (Hassel now word for word). What's left to disagree is the noted approximations and Lucian's "that player", which C1 writes as "you" and "your opponent". The translator's other gaps stay; the round trip counts them as not read, and the facts check still compares.
+  - **The user's review of the drafts:** Brock's Scouting and Cassiopeia right. Wrong, each for a part its note left
+    out: AZ's Tranquility (the heal of 80), Naveen (the discard of any number), Team Rocket's Ariana (the 8), Grimsley's
+    Move (not on your first turn, going second included), Pokémon Center Lady (the Special Conditions) and Caretaker
+    (Community Center). All six moved to the engine list, in full, and their files taken out; the rule above changed.
+    Gwynn was right in effect but playable with no Pokémon to discard: it now needs a Pokémon without a Rule Box in the
+    hand and the first discard is made, so 1 discard draws 3 and 2 draw 6, with no note. Lucian was right but hard to
+    read: C1 now writes a flip's `if` with both branches as "If heads, … If tails, …", and the clauses after "in this
+    way" as their own sentences when they flip coins ("… flip a coin. If heads, draw 6 cards. If tails, draw 3 cards.
+    Flip a coin. …"), in the same `[card_text]` test.
+  - **Batch 001 now:** 9 drafted (Gwynn, Jacinthe, Emcee's Hype, Billy & O'Nare, Brock's Scouting, Clemont's Quick Wit,
+    Cassiopeia, Hassel, Lucian), 31 on the engine list, 5 on the text list. Both references repeated exactly (150–170
+    and 303–337, every count the same). Still to do: the tests, a fresh review sheet read as a whole, as the rules say
+    for a batch found wrong, and the stress run.
+  - **The checks after the review:** `--standard --offline` relinked the reprints (1,373 of 2,201 complete), all 618
+    tests pass, and the sheet has 9 cards, 0 that don't load. The stress run (`--random-decks 1000 --seed 1`) failed 1
+    game of 1000: game 872 left a Stage 1 Cinccino on the Bench with no Basic under it. Not a batch 001 card: Bombirdier
+    (PBL-71)'s Challenging Delivery searches for "a Pokémon" onto the Bench, and the interpreter took the filter as
+    written. A card that puts a Pokémon onto the Bench means a Basic one, so the interpreter now offers only Basic
+    Pokémon for a step `to` the Bench, whatever its filter; 1 test in `[trainers]`, 619 in all. The other 1,317 cards
+    played were fine (1,318 of 1,379, 95.6%).
+  - **After the fix:** all 619 tests pass, and the stress run has 0 failures (1,318 of 1,379 played, 95.6%).
+  - **The fresh sheet, read whole:** the user found Gwynn right (its first discard is written as the condition to play
+    it, as C1 writes a cost) and Lucian right in effect; the sheet they read was made before the rebuild, and the new
+    build writes Lucian's flips as "If heads, … If tails, …", as the `[card_text]` test checks.
+  - **Signed off (2026-12-10):** 9 drafted, 31 on the engine list, 5 on the text list; all checks pass.
 
 ### D: The client and the deck lab
 
