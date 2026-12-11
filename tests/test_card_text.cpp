@@ -302,6 +302,28 @@ TEST_CASE("batch 005's Special Energy is written in its printed words, preventio
           "As long as this card is attached to a Pokémon, it provides {M} Energy. The {M} Pokémon this card is attached to has no Retreat Cost.");
 }
 
+TEST_CASE("batch 006's Pokemon are written in their printed words: Energy from the hand to a Benched Pokemon, and from the deck to each one", "[card_text]") {
+    CHECK(attack_text(json::parse(R"([{"op": "attach_to", "from": "deck", "on": "bench", "targets": 5, "count": 1, "up_to": true,
+        "filter": {"kind": "energy", "basic": true, "type": "psychic"}}])")) ==
+          "For each of your Benched Pokémon, search your deck for a Basic {P} Energy card and attach it to that Pokémon. Then, shuffle your deck.");
+    CHECK(attack_text(json::parse(R"([{"op": "attach_to", "from": "hand", "on": "bench", "target": {"type": "fire"}, "count": 1,
+        "filter": {"kind": "energy", "basic": true, "type": "fire"}}])")) == "Attach a Basic {R} Energy card from your hand to 1 of your Benched {R} Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "set_damage", "per": 30, "for_each": {"of": "energy_in_play", "player": "each"}}, {"op": "damage"}])"), "times", 30) ==
+          "This attack does 30 damage for each Energy attached to all Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"hand_besides_at_most": 0}, "then": [{"op": "add_damage", "amount": 160}]}, {"op": "damage"}])"), "plus", 50) ==
+          "If you have no cards in your hand, this attack does 160 more damage.");
+    const json moltres = ability(json::parse(R"({"requires": [{"in_play_has": {"name": "Articuno"}}, {"in_play_has": {"name": "Zapdos"}},
+        {"hand_has": {"kind": "energy", "basic": true, "type": "fire"}}], "effects": [{"op": "attach_from_hand", "count": 1, "filter": {"kind": "energy", "basic": true, "type": "fire"}}]})"));
+    CHECK(pokebot::write_card_text(compiled(moltres))[0].text ==
+          "Once during your turn, if you have Articuno and Zapdos in play, you may attach a Basic {R} Energy card from your hand to this Pokémon.");
+    CHECK(round_trip(moltres).empty());
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"active_only": true, "effects": [{"op": "search_to_top", "count": 1}]})"))))[0].text ==
+          "Once during your turn, if this Pokémon is in the Active Spot, you may search your deck for a card. Shuffle your deck, then put that card on top of it.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"once_per_turn": false, "requires": [{"in_play_has": {"type": "fire", "mega": true}}],
+        "effects": [{"op": "attach_to", "from": "hand", "on": "bench", "target": {"type": "fire"}, "count": 1, "filter": {"kind": "energy", "basic": true, "type": "fire"}}]})"))))[0]
+              .text.starts_with("As often as you like during your turn, if you have any "));
+}
+
 TEST_CASE("a part the writer can't say says so", "[card_text]") {
     CHECK(pokebot::write_effects_text(json::parse(R"([{"op": "frobnicate"}])")) == "[no text for the op frobnicate].");
     const json damp = ability(json::parse(R"({"no_effect": "nothing it stops is in our pool"})"));

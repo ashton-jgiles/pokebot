@@ -469,6 +469,9 @@ namespace pokebot::import {
             if (w.take("Energy attached to all of your Pokémon")) {
                 return json{{"of", "energy_in_play"}};
             }
+            if (w.take("Energy attached to all Pokémon")) {
+                return json{{"of", "energy_in_play"}, {"player", "each"}};
+            }
             if (w.take("card you discarded in this way")) {
                 return json{{"of", "moved"}};
             }
@@ -515,6 +518,9 @@ namespace pokebot::import {
             }
             if (w.take("a Stadium is in play")) {
                 return json{{"stadium_in_play", true}};
+            }
+            if (w.take("you have no cards in your hand")) {
+                return json{{"hand_besides_at_most", 0}};
             }
             if (w.take("you have more Prize cards remaining than your opponent")) {
                 return json{{"more_prizes_than_opponent", true}};
@@ -1954,8 +1960,49 @@ namespace pokebot::import {
                     return json::array({{{"op", "_requires"}, {"condition", cost->first}}, cost->second});
                 });
                 out.emplace_back([this](Words& w) -> std::optional<json> {
-                    if (w.take("as often as you like during your turn , you may use this Ability")) {
-                        return one({{"op", "_ability"}, {"once_per_turn", false}});
+                    const auto in_play_names = [](Words& words) -> std::optional<json> {
+                        const std::size_t start = words.mark();
+                        if (!words.take("you have")) {
+                            return std::nullopt;
+                        }
+                        const auto& tokens = words.tokens();
+                        json requirements = json::array();
+                        std::string name;
+                        for (std::size_t i = words.mark(); i + 2 < tokens.size(); ++i) {
+                            if (tokens[i] == "in" && tokens[i + 1] == "play" && tokens[i + 2] == ",") {
+                                if (name.empty() || requirements.empty()) {
+                                    break;
+                                }
+                                requirements.push_back({{"in_play_has", {{"name", name}}}});
+                                words.reset(i + 2);
+                                return requirements;
+                            }
+                            if (tokens[i] == "and") {
+                                if (name.empty()) {
+                                    break;
+                                }
+                                requirements.push_back({{"in_play_has", {{"name", name}}}});
+                                name.clear();
+                                continue;
+                            }
+                            name += (name.empty() ? "" : " ") + tokens[i];
+                        }
+                        words.reset(start);
+                        return std::nullopt;
+                    };
+                    if (w.take("as often as you like during your turn ,")) {
+                        json flags = {{"op", "_ability"}, {"once_per_turn", false}};
+                        if (w.take("if")) {
+                            const auto condition = condition_phrase(w);
+                            if (!condition || !w.take(",")) {
+                                return std::nullopt;
+                            }
+                            flags["requires"] = json::array({*condition});
+                        }
+                        if (!w.take("you may use this Ability")) {
+                            return std::nullopt;
+                        }
+                        return one(flags);
                     }
                     if (!w.take("once during your turn ,")) {
                         return std::nullopt;
@@ -1968,11 +2015,15 @@ namespace pokebot::import {
                     } else if (w.take("if this Pokémon is in the Active Spot ,")) {
                         flags["active_only"] = true;
                     } else if (w.take("if")) {
-                        const auto condition = condition_phrase(w);
-                        if (!condition || !w.take(",")) {
-                            return std::nullopt;
+                        if (auto names = in_play_names(w); names && w.take(",")) {
+                            flags["requires"] = *names;
+                        } else {
+                            const auto condition = condition_phrase(w);
+                            if (!condition || !w.take(",")) {
+                                return std::nullopt;
+                            }
+                            flags["requires"] = json::array({*condition});
                         }
-                        flags["requires"] = json::array({*condition});
                     }
                     if (!w.take("you may")) {
                         return std::nullopt;

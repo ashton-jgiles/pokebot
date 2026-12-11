@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Stone Arms": {
+      "requires": [
+        {
+          "hand_has": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fighting"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "hand",
+          "target": {
+            "type": "fighting"
+          },
+          "count": 1,
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fighting"
+          }
+        }
+      ]
+    }
+  }
+}

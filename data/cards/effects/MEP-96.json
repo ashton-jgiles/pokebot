@@ -1,0 +1,47 @@
+{
+  "abilities": {
+    "Fiery Flapping": {
+      "requires": [
+        {
+          "in_play_has": {
+            "name": "Articuno"
+          }
+        },
+        {
+          "in_play_has": {
+            "name": "Zapdos"
+          }
+        },
+        {
+          "hand_has": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fire"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "attach_from_hand",
+          "count": 1,
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fire"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Fire Spin": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

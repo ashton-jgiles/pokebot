@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Pull": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "heads_at_least": 1
+          },
+          "then": [
+            {
+              "op": "switch_active",
+              "player": "opponent"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

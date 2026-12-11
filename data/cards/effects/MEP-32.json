@@ -1,0 +1,38 @@
+{
+  "attacks": {
+    "Overflowing Wishes": {
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "deck",
+          "on": "bench",
+          "targets": 5,
+          "count": 1,
+          "up_to": true,
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "psychic"
+          }
+        }
+      ]
+    },
+    "Mega Symphonia": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 50,
+          "for_each": {
+            "of": "energy_in_play",
+            "filter": {
+              "type": "psychic"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

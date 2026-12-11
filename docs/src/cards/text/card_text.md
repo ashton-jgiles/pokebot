@@ -106,6 +106,15 @@ const std::string text = write_attack_text(card.attacks[0]);
 - **A Special Energy's prevention on the Bench:** a `prevent_damage` with a `filter` and `if_benched` names the holder
   in the "as long as" and then says "it": "As long as the {D} Pokémon this card is attached to is on your Bench, prevent
   all damage done to it by attacks from your opponent's Pokémon."
+- **`attach_to` from the hand** to one Pokémon is "Attach a Basic {R} Energy card from your hand to 1 of your Benched
+  {R} Pokémon." (its `hand_has` implied), and from the deck to 5 Benched targets, with no target filter, "For each of
+  your Benched Pokémon, search your deck for a Basic {P} Energy card and attach it to that Pokémon.".
+- **An Ability's opening** takes its one requirement into the first sentence, for an Ability used as often as you like
+  too ("As often as you like during your turn, if you have any … in play, you may use this Ability."), and several
+  named Pokémon in play together ("Once during your turn, if you have Articuno and Zapdos in play, you may …"); the
+  translator reads both back. In an attack, `hand_besides_at_most` 0 is "you have no cards in your hand", an
+  `energy_in_play` count for `each` is "Energy attached to all Pokémon", and `search_to_top` for 1 is "search your
+  deck for a card. Shuffle your deck, then put that card on top of it".
 - **Both Actives:** a passive on `all` with `target_active` and no filter is "both Active Pokémon" ("the Retreat Cost of
   both Active Pokémon is {C} more").
 - **A Trainer named by part of its name** (`trainer` with `name_prefix`) is "Supporter card that has "Team Rocket" in

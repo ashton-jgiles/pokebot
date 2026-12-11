@@ -1,0 +1,47 @@
+{
+  "abilities": {
+    "Flaring Magic": {
+      "requires": [
+        {
+          "hand_has": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fire"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "discard_from_hand",
+          "count": 1,
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fire"
+          }
+        },
+        {
+          "op": "draw",
+          "until": 7
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Energized Storm": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 30,
+          "for_each": {
+            "of": "energy_in_play",
+            "player": "each"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

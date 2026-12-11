@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "All Out": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "hand_besides_at_most": 0
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 160
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

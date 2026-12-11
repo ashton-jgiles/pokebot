@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Inferno X": {
+      "effects": [
+        {
+          "op": "move_attached_energy",
+          "from": "your_pokemon",
+          "to": "discard",
+          "count": 60,
+          "up_to": true,
+          "filter": {
+            "kind": "energy",
+            "type": "fire"
+          }
+        },
+        {
+          "op": "set_damage",
+          "per": 90,
+          "for_each": {
+            "of": "moved"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

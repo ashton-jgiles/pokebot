@@ -2165,6 +2165,9 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
   Special Energy, or Pokémon (a Pokémon's whole card is one entry, every missing attack and Ability). A kind is what
   C3's "grouped by what they do" means here: the worklist's groups by op are mostly "nothing read" (536 of the 674
   Pokémon), so they don't make batches; within a batch, the cards of a group are drafted the same way.
+- **Pokémon batches are 80 (decided 2026-12-10, after batch 006):** to finish sooner, the user doubled the Pokémon
+  batches from batch 007 on, so the 634 Pokémon left take 8 batches (007–014) instead of 16. The checks don't change;
+  the sheet's random sample and the engine-list entries to read double with it.
 - **The order of the kinds:** the Trainers and Special Energy first, 161 cards in about 4 batches (Supporters; Items;
   Tools; Stadiums with Special Energy), since every deck plays 25 to 35 Trainers and a deck with one missing isn't ready.
   Then the Pokémon, 40 a batch in the worklist's order (newest sets first), about 17 batches. The decks' cards are all
@@ -2371,6 +2374,38 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     played (95.5%). The references weren't run: only C1 changed.
   - **Signed off (2026-12-10):** the user found the 4 drafts and the 5 engine-list entries right. 4 drafted, 5 on the
     engine list, 3 on the text list. With it, every Trainer and Special Energy in the worklist is drafted or listed.
+- **C3.5.6, batch 006, the first 40 Pokémon (2026-12-10, signed off):** the worklist's first 40 Pokémon
+  (MEP, then SVP), 16 drafted and 24 on the engine list. A Pokémon's effects file replaces its stored translation, so
+  each draft carries the parts the translator already read (Hydro Pump, Regal Command, Fire Spin and the rest) as well
+  as the new ones.
+  - **Drafted (16), with no notes:** Drifloon, Psyduck, Golduck, Mega Charizard X ex, Oricorio ex, Meloetta, Mega
+    Gardevoir ex, Serperior, Barbaracle, Delphox, Crobat, Slowbro, Moltres, Articuno, Zapdos and Pikachu with Grey Felt
+    Hat. Psyduck's and Golduck's Damp is `no_effect`: no Ability that works on its own Pokémon's Knock Out is drafted
+    yet (Flygon's and Miraidon's wait on the engine list), so Damp changes nothing until they're built, and it must be
+    built with them.
+  - **The engine list (24), by what they need:** Abilities triggered by a Knock Out (Flygon, Miraidon); passives with a
+    condition (Tyrantrum's Special Energy, Alolan Exeggutor's Energy count, Ampharos's hand sizes); conditions on HP
+    left, hand or discard counts with a filter, or Energy on the Bench (Weavile, Ceruledge, Dhelmise, Zarude); Knock
+    Outs by an effect (Inteleon, Mega Darkrai ex); and one each for counters on the Pokémon just attached to
+    (Toxtricity), revealing hand cards (Doublade), a coin per opponent's Pokémon (Mega Zygarde ex), Ability-effect
+    prevention and an up-to hand discard (Mega Clefable ex), a typed Prize reduction (Mega Gengar ex), answering a
+    retreat (Goodra), an attacker Energy-count filter (Bastiodon), one Special Condition's immunity (Slowpoke),
+    counting Energy types (Sylveon ex), swapping with the deck (Ditto), attaching past 6 (Pikachu ex), an Ability's
+    damage bonus for this Pokémon (Feraligatr) and attaching from the top cards (Metang).
+  - **C1 for the batch:** Energy from the hand to one of your Pokémon, and from the deck to each Benched Pokémon; 1
+    test in `[card_text]`, 625 in all.
+  - **The first checks:** all 625 tests pass; `--standard --offline` 1,413 of 2,201 complete (64.2%); the stress run 0
+    failures, 1,346 of 1,419 played (94.9%). The sheet: 16 cards, 0 that don't load, the facts agreeing on 20 of 22
+    parts, and five C1 gaps, fixed with more checks in the same test: Delphox's count of all Energy read "all of your
+    Pokémon"; Crobat's search said "1 cards"; Slowbro's empty hand read "this is the last card in your hand"; Moltres,
+    Articuno and Zapdos wrote each named Pokémon as its own "You can use this Ability only if" sentence, and Oricorio
+    ex its one requirement outside "As often as you like". The translator now reads "Energy attached to all
+    Pokémon", "you have no cards in your hand", "if you have A and B in play" and an as-often Ability's condition.
+    Psyduck's and Golduck's Damp show as not written, as a `no_effect` Ability is.
+  - **After the fixes:** all 625 tests pass; the fresh sheet has the facts agreeing on all 22 written parts, 13 round
+    trips the same, and only Damp's two not written.
+  - **Signed off (2026-12-10):** the user found the 16 drafts and the 24 engine-list entries right. 16 drafted, 24 on
+    the engine list.
 
 ### D: The client and the deck lab
 
