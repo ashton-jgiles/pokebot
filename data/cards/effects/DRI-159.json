@@ -1,0 +1,24 @@
+{
+  "abilities": {
+    "Greedy Order": {
+      "trigger": "evolved",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "from_discard",
+              "count": 2,
+              "up_to": true,
+              "to": "hand",
+              "filter": {
+                "kind": "trainer",
+                "name": "Arven's Sandwich"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

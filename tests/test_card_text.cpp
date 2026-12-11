@@ -377,6 +377,27 @@ TEST_CASE("batch 008's Pokemon are written in their printed words: each Pokemon 
           "Attach up to 2 Basic {W} Energy cards from your discard pile to this Pokémon.");
     CHECK(attack_text(json::parse(R"([{"op": "set_damage", "per": 40, "for_each": {"of": "tools_in_play", "player": "each"}}, {"op": "damage"}])"), "times", 40) ==
           "This attack does 40 damage for each Pokémon Tool attached to all Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "damage_to", "player": "you", "on": "bench", "amount": 40}])"), "none", 120) ==
+          "This attack also does 40 damage to 1 of your Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)");
+    CHECK(attack_text(json::parse(R"([{"op": "damage_to", "on": "bench", "amount": 210, "target": {"rule_box": true}}])"), "none", 0) ==
+          "This attack does 210 damage to 1 of your opponent's Benched Pokémon ex. (Don't apply Weakness and Resistance for Benched Pokémon.)");
+    CHECK(attack_text(json::parse(R"([{"op": "discard_all_attached_energy"}, {"op": "damage_to", "on": "bench", "amount": 210, "target": {"rule_box": true}}])"), "none", 0) ==
+          "Discard all Energy from this Pokémon, and this attack does 210 damage to 1 of your opponent's Benched Pokémon ex. (Don't apply Weakness and Resistance for Benched Pokémon.)");
+    CHECK(attack_text(json::parse(R"([{"op": "ignore_weakness"}, {"op": "ignore_resistance"}, {"op": "if", "condition": {"opponent_active_is": {"rule_box": true}}, "then": [{"op": "damage"}]}])"),
+                      "none", 90)
+              .starts_with("If your opponent's Active Pokémon isn't a Pokémon ex, this attack does nothing."));
+    CHECK(attack_text(json::parse(R"([{"op": "flip_coins", "for_each": {"of": "in_play", "filter": {"type": "darkness"}}}, {"op": "set_damage", "per": 60, "for_each": {"of": "heads"}}, {"op": "damage"}])"),
+                      "times", 60) == "Flip a coin for each {D} Pokémon you have in play. This attack does 60 damage for each heads.");
+    CHECK(attack_text(json::parse(R"([{"op": "damage"}, {"op": "flip_coins", "count": 2}, {"op": "if", "condition": {"heads_at_least": 1}, "then": [], "else": [{"op": "damage_self", "amount": 90}]}])"),
+                      "none", 90) == "Flip 2 coins. If both of them are tails, this Pokémon also does 90 damage to itself.");
+    CHECK(attack_text(json::parse(R"([{"op": "add_damage", "per": 60, "for_each": {"of": "discard", "filter": {"kind": "trainer", "name": "Ethan's Adventure"}}}, {"op": "damage"}])"), "plus",
+                      40) == "This attack does 60 more damage for each Ethan's Adventure card in your discard pile.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"passive": [{"modify": "damage_dealt", "applies_to": "yours", "add": 20, "filter": {"any_of": [{"type": "grass"}, {"type": "fire"}]}}]})"))))[0]
+              .text == "Attacks used by your {G} Pokémon and {R} Pokémon do 20 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"once_per_turn": false, "effects": [{"op": "draw", "count": 1}]})"))))[0].text ==
+          "As often as you like during your turn, you may draw a card.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"requires": [{"hand_besides": 2}], "effects": [{"op": "discard_from_hand", "count": 2}, {"op": "draw", "count": 1}]})"))))[0]
+              .text.starts_with("Once during your turn, you may discard 2 cards from your hand in order to use this Ability."));
     CHECK(attack_text(json::parse(R"([{"op": "damage"}, {"op": "may", "effects": [{"op": "damage_self", "amount": 60}, {"op": "special_condition", "condition": "paralyzed"}]}])"), "none",
                       130) == "You may have this Pokémon also do 60 damage to itself and make your opponent's Active Pokémon Paralyzed.");
     CHECK(attack_text(json::parse(R"([{"op": "may", "effects": [{"op": "move_attached_energy", "count": 60, "to": "deck"}, {"op": "shuffle_deck"}, {"op": "add_damage", "amount": 80}]},

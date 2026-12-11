@@ -1,0 +1,23 @@
+{
+  "abilities": {
+    "Sunny Day": {
+      "passive": [
+        {
+          "modify": "damage_dealt",
+          "applies_to": "yours",
+          "add": 20,
+          "filter": {
+            "any_of": [
+              {
+                "type": "grass"
+              },
+              {
+                "type": "fire"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

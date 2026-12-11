@@ -1999,10 +1999,18 @@ namespace pokebot::import {
                             }
                             flags["requires"] = json::array({*condition});
                         }
-                        if (!w.take("you may use this Ability")) {
+                        if (w.take("you may use this Ability")) {
+                            return one(flags);
+                        }
+                        if (!w.take("you may")) {
                             return std::nullopt;
                         }
-                        return one(flags);
+                        auto body = rest_as_sentence(w);
+                        if (!body) {
+                            return std::nullopt;
+                        }
+                        body->insert(body->begin(), flags);
+                        return body;
                     }
                     if (!w.take("once during your turn ,")) {
                         return std::nullopt;

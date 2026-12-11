@@ -2496,7 +2496,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
   - **After the fixes:** all tests pass; the fresh sheet has the facts agreeing on all 23 written parts and the words
     the same on 19, Mega Skarmory ex's reminder included.
   - **Signed off (2026-12-10):** the user found the 14 drafts and the 66 engine-list entries right.
-- **C3.5.10, batch 010, Pokémon 281–360 (2026-12-10, drafted; checks to run):** the rest of ASC, PFL, MEG's first and
+- **C3.5.10, batch 010, Pokémon 281–360 (2026-12-10, signed off):** the rest of ASC, PFL, MEG's first and
   BLK's first, 19 drafted and 61 on the engine list, which now has 381 entries.
   - **Drafted (19), with no notes:** Dragonair, Ludicolo, Mega Charizard X ex (PFL, the effects of its MEP printing),
     Pawmot, Cresselia, Brambleghast, Empoleon ex, Bronzong, Ambipom, Exeggcute, Kyogre, Garganacl, Dialga, Serperior
@@ -2527,6 +2527,34 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     that form.
   - **After the fixes:** all 627 tests pass; the fresh sheet has the facts agreeing on 24 of 25 parts (Volcarona's
     cost form, above) and the words the same on 16.
+  - **Signed off (2026-12-10):** the user found the 19 drafts and the 61 engine-list entries right.
+- **C3.5.11, batch 011, Pokémon 361–440 (2026-12-10, signed off 2026-12-11):** the rest of BLK, WHT, DRI's first and
+  JTG's first, 14 drafted and 66 on the engine list, which now has 447 entries.
+  - **Drafted (14), with no notes:** Leavanny, Emboar, Sawk, Scrafty, Cynthia's Roserade, Ethan's Quilava, Ethan's
+    Typhlosion, Manectric, Zeraora, Team Rocket's Raticate, Team Rocket's Porygon2, Team Rocket's Porygon-Z, Arven's
+    Greedent and Lilligant. Sawk's "isn't a Pokémon ex" is `opponent_active_is` `rule_box`, as with Mewtwo ex.
+  - **The engine list (66), by what they need:** names containing a word (Team Rocket's Nidoqueen, Koffing, Weezing);
+    evolving from the deck (Dwebble, Team Rocket's Pupitar, Team Rocket's Nidorina); using an opponent's attack
+    (Zoroark, Ethan's Sudowoodo); reordering the opponent's top cards (Gothorita, Team Rocket's Dottler); healing by
+    the damage done (Virizion, Paras); the opponent's own discard (Krookodile, Team Rocket's Porygon); moving Energy
+    (Yanmega ex, Team Rocket's Zapdos, Forretress); damage to both Benches (Hippowdon); and one each for the rest.
+  - **C1 so far:** damage to one of your own Benched Pokémon (Manectric) and a filtered target (Zeraora's "Benched
+    Pokémon ex"), checked in the batch 008 test.
+  - **The first checks:** all tests pass; `--standard --offline` 1,503 of 2,201 complete (68.3%); the stress run 0
+    failures, 1,428 of 1,509 played (94.6%). The sheet: 14 cards, all load, the facts agreeing on 13 of 16 parts.
+    Fixed in C1, with 8 checks: Sawk's "If your opponent's Active Pokémon isn't a Pokémon ex, this attack does
+    nothing." before its Weakness sentence; "for each {D} Pokémon you have in play" (Scrafty); "If both of them are
+    tails" after 2 coins (Team Rocket's Raticate); a named Trainer is "… card" (Ethan's Adventure, Arven's Sandwich);
+    "2 cards", not "2 other cards", for an Ability's discard (Team Rocket's Porygon-Z); an as-often Ability with no
+    cost is one sentence, "As often as you like during your turn, you may attach…" (Emboar), which the translator now
+    reads too; the Energy discard joined with ", and" for `discard_all_attached_energy` (Zeraora); and "your {G}
+    Pokémon and {R} Pokémon" (Lilligant). The Porygon2 and Porygon-Z drafts count Supporters named "Team Rocket", not
+    "Team Rocket's", as printed. Porygon-Z keeps the "Once during your turn, you may discard…" form: the Scarlet &
+    Violet sets print "You must discard…" first and the Mega Evolution sets don't, and an effects file can't tell them
+    apart.
+  - **After the fixes:** all tests pass; the fresh sheet has the facts agreeing on 15 of 16 parts (Porygon-Z's cost
+    form, above) and the words the same on 15.
+  - **Signed off (2026-12-11):** the user found the 14 drafts and the 66 engine-list entries right.
 
 ### D: The client and the deck lab
 

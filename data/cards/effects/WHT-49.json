@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Rising Chop": {
+      "effects": [
+        {
+          "op": "ignore_weakness"
+        },
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_is": {
+              "rule_box": true
+            }
+          },
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

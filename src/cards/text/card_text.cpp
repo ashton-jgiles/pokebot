@@ -326,7 +326,7 @@ namespace pokebot {
                 return pokemon_noun(filter, plural);
             }
             if (filter.contains("name") && (kind.empty() || kind == "trainer") && filter.size() <= 2U) {
-                return filter.at("name").get<std::string>();
+                return filter.at("name").get<std::string>() + (kind == "trainer" ? (plural ? " cards" : " card") : "");
             }
             if (filter.contains("not_name") && kind.empty() && filter.size() == 1) {
                 return (plural ? "cards other than " : "card other than ") + filter.at("not_name").get<std::string>();
@@ -753,8 +753,10 @@ namespace pokebot {
                 for (std::size_t i = 0; i < list.size(); ++i) {
                     const json& b = list[i];
                     const std::string op = b.value("op", "");
-                    if (op == "move_attached_energy" && (b.value("to", "") == "discard" || b.value("to", "") == "deck") && b.value("from", "self") == "self" &&
-                        !b.value("up_to", false) && !context_.deals_damage) {
+                    if (((op == "move_attached_energy" && (b.value("to", "") == "discard" || b.value("to", "") == "deck") && b.value("from", "self") == "self" &&
+                          !b.value("up_to", false)) ||
+                         op == "discard_all_attached_energy") &&
+                        !context_.deals_damage) {
                         std::size_t next = i + 1;
                         if (b.value("to", "") == "deck" && next < list.size() && list[next].value("op", "") == "shuffle_deck") {
                             ++next;
@@ -837,6 +839,13 @@ namespace pokebot {
                         }
                         if (defender) {
                             what += what.empty() ? "any effects on your opponent's Active Pokémon" : ", or by any effects on your opponent's Active Pokémon";
+                        }
+                        if (j < list.size() && list[j].value("op", "") == "if" && !list[j].contains("else") &&
+                            list[j].value("condition", json::object()) == json{{"opponent_active_is", {{"rule_box", true}}}} && list[j].value("then", json::array()) == json::array({{{"op", "damage"}}})) {
+                            for (std::string& sentence : block(list[j])) {
+                                out.push_back(std::move(sentence));
+                            }
+                            i = j;
                         }
                         out.push_back("this attack's damage isn't affected by " + what);
                         continue;
@@ -1181,6 +1190,10 @@ namespace pokebot {
                             " in any way you like"};
                 }
                 if (op == "flip_coins") {
+                    flips_ = b.contains("for_each") ? 0 : count;
+                    if (b.contains("for_each") && b.at("for_each").value("of", "") == "in_play" && b.at("for_each").value("player", "you") == "you") {
+                        return {"flip a coin for each " + pokemon_noun(b.at("for_each").value("filter", json::object()), false) + " you have in play"};
+                    }
                     if (b.contains("for_each")) {
                         return {"flip a coin for each " + count_text(b.at("for_each"))};
                     }
@@ -1450,8 +1463,14 @@ namespace pokebot {
                 if (on == "active") {
                     return player == "you" ? "your Active Pokémon" : "the new Active Pokémon";
                 }
+                if (player == "you" && !b.value("up_to", false) && !b.contains("target")) {
+                    return text_of(b.value("targets", 1)) + (on == "bench" ? " of your Benched Pokémon" : " of your Pokémon");
+                }
                 if (player != "opponent" || b.value("up_to", false)) {
                     return unwritten("these targets");
+                }
+                if (b.contains("target")) {
+                    return text_of(b.value("targets", 1)) + " of your opponent's " + (on == "bench" ? "Benched " : "") + pokemon_noun(b.at("target"), false);
                 }
                 return text_of(b.value("targets", 1)) + (on == "bench" ? " of your opponent's Benched Pokémon" : " of your opponent's Pokémon");
             }
@@ -1480,6 +1499,10 @@ namespace pokebot {
                         return out;
                     }
                 }
+                if (context_.attack && otherwise.empty() && uses(then, "damage") && condition.contains("opponent_active_is") && condition.size() == 1 &&
+                    condition.at("opponent_active_is") == json{{"rule_box", true}} && then.size() == 1) {
+                    return {"if your opponent's Active Pokémon isn't a Pokémon ex, this attack does nothing"};
+                }
                 if (context_.attack && otherwise.empty() && uses(then, "damage") && !condition.contains("heads_at_least")) {
                     std::vector<std::string> out{"this attack does nothing unless " + when(condition)};
                     json rest = json::array();
@@ -1494,7 +1517,7 @@ namespace pokebot {
                     return out;
                 }
                 if (then.empty() && !otherwise.empty() && condition == json{{"heads_at_least", 1}}) {
-                    return {"if tails, " + joined(otherwise)};
+                    return {(flips_ == 2 ? "if both of them are tails, " : "if tails, ") + joined(otherwise)};
                 }
                 if (!then.empty() && !otherwise.empty() && condition == json{{"heads_at_least", 1}}) {
                     return {"if heads, " + joined(then), "if tails, " + joined(otherwise)};
@@ -1511,6 +1534,7 @@ namespace pokebot {
             }
 
             Context context_;
+            mutable int flips_ = 1;
         };
 
         std::string sentences_text(const std::vector<std::string>& sentences) {
@@ -1821,7 +1845,16 @@ namespace pokebot {
                        " more damage to the opponent's Active Pokémon (before applying Weakness and Resistance)";
             }
             if (what == "damage_dealt" && modifier.value("applies_to", "holder") == "yours" && add > 0 && only_keys(modifier, {"modify", "add", "applies_to", "filter"})) {
-                return prefix + "attacks used by your " + pokemon_noun(modifier.value("filter", json::object()), false) + " do " + text_of(add) +
+                const json filter = modifier.value("filter", json::object());
+                std::string who;
+                if (filter.size() == 1 && filter.contains("any_of")) {
+                    for (const json& option : filter.at("any_of")) {
+                        who += (who.empty() ? "" : " and ") + pokemon_noun(option, false);
+                    }
+                } else {
+                    who = pokemon_noun(filter, false);
+                }
+                return prefix + "attacks used by your " + who + " do " + text_of(add) +
                        " more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)";
             }
             if (what == "damage_dealt") {
@@ -1918,7 +1951,8 @@ namespace pokebot {
             const int n = effects[0].value("count", 1);
             const json filter = effects[0].value("filter", json::object());
             if (filter.empty() && take(requirements, json{{"hand_besides", n}})) {
-                return lead + (n == 1 ? std::string("a card") : text_of(n) + " other cards") + " from your hand" + tail;
+                const bool ability = tail == " in order to use this Ability";
+                return lead + (n == 1 ? std::string("a card") : text_of(n) + (ability ? " cards" : " other cards")) + " from your hand" + tail;
             }
             if (!filter.empty() && n == 1 && take(requirements, json{{"hand_has", filter}})) {
                 return lead + article(noun(filter, false)) + " from your hand" + tail;
@@ -2037,12 +2071,20 @@ namespace pokebot {
                         sentences.push_back(std::move(steps[i]));
                     }
                 } else {
-                    sentences.push_back("as often as you like during your turn, " + condition + "you may use this Ability");
-                    if (ability.active_only) {
-                        sentences.emplace_back("you can use this Ability only if this Pokémon is in the Active Spot");
-                    }
-                    for (std::string& sentence : writer.sentences(body)) {
-                        sentences.push_back(std::move(sentence));
+                    const std::vector<std::string> steps = writer.sentences(body);
+                    if (cost.empty() && !ability.active_only && !steps.empty()) {
+                        sentences.push_back("as often as you like during your turn, " + condition + "you may " + steps.front());
+                        for (std::size_t i = 1; i < steps.size(); ++i) {
+                            sentences.push_back(steps[i]);
+                        }
+                    } else {
+                        sentences.push_back("as often as you like during your turn, " + condition + "you may use this Ability");
+                        if (ability.active_only) {
+                            sentences.emplace_back("you can use this Ability only if this Pokémon is in the Active Spot");
+                        }
+                        for (const std::string& sentence : steps) {
+                            sentences.push_back(sentence);
+                        }
                     }
                 }
                 requirements = json::array();

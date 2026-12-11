@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Inferno Fandango": {
+      "once_per_turn": false,
+      "requires": [
+        {
+          "hand_has": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fire"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "hand",
+          "count": 1,
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fire"
+          }
+        }
+      ]
+    }
+  }
+}

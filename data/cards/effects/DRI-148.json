@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Reckless Abandon": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "flip_coins",
+          "count": 2
+        },
+        {
+          "op": "if",
+          "condition": {
+            "heads_at_least": 1
+          },
+          "then": [],
+          "else": [
+            {
+              "op": "damage_self",
+              "amount": 90
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Flash Impact": {
+      "effects": [
+        {
+          "op": "damage_to",
+          "player": "you",
+          "on": "bench",
+          "amount": 40
+        }
+      ]
+    }
+  }
+}

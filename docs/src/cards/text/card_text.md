@@ -133,12 +133,18 @@ const std::string text = write_attack_text(card.attacks[0]);
   Pokémon's Retreat Cost is … less"; a damage answer with `counters_to` for each is "put N damage counters on the
   Attacking Pokémon for each …"; and an Ability's `hand_besides_at_most` 0 is "you have no cards in your hand".
   Batch 009 adds `from_discard` `to` self: "attach … from your discard pile to this Pokémon". Batch 010 adds a
-  `tools_in_play` count for `each`: "Pokémon Tool attached to all Pokémon".
+  `tools_in_play` count for `each`: "Pokémon Tool attached to all Pokémon". Batch 011 adds `damage_to` one of your
+  own Pokémon ("1 of your Benched Pokémon") and a `target` filter on a chosen opponent's Pokémon ("1 of your
+  opponent's Benched Pokémon ex").
 - **Reminders:** an attack ends with the printed reminders its effects call for, wherever in its list they are: any
   `damage_to` not `on` the Active adds "(Don't apply Weakness and Resistance for Benched Pokémon.)", and a
   `switch_active` of the opponent's that the opponent chooses adds "(Your opponent chooses the new Active Pokémon.)".
   The engine already applies the first rule to every such attack; the reminder makes the text say so, as printed
   cards do. The translator still drops reminders before it reads.
+- **Batch 011:** "If your opponent's Active Pokémon isn't a Pokémon ex, this attack does nothing." comes before the
+  Weakness sentence; "flip a coin for each … you have in play"; "If both of them are tails" after 2 coins; a named
+  Trainer is "… card"; an Ability's hand discard is "2 cards"; an as-often Ability with no cost is one sentence; and a
+  damage passive on two kinds of your Pokémon joins them with "and".
 - **May:** a `may` writes each step as something to do: "have this Pokémon also do N damage to itself", "make your
   opponent's Active Pokémon …", "have this attack do N more damage"; a shuffle right after Energy shuffled into the deck
   isn't repeated; and a trailing shuffle after a search is its own sentence, "Then, shuffle your deck." A damage

@@ -1,0 +1,38 @@
+{
+  "attacks": {
+    "Healing Wrapping": {
+      "effects": [
+        {
+          "op": "heal_to",
+          "each": true,
+          "amount": 100,
+          "target": {
+            "stage": "basic"
+          }
+        }
+      ]
+    },
+    "X-Scissor": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 40,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

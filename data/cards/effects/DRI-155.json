@@ -1,0 +1,41 @@
+{
+  "attacks": {
+    "R Command": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 20,
+          "for_each": {
+            "of": "discard",
+            "filter": {
+              "trainer": "supporter",
+              "name_prefix": "Team Rocket"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "abilities": {
+    "Reconstitute": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "discard_from_hand"
+        },
+        {
+          "count": 1,
+          "op": "draw"
+        }
+      ],
+      "requires": [
+        {
+          "hand_besides": 2
+        }
+      ]
+    }
+  }
+}
