@@ -341,7 +341,7 @@ namespace pokebot::rules {
     }
 
     bool is_knocked_out(const GameState& game, const PokemonInPlay& pokemon) {
-        return remaining_hp(game, pokemon) <= 0;
+        return pokemon.knocked_out || remaining_hp(game, pokemon) <= 0;
     }
 
     EnergyList types(const GameState& game, const PokemonInPlay& pokemon) {

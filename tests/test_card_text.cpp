@@ -418,6 +418,18 @@ TEST_CASE("batch 008's Pokemon are written in their printed words: each Pokemon 
     CHECK(attack_text(json::parse(R"([{"op": "evolve_from_deck", "targets": 2, "up_to": true, "target": {"type": "darkness"}}])")) ==
           "Choose up to 2 of your {D} Pokémon. For each of those Pokémon, search your deck for a card that evolves from that Pokémon and put it onto that Pokémon to "
           "evolve it. Then, shuffle your deck.");
+    CHECK(attack_text(json::parse(R"([{"op": "knock_out", "on": "both_active"}])"), "none", 0) == "Both Active Pokémon are Knocked Out.");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"opponent_active_is": {"stage": "basic"}}, "then": [{"op": "knock_out", "on": "active"}]}])"), "none", 0) ==
+          "If your opponent's Active Pokémon is a Basic Pokémon, it is Knocked Out.");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"opponent_active_has": "any"}, "then": [{"op": "knock_out", "on": "active"}]}])"), "none", 0) ==
+          "If your opponent's Active Pokémon is affected by a Special Condition, it is Knocked Out.");
+    CHECK(attack_text(json::parse(R"([{"op": "damage_self", "amount": 100}, {"op": "flip_coins"}, {"op": "if", "condition": {"heads_at_least": 1},
+        "then": [{"op": "knock_out", "on": "active"}]}])"),
+                      "none", 0) == "This Pokémon does 100 damage to itself. Flip a coin. If heads, your opponent's Active Pokémon is Knocked Out.");
+    CHECK(attack_text(json::parse(R"([{"op": "flip_coins", "count": 3}, {"op": "if", "condition": {"heads_at_least": 3}, "then": [{"op": "knock_out"}]}])"), "none", 0) ==
+          "Flip 3 coins. If all of them are heads, Knock Out 1 of your opponent's Pokémon.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"effects": [{"op": "counters_to", "count": 5}, {"op": "knock_out", "on": "self"}]})"))))[0].text ==
+          "Once during your turn, you may put 5 damage counters on 1 of your opponent's Pokémon. If you use this Ability, this Pokémon is Knocked Out.");
     CHECK(attack_text(json::parse(R"([{"op": "set_damage", "per": 70, "for_each": {"of": "self_energy", "filter": {"special": true}}}, {"op": "damage"}])"), "times", 70) ==
           "This attack does 70 damage for each Special Energy card attached to this Pokémon.");
     CHECK(attack_text(json::parse(R"([{"op": "may", "effects": [{"op": "move_attached_energy", "count": 60, "to": "hand"}, {"op": "add_damage", "amount": 80}]}, {"op": "damage"}])"), "plus",
@@ -525,6 +537,7 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"choose_one", item(R"([{"op": "choose_one", "options": [[{"op": "draw", "count": 2}], [{"op": "switch_active"}]]}])")},
           {"shuffle_self_into_deck", attack(R"([{"op": "shuffle_self_into_deck"}])")},
           {"evolve_from_deck", attack(R"([{"op": "evolve_from_deck", "on": "self"}])")},
+          {"knock_out", attack(R"([{"op": "knock_out", "on": "both_active"}])")},
           {"look_at_top", item(R"([{"op": "look_at_top", "count": 4, "take": 1}])")},
           {"attach_from_hand", attack(R"([{"op": "attach_from_hand", "count": 2, "filter": {"kind": "energy", "basic": true}}])")},
           {"move_counters", powered(R"({"effects": [{"op": "move_counters", "count": 2}]})")},

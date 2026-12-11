@@ -38,6 +38,7 @@ namespace pokebot {
                     add(pokemon.damage_counters);
                     add(pokemon.turn_played);
                     add(pokemon.special);
+                    add(pokemon.knocked_out);
                 }
 
                 void add(const PlayerState& player) {

@@ -405,7 +405,11 @@ namespace pokebot {
                 condition.kind = ConditionKind::OpponentActiveDamaged;
             } else if (key == "opponent_active_has") {
                 condition.kind = ConditionKind::OpponentActiveHas;
-                condition.special = special_condition_of(value.get<std::string>());
+                if (value.get<std::string>() == "any") {
+                    condition.value = 1;
+                } else {
+                    condition.special = special_condition_of(value.get<std::string>());
+                }
             } else if (key == "self_damaged") {
                 condition.kind = ConditionKind::SelfDamaged;
                 condition.value = value.get<bool>() ? 1 : 0;
@@ -611,17 +615,37 @@ namespace pokebot {
             }
 
             // For each of your Pokemon chosen (or this one), you may put a card from your deck that evolves from it onto it.
+            void choose_self(const json& block, const std::string& op) {
+                if (block.contains("each") || block.contains("targets") || block.contains("up_to") || block.contains("target") || block.contains("player")) {
+                    throw CardDataError(op + " \"on\": \"self\" takes no other targets");
+                }
+                Step choose;
+                choose.op = Op::ChooseTargets;
+                choose.side = Side::You;
+                choose.from = Zone::Self;
+                choose.each = true;
+                add(choose);
+            }
+
+            void knock_out(const json& block) {
+                const std::string on = block.value("on", "any");
+                if (on == "both_active") {
+                    json opponent = block;
+                    opponent["on"] = "active";
+                    choose_targets(opponent, false);
+                    add(Op::KnockOutTargets);
+                    choose_self(json::object(), "knock_out");
+                } else if (on == "self") {
+                    choose_self(block, "knock_out");
+                } else {
+                    choose_targets(block, false);
+                }
+                add(Op::KnockOutTargets);
+            }
+
             void evolve_from_deck(const json& block) {
                 if (block.value("on", "any") == "self") {
-                    if (block.contains("each") || block.contains("targets") || block.contains("up_to") || block.contains("target")) {
-                        throw CardDataError("evolve_from_deck \"on\": \"self\" takes no other targets");
-                    }
-                    Step choose;
-                    choose.op = Op::ChooseTargets;
-                    choose.side = Side::You;
-                    choose.from = Zone::Self;
-                    choose.each = true;
-                    add(choose);
+                    choose_self(block, "evolve_from_deck");
                 } else {
                     if (block.contains("player") && side_of(block) != Side::You) {
                         throw CardDataError("evolve_from_deck evolves your own Pokemon");
@@ -869,6 +893,8 @@ namespace pokebot {
                     add(custom);
                 } else if (op == "attach_to") {
                     attach_to(block);
+                } else if (op == "knock_out") {
+                    knock_out(block);
                 } else if (op == "evolve_from_deck") {
                     evolve_from_deck(block);
                 } else if (op == "move_energy") {
@@ -1351,6 +1377,7 @@ namespace pokebot {
               "custom",
               "attach_to",
               "evolve_from_deck",
+              "knock_out",
               "move_energy",
               "counters_on_self",
               "discard_stadium",
@@ -1525,6 +1552,8 @@ namespace pokebot {
                 return "choose targets";
             case Op::DamageTargets:
                 return "damage targets";
+            case Op::KnockOutTargets:
+                return "knock out targets";
             case Op::PlaceCounters:
                 return "place damage counters";
             case Op::DiscardAllEnergy:

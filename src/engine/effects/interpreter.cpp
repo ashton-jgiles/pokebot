@@ -745,6 +745,13 @@ namespace pokebot {
                     case Op::DamageTargets:
                         damage_targets(game, run, step);
                         break;
+                    case Op::KnockOutTargets:
+                        for (const CardIndex id : run.targets) {
+                            if (PokemonInPlay* target = find_pokemon(game, id)) {
+                                target->knocked_out = true;
+                            }
+                        }
+                        break;
                     case Op::PlaceCounters:
                         if (step.max == 0 || targetable(game, run, step).empty()) {
                             break;
@@ -1090,7 +1097,7 @@ namespace pokebot {
                 case ConditionKind::OpponentActiveDamaged:
                     return opponent.active && opponent.active->damage_counters > 0;
                 case ConditionKind::OpponentActiveHas:
-                    return opponent.active && has_special_condition(opponent.active->special, condition.special);
+                    return opponent.active && (condition.value != 0 ? opponent.active->special.any() : has_special_condition(opponent.active->special, condition.special));
                 case ConditionKind::SelfDamaged: {
                     const PokemonInPlay* self = run != nullptr ? find_pokemon(game, run->who.self) : nullptr;
                     return self != nullptr && (self->damage_counters > 0) == (condition.value != 0);

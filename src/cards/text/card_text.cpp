@@ -530,6 +530,9 @@ namespace pokebot {
                 return "your opponent's Active Pokémon has any damage counters on it";
             }
             if (key == "opponent_active_has") {
+                if (value == "any") {
+                    return "your opponent's Active Pokémon is affected by a Special Condition";
+                }
                 return "your opponent's Active Pokémon is " + condition_word(value.get<std::string>());
             }
             if (key == "self_damaged") {
@@ -1254,6 +1257,9 @@ namespace pokebot {
                 if (op == "evolve_from_deck") {
                     return evolve_from_deck(b);
                 }
+                if (op == "knock_out") {
+                    return {knock_out(b)};
+                }
                 if (op == "use_attack") {
                     const std::string owner = filter.value("name_prefix", "");
                     if (filter.size() > (owner.empty() ? 0U : 1U)) {
@@ -1276,7 +1282,7 @@ namespace pokebot {
                     return {"heal " + heal_amount(b) + (b.value("each", false) ? " from each of your " : " from 1 of your ") + bench + kind};
                 }
                 if (op == "damage_self") {
-                    return {"this Pokémon also does " + text_of(b.value("amount", 0)) + " damage to itself"};
+                    return {std::string(context_.deals_damage ? "this Pokémon also does " : "this Pokémon does ") + text_of(b.value("amount", 0)) + " damage to itself"};
                 }
                 if (op == "discard_tools") {
                     return {"discard all Pokémon Tools from your opponent's Active Pokémon"};
@@ -1432,6 +1438,23 @@ namespace pokebot {
             }
 
         private:
+            std::string knock_out(const json& b) const {
+                const std::string on = b.value("on", "any");
+                if (on == "self") {
+                    return context_.attack ? "this Pokémon is Knocked Out" : "if you use this Ability, this Pokémon is Knocked Out";
+                }
+                if (b.value("player", "opponent") != "opponent") {
+                    return unwritten("knock_out on your own Pokémon");
+                }
+                if (on == "both_active") {
+                    return "both Active Pokémon are Knocked Out";
+                }
+                if (on == "active") {
+                    return b.contains("target") ? unwritten("knock_out with a target filter on the Active Pokémon") : "your opponent's Active Pokémon is Knocked Out";
+                }
+                return "Knock Out " + targets_text(b, "opponent");
+            }
+
             std::vector<std::string> evolve_from_deck(const json& b) const {
                 const std::string on = b.value("on", "any");
                 const json target = b.value("target", json::object());
@@ -1550,6 +1573,14 @@ namespace pokebot {
                         out.push_back("if " + when(condition) + ", " + joined(rest));
                     }
                     return out;
+                }
+                const bool active_condition = condition.size() == 1 && (condition.contains("opponent_active_is") || condition.contains("opponent_active_has"));
+                if (otherwise.empty() && active_condition && then.size() == 1 && then[0].value("op", "") == "knock_out" && then[0].value("on", "") == "active" &&
+                    then[0].value("player", "opponent") == "opponent" && !then[0].contains("target")) {
+                    return {"if " + when(condition) + ", it is Knocked Out"};
+                }
+                if (otherwise.empty() && flips_ > 2 && condition == json{{"heads_at_least", flips_}}) {
+                    return {"if all of them are heads, " + joined(then)};
                 }
                 if (then.empty() && !otherwise.empty() && condition == json{{"heads_at_least", 1}}) {
                     return {(flips_ == 2 ? "if both of them are tails, " : "if tails, ") + joined(otherwise)};

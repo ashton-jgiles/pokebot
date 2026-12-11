@@ -229,21 +229,23 @@ TEST_CASE("custom effects are checked when the cards load", "[custom]") {
 
 namespace {
 
-    CardDB evolve_db() {
+    CardDB effects_db() {
         CardDB db = sample_db();
         db.add(trainer("TST-11", "Evo", TrainerKind::Item, R"({"effects": [{"op": "evolve_from_deck", "each": true}]})"));
+        db.add(trainer("TST-12", "Faint", TrainerKind::Item, R"({"effects": [{"op": "knock_out", "on": "active"}]})"));
+        db.add(trainer("TST-13", "Swoon", TrainerKind::Item, R"({"effects": [{"op": "knock_out", "on": "active", "player": "you"}]})"));
         return db;
     }
 
-    const pokebot::Decklist kEvolveDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {40, 6}, {4, 11}});
+    const pokebot::Decklist kEffectDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {32, 6}, {4, 11}, {4, 12}, {4, 13}});
 
-    struct EvolveFixture {
-        CardDB db = evolve_db();
-        CardTable table{db, kEvolveDeck, kEvolveDeck};
+    struct EffectFixture {
+        CardDB db = effects_db();
+        CardTable table{db, kEffectDeck, kEffectDeck};
         GameState game = pokebot::new_game(table, 28);
         int me = 0;
 
-        EvolveFixture() {
+        EffectFixture() {
             test::play_setup(game);
             test::end_turns(game, 3);
             me = game.current_player;
@@ -255,8 +257,8 @@ namespace {
             }
             p.hand.clear();
         }
-        EvolveFixture(const EvolveFixture&) = delete;
-        EvolveFixture& operator=(const EvolveFixture&) = delete;
+        EffectFixture(const EffectFixture&) = delete;
+        EffectFixture& operator=(const EffectFixture&) = delete;
 
         pokebot::PlayerState& mine() { return game.player(me); }
 
@@ -270,7 +272,7 @@ namespace {
 } // namespace
 
 TEST_CASE("evolve_from_deck puts a card that evolves from each Pokemon onto it, but not onto one played this turn", "[custom]") {
-    EvolveFixture f;
+    EffectFixture f;
     f.mine().active->turn_played = 0;
     test::add_to_bench(f.game, f.me, "TST-1");
     f.mine().bench[0].turn_played = f.game.turn; // played this turn: it can't evolve yet
@@ -296,7 +298,7 @@ TEST_CASE("evolve_from_deck puts a card that evolves from each Pokemon onto it, 
 }
 
 TEST_CASE("evolve_from_deck may find nothing", "[custom]") {
-    EvolveFixture f;
+    EffectFixture f;
     f.mine().active->turn_played = 0;
     f.mine().active->damage_counters = 2;
     test::put_in_hand(f.game, f.me, "TST-11");
@@ -310,5 +312,43 @@ TEST_CASE("evolve_from_deck may find nothing", "[custom]") {
     CHECK(f.mine().active->damage_counters == 2);
     CHECK(f.mine().deck.size() == deck);
     CHECK(f.game.decision().kind == DecisionKind::MainPhase);
+    f.check_cards();
+}
+
+TEST_CASE("knock_out Knocks Out the opponent's Active Pokemon whatever its HP, and a Prize card is taken", "[custom]") {
+    EffectFixture f;
+    const int them = pokebot::opponent_of(f.me);
+    test::set_active(f.game, them, "TST-1");
+    test::clear_bench(f.game, them);
+    test::add_to_bench(f.game, them, "TST-1");
+    test::put_in_hand(f.game, f.me, "TST-12");
+    const auto prizes = f.mine().prizes.size();
+    const auto discard = f.game.player(them).discard.size();
+
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-12"));
+
+    CHECK(f.mine().prizes.size() == prizes - 1);
+    CHECK(f.game.player(them).discard.size() == discard + 1);
+    REQUIRE(f.game.decision().kind == DecisionKind::PromoteActive);
+    CHECK(f.game.decision().player == them);
+    CHECK_FALSE(f.game.player(them).active.has_value());
+    f.check_cards();
+}
+
+TEST_CASE("knock_out on your own Pokemon gives your opponent a Prize card", "[custom]") {
+    EffectFixture f;
+    const int them = pokebot::opponent_of(f.me);
+    test::add_to_bench(f.game, f.me, "TST-1");
+    test::put_in_hand(f.game, f.me, "TST-13");
+    const auto prizes = f.game.player(them).prizes.size();
+
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-13"));
+
+    CHECK(f.game.player(them).prizes.size() == prizes - 1);
+    REQUIRE(f.game.decision().kind == DecisionKind::PromoteActive);
+    CHECK(f.game.decision().player == f.me);
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::Promote));
+    CHECK(f.game.decision().kind == DecisionKind::MainPhase);
+    CHECK_FALSE(f.mine().active->knocked_out);
     f.check_cards();
 }

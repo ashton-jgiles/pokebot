@@ -58,6 +58,7 @@ namespace pokebot {
         HandToDeckBottom,
         ChooseTargets,
         DamageTargets,
+        KnockOutTargets,
         PlaceCounters,
         DiscardAllEnergy,
         ReturnSelfToHand,

@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Destined Fight": {
+      "effects": [
+        {
+          "op": "knock_out",
+          "on": "both_active"
+        }
+      ]
+    },
+    "Tantrum": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition",
+          "player": "you"
+        }
+      ]
+    }
+  }
+}

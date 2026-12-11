@@ -75,6 +75,7 @@ namespace pokebot {
         std::uint16_t damage_counters = 0;
         std::uint16_t turn_played = 0;
         SpecialConditions special;
+        bool knocked_out = false;
 
         CardIndex id() const { return stack.front(); }
         CardIndex top() const { return stack.back(); }

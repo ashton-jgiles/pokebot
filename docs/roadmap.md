@@ -2639,7 +2639,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
   - **The cards it unblocks:** the five Ascension attacks (DLR-49, ASC-85, DRI-11, DRI-95, TWM-135), BLK-38's one
     chosen Pokémon, SSP-7's and SVP-212's whole Bench, and DRI-115's as many as 2 Darkness Pokémon. Exeggcute,
     Pidove's Ability (an HP condition), TEF-160 and SCR-136 need more and stay listed.
-  - **Done, built and tested (all tests pass; review sheet 11/11 facts and words; sim 0 failures, 1,456/1,547 played; 70.0% complete):** `evolve_from_deck` in the compiler (`Zone::Self` for the Pokémon
+  - **Signed off. Done, built and tested (all tests pass; review sheet 11/11 facts and words; sim 0 failures, 1,456/1,547 played; 70.0% complete):** `evolve_from_deck` in the compiler (`Zone::Self` for the Pokémon
     using it, `Zone::TargetEvolution` for evolving the target), the interpreter (only cards `can_evolve_into` the
     target are offered; the evolving is Rare Candy's without the `Evolved` event), C1's wordings for self, 1 of your
     Pokémon, each Benched Pokémon and "choose up to N", 2 engine tests and 4 wording checks. The 9 cards are batch
@@ -2650,6 +2650,32 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Energy-count comparison (Flamigo ex, Swalot); counters up to a remaining HP (Palossand ex, Medicham ex);
     prevention of Trainer effects (Rhyperior, Fraxure); healing by the damage done (Iron Moth); and one each for the
     rest.
+- **C3.7, the second engine slice: Knocking Out by an effect (2026-12-11).** Cards that Knock Out a Pokémon with no
+  damage: "Both Active Pokémon are Knocked Out", "Knock Out 1 of your opponent's Pokémon", "If you use this Ability,
+  this Pokémon is Knocked Out." The rules, before any code:
+  - **One op, `knock_out`:** its targets are chosen as `damage_to`'s are (`on`, `player`, `targets`, `up_to`, `each`,
+    `target`; your opponent's unless said), or `"on": "self"` for the Pokémon using it, or `"on": "both_active"` for
+    your opponent's Active Pokémon and this one. Attacks and Abilities may use it.
+  - **A Knock Out by an effect is a Knock Out:** the Pokémon is marked, and the engine's usual Knock Out step after the
+    attack, Ability or Trainer discards it with its cards, gives up its Prize cards, asks for a new Active Pokémon and
+    checks for a winner, as it does for damage. Its HP and damage counters don't matter; a Pokémon whose HP is raised
+    later in the same effect is still Knocked Out.
+  - **It is an effect of the attack,** not damage: a Pokémon protected from the effects of attacks can't be chosen and
+    isn't Knocked Out; protection from damage doesn't stop it. A Knock Out during an attack counts as one by the
+    attack, as damage counters placed by an attack already do.
+  - **Your own Pokémon Knocked Out gives your opponent Prize cards,** as the rules say, even by your own Ability.
+  - **"Affected by a Special Condition":** `opponent_active_has` also takes `"any"`, for Mega Darkrai ex.
+  - **The cards it unblocks:** Annihilape (SSP-100), Haxorus (BLK-70), Iono's Electrode (JTG-48), Team Rocket's
+    Exeggutor (ASC-78), Dusclops and Dusknoir (PRE-36, PRE-37), Magneton (SVP-153) and Mega Darkrai ex (MEP-90).
+    Cards that also need a test on a Pokémon's state stay listed: Haxorus SFA-46 (Special Energy attached), Yveltal ex
+    POR-53 (HP left), Glaceon ex PRE-26 and Mega Absol ex MEG-86 (exactly 6 damage counters), Hydrapple DRI-18 (a
+    discard of 6 it must make), Inteleon MEP-2 (the lowest HP left), Gengar ex 30C-90 (a Knock Out trigger) and
+    Alolan Exeggutor ex SSP-133 (attaching any number from the hand).
+  - **Signed off. Done, built and tested (all tests pass; review sheet 13/13 facts and words; sim 0 failures, 1,462/1,555 played; 70.4% complete):** `knock_out` in the compiler (`Op::KnockOutTargets`; `"on": "self"`
+    shares `evolve_from_deck`'s `Zone::Self` choice), a `knocked_out` mark on `PokemonInPlay` that the Knock Out check
+    reads beside HP (and the planner's state hash), `opponent_active_has: "any"`, C1's wordings (with "This Pokémon does
+    N damage to itself" for an attack that does no damage, and "If all of them are heads"), 2 engine tests and 6 wording
+    checks. The 8 cards are batch 016, off the engine list, which now has 635 entries.
 
 ### D: The client and the deck lab
 

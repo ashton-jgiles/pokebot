@@ -16,7 +16,7 @@ bend; this file is where they live.
 | Question | Rulebook answer | Cards that will change it (examples) |
 |---|---|---|
 | `max_hp(game, pokemon)` | Printed HP of the top card, plus [always-on](#always-on-effects) `max_hp` changes | Hero's Cape, Lively Stadium |
-| `remaining_hp`, `is_knocked_out` | Max HP − 10 per damage counter; Knocked Out at 0 or less | Survival Brace |
+| `remaining_hp`, `is_knocked_out` | Max HP − 10 per damage counter; Knocked Out at 0 or less, or when an effect marked it `knocked_out` | Survival Brace |
 | `types(game, pokemon)` | Printed types | Carbink, Scovillain ex |
 | `weakness`, `resistance` | Printed; `weakness_type` changes the Weakness type | Lillie's Clefairy ex, Illumise |
 | `retreat_cost(game, pokemon)` | Printed Retreat Cost, plus `retreat_cost` changes; a `set` wins; never below 0 | Air Balloon, N's Castle, Latias ex |

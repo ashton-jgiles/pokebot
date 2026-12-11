@@ -80,6 +80,7 @@ the table must outlive every `GameState` that uses it.
 | `damage_counters` | Each is 10 damage |
 | `turn_played` | Turn it came into play or last evolved (0 = setup); used by the evolution rules |
 | `special` | Its [Special Conditions](../actions/conditions.md): `asleep`, `confused`, `paralyzed`, `burned`, `poison` (counters per Checkup, 0 = not Poisoned), `paralyzed_turn`; `any()` |
+| `knocked_out` | Set by a `knock_out` effect; the next Knock Out check Knocks it Out whatever its HP |
 
 `id()` returns the **bottom** card. It never changes while the Pokémon stays in play, even when it
 evolves, retreats or changes slot, so effects, events and history use it to name a Pokémon. Slots

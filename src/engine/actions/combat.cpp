@@ -84,11 +84,11 @@ namespace pokebot {
                 const rules::Passives passives = rules::passives_in_play(game);
                 for (int p = 0; p < kPlayers; ++p) {
                     const PlayerState& player = game.player(p);
-                    if (player.active && rules::remaining_hp(game, passives, *player.active) <= 0) {
+                    if (player.active && (player.active->knocked_out || rules::remaining_hp(game, passives, *player.active) <= 0)) {
                         return true;
                     }
                     for (const PokemonInPlay& pokemon : player.bench) {
-                        if (rules::remaining_hp(game, passives, pokemon) <= 0) {
+                        if (pokemon.knocked_out || rules::remaining_hp(game, passives, pokemon) <= 0) {
                             return true;
                         }
                     }

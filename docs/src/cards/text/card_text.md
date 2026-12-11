@@ -163,6 +163,14 @@ const std::string text = write_attack_text(card.attacks[0]);
   its name", or "… that have … in their name".
 - **`look_at_top`** with a `filter` is "put a {D} Pokémon you find there" (or "up to 3 … you find there"), to the Bench
   "onto your Bench", and with `"rest": "shuffle"` "Shuffle the other cards back into your deck.".
+- **`evolve_from_deck`** is "search your deck for a card that evolves from this Pokémon (1 of your Pokémon, each of
+  your Benched Pokémon, or "choose up to N of your … Pokémon. For each of those Pokémon, …") and put it onto that
+  Pokémon to evolve it. Then, shuffle your deck."
+- **`knock_out`** is "Knock Out 1 of your opponent's Pokémon", "your opponent's Active Pokémon is Knocked Out", "both
+  Active Pokémon are Knocked Out", or "this Pokémon is Knocked Out", which in an Ability is a sentence of its own:
+  "If you use this Ability, this Pokémon is Knocked Out." After a condition on the opponent's Active Pokémon it is
+  "…, it is Knocked Out"; `opponent_active_has: "any"` is "is affected by a Special Condition". A flip of 3 or more
+  with every one heads is "If all of them are heads", and `damage_self` in an attack that does no damage drops "also".
 
 ## What it can't write yet
 
