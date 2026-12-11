@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <functional>
 #include <string_view>
 #include <utility>
 
@@ -119,6 +120,40 @@ namespace pokebot {
                 return std::any_of(block.at("options").begin(), block.at("options").end(), [&](const json& option) { return uses(option, op); });
             }
             return false;
+        }
+
+        bool any_step(const json& block, const std::function<bool(const json&)>& test) {
+            if (block.is_array()) {
+                return std::any_of(block.begin(), block.end(), [&](const json& item) { return any_step(item, test); });
+            }
+            if (!block.is_object()) {
+                return false;
+            }
+            if (test(block)) {
+                return true;
+            }
+            for (const char* list : {"effects", "then", "else"}) {
+                if (block.contains(list) && any_step(block.at(list), test)) {
+                    return true;
+                }
+            }
+            if (block.contains("options")) {
+                return std::any_of(block.at("options").begin(), block.at("options").end(), [&](const json& option) { return any_step(option, test); });
+            }
+            return false;
+        }
+
+        std::string reminders(const json& effects) {
+            std::string out;
+            if (any_step(effects, [](const json& b) { return b.value("op", "") == "damage_to" && b.value("on", "any") != "active"; })) {
+                out += " (Don't apply Weakness and Resistance for Benched Pokémon.)";
+            }
+            if (any_step(effects, [](const json& b) {
+                    return b.value("op", "") == "switch_active" && b.value("player", "you") == "opponent" && b.value("chooser", "you") == "opponent";
+                })) {
+                out += " (Your opponent chooses the new Active Pokémon.)";
+            }
+            return out;
         }
 
         bool changes_damage(const json& block) {
@@ -712,14 +747,20 @@ namespace pokebot {
                 for (std::size_t i = 0; i < list.size(); ++i) {
                     const json& b = list[i];
                     const std::string op = b.value("op", "");
-                    if (op == "move_attached_energy" && b.value("to", "") == "discard" && b.value("count", 1) >= 60 && !b.value("up_to", false) && i + 1 < list.size() &&
-                        list[i + 1].value("op", "") == "damage_to" && !list[i + 1].contains("for_each") && !context_.deals_damage) {
-                        const std::vector<std::string> discard = block(b);
-                        const std::vector<std::string> hit = block(list[i + 1]);
-                        if (discard.size() == 1 && hit.size() == 1) {
-                            out.push_back(discard[0] + ", and " + hit[0]);
-                            ++i;
-                            continue;
+                    if (op == "move_attached_energy" && (b.value("to", "") == "discard" || b.value("to", "") == "deck") && b.value("count", 1) >= 60 && !b.value("up_to", false) &&
+                        !context_.deals_damage) {
+                        std::size_t next = i + 1;
+                        if (b.value("to", "") == "deck" && next < list.size() && list[next].value("op", "") == "shuffle_deck") {
+                            ++next;
+                        }
+                        if (next < list.size() && list[next].value("op", "") == "damage_to" && !list[next].contains("for_each")) {
+                            const std::vector<std::string> moved = block(b);
+                            const std::vector<std::string> hit = block(list[next]);
+                            if (moved.size() == 1 && hit.size() == 1) {
+                                out.push_back(moved[0] + ", and " + hit[0]);
+                                i = next;
+                                continue;
+                            }
                         }
                     }
                     if (op == "from_discard" && b.value("to", "hand") == "deck" && b.value("count", 1) >= 60 && !b.value("up_to", false) && i + 1 < list.size() &&
@@ -1016,6 +1057,9 @@ namespace pokebot {
                     const std::string to = b.value("to", "hand");
                     if (to == "bench") {
                         return {"put " + card_list(filter, count, up_to) + " from your discard pile onto your Bench"};
+                    }
+                    if (to == "self") {
+                        return {"attach " + card_list(filter, count, up_to) + " from your discard pile to this Pokémon"};
                     }
                     if (to != "hand") {
                         return {unwritten("from_discard to " + to)};
@@ -1869,6 +1913,9 @@ namespace pokebot {
                 } else if (effects.size() == 1 && first.value("op", "") == "counters_to" && first.value("on", "") == "active" && !first.contains("for_each")) {
                     const int n = first.value("count", 1);
                     reaction = "put " + text_of(n) + (n == 1 ? " damage counter on the Attacking Pokémon" : " damage counters on the Attacking Pokémon");
+                } else if (effects.size() == 1 && first.value("op", "") == "discard_target_energy" && first.value("on", "") == "active" && first.value("count", 1) == 1 &&
+                           !first.contains("for_each")) {
+                    reaction = "discard an Energy from the Attacking Pokémon";
                 } else if (effects.size() == 1 && first.value("op", "") == "counters_to" && first.value("on", "") == "active" && first.contains("for_each")) {
                     const int per = first.value("per", 1);
                     reaction = "put " + text_of(per) + (per == 1 ? " damage counter" : " damage counters") + " on the Attacking Pokémon for each " + count_text(first.at("for_each"));
@@ -2151,7 +2198,7 @@ namespace pokebot {
                 sentences.push_back(std::move(sentence));
             }
         }
-        return sentences_text(sentences);
+        return sentences_text(sentences) + reminders(list);
     }
 
     std::string write_card_rules_text(const CardDef& card) {

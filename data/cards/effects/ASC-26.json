@@ -1,0 +1,48 @@
+{
+  "abilities": {
+    "Golden Flame": {
+      "requires": [
+        {
+          "hand_has": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fire"
+          }
+        },
+        {
+          "bench_has": {
+            "name_prefix": "Ethan's"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "hand",
+          "on": "bench",
+          "target": {
+            "name_prefix": "Ethan's"
+          },
+          "count": 2,
+          "up_to": true,
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fire"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Shining Feathers": {
+      "effects": [
+        {
+          "amount": 50,
+          "each": true,
+          "op": "heal_to"
+        }
+      ]
+    }
+  }
+}

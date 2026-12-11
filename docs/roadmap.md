@@ -2465,6 +2465,37 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
   - **After the fixes:** all 627 tests pass; `--standard --offline` 1,456 of 2,201 complete (66.2%); the stress run 0
     failures, 1,391 of 1,462 played (95.1%). The fresh sheet: 27 cards, all load, the facts agreeing on all 39 parts.
   - **Signed off (2026-12-10):** the user found the 27 drafts and the 53 engine-list entries right.
+- **C3.5.9, batch 009, Pokémon 201–280 (2026-12-10, signed off):** the rest of CRI, POR's first and ASC's
+  first, 14 drafted and 66 on the engine list, which now has 320 entries.
+  - **Drafted (14), with no notes:** Deoxys (Genome Charge), Xerneas, Sudowoodo, Turtonator, Haunter, Mega Skarmory
+    ex, Erika's Victreebel, Team Rocket's Spidops, Ethan's Ho-Oh ex, Camerupt, Golduck, Regice ex, Regirock ex and
+    Registeel ex. ASC's Golduck has a different Damp from MEP's: it takes away Abilities that Knock Out their own
+    Pokémon, and none is drafted yet (Magneton's waits on the engine list), so it's `no_effect` with that reason and
+    must be built with them.
+  - **The engine list (66), by what they need:** using an opponent's attack (Clefable, Team Rocket's Mimikyu);
+    locking a chosen attack (Klefki, Team Rocket's Murkrow); a Supporter played this turn (Espurr, Hippowdon,
+    Heliolisk); Knock Out triggers and answers (Gengar, Togekiss, Pecharunt, Pikachu ex, Mega Hawlucha ex); Knocking
+    Out by an effect (Yveltal ex, Team Rocket's Exeggutor); moving Energy (Meowstic, Dewgong, Frosmoth, Azumarill
+    ex); counts of counters on filtered Benched Pokémon (Raticate, Cynthia's Spiritomb); deck searches counted by
+    heads (Snorlax); names containing a word (Tauros, Rotom); devolving and multiplying counters (Claydol, N's
+    Vanilluxe); exact hand counts (Medicham); attack-cost changes (Decidueye ex); and one each for the rest. Mega
+    Floette ex waits on healing both sides' Pokémon, and Mega Eelektross ex on an optional discard that needs its
+    full count.
+  - **C1 so far:** `from_discard` to this Pokémon (the three Regis, Spidops), checked in the batch 008 test.
+  - **The first checks:** all 627 tests pass; `--standard --offline` 1,470 of 2,201 complete (66.8%); the stress run 0
+    failures, 1,413 of 1,476 played (95.7%). The sheet: 14 cards, all load, the facts agreeing on all 23 written
+    parts. C1 now says "the Attacking Pokémon" for Turtonator's Energy discard and joins Mega Skarmory ex's shuffle
+    and damage in one sentence (2 more checks in the batch 008 test). Sudowoodo's "2 Transformation Tome" stays
+    without "cards": a plural Trainer name would change how committed translations read back.
+  - **Reminders (decided 2026-12-10, from the user's read of Mega Skarmory ex):** the Weakness and Resistance reminder
+    matters and must be the same on every Pokémon, so C1 now ends every attack whose damage can reach a Benched
+    Pokémon with "(Don't apply Weakness and Resistance for Benched Pokémon.)", and every attack with a switch the
+    opponent chooses with "(Your opponent chooses the new Active Pokémon.)". The rule itself was already the
+    engine's for every card (damage to a Benched Pokémon ignores both); only the written text left it out. 5 checks
+    updated in `[card_text]`.
+  - **After the fixes:** all tests pass; the fresh sheet has the facts agreeing on all 23 written parts and the words
+    the same on 19, Mega Skarmory ex's reminder included.
+  - **Signed off (2026-12-10):** the user found the 14 drafts and the 66 engine-list entries right.
 
 ### D: The client and the deck lab
 

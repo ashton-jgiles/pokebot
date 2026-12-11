@@ -1,0 +1,20 @@
+{
+  "attacks": {
+    "Sonic Ripper": {
+      "effects": [
+        {
+          "op": "move_attached_energy",
+          "count": 60,
+          "to": "deck"
+        },
+        {
+          "op": "shuffle_deck"
+        },
+        {
+          "op": "damage_to",
+          "amount": 220
+        }
+      ]
+    }
+  }
+}

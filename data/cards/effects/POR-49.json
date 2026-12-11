@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Haunt": {
+      "effects": [
+        {
+          "op": "counters_to",
+          "on": "active",
+          "count": 3
+        }
+      ]
+    }
+  }
+}

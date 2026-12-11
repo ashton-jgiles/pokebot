@@ -104,7 +104,7 @@ TEST_CASE("attacks are written in the current sets' words", "[card_text]") {
           "Flip a coin. If tails, this attack does nothing. Your opponent's Active Pokémon is now Paralyzed.");
     CHECK(attack_text(json::parse(R"([{"op": "set_damage", "per": 20, "for_each": {"of": "hand", "player": "opponent"}}, {"op": "damage"}])"), "times", 20) ==
           "This attack does 20 damage for each card in your opponent's hand.");
-    CHECK(attack_text(json::parse(R"([{"op": "damage_to", "targets": 2, "on": "bench", "amount": 20}])")) == "This attack also does 20 damage to 2 of your opponent's Benched Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "damage_to", "targets": 2, "on": "bench", "amount": 20}])")) == "This attack also does 20 damage to 2 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)");
     CHECK(attack_text(json::parse(R"([{"op": "special_condition", "condition": "burned"}, {"op": "special_condition", "condition": "confused"}])")) ==
           "Your opponent's Active Pokémon is now Burned and Confused.");
     CHECK(pokebot::write_card_rules_text(compiled(trainer("item", json::parse(R"([{"op": "switch_active", "player": "opponent"}, {"op": "switch_active"}])"),
@@ -342,7 +342,7 @@ TEST_CASE("batch 007's Pokemon are written in their printed words: searches that
         {"op": "damage_to", "player": "you", "each": true, "amount": 30, "target": )" +
                                   drift + "}]"),
                       "times", 50) ==
-          "This attack does 50 damage for each of your Drifloon and Drifblim in play. This attack also does 30 damage to each of your Drifloon and Drifblim.");
+          "This attack does 50 damage for each of your Drifloon and Drifblim in play. This attack also does 30 damage to each of your Drifloon and Drifblim. (Don't apply Weakness and Resistance for Benched Pokémon.)");
     CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"active_only": true, "effects": [{"op": "look_at_top", "count": 6, "take": 1, "reveal": true,
         "filter": {"trainer": "supporter"}, "rest": "shuffle"}]})"))))[0]
               .text ==
@@ -360,9 +360,9 @@ TEST_CASE("batch 007's Pokemon are written in their printed words: searches that
 
 TEST_CASE("batch 008's Pokemon are written in their printed words: each Pokemon ex, discarding all then damage, the Bench from the top, and an empty hand", "[card_text]") {
     CHECK(attack_text(json::parse(R"([{"op": "damage_to", "each": true, "amount": 50, "target": {"rule_box": true}}])"), "none", 0) ==
-          "This attack does 50 damage to each of your opponent's Pokémon ex.");
+          "This attack does 50 damage to each of your opponent's Pokémon ex. (Don't apply Weakness and Resistance for Benched Pokémon.)");
     CHECK(attack_text(json::parse(R"([{"op": "move_attached_energy", "count": 60, "to": "discard", "filter": {"kind": "energy", "type": "lightning"}}, {"op": "damage_to", "amount": 90}])"),
-                      "none", 0) == "Discard all {L} Energy from this Pokémon, and this attack does 90 damage to 1 of your opponent's Pokémon.");
+                      "none", 0) == "Discard all {L} Energy from this Pokémon, and this attack does 90 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)");
     CHECK(attack_text(json::parse(R"([{"op": "look_at_top", "count": 9, "take": 9, "up_to": true, "to": "bench", "filter": {"kind": "pokemon"}, "rest": "shuffle"}])")) ==
           "Look at the top 9 cards of your deck, and you may put any number of Pokémon you find there onto your Bench. Shuffle the other cards back into your deck.");
     CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"passive": [{"modify": "retreat_cost", "applies_to": "yours", "add": -2, "if_benched": true, "target_active": true}]})"))))[0]
@@ -373,6 +373,12 @@ TEST_CASE("batch 008's Pokemon are written in their printed words: each Pokemon 
     CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"requires": [{"hand_besides_at_most": 0}], "effects": [{"op": "search_deck", "count": 1, "reveal": true,
         "filter": {"trainer": "supporter"}}]})"))))[0]
               .text.starts_with("Once during your turn, if you have no cards in your hand, you may search your deck for a Supporter card"));
+    CHECK(attack_text(json::parse(R"([{"op": "from_discard", "count": 2, "up_to": true, "to": "self", "filter": {"kind": "energy", "basic": true, "type": "water"}}])")) ==
+          "Attach up to 2 Basic {W} Energy cards from your discard pile to this Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "move_attached_energy", "count": 60, "to": "deck"}, {"op": "shuffle_deck"}, {"op": "damage_to", "amount": 220}])"), "none", 0) ==
+          "Shuffle all Energy attached to this Pokémon into your deck, and this attack does 220 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"trigger": "damaged_by_attack", "once_per_turn": false, "effects": [{"op": "discard_target_energy", "on": "active"}]})"))))[0]
+              .text.ends_with("discard an Energy from the Attacking Pokémon."));
 }
 
 TEST_CASE("a part the writer can't say says so", "[card_text]") {

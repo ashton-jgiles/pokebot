@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Genome Charge": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 2,
+          "to": "self",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "psychic"
+          }
+        }
+      ]
+    },
+    "Psychic": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}
