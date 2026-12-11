@@ -1606,8 +1606,10 @@ namespace pokebot {
             if (modifier.value("if_active", false)) {
                 prefix += "as long as " + holder_name + " is in the Active Spot, ";
             }
+            const bool own_holder = holder == Holder::Attached && modifier.value("applies_to", "holder") == "holder" && what == "prevent_damage" &&
+                                    !modifier.value("filter", json::object()).empty() && !modifier.value("if_active", false);
             if (modifier.value("if_benched", false)) {
-                prefix += "as long as " + holder_name + " is on your Bench, ";
+                prefix += "as long as " + (own_holder ? passive_subject(modifier, holder) : holder_name) + " is on your Bench, ";
             }
             if (modifier.value("if_holder_tool", false)) {
                 prefix += "as long as " + holder_name + " has a Pokémon Tool attached, ";
@@ -1621,7 +1623,7 @@ namespace pokebot {
             if (holder == Holder::Attached && modifier.value("applies_to", "holder") == "holder" && modifier.value("filter", json::object()).value("rule_box", true) == false) {
                 prefix += "if " + holder_name + " doesn't have a Rule Box, ";
             }
-            const std::string subject = passive_subject(modifier, holder);
+            const std::string subject = own_holder && modifier.value("if_benched", false) ? std::string("it") : passive_subject(modifier, holder);
             if (what == "max_hp") {
                 return prefix + subject + (has_set ? " has " + text_of(set) + " HP" : " gets " + std::string(add < 0 ? "-" : "+") + text_of(add < 0 ? -add : add) + " HP");
             }

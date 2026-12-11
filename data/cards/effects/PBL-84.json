@@ -1,0 +1,14 @@
+{
+  "provides": [
+    "lightning"
+  ],
+  "passive": [
+    {
+      "modify": "damage_dealt",
+      "add": 20,
+      "filter": {
+        "type": "lightning"
+      }
+    }
+  ]
+}

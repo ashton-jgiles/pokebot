@@ -1,0 +1,14 @@
+{
+  "provides": [
+    "darkness"
+  ],
+  "passive": [
+    {
+      "modify": "prevent_damage",
+      "filter": {
+        "type": "darkness"
+      },
+      "if_benched": true
+    }
+  ]
+}

@@ -288,6 +288,20 @@ TEST_CASE("batch 004's Stadiums are written in their printed words: a discard in
           "Attacks used by Hop's Pokémon (both yours and your opponent's) do 30 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).");
 }
 
+TEST_CASE("batch 005's Special Energy is written in its printed words, prevention on the Bench included", "[card_text]") {
+    const auto energy_text = [](const char* fields) {
+        return pokebot::write_card_rules_text(compiled(special_energy(json::parse(fields))));
+    };
+    CHECK(energy_text(R"({"provides": ["darkness"], "passive": [{"modify": "prevent_damage", "filter": {"type": "darkness"}, "if_benched": true}]})") ==
+          "As long as this card is attached to a Pokémon, it provides {D} Energy. As long as the {D} Pokémon this card is attached to is on your Bench, prevent all "
+          "damage done to it by attacks from your opponent's Pokémon.");
+    CHECK(energy_text(R"({"provides": ["lightning"], "passive": [{"modify": "damage_dealt", "add": 20, "filter": {"type": "lightning"}}]})") ==
+          "As long as this card is attached to a Pokémon, it provides {L} Energy. Attacks used by the {L} Pokémon this card is attached to do 20 more damage to your "
+          "opponent's Active Pokémon (before applying Weakness and Resistance).");
+    CHECK(energy_text(R"({"provides": ["metal"], "passive": [{"modify": "retreat_cost", "set": 0, "filter": {"type": "metal"}}]})") ==
+          "As long as this card is attached to a Pokémon, it provides {M} Energy. The {M} Pokémon this card is attached to has no Retreat Cost.");
+}
+
 TEST_CASE("a part the writer can't say says so", "[card_text]") {
     CHECK(pokebot::write_effects_text(json::parse(R"([{"op": "frobnicate"}])")) == "[no text for the op frobnicate].");
     const json damp = ability(json::parse(R"({"no_effect": "nothing it stops is in our pool"})"));

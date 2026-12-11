@@ -1,0 +1,14 @@
+{
+  "provides": [
+    "metal"
+  ],
+  "passive": [
+    {
+      "modify": "retreat_cost",
+      "set": 0,
+      "filter": {
+        "type": "metal"
+      }
+    }
+  ]
+}

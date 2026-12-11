@@ -103,6 +103,9 @@ const std::string text = write_attack_text(card.attacks[0]);
   cost to play it, and a closing shuffle as its own sentence, "Then, that player shuffles their deck.". A Stadium's
   `damage_dealt` on `all` is "Attacks used by Hop's Pokémon (both yours and your opponent's) do 30 more damage to the
   opponent's Active Pokémon".
+- **A Special Energy's prevention on the Bench:** a `prevent_damage` with a `filter` and `if_benched` names the holder
+  in the "as long as" and then says "it": "As long as the {D} Pokémon this card is attached to is on your Bench, prevent
+  all damage done to it by attacks from your opponent's Pokémon."
 - **Both Actives:** a passive on `all` with `target_active` and no filter is "both Active Pokémon" ("the Retreat Cost of
   both Active Pokémon is {C} more").
 - **A Trainer named by part of its name** (`trainer` with `name_prefix`) is "Supporter card that has "Team Rocket" in

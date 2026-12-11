@@ -2329,7 +2329,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     run 0 failures, 1,334 of 1,394 played (95.7%). The references weren't run: only C1 changed.
   - **Signed off (2026-12-10):** the user found the 4 drafts and the 26 engine-list entries right. 4 drafted, 26 on the
     engine list, 2 on the text list.
-- **C3.5.4, batch 004, the Stadiums (2026-12-10, drafted; checks to run):** of the 23, 5 drafted, 16 on the engine
+- **C3.5.4, batch 004, the Stadiums (2026-12-10, signed off):** of the 23, 5 drafted, 16 on the engine
   list and 2 on the text list.
   - **Drafted (5), with no notes:** Paradise Resort (each Psyduck retreats for {C} less), Lively Stadium (+30 HP on each
     Basic Pokémon), Postwick (+30 from each Hop's Pokémon to the opponent's Active), and two Stadium actions: Spikemuth
@@ -2353,6 +2353,24 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     translator didn't know the shuffle on its own; it now reads "Then, that player shuffles their deck." as
     `shuffle_deck`, the printed Stadiums' own words.
   - **After the fixes:** all 623 tests pass, and the fresh sheet has all 5 Stadiums word for word as printed.
+  - **Signed off (2026-12-10):** the user found the 5 drafts and the 16 engine-list entries right. 5 drafted, 16 on the
+    engine list, 2 on the text list.
+- **C3.5.5, batch 005, the Special Energy (2026-12-10, signed off):** of the 12, 4 drafted, 5 on the engine
+  list and 3 on the text list. The last batch of Trainers and Special Energy; Pokémon come next, 40 at a time.
+  - **Drafted (4), with no notes:** Shadowy Darkness Energy (no attack damage to its {D} holder on the Bench), Voltaic
+    Lightning Energy (+20 from its {L} holder to the opponent's Active), Bubbly Water Energy (its {W} holder recovers
+    from and can't get Special Conditions) and Magnetic Metal Energy (its {M} holder has no Retreat Cost).
+  - **The engine list (5):** Special Energy that answers its holder's attack discarding it (Nitro Fire, Boomerang),
+    being damaged while Active (Spiky Energy), an attach restriction with two-type units (Team Rocket's Energy) and a
+    once-per-game Prize reduction (Legacy Energy).
+  - **The text list (3):** Bubbly Water, Growing Grass and Nitro Fire Energy (DLR), which have no text yet.
+  - **C1 for the batch:** a `prevent_damage` on the Bench names its holder and then says "it"; 1 test in `[card_text]`,
+    624 in all.
+  - **The checks:** all 624 tests pass; `--standard --offline` 1,397 of 2,201 complete (63.5%; Energy 20 of 28); the
+    sheet has 4 cards, 0 that don't load, all 4 word for word as printed; the stress run 0 failures, 1,340 of 1,403
+    played (95.5%). The references weren't run: only C1 changed.
+  - **Signed off (2026-12-10):** the user found the 4 drafts and the 5 engine-list entries right. 4 drafted, 5 on the
+    engine list, 3 on the text list. With it, every Trainer and Special Energy in the worklist is drafted or listed.
 
 ### D: The client and the deck lab
 
