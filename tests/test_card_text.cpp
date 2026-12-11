@@ -261,6 +261,19 @@ TEST_CASE(
           "Flip a coin. If heads, put 2 damage counters on 1 of your opponent's Pokémon. If tails, put 2 damage counters on your Active Pokémon.");
 }
 
+TEST_CASE("batch 003's Tools are written in their printed words, both Active Pokemon included", "[card_text]") {
+    const auto tool_text = [](const char* passive) {
+        return pokebot::write_card_rules_text(compiled(with(trainer("tool", json::array(), json::array()), json{{"passive", json::parse(passive)}})));
+    };
+    CHECK(tool_text(R"([{"modify": "max_hp", "add": 70, "filter": {"name_prefix": "Cynthia's"}}])") == "The Cynthia's Pokémon this card is attached to gets +70 HP.");
+    CHECK(tool_text(R"([{"modify": "damage_dealt", "add": 50, "only_vs_ex": true}])") ==
+          "Attacks used by the Pokémon this card is attached to do 50 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance).");
+    CHECK(tool_text(R"([{"modify": "damage_dealt", "add": 50, "filter": {"name": "Pikachu ex"}, "only_vs_ex": true}])") ==
+          "Attacks used by the Pikachu ex this card is attached to do 50 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance).");
+    CHECK(tool_text(R"([{"modify": "retreat_cost", "add": 1, "applies_to": "all", "if_active": true, "target_active": true}])") ==
+          "As long as the Pokémon this card is attached to is in the Active Spot, the Retreat Cost of both Active Pokémon is {C} more.");
+}
+
 TEST_CASE("a part the writer can't say says so", "[card_text]") {
     CHECK(pokebot::write_effects_text(json::parse(R"([{"op": "frobnicate"}])")) == "[no text for the op frobnicate].");
     const json damp = ability(json::parse(R"({"no_effect": "nothing it stops is in our pool"})"));

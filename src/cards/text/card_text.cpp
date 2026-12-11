@@ -1513,6 +1513,10 @@ namespace pokebot {
                 }
                 return holder_noun(holder);
             }
+            if (applies == "all" && modifier.value("target_active", false) && modifier.value("filter", json::object()).empty() && !modifier.contains("except") &&
+                !modifier.value("if_energy_attached", false)) {
+                return "both Active Pokémon";
+            }
             std::string kind = pokemon_noun(modifier.value("filter", json::object()), false);
             if (modifier.value("target_active", false)) {
                 kind = "Active " + kind;

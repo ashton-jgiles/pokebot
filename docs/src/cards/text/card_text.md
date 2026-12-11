@@ -98,6 +98,8 @@ const std::string text = write_attack_text(card.attacks[0]);
   `active_is` the `target` for one on the Active ("Heal 60 damage from your Active {N} Pokémon."). Otherwise
   `active_damaged` is "your Active Pokémon has damage counters on it" and a filtered `has_damaged` "any of your {P}
   Pokémon have damage counters on them".
+- **Both Actives:** a passive on `all` with `target_active` and no filter is "both Active Pokémon" ("the Retreat Cost of
+  both Active Pokémon is {C} more").
 - **A Trainer named by part of its name** (`trainer` with `name_prefix`) is "Supporter card that has "Team Rocket" in
   its name", or "… that have … in their name".
 - **`look_at_top`** with a `filter` is "put a {D} Pokémon you find there" (or "up to 3 … you find there"), to the Bench

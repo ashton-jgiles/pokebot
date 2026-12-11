@@ -2268,7 +2268,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     it, as C1 writes a cost) and Lucian right in effect; the sheet they read was made before the rebuild, and the new
     build writes Lucian's flips as "If heads, … If tails, …", as the `[card_text]` test checks.
   - **Signed off (2026-12-10):** 9 drafted, 31 on the engine list, 5 on the text list; all checks pass.
-- **C3.5.2, batch 002, the Items (2026-12-10, drafted; checks to run):** of the 49, 11 drafted, 35 on the engine list
+- **C3.5.2, batch 002, the Items (2026-12-10, signed off):** of the 49, 11 drafted, 35 on the engine list
   and 3 on the text list, under the rules batch 001 settled (every printed part, or the engine list; specs in full).
   - **Drafted (11), with no notes:** Great Haul Net (each half an "up to 3", which covers "choose 1 or both"), Energy
     Recycler, Mega Signal, Team Rocket's Transceiver, Pokégear 3.0, Arven's Sandwich (100 instead of 30 on an Arven's
@@ -2306,6 +2306,27 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     written out, and "choose 1 or both" is two "up to 3" sentences) but does what the card does.
   - **Two tests fixed:** the decks' MEG-132 text test still had the old `{"has_damaged": true}`, and the batch 002 test
     had "Pokémon" in its name, which ctest's filter can't match on Windows, so it never ran. Both now pass; all 621.
+  - **Signed off (2026-12-10):** the user found the 35 engine-list entries right, the Fossils' setup ruling included.
+    11 drafted, 35 on the engine list, 3 on the text list; all checks pass.
+- **C3.5.3, batch 003, the Tools (2026-12-10, drafted; checks to run):** of the 32, 4 drafted, 26 on the engine list
+  and 2 on the text list. Tools can only have passives today: no Tool has a trigger, and the engine runs triggers only
+  for Abilities, Special Energy and Stadiums. So most Tools wait for that one need.
+  - **Drafted (4), with no notes:** Cynthia's Power Weight (+70 HP on a Cynthia's Pokémon), Light Ball (+50 to an
+    opponent's Active Pokémon ex, on Pikachu ex), Maximum Belt (the same on any Pokémon) and Gravity Gemstone (both
+    Actives retreat for {C} more while the holder is Active).
+  - **The engine list (26), by what they need:** Tools with triggers (17): the bombs and helmets that answer being
+    damaged while Active (Tremendous Bomb, Deluxe Bomb, Punk Helmet, Lucky Helmet, Team Rocket's Hypnotizer, Adversity
+    Policy, Handheld Fan), the six Berries (a one-time -60 against one type, then discarded), the Knock Out ones
+    (Amulet of Hope, Heavy Baton), Survival Brace and Powerglass; attack cost reductions (Counter Gain, Hop's Choice
+    Band, Sparkling Crystal); a takes-less passive against an attacker filter (Thick Scale, Sacred Charm); attacks
+    printed on Tools (Core Memory, Technical Machine: Fluorite); and one each for re-flipping coins (Backtrack Badge)
+    and a Retreat Cost that depends on HP left (Rescue Board).
+  - **The text list (2):** Custom Vest and Mega Rayquaza Cap (DLR), which have no text yet.
+  - **C1 for the batch:** "both Active Pokémon" for a passive on both Actives (Gravity Gemstone); 1 test in
+    `[card_text]`, 622 in all.
+  - **The checks:** all 622 tests pass; `--standard --offline` 1,388 of 2,201 complete (63.1%); the sheet has 4 cards, 0
+    that don't load, and all 4 written word for word as printed (the translator reads none of them back); the stress
+    run 0 failures, 1,334 of 1,394 played (95.7%). The references weren't run: only C1 changed.
 
 ### D: The client and the deck lab
 
