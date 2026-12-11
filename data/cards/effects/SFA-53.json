@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Power Charger": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 1,
+          "to": "self",
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          }
+        }
+      ]
+    }
+  }
+}

@@ -404,6 +404,8 @@ TEST_CASE("batch 008's Pokemon are written in their printed words: each Pokemon 
           "Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon. (Damage is not an effect.)");
     CHECK(attack_text(json::parse(R"([{"op": "damage"}, {"op": "if", "condition": {"opponent_active_is": {"type": "dragon"}}, "then": [{"op": "special_condition", "condition": "paralyzed"}]}])"),
                       "none", 90) == "If your opponent's Active Pokémon is a {N} Pokémon, it is now Paralyzed.");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"opponent_active_is": {"rule_box": true}}, "then": [{"op": "discard_target_energy", "on": "active"}]}])")) ==
+          "Discard an Energy from your opponent's Active Pokémon ex.");
     CHECK(attack_text(json::parse(R"([{"op": "may", "effects": [{"op": "move_attached_energy", "count": 60, "to": "hand"}, {"op": "add_damage", "amount": 80}]}, {"op": "damage"}])"), "plus",
                       80) == "You may put all Energy attached to this Pokémon into your hand to have this attack do 80 more damage.");
     CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"requires": [{"hand_besides": 2}], "effects": [{"op": "discard_from_hand", "count": 2}, {"op": "draw", "count": 1}]})"))))[0]

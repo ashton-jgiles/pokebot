@@ -1523,6 +1523,10 @@ namespace pokebot {
                 if (!then.empty() && !otherwise.empty() && condition == json{{"heads_at_least", 1}}) {
                     return {"if heads, " + joined(then), "if tails, " + joined(otherwise)};
                 }
+                if (otherwise.empty() && condition == json{{"opponent_active_is", {{"rule_box", true}}}} && then.size() == 1 && then[0].value("op", "") == "discard_target_energy" &&
+                    then[0].value("on", "") == "active" && then[0].value("count", 1) == 1 && !then[0].contains("for_each") && !then[0].contains("filter")) {
+                    return {"discard an Energy from your opponent's Active Pokémon ex"};
+                }
                 if (otherwise.empty() && condition.size() == 1 && condition.contains("opponent_active_is") && then.size() == 1 && then[0].value("op", "") == "special_condition" &&
                     then[0].value("player", "opponent") == "opponent" && !then[0].contains("count")) {
                     return {"if " + when(condition) + ", it is now " + condition_word(then[0].value("condition", ""))};

@@ -2577,6 +2577,31 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
   - **After the fixes:** all tests pass; the fresh sheet has the facts agreeing on all 14 parts and the words the same
     on all 14, the first batch with every written part matching its card.
   - **Signed off (2026-12-11):** the user found the 10 drafts and the 70 engine-list entries right.
+- **C3.5.13, batch 013, Pokémon 521–600 (2026-12-11, signed off):** the rest of SSP, SCR, SFA and TWM's
+  first, 8 drafted and 72 on the engine list, which now has 589 entries.
+  - **Drafted (8):** Landorus, Passimian, Turtonator, Maushold, Charjabug, Diancie, Zoroark and Bewear.
+    The `in_play` and `energy_in_play` counts apply their filters on either side, which Passimian, Zoroark and
+    Diancie use.
+  - **Flygon ex moved to the engine list:** its first draft didn't load. Sonic Peridot has no base damage, and the
+    ignore steps count as changing damage, which needs a `damage` step; even with one, the ignore applies to the main
+    hit, not to `damage_to`. The first checks ran with it failing to load; they need running again.
+  - **Orthworm ex moved to the engine list:** the sheet wrote "if this Pokémon is in the Active Spot and is damaged",
+    and the engine's `damaged_by_attack` trigger does fire only for the Active Pokémon; the card answers damage on
+    the Bench too.
+  - **C1 from the sheet:** "Discard an Energy from your opponent's Active Pokémon ex." (Turtonator), with a check.
+    Zoroark's count says "Pokémon ex" where the card says "Pokémon ex and Pokémon V"; with no V in Standard, it's left.
+  - **The checks:** a first `ctest` ran while the drafts were being removed and failed on Flygon ex; a second ran before
+    `--standard` had cleared the reprints' `same_as` links to the removed drafts (SCR-162 to Orthworm ex, SSP-222 to
+    Flygon ex) and failed 9 tests. After `--standard`: all tests pass; 1,521 of 2,201 complete (69.1%); the stress run
+    0 failures, 1,444 of 1,527 played (94.6%). The sheet: 8 cards, all load, the facts agreeing on all 10 parts and the
+    words the same on 9 (Zoroark, above). When a draft is removed, `--standard` runs before `ctest`.
+  - **Signed off (2026-12-11):** the user found the 8 drafts and the 72 engine-list entries right.
+  - **The engine list (70), by what they need:** revealing the opponent's hand (Espurr, Drowzee); Knocking Out by an
+    effect (Annihilape, Alolan Exeggutor ex, Haxorus); an attack cost change (Grapploct, Veluza, Kyurem); a condition
+    on last turn's attack (Koraidon, Falinks); a condition on a Supporter played this turn (Crobat, Malamar); an
+    Energy-count comparison (Flamigo ex, Swalot); counters up to a remaining HP (Palossand ex, Medicham ex);
+    prevention of Trainer effects (Rhyperior, Fraxure); healing by the damage done (Iron Moth); and one each for the
+    rest.
 
 ### D: The client and the deck lab
 

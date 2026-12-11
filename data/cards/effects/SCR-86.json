@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Diffuse Reflection": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 40,
+          "for_each": {
+            "of": "energy_in_play",
+            "player": "opponent",
+            "filter": {
+              "special": true
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}
