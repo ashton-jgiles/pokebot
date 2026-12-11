@@ -961,7 +961,7 @@ namespace pokebot::import {
                     if (w.take("shuffle your hand into your deck")) {
                         return one({{"op", "shuffle_hand_into_deck"}});
                     }
-                    if (w.take("shuffle your deck") || w.take("then , shuffle your deck")) {
+                    if (w.take("shuffle your deck") || w.take("then , shuffle your deck") || w.take("then , that player shuffles their deck")) {
                         return one({{"op", "shuffle_deck"}});
                     }
                     return std::nullopt;

@@ -274,6 +274,20 @@ TEST_CASE("batch 003's Tools are written in their printed words, both Active Pok
           "As long as the Pokémon this card is attached to is in the Active Spot, the Retreat Cost of both Active Pokémon is {C} more.");
 }
 
+TEST_CASE("batch 004's Stadiums are written in their printed words: a discard in order to, the shuffle on its own, and Hop's Pokemon on both sides",
+          "[card_text]") {
+    const auto stadium_text = [](const json& fields) {
+        return pokebot::write_card_rules_text(compiled(with(trainer("stadium", json::array(), json::array()), fields)));
+    };
+    CHECK(stadium_text(json::parse(R"({"requires": [{"hand_besides": 2}], "effects": [{"op": "discard_from_hand", "count": 2}, {"op": "draw", "count": 1}]})")) ==
+          "Once during each player's turn, that player may discard 2 cards from their hand in order to draw a card.");
+    CHECK(stadium_text(json::parse(R"({"effects": [{"op": "search_deck", "count": 1, "reveal": true, "filter": {"kind": "pokemon", "name_prefix": "Marnie's"}}]})")) ==
+          "Once during each player's turn, that player may search their deck for a Marnie's Pokémon, reveal it, and put it into their hand. Then, that player shuffles "
+          "their deck.");
+    CHECK(stadium_text(json::parse(R"({"passive": [{"modify": "damage_dealt", "add": 30, "applies_to": "all", "filter": {"name_prefix": "Hop's"}}]})")) ==
+          "Attacks used by Hop's Pokémon (both yours and your opponent's) do 30 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).");
+}
+
 TEST_CASE("a part the writer can't say says so", "[card_text]") {
     CHECK(pokebot::write_effects_text(json::parse(R"([{"op": "frobnicate"}])")) == "[no text for the op frobnicate].");
     const json damp = ability(json::parse(R"({"no_effect": "nothing it stops is in our pool"})"));

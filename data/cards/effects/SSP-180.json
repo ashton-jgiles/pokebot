@@ -1,0 +1,13 @@
+{
+  "passive": [
+    {
+      "modify": "max_hp",
+      "add": 30,
+      "applies_to": "all",
+      "filter": {
+        "kind": "pokemon",
+        "stage": "basic"
+      }
+    }
+  ]
+}

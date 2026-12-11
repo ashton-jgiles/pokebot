@@ -2308,7 +2308,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     had "Pokémon" in its name, which ctest's filter can't match on Windows, so it never ran. Both now pass; all 621.
   - **Signed off (2026-12-10):** the user found the 35 engine-list entries right, the Fossils' setup ruling included.
     11 drafted, 35 on the engine list, 3 on the text list; all checks pass.
-- **C3.5.3, batch 003, the Tools (2026-12-10, drafted; checks to run):** of the 32, 4 drafted, 26 on the engine list
+- **C3.5.3, batch 003, the Tools (2026-12-10, signed off):** of the 32, 4 drafted, 26 on the engine list
   and 2 on the text list. Tools can only have passives today: no Tool has a trigger, and the engine runs triggers only
   for Abilities, Special Energy and Stadiums. So most Tools wait for that one need.
   - **Drafted (4), with no notes:** Cynthia's Power Weight (+70 HP on a Cynthia's Pokémon), Light Ball (+50 to an
@@ -2327,6 +2327,32 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
   - **The checks:** all 622 tests pass; `--standard --offline` 1,388 of 2,201 complete (63.1%); the sheet has 4 cards, 0
     that don't load, and all 4 written word for word as printed (the translator reads none of them back); the stress
     run 0 failures, 1,334 of 1,394 played (95.7%). The references weren't run: only C1 changed.
+  - **Signed off (2026-12-10):** the user found the 4 drafts and the 26 engine-list entries right. 4 drafted, 26 on the
+    engine list, 2 on the text list.
+- **C3.5.4, batch 004, the Stadiums (2026-12-10, drafted; checks to run):** of the 23, 5 drafted, 16 on the engine
+  list and 2 on the text list.
+  - **Drafted (5), with no notes:** Paradise Resort (each Psyduck retreats for {C} less), Lively Stadium (+30 HP on each
+    Basic Pokémon), Postwick (+30 from each Hop's Pokémon to the opponent's Active), and two Stadium actions: Spikemuth
+    Gym (a Marnie's Pokémon from the deck) and Prism Tower (discard 2 to draw 1, needing 2 cards to discard).
+  - **The engine list (16), by what they need:** ending the turn (Celebratory Fanfare, Lumiose City); a condition on
+    the Supporter played this turn (Community Center, Team Rocket's Factory); a takes-less passive limited to the
+    opponent's attacks, as `damage_taken` also cuts damage from a player's own attacks (Full Metal Lab, Granite Cave);
+    and one each for the Fossils as Pokémon (Fossil Quarry), replacing a named Stadium (Ange Floette), draw-until a
+    counted size (Mystery Garden), attack costs (Nighttime Mine), switching off Tools (Jamming Tower), Confusion kept
+    through evolving (Dizzying Valley), evolving from the deck (Grand Tree), a hand card to the deck's top (Academy at
+    Night), a card that can't leave the discard pile (Neutralization Zone) and extra Poison (Perilous Jungle).
+  - **The text list (2):** Legendary Summit and Legendary Trench (DLR), which have no text yet.
+  - **The checks:** `--standard --offline` 1,393 of 2,201 complete (63.3%); the stress run 0 failures, 1,331 of 1,399
+    played (95.1%). The sheet: 5 cards, 0 that don't load, Paradise Resort and Lively Stadium word for word; three C1
+    gaps. Prism Tower's discard was written as a cost to play it ("You can use this card only if you discard 2 other
+    cards"), Spikemuth Gym's shuffle was joined on with "and", and Postwick said "your opponent's Active" on a Stadium
+    for both sides. C1 now writes a Stadium's first discard as "discard 2 cards from their hand in order to …", its
+    shuffle as "Then, that player shuffles their deck.", and a `damage_dealt` on `all` as "Hop's Pokémon (both yours
+    and your opponent's) … the opponent's Active Pokémon"; 1 test in `[card_text]`, 623 in all.
+  - **A round trip broke and was fixed:** a Stadium's search to the Bench (in `[card_text]`) no longer read back, as the
+    translator didn't know the shuffle on its own; it now reads "Then, that player shuffles their deck." as
+    `shuffle_deck`, the printed Stadiums' own words.
+  - **After the fixes:** all 623 tests pass, and the fresh sheet has all 5 Stadiums word for word as printed.
 
 ### D: The client and the deck lab
 

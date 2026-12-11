@@ -1,0 +1,17 @@
+{
+  "requires": [
+    {
+      "hand_besides": 2
+    }
+  ],
+  "effects": [
+    {
+      "op": "discard_from_hand",
+      "count": 2
+    },
+    {
+      "op": "draw",
+      "count": 1
+    }
+  ]
+}

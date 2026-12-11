@@ -1634,6 +1634,10 @@ namespace pokebot {
             if (what == "weakness_type") {
                 return prefix + "the Weakness of " + subject + " is now " + symbol(modifier.value("type", json()));
             }
+            if (what == "damage_dealt" && modifier.value("applies_to", "holder") == "all" && add > 0 && only_keys(modifier, {"modify", "add", "applies_to", "filter"})) {
+                return prefix + "attacks used by " + pokemon_noun(modifier.value("filter", json::object()), true) + " (both yours and your opponent's) do " + text_of(add) +
+                       " more damage to the opponent's Active Pokémon (before applying Weakness and Resistance)";
+            }
             if (what == "damage_dealt") {
                 return prefix + "attacks used by " + subject + " do " + more_or_less(add, " more", " less") + " damage to your opponent's Active Pokémon" +
                        (modifier.value("only_vs_ex", false) ? " ex" : "") + " (before applying Weakness and Resistance)";
@@ -1914,7 +1918,22 @@ namespace pokebot {
                 return sentences_text(sentences);
             }
             std::size_t start = 0;
-            if (const std::string cost = discard_cost(effects, requirements, "you can use this card only if you discard ", ""); !cost.empty()) {
+            std::string stadium_cost;
+            if (card.trainer_kind == TrainerKind::Stadium) {
+                if (effects.size() > 1 && effects[0].value("op", "") == "discard_from_hand") {
+                    const int n = effects[0].value("count", 1);
+                    const json filter = effects[0].value("filter", json::object());
+                    const json implied = filter.empty() ? json{{"hand_besides", n}} : json{{"hand_has", filter}};
+                    if ((filter.empty() || n == 1) && take(requirements, implied)) {
+                        std::string cards = article(noun(filter, false));
+                        if (filter.empty()) {
+                            cards = n == 1 ? std::string("a card") : text_of(n) + " cards";
+                        }
+                        stadium_cost = "discard " + cards + " from your hand in order to ";
+                        start = 1;
+                    }
+                }
+            } else if (const std::string cost = discard_cost(effects, requirements, "you can use this card only if you discard ", ""); !cost.empty()) {
                 sentences.push_back(cost.find("you discard a card ") != std::string::npos ? "you can use this card only if you discard another card from your hand" : cost);
                 start = 1;
             }
@@ -1938,7 +1957,19 @@ namespace pokebot {
             const Writer writer(context);
             if (card.trainer_kind == TrainerKind::Stadium) {
                 if (!body.empty()) {
-                    sentences.push_back("once during each player's turn, that player may " + their(writer.joined(body)));
+                    std::vector<std::string> parts = writer.clauses(body);
+                    const bool shuffle = !parts.empty() && (parts.back() == "shuffle your deck" || parts.back() == "then, shuffle your deck");
+                    if (shuffle) {
+                        parts.pop_back();
+                    }
+                    std::string done;
+                    for (const std::string& part : parts) {
+                        done += (done.empty() ? "" : " and ") + part;
+                    }
+                    sentences.push_back("once during each player's turn, that player may " + their(stadium_cost + done));
+                    if (shuffle) {
+                        sentences.emplace_back("then, that player shuffles their deck");
+                    }
                 }
             } else {
                 for (std::string& sentence : writer.sentences(body)) {

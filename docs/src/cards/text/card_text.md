@@ -98,6 +98,11 @@ const std::string text = write_attack_text(card.attacks[0]);
   `active_is` the `target` for one on the Active ("Heal 60 damage from your Active {N} Pokémon."). Otherwise
   `active_damaged` is "your Active Pokémon has damage counters on it" and a filtered `has_damaged` "any of your {P}
   Pokémon have damage counters on them".
+- **A Stadium's action** is "Once during each player's turn, that player may …", with a first `discard_from_hand` (its
+  `hand_besides` or `hand_has` implied) as "discard 2 cards from their hand in order to draw a card" rather than a
+  cost to play it, and a closing shuffle as its own sentence, "Then, that player shuffles their deck.". A Stadium's
+  `damage_dealt` on `all` is "Attacks used by Hop's Pokémon (both yours and your opponent's) do 30 more damage to the
+  opponent's Active Pokémon".
 - **Both Actives:** a passive on `all` with `target_active` and no filter is "both Active Pokémon" ("the Retreat Cost of
   both Active Pokémon is {C} more").
 - **A Trainer named by part of its name** (`trainer` with `name_prefix`) is "Supporter card that has "Team Rocket" in
