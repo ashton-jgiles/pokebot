@@ -2621,6 +2621,29 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
   were two effects files copied onto a reprint with the same rules: `POR-81` (Poké Pad, as `ASC-198`) and `DLR-95`
   (Legendary Pyroduct, as `DLR-94`). They were kept: removing them gains little, and the branch is merged to main
   instead to keep its diff small. The branch's size is the card data: 1,122 effects files and the batch files.
+- **C3.6, the first engine slice: evolving from the deck (2026-12-11).** The engine list's most common need, with
+  Knocking Out by an effect: "search your deck for a card that evolves from this Pokémon and put it onto this Pokémon
+  to evolve it. Then, shuffle your deck." The rules, before any code:
+  - **One op, `evolve_from_deck`:** `"on": "self"` evolves the Pokémon using it; otherwise its targets are chosen as
+    `damage_to`'s are, from your own Pokémon (`each`, `on`, `targets`, `up_to`, `target`). For each target, you may
+    take 1 card from your deck that evolves from it and put it on it; then the deck is shuffled (`"shuffle": false`
+    leaves that to a later step).
+  - **The evolving rules hold:** only a card the target could evolve into from the hand is offered: not on the
+    first turns, not on a Pokémon put into play or evolved this turn, and the card must name the target's top card
+    as what it evolves from. A card that prints an exception (Exeggcute's first turn, TEF-160's "played this turn")
+    needs more, and stays on the engine list.
+  - **It's an evolution, not a play from the hand:** the Pokémon keeps its cards and damage, loses its Special
+    Conditions and the effects on it, and counts as evolved this turn; but no "when you play this Pokémon from your
+    hand to evolve" Ability answers it, as none should.
+  - **Searching shows the deck to you,** as any search does; the evolved Pokémon is in play, so both players see it.
+  - **The cards it unblocks:** the five Ascension attacks (DLR-49, ASC-85, DRI-11, DRI-95, TWM-135), BLK-38's one
+    chosen Pokémon, SSP-7's and SVP-212's whole Bench, and DRI-115's as many as 2 Darkness Pokémon. Exeggcute,
+    Pidove's Ability (an HP condition), TEF-160 and SCR-136 need more and stay listed.
+  - **Done, built and tested (all tests pass; review sheet 11/11 facts and words; sim 0 failures, 1,456/1,547 played; 70.0% complete):** `evolve_from_deck` in the compiler (`Zone::Self` for the Pokémon
+    using it, `Zone::TargetEvolution` for evolving the target), the interpreter (only cards `can_evolve_into` the
+    target are offered; the evolving is Rare Candy's without the `Evolved` event), C1's wordings for self, 1 of your
+    Pokémon, each Benched Pokémon and "choose up to N", 2 engine tests and 4 wording checks. The 9 cards are batch
+    015 (SVP-212's Evo-Lariat drafted with them), off the engine list, which now has 643 entries.
   - **The engine list (70), by what they need:** revealing the opponent's hand (Espurr, Drowzee); Knocking Out by an
     effect (Annihilape, Alolan Exeggutor ex, Haxorus); an attack cost change (Grapploct, Veluza, Kyurem); a condition
     on last turn's attack (Koraidon, Falinks); a condition on a Supporter played this turn (Crobat, Malamar); an

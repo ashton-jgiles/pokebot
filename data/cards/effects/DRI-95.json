@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Explosive Ascension": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "evolve_from_deck",
+          "on": "self"
+        }
+      ]
+    }
+  }
+}

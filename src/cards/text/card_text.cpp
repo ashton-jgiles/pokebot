@@ -1251,6 +1251,9 @@ namespace pokebot {
                 if (op == "shuffle_self_into_deck") {
                     return {"shuffle this Pokémon and all attached cards into your deck"};
                 }
+                if (op == "evolve_from_deck") {
+                    return evolve_from_deck(b);
+                }
                 if (op == "use_attack") {
                     const std::string owner = filter.value("name_prefix", "");
                     if (filter.size() > (owner.empty() ? 0U : 1U)) {
@@ -1429,6 +1432,31 @@ namespace pokebot {
             }
 
         private:
+            std::vector<std::string> evolve_from_deck(const json& b) const {
+                const std::string on = b.value("on", "any");
+                const json target = b.value("target", json::object());
+                const std::string evolve = " and put it onto that Pokémon to evolve it";
+                std::vector<std::string> out;
+                if (on == "self") {
+                    out.emplace_back("search your deck for a card that evolves from this Pokémon and put it onto this Pokémon to evolve it");
+                } else if (b.value("each", false) && target.empty()) {
+                    out.push_back(std::string(on == "bench" ? "for each of your Benched Pokémon" : "for each of your Pokémon") +
+                                  ", search your deck for a card that evolves from that Pokémon" + evolve);
+                } else if (b.value("targets", 1) == 1 && !b.value("up_to", false) && !b.value("each", false) && on == "any") {
+                    out.push_back("search your deck for a card that evolves from 1 of your " + pokemon_noun(target, false) + evolve);
+                } else if (!b.value("each", false) && on == "any") {
+                    const int n = b.value("targets", 1);
+                    out.push_back("choose " + std::string(b.value("up_to", false) ? "up to " : "") + text_of(n) + " of your " + pokemon_noun(target, true));
+                    out.push_back("for each of those Pokémon, search your deck for a card that evolves from that Pokémon" + evolve);
+                } else {
+                    return {unwritten("these evolve_from_deck targets")};
+                }
+                if (b.value("shuffle", true)) {
+                    out.emplace_back("then, shuffle your deck");
+                }
+                return out;
+            }
+
             std::string damage_change(const json& b) const {
                 const std::string op = b.value("op", "");
                 const int amount = b.value("amount", 0);

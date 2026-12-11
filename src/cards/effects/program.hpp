@@ -27,6 +27,8 @@ namespace pokebot {
         TargetEnergy, // Energy attached to the target being worked on (the first, or the current one in a loop)
         ChosenEnergy, // Energy attached to the chosen Pokemon (chosen_pokemon)
         Active,
+        Self,            // the Pokemon using the effect
+        TargetEvolution, // evolving the target being worked on
     };
 
     enum class Side : std::uint8_t {

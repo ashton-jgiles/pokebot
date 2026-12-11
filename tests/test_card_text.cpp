@@ -408,6 +408,16 @@ TEST_CASE("batch 008's Pokemon are written in their printed words: each Pokemon 
           "Discard an Energy from your opponent's Active Pokémon ex.");
     CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"opponent_active_has": "burned"}, "then": [{"op": "damage"}]}])"), "none", 180) ==
           "If your opponent's Active Pokémon isn't Burned, this attack does nothing.");
+    CHECK(attack_text(json::parse(R"([{"op": "evolve_from_deck", "on": "self"}])")) ==
+          "Search your deck for a card that evolves from this Pokémon and put it onto this Pokémon to evolve it. Then, shuffle your deck.");
+    CHECK(attack_text(json::parse(R"([{"op": "evolve_from_deck"}])")) ==
+          "Search your deck for a card that evolves from 1 of your Pokémon and put it onto that Pokémon to evolve it. Then, shuffle your deck.");
+    CHECK(attack_text(json::parse(R"([{"op": "evolve_from_deck", "each": true, "on": "bench"}])")) ==
+          "For each of your Benched Pokémon, search your deck for a card that evolves from that Pokémon and put it onto that Pokémon to evolve it. Then, shuffle "
+          "your deck.");
+    CHECK(attack_text(json::parse(R"([{"op": "evolve_from_deck", "targets": 2, "up_to": true, "target": {"type": "darkness"}}])")) ==
+          "Choose up to 2 of your {D} Pokémon. For each of those Pokémon, search your deck for a card that evolves from that Pokémon and put it onto that Pokémon to "
+          "evolve it. Then, shuffle your deck.");
     CHECK(attack_text(json::parse(R"([{"op": "set_damage", "per": 70, "for_each": {"of": "self_energy", "filter": {"special": true}}}, {"op": "damage"}])"), "times", 70) ==
           "This attack does 70 damage for each Special Energy card attached to this Pokémon.");
     CHECK(attack_text(json::parse(R"([{"op": "may", "effects": [{"op": "move_attached_energy", "count": 60, "to": "hand"}, {"op": "add_damage", "amount": 80}]}, {"op": "damage"}])"), "plus",
@@ -514,6 +524,7 @@ TEST_CASE("every name the effect language has is written, with an example of eac
            item(R"([{"op": "heal_to", "all": true}, {"op": "if", "condition": {"moved_at_least": 1}, "then": [{"op": "target_energy_to_hand"}]}])", R"([{"has_damaged": true}])")},
           {"choose_one", item(R"([{"op": "choose_one", "options": [[{"op": "draw", "count": 2}], [{"op": "switch_active"}]]}])")},
           {"shuffle_self_into_deck", attack(R"([{"op": "shuffle_self_into_deck"}])")},
+          {"evolve_from_deck", attack(R"([{"op": "evolve_from_deck", "on": "self"}])")},
           {"look_at_top", item(R"([{"op": "look_at_top", "count": 4, "take": 1}])")},
           {"attach_from_hand", attack(R"([{"op": "attach_from_hand", "count": 2, "filter": {"kind": "energy", "basic": true}}])")},
           {"move_counters", powered(R"({"effects": [{"op": "move_counters", "count": 2}]})")},

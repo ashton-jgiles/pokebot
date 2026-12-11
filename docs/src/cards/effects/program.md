@@ -25,6 +25,7 @@ Each block is a JSON object with an `"op"`:
 | `search_deck` | `count` (1), `filter`, `to` (`"hand"`), `shuffle` (`true`), `reveal` (`false`) | Search your deck for **up to** `count` matching cards, then shuffle (unless `"shuffle": false`, for a card that searches several times and shuffles once). With `"reveal": true` ("reveal them") the opponent sees what was found | `ChooseCards`, `MoveChosen`, `ShuffleDeck` |
 | `discard_from_hand` | `count` (1), `filter` | Discard exactly `count` cards from your hand | `ChooseCards`, `MoveChosen` |
 | `from_discard` | `count` (1), `filter`, `to` (`"hand"`), `up_to` (`false`) | Take exactly `count` matching cards from your discard pile, or up to `count` with `"up_to": true` | `ChooseCards`, `MoveChosen` |
+| `evolve_from_deck` | `on` (`"any"`; `"self"` for the Pokémon using it), `each`, `targets` (1), `up_to`, `target`, `shuffle` (`true`) | Choose your Pokémon as `damage_to` does (or take this one), then for **each** one you may choose 1 card from your deck that it could evolve into from the hand and put it on it: it evolves (Special Conditions and effects on it end), but no "play from your hand to evolve" Ability answers. Then the deck is shuffled (the Ascension attacks, Vivillon's Evo-Powder, Team Rocket's Nidorina) | `ChooseTargets`, `EachTarget`, `ChooseCards`, `MoveChosen`, `NextTarget`, `ShuffleDeck` |
 | `attach_to` | `from` (`"discard"`), `targets` (1), `up_to_targets`, `on` (`"any"`), `target`, `count` (1), `up_to`, `filter` | Choose that many of your Pokémon (matching the `target` filter), then for **each** one choose `count` matching cards from `from` (`"discard"`, `"deck"` or `"hand"`) and attach them. From the deck, it shuffles afterwards (N's PP Up, Rosa's Encouragement, Glass Trumpet, Janine's Secret Art) | `ChooseTargets`, `EachTarget`, `ChooseCards`, `MoveChosen`, `NextTarget` |
 | `move_energy` | `filter` | Choose one of your Pokémon with Energy, one of its matching Energy, then another of your Pokémon to move it to (Energy Switch) | `ChooseTargets`, `ChooseCards`, `ChooseDestination`, `MoveChosen` |
 | `move_attached_energy` | `count` (1), `filter`, `to` (`"hand"`), `from` (`"self"`), `up_to` (`false`) | Move exactly `count` Energy attached to this Pokémon (fewer if it has fewer), or up to `count` with `"up_to": true`. `"from": "your_pokemon"` takes it from any of your Pokémon | `ChooseCards`, `MoveChosen` |
@@ -254,7 +255,9 @@ A Special Energy's `passive` applies to the Pokémon it's attached to, as a Tool
 | `Custom` | `custom` | Hands over to a [one-of-a-kind card's C++](../../engine/effects/custom.md) |
 
 `ChooseTargets` only offers Pokémon that match its `filter`. In a loop, the `TargetEnergy` zone is
-the Energy of the current target. `ChosenEnergy` is the Energy of the Pokémon `ChooseDestination` chose.
+the Energy of the current target. `ChosenEnergy` is the Energy of the Pokémon `ChooseDestination` chose. `Self`, as
+`ChooseTargets`' zone, takes only the Pokémon using the effect. `TargetEvolution`, as a destination, evolves
+the current target: `ChooseCards` offers only cards it could evolve into, and `MoveChosen` puts the card on it.
 
 ### Special Energy
 

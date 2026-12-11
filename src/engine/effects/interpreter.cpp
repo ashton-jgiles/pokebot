@@ -76,6 +76,8 @@ namespace pokebot {
                         return chosen != nullptr ? &chosen->energy : nullptr;
                     }
                     case Zone::Active:
+                    case Zone::Self:
+                    case Zone::TargetEvolution:
                         return nullptr;
                 }
                 return nullptr;
@@ -119,8 +121,15 @@ namespace pokebot {
                 if (zone == nullptr) {
                     return cards;
                 }
+                const PokemonInPlay* evolving = nullptr;
+                if (step.to == Zone::TargetEvolution) {
+                    evolving = run.target_index < run.targets.size() ? find_pokemon(game, run.targets[run.target_index]) : nullptr;
+                    if (evolving == nullptr) {
+                        return cards;
+                    }
+                }
                 for (const CardIndex card : *zone) {
-                    if (!run.chosen.contains(card) && fits(step, game.def(card))) {
+                    if (!run.chosen.contains(card) && fits(step, game.def(card)) && (evolving == nullptr || rules::can_evolve_into(game, *evolving, card))) {
                         cards.push_back(card);
                     }
                 }
@@ -286,7 +295,8 @@ namespace pokebot {
                                           rules::bench_counters_prevented(game);
                 for (const Slot slot : in_play_slots(p)) {
                     const PokemonInPlay& pokemon = pokemon_at(p, slot);
-                    if ((slot == kActiveSlot && step.from == Zone::Bench) || (slot != kActiveSlot && step.from == Zone::Active) || (bench_shield && slot != kActiveSlot)) {
+                    if ((slot == kActiveSlot && step.from == Zone::Bench) || (slot != kActiveSlot && step.from == Zone::Active) || (bench_shield && slot != kActiveSlot) ||
+                        (step.from == Zone::Self && pokemon.id() != run.who.self)) {
                         continue;
                     }
                     if (run.targets.contains(pokemon.id()) || (step.needs_energy && pokemon.energy.empty()) || (step.needs_damage && pokemon.damage_counters == 0) ||
@@ -442,6 +452,18 @@ namespace pokebot {
             void move_chosen(GameState& game, EffectRun& run, const Step& step) {
                 int moved = 0;
                 for (const CardIndex card : run.chosen) {
+                    if (step.to == Zone::TargetEvolution) {
+                        PokemonInPlay* evolving = run.target_index < run.targets.size() ? find_pokemon(game, run.targets[run.target_index]) : nullptr;
+                        if (evolving == nullptr || !rules::can_evolve_into(game, *evolving, card) || !take_card(game, run, step.from, card)) {
+                            continue;
+                        }
+                        ++moved;
+                        evolving->stack.push_back(card);
+                        evolving->turn_played = game.turn;
+                        clear_special_conditions(*evolving);
+                        end_effects_on(game, evolving->id());
+                        continue;
+                    }
                     if ((step.to != Zone::Bench && owner_zone(game, run, step.to, card) == nullptr) || !take_card(game, run, step.from, card)) {
                         continue;
                     }

@@ -226,3 +226,89 @@ TEST_CASE("custom effects are checked when the cards load", "[custom]") {
     CHECK_THROWS_AS(pokebot::compile_conditions(json::parse(R"([{"custom": "time_travel"}])")), pokebot::CardDataError);
     CHECK_THROWS_AS(pokebot::compile_passive(json::parse(R"([{"modify": "bench_size", "add": 3}])")), pokebot::CardDataError);
 }
+
+namespace {
+
+    CardDB evolve_db() {
+        CardDB db = sample_db();
+        db.add(trainer("TST-11", "Evo", TrainerKind::Item, R"({"effects": [{"op": "evolve_from_deck", "each": true}]})"));
+        return db;
+    }
+
+    const pokebot::Decklist kEvolveDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {40, 6}, {4, 11}});
+
+    struct EvolveFixture {
+        CardDB db = evolve_db();
+        CardTable table{db, kEvolveDeck, kEvolveDeck};
+        GameState game = pokebot::new_game(table, 28);
+        int me = 0;
+
+        EvolveFixture() {
+            test::play_setup(game);
+            test::end_turns(game, 3);
+            me = game.current_player;
+            test::set_active(game, me, "TST-1");
+            test::clear_bench(game, me);
+            auto& p = game.player(me);
+            for (const auto card : p.hand) {
+                p.deck.push_back(card);
+            }
+            p.hand.clear();
+        }
+        EvolveFixture(const EvolveFixture&) = delete;
+        EvolveFixture& operator=(const EvolveFixture&) = delete;
+
+        pokebot::PlayerState& mine() { return game.player(me); }
+
+        void check_cards() const {
+            CHECK(test::cards_accounted_for(game.player(0)) == 60);
+            CHECK(test::cards_accounted_for(game.player(1)) == 60);
+            CHECK(pokebot::check_invariants(game).empty());
+        }
+    };
+
+} // namespace
+
+TEST_CASE("evolve_from_deck puts a card that evolves from each Pokemon onto it, but not onto one played this turn", "[custom]") {
+    EvolveFixture f;
+    f.mine().active->turn_played = 0;
+    test::add_to_bench(f.game, f.me, "TST-1");
+    f.mine().bench[0].turn_played = f.game.turn; // played this turn: it can't evolve yet
+    test::put_in_hand(f.game, f.me, "TST-11");
+    const auto deck = f.mine().deck.size();
+
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-11"));
+    REQUIRE(f.game.decision().kind == DecisionKind::ChooseCards);
+    for (const auto& action : pokebot::legal_actions(f.game)) {
+        if (action.kind == ActionKind::ChooseCard) {
+            CHECK(f.game.def(action.card).id == "TST-2"); // only Midmon evolves from Basicmon
+        }
+    }
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChooseCard, "TST-2"));
+
+    CHECK(f.mine().active->stack.size() == 2);
+    CHECK(f.game.def(f.mine().active->top()).id == "TST-2");
+    CHECK(f.mine().active->turn_played == f.game.turn); // it evolved this turn
+    CHECK(f.mine().bench[0].stack.size() == 1);
+    CHECK(f.mine().deck.size() == deck - 1);
+    CHECK(f.game.decision().kind == DecisionKind::MainPhase);
+    f.check_cards();
+}
+
+TEST_CASE("evolve_from_deck may find nothing", "[custom]") {
+    EvolveFixture f;
+    f.mine().active->turn_played = 0;
+    f.mine().active->damage_counters = 2;
+    test::put_in_hand(f.game, f.me, "TST-11");
+    const auto deck = f.mine().deck.size();
+
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-11"));
+    REQUIRE(f.game.decision().kind == DecisionKind::ChooseCards);
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChooseDone));
+
+    CHECK(f.mine().active->stack.size() == 1);
+    CHECK(f.mine().active->damage_counters == 2);
+    CHECK(f.mine().deck.size() == deck);
+    CHECK(f.game.decision().kind == DecisionKind::MainPhase);
+    f.check_cards();
+}

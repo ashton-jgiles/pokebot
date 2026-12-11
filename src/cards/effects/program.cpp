@@ -610,6 +610,37 @@ namespace pokebot {
                 }
             }
 
+            // For each of your Pokemon chosen (or this one), you may put a card from your deck that evolves from it onto it.
+            void evolve_from_deck(const json& block) {
+                if (block.value("on", "any") == "self") {
+                    if (block.contains("each") || block.contains("targets") || block.contains("up_to") || block.contains("target")) {
+                        throw CardDataError("evolve_from_deck \"on\": \"self\" takes no other targets");
+                    }
+                    Step choose;
+                    choose.op = Op::ChooseTargets;
+                    choose.side = Side::You;
+                    choose.from = Zone::Self;
+                    choose.each = true;
+                    add(choose);
+                } else {
+                    if (block.contains("player") && side_of(block) != Side::You) {
+                        throw CardDataError("evolve_from_deck evolves your own Pokemon");
+                    }
+                    choose_targets(block, false, Side::You);
+                }
+                const std::size_t each = program.size();
+                add(Op::EachTarget);
+                choose_and_move(Zone::Deck, Zone::TargetEvolution, 0, 1, CardFilter{});
+                Step next;
+                next.op = Op::NextTarget;
+                next.jump = static_cast<std::uint8_t>(each);
+                add(next);
+                program[each].jump = here();
+                if (block.value("shuffle", true)) {
+                    add(Op::ShuffleDeck);
+                }
+            }
+
             void switch_active(Side side, const CardFilter& filter = CardFilter{}, bool opponent_chooses = false) {
                 Step choose;
                 choose.op = Op::ChooseBenched;
@@ -838,6 +869,8 @@ namespace pokebot {
                     add(custom);
                 } else if (op == "attach_to") {
                     attach_to(block);
+                } else if (op == "evolve_from_deck") {
+                    evolve_from_deck(block);
                 } else if (op == "move_energy") {
                     Step source;
                     source.op = Op::ChooseTargets;
@@ -1317,6 +1350,7 @@ namespace pokebot {
               "use_attack",
               "custom",
               "attach_to",
+              "evolve_from_deck",
               "move_energy",
               "counters_on_self",
               "discard_stadium",

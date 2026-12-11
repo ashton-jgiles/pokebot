@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Dark Awakening": {
+      "effects": [
+        {
+          "op": "evolve_from_deck",
+          "targets": 2,
+          "up_to": true,
+          "target": {
+            "type": "darkness"
+          }
+        }
+      ]
+    }
+  }
+}
