@@ -1,0 +1,18 @@
+{
+  "abilities": {
+    "Prison Panic": {
+      "trigger": "evolved",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "special_condition",
+              "condition": "confused"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -132,12 +132,17 @@ const std::string text = write_attack_text(card.attacks[0]);
   you may put any number of … you find there"; a `retreat_cost` passive on your Active from the Bench is "your Active
   Pokémon's Retreat Cost is … less"; a damage answer with `counters_to` for each is "put N damage counters on the
   Attacking Pokémon for each …"; and an Ability's `hand_besides_at_most` 0 is "you have no cards in your hand".
-  Batch 009 adds `from_discard` `to` self: "attach … from your discard pile to this Pokémon".
+  Batch 009 adds `from_discard` `to` self: "attach … from your discard pile to this Pokémon". Batch 010 adds a
+  `tools_in_play` count for `each`: "Pokémon Tool attached to all Pokémon".
 - **Reminders:** an attack ends with the printed reminders its effects call for, wherever in its list they are: any
   `damage_to` not `on` the Active adds "(Don't apply Weakness and Resistance for Benched Pokémon.)", and a
   `switch_active` of the opponent's that the opponent chooses adds "(Your opponent chooses the new Active Pokémon.)".
   The engine already applies the first rule to every such attack; the reminder makes the text say so, as printed
   cards do. The translator still drops reminders before it reads.
+- **May:** a `may` writes each step as something to do: "have this Pokémon also do N damage to itself", "make your
+  opponent's Active Pokémon …", "have this attack do N more damage"; a shuffle right after Energy shuffled into the deck
+  isn't repeated; and a trailing shuffle after a search is its own sentence, "Then, shuffle your deck." A damage
+  passive on your own filtered Pokémon is "Attacks used by your … Pokémon do N more damage …".
 - **Both Actives:** a passive on `all` with `target_active` and no filter is "both Active Pokémon" ("the Retreat Cost of
   both Active Pokémon is {C} more").
 - **A Trainer named by part of its name** (`trainer` with `name_prefix`) is "Supporter card that has "Team Rocket" in

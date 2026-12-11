@@ -375,6 +375,21 @@ TEST_CASE("batch 008's Pokemon are written in their printed words: each Pokemon 
               .text.starts_with("Once during your turn, if you have no cards in your hand, you may search your deck for a Supporter card"));
     CHECK(attack_text(json::parse(R"([{"op": "from_discard", "count": 2, "up_to": true, "to": "self", "filter": {"kind": "energy", "basic": true, "type": "water"}}])")) ==
           "Attach up to 2 Basic {W} Energy cards from your discard pile to this Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "set_damage", "per": 40, "for_each": {"of": "tools_in_play", "player": "each"}}, {"op": "damage"}])"), "times", 40) ==
+          "This attack does 40 damage for each Pokémon Tool attached to all Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "damage"}, {"op": "may", "effects": [{"op": "damage_self", "amount": 60}, {"op": "special_condition", "condition": "paralyzed"}]}])"), "none",
+                      130) == "You may have this Pokémon also do 60 damage to itself and make your opponent's Active Pokémon Paralyzed.");
+    CHECK(attack_text(json::parse(R"([{"op": "may", "effects": [{"op": "move_attached_energy", "count": 60, "to": "deck"}, {"op": "shuffle_deck"}, {"op": "add_damage", "amount": 80}]},
+        {"op": "damage"}])"),
+                      "plus", 80) == "You may shuffle all Energy attached to this Pokémon into your deck and have this attack do 80 more damage.");
+    CHECK(attack_text(json::parse(R"([{"op": "may", "effects": [{"op": "search_deck", "count": 3, "shuffle": false}, {"op": "shuffle_deck"}]}])")) ==
+          "You may search your deck for up to 3 cards and put them into your hand. Then, shuffle your deck.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"trigger": "evolved", "effects": [{"op": "may", "effects": [{"op": "special_condition", "condition": "confused"}]}]})"))))[0]
+              .text == "When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may make your opponent's Active Pokémon Confused.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"passive": [{"modify": "damage_dealt", "applies_to": "yours", "add": 30, "filter": {"type": "fighting"}}]})"))))[0]
+              .text == "Attacks used by your {F} Pokémon do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"requires": [{"self_energy_at_least": 1}], "effects": [{"op": "draw", "count": 1}]})"))))[0]
+              .text.starts_with("Once during your turn, if this Pokémon has any Energy attached, you may draw a card"));
     CHECK(attack_text(json::parse(R"([{"op": "move_attached_energy", "count": 60, "to": "deck"}, {"op": "shuffle_deck"}, {"op": "damage_to", "amount": 220}])"), "none", 0) ==
           "Shuffle all Energy attached to this Pokémon into your deck, and this attack does 220 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)");
     CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"trigger": "damaged_by_attack", "once_per_turn": false, "effects": [{"op": "discard_target_energy", "on": "active"}]})"))))[0]

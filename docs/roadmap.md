@@ -2496,6 +2496,37 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
   - **After the fixes:** all tests pass; the fresh sheet has the facts agreeing on all 23 written parts and the words
     the same on 19, Mega Skarmory ex's reminder included.
   - **Signed off (2026-12-10):** the user found the 14 drafts and the 66 engine-list entries right.
+- **C3.5.10, batch 010, Pokémon 281–360 (2026-12-10, drafted; checks to run):** the rest of ASC, PFL, MEG's first and
+  BLK's first, 19 drafted and 61 on the engine list, which now has 381 entries.
+  - **Drafted (19), with no notes:** Dragonair, Ludicolo, Mega Charizard X ex (PFL, the effects of its MEP printing),
+    Pawmot, Cresselia, Brambleghast, Empoleon ex, Bronzong, Ambipom, Exeggcute, Kyogre, Garganacl, Dialga, Serperior
+    ex, Volcarona, Alomomola, Munna, Musharna and Landorus. Empoleon ex's Emperor's Stance is `prevent_effects`,
+    which the engine limits to the opponent's attacks, as the card does; Hide 'n' Sneak, which also covers
+    Abilities, stays on the engine list. Serperior ex's and Garganacl's damage passives stack, as they don't say
+    otherwise.
+  - **The engine list (61), by what they need:** Energy-in-play count conditions (Suicune, Raikou); being healed this
+    turn (Vileplume, Maractus); being promoted this turn (Rayquaza, Mega Lopunny ex); moving random hand cards to the
+    deck (Team Rocket's Meowth, Aipom, Houndstone); the opponent's own discard (Sandile, Krokorok); Abilities usable
+    only from the Bench (Larry's Komala, Linoone); attaches counted by heads (Mega Audino ex, Smeargle); Knock Out
+    answers (Shedinja, Crustle) and lasting shields after a Knock Out (Marshadow); and one each for the rest.
+  - **C1 so far:** a `tools_in_play` count for both players (Bronzong), checked in the batch 008 test.
+  - **The first checks:** all tests pass; `--standard --offline` 1,489 of 2,201 complete (67.7%); the stress run 0
+    failures, 1,419 of 1,495 played (94.9%). The sheet: 19 cards, all load, the facts agreeing on 23 of 25 parts.
+    C1 wrote "you may" before a statement (Pawmot's "You may this Pokémon also does…", Brambleghast's "you may your
+    opponent's Active Pokémon is now Confused"); a `may` now writes its steps as things to do ("have this Pokémon also
+    do…", "make … Confused", "have this attack do … more damage"), drops the shuffle after Energy shuffled into the
+    deck (Dialga), and ends with "Then, shuffle your deck." after a search (Musharna, Serperior ex). Also: "has any
+    Energy attached" for 1 (Dragonair); "attacks used by your … Pokémon" for a damage passive on yours (Garganacl,
+    Serperior ex); and an Energy discard then damage to a chosen Pokémon joined with ", and" for any count
+    (Ambipom). Alomomola's `bench_not_full` came out of its draft: the card doesn't print it, and with a full Bench
+    the Ability puts nothing there. 6 checks in the batch 008 test. Volcarona keeps the "Once during your turn, you
+    may discard … in order to use this Ability." form, the one Delphox prints; its own "You must discard" form says
+    the same.
+    The new `may` form first broke 3 committed translations (Dondozo ex, Gurdurr, Poliwrath), whose optional bonus
+    comes first and are printed "You may do N more damage. If you do, …"; a `may` that starts with its bonus keeps
+    that form.
+  - **After the fixes:** all 627 tests pass; the fresh sheet has the facts agreeing on 24 of 25 parts (Volcarona's
+    cost form, above) and the words the same on 16.
 
 ### D: The client and the deck lab
 

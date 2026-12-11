@@ -1,0 +1,23 @@
+{
+  "abilities": {
+    "Emperor's Stance": {
+      "passive": [
+        {
+          "modify": "prevent_effects"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Iron Feathers": {
+      "effects": [
+        {
+          "amount": 60,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

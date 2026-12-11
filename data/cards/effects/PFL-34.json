@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Voltaic Fist": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "damage_self",
+              "amount": 60
+            },
+            {
+              "op": "special_condition",
+              "condition": "paralyzed"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

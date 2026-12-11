@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Rest": {
+      "effects": [
+        {
+          "op": "special_condition",
+          "condition": "asleep",
+          "player": "you"
+        },
+        {
+          "op": "heal_self",
+          "amount": 30
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Abundant Harvest": {
+      "effects": [
+        {
+          "op": "from_discard",
+          "count": 1,
+          "to": "self",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "fighting"
+          }
+        }
+      ]
+    },
+    "Earthquake": {
+      "effects": [
+        {
+          "amount": 10,
+          "each": true,
+          "on": "bench",
+          "op": "damage_to",
+          "player": "you"
+        }
+      ]
+    }
+  }
+}

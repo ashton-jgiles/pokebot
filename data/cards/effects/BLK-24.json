@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Gentle Fin": {
+      "active_only": true,
+      "requires": [
+        {
+          "discard_has": {
+            "kind": "pokemon",
+            "stage": "basic",
+            "max_hp": 70
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "from_discard",
+          "count": 1,
+          "to": "bench",
+          "filter": {
+            "kind": "pokemon",
+            "stage": "basic",
+            "max_hp": 70
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "abilities": {
+    "Excited Heal": {
+      "requires": [
+        {
+          "in_play_has": {
+            "type": "grass",
+            "mega": true
+          }
+        },
+        {
+          "has_damaged": true
+        }
+      ],
+      "effects": [
+        {
+          "op": "heal_to",
+          "amount": 60
+        }
+      ]
+    }
+  }
+}

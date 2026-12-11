@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Dream Calling": {
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "search_deck",
+              "count": 60,
+              "reveal": true,
+              "filter": {
+                "kind": "trainer",
+                "name": "Fennel"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "Sleep Pulse": {
+      "effects": [
+        {
+          "condition": "asleep",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

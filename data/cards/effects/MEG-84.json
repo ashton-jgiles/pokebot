@@ -1,0 +1,16 @@
+{
+  "abilities": {
+    "Powerful a-Salt": {
+      "passive": [
+        {
+          "modify": "damage_dealt",
+          "applies_to": "yours",
+          "add": 30,
+          "filter": {
+            "type": "fighting"
+          }
+        }
+      ]
+    }
+  }
+}

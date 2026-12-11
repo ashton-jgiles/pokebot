@@ -1,0 +1,32 @@
+{
+  "abilities": {
+    "Regal Cheer": {
+      "passive": [
+        {
+          "modify": "damage_dealt",
+          "applies_to": "yours",
+          "add": 20
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Command the Grass": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "count": 3,
+              "op": "search_deck",
+              "shuffle": false
+            },
+            {
+              "op": "shuffle_deck"
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  }
+}
