@@ -151,6 +151,8 @@ const std::string text = write_attack_text(card.attacks[0]);
   … Asleep"); "it is now Paralyzed" after a condition on the opponent's Active; "into your hand to have this attack
   do …"; and "(Damage is not an effect.)" after a `prevent_effects` passive. A sentence that ends in a reminder gets no
   second period.
+- **Batch 014:** "If your opponent's Active Pokémon isn't Burned, this attack does nothing." for an attack whose
+  damage needs a Special Condition on the defender; a count of Special Energy on this Pokémon says "card".
 - **May:** a `may` writes each step as something to do: "have this Pokémon also do N damage to itself", "make your
   opponent's Active Pokémon …", "have this attack do N more damage"; a shuffle right after Energy shuffled into the deck
   isn't repeated; and a trailing shuffle after a search is its own sentence, "Then, shuffle your deck." A damage

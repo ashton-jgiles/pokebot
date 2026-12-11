@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Special Roll": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 70,
+          "for_each": {
+            "of": "self_energy",
+            "filter": {
+              "special": true
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -406,6 +406,10 @@ TEST_CASE("batch 008's Pokemon are written in their printed words: each Pokemon 
                       "none", 90) == "If your opponent's Active Pokémon is a {N} Pokémon, it is now Paralyzed.");
     CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"opponent_active_is": {"rule_box": true}}, "then": [{"op": "discard_target_energy", "on": "active"}]}])")) ==
           "Discard an Energy from your opponent's Active Pokémon ex.");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"opponent_active_has": "burned"}, "then": [{"op": "damage"}]}])"), "none", 180) ==
+          "If your opponent's Active Pokémon isn't Burned, this attack does nothing.");
+    CHECK(attack_text(json::parse(R"([{"op": "set_damage", "per": 70, "for_each": {"of": "self_energy", "filter": {"special": true}}}, {"op": "damage"}])"), "times", 70) ==
+          "This attack does 70 damage for each Special Energy card attached to this Pokémon.");
     CHECK(attack_text(json::parse(R"([{"op": "may", "effects": [{"op": "move_attached_energy", "count": 60, "to": "hand"}, {"op": "add_damage", "amount": 80}]}, {"op": "damage"}])"), "plus",
                       80) == "You may put all Energy attached to this Pokémon into your hand to have this attack do 80 more damage.");
     CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"requires": [{"hand_besides": 2}], "effects": [{"op": "discard_from_hand", "count": 2}, {"op": "draw", "count": 1}]})"))))[0]

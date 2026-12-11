@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Dual Headbutt": {
+      "effects": [
+        {
+          "op": "damage_to",
+          "player": "you",
+          "on": "bench",
+          "amount": 10
+        }
+      ]
+    }
+  }
+}

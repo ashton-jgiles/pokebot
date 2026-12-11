@@ -1,0 +1,35 @@
+{
+  "attacks": {
+    "Slurp Slurp": {
+      "effects": [
+        {
+          "op": "flip_coins",
+          "count": 2
+        },
+        {
+          "op": "set_damage",
+          "per": 90,
+          "for_each": {
+            "of": "heads"
+          }
+        },
+        {
+          "op": "damage"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "heads_at_least": 1
+          },
+          "then": [],
+          "else": [
+            {
+              "op": "special_condition",
+              "condition": "confused"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

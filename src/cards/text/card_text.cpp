@@ -427,6 +427,9 @@ namespace pokebot {
                 if (filter.value("basic", false) && filter.size() == 1) {
                     return "Basic Energy attached to this Pokémon";
                 }
+                if (filter == json{{"special", true}}) {
+                    return "Special Energy card attached to this Pokémon";
+                }
                 return energy_noun(filter, false, false) + " attached to this Pokémon";
             }
             if (of == "in_play") {
@@ -1503,6 +1506,9 @@ namespace pokebot {
                 if (context_.attack && otherwise.empty() && uses(then, "damage") && condition.contains("opponent_active_is") && condition.size() == 1 &&
                     condition.at("opponent_active_is") == json{{"rule_box", true}} && then.size() == 1) {
                     return {"if your opponent's Active Pokémon isn't a Pokémon ex, this attack does nothing"};
+                }
+                if (context_.attack && otherwise.empty() && condition.size() == 1 && condition.contains("opponent_active_has") && then == json::array({{{"op", "damage"}}})) {
+                    return {"if your opponent's Active Pokémon isn't " + condition_word(condition.at("opponent_active_has").get<std::string>()) + ", this attack does nothing"};
                 }
                 if (context_.attack && otherwise.empty() && uses(then, "damage") && !condition.contains("heads_at_least")) {
                     std::vector<std::string> out{"this attack does nothing unless " + when(condition)};

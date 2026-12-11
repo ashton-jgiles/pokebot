@@ -2596,6 +2596,23 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     0 failures, 1,444 of 1,527 played (94.6%). The sheet: 8 cards, all load, the facts agreeing on all 10 parts and the
     words the same on 9 (Zoroark, above). When a draft is removed, `--standard` runs before `ctest`.
   - **Signed off (2026-12-11):** the user found the 8 drafts and the 72 engine-list entries right.
+- **C3.5.14, batch 014, Pokémon 601–674 (2026-12-11, drafted; checks to run):** the rest of TWM and TEF, the last of
+  the worklist's Pokémon, 11 drafted and 63 on the engine list, which now has 652 entries.
+  - **Drafted (11), with no notes:** Froakie, Girafarig, Farigiraf, Slurpuff, Varoom, Chansey, Torterra ex, Shaymin,
+    Grubbin, Centiskorch and Cinccino. Shaymin's "Benched Pokémon ex or Benched Pokémon V" is `rule_box`, as with
+    Zeraora.
+  - **The engine list (63), by what they need:** revealing the opponent's hand (Shinx, Luxray ex, Hoothoot,
+    Lickitung); shuffling a Pokémon into its deck (Illumise, Chimecho, Shiftry); moving random hand cards to the deck
+    (Snorunt, Ambipom); attack cost changes (Conkeldurr, Incineroar ex); a first-turn-only attack (Illumise, Scream
+    Tail ex); a Stadium condition (Chi-Yu, Ting-Lu); healing by the damage done (Trevenant); and one each for the
+    rest.
+  - **The first checks:** all tests pass; the stress run 0 failures, 1,457 of 1,538 played (94.7%). The sheet: 11
+    cards, all load, the facts agreeing on all 15 parts and the words the same on 12. Fixed in C1, with 2 checks:
+    "If your opponent's Active Pokémon isn't Burned, this attack does nothing." (Centiskorch) and "Special Energy card
+    attached to this Pokémon" (Cinccino). Shaymin's "or Benched Pokémon V" is left, as with Zoroark, and Slurpuff's
+    printed text has a double space.
+  - **After the fixes:** all tests pass; the fresh sheet has the facts agreeing on all 15 parts and the words the same
+    on 14 (Shaymin, above; the facts check ignores Slurpuff's double space).
   - **The engine list (70), by what they need:** revealing the opponent's hand (Espurr, Drowzee); Knocking Out by an
     effect (Annihilape, Alolan Exeggutor ex, Haxorus); an attack cost change (Grapploct, Veluza, Kyurem); a condition
     on last turn's attack (Koraidon, Falinks); a condition on a Supporter played this turn (Crobat, Malamar); an

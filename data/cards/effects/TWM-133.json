@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Lucky Attachment": {
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "hand",
+          "count": 1,
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          }
+        }
+      ]
+    },
+    "Boundless Power": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

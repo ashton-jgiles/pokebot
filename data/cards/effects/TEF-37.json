@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Charring Breath": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_has": "burned"
+          },
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    },
+    "Singe": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}
