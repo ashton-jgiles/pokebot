@@ -2596,7 +2596,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     0 failures, 1,444 of 1,527 played (94.6%). The sheet: 8 cards, all load, the facts agreeing on all 10 parts and the
     words the same on 9 (Zoroark, above). When a draft is removed, `--standard` runs before `ctest`.
   - **Signed off (2026-12-11):** the user found the 8 drafts and the 72 engine-list entries right.
-- **C3.5.14, batch 014, Pokémon 601–674 (2026-12-11, drafted; checks to run):** the rest of TWM and TEF, the last of
+- **C3.5.14, batch 014, Pokémon 601–674 (2026-12-11, signed off):** the rest of TWM and TEF, the last of
   the worklist's Pokémon, 11 drafted and 63 on the engine list, which now has 652 entries.
   - **Drafted (11), with no notes:** Froakie, Girafarig, Farigiraf, Slurpuff, Varoom, Chansey, Torterra ex, Shaymin,
     Grubbin, Centiskorch and Cinccino. Shaymin's "Benched Pokémon ex or Benched Pokémon V" is `rule_box`, as with
@@ -2613,6 +2613,14 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     printed text has a double space.
   - **After the fixes:** all tests pass; the fresh sheet has the facts agreeing on all 15 parts and the words the same
     on 14 (Shaymin, above; the facts check ignores Slurpuff's double space).
+  - **Signed off (2026-12-11):** the user found the 11 drafts and the 63 engine-list entries right. Every Pokémon on
+    the worklist now has an effects file or an engine-list entry.
+- **A dead-file sweep (2026-12-11),** before the engine slices. Every source file is built and every header included;
+  every doc has its source or topic; every data file is read by code, tests or the docs (archetype variants by
+  folder, the weight files as the evaluation lab's set); every effects file is a card in the pool. The only dead files
+  were two effects files copied onto a reprint with the same rules: `POR-81` (Poké Pad, as `ASC-198`) and `DLR-95`
+  (Legendary Pyroduct, as `DLR-94`). They were kept: removing them gains little, and the branch is merged to main
+  instead to keep its diff small. The branch's size is the card data: 1,122 effects files and the batch files.
   - **The engine list (70), by what they need:** revealing the opponent's hand (Espurr, Drowzee); Knocking Out by an
     effect (Annihilape, Alolan Exeggutor ex, Haxorus); an attack cost change (Grapploct, Veluza, Kyurem); a condition
     on last turn's attack (Koraidon, Falinks); a condition on a Supporter played this turn (Crobat, Malamar); an
