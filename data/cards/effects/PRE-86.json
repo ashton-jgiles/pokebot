@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Jewel Breaker": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_is": {
+              "tera": true
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 230
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

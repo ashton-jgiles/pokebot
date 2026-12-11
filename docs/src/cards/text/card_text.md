@@ -145,6 +145,12 @@ const std::string text = write_attack_text(card.attacks[0]);
   Weakness sentence; "flip a coin for each … you have in play"; "If both of them are tails" after 2 coins; a named
   Trainer is "… card"; an Ability's hand discard is "2 cards"; an as-often Ability with no cost is one sentence; and a
   damage passive on two kinds of your Pokémon joins them with "and".
+- **Batch 012:** a `damage_taken` passive on all your Pokémon is "All of your Pokémon take N less damage from attacks
+  from your opponent's Pokémon (after applying Weakness and Resistance)."
+- **Batch 012, after the sheet:** a once-a-turn Ability that starts with a Special Condition makes it ("you may make
+  … Asleep"); "it is now Paralyzed" after a condition on the opponent's Active; "into your hand to have this attack
+  do …"; and "(Damage is not an effect.)" after a `prevent_effects` passive. A sentence that ends in a reminder gets no
+  second period.
 - **May:** a `may` writes each step as something to do: "have this Pokémon also do N damage to itself", "make your
   opponent's Active Pokémon …", "have this attack do N more damage"; a shuffle right after Energy shuffled into the deck
   isn't repeated; and a trailing shuffle after a search is its own sentence, "Then, shuffle your deck." A damage

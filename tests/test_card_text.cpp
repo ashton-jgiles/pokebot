@@ -396,6 +396,16 @@ TEST_CASE("batch 008's Pokemon are written in their printed words: each Pokemon 
               .text == "Attacks used by your {G} Pokémon and {R} Pokémon do 20 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).");
     CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"once_per_turn": false, "effects": [{"op": "draw", "count": 1}]})"))))[0].text ==
           "As often as you like during your turn, you may draw a card.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"passive": [{"modify": "damage_taken", "applies_to": "yours", "add": -10}]})"))))[0].text ==
+          "All of your Pokémon take 10 less damage from attacks from your opponent's Pokémon (after applying Weakness and Resistance).");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"active_only": true, "effects": [{"op": "special_condition", "condition": "asleep"}]})"))))[0].text ==
+          "Once during your turn, if this Pokémon is in the Active Spot, you may make your opponent's Active Pokémon Asleep.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"passive": [{"modify": "prevent_effects"}]})"))))[0].text ==
+          "Prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon. (Damage is not an effect.)");
+    CHECK(attack_text(json::parse(R"([{"op": "damage"}, {"op": "if", "condition": {"opponent_active_is": {"type": "dragon"}}, "then": [{"op": "special_condition", "condition": "paralyzed"}]}])"),
+                      "none", 90) == "If your opponent's Active Pokémon is a {N} Pokémon, it is now Paralyzed.");
+    CHECK(attack_text(json::parse(R"([{"op": "may", "effects": [{"op": "move_attached_energy", "count": 60, "to": "hand"}, {"op": "add_damage", "amount": 80}]}, {"op": "damage"}])"), "plus",
+                      80) == "You may put all Energy attached to this Pokémon into your hand to have this attack do 80 more damage.");
     CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"requires": [{"hand_besides": 2}], "effects": [{"op": "discard_from_hand", "count": 2}, {"op": "draw", "count": 1}]})"))))[0]
               .text.starts_with("Once during your turn, you may discard 2 cards from your hand in order to use this Ability."));
     CHECK(attack_text(json::parse(R"([{"op": "damage"}, {"op": "may", "effects": [{"op": "damage_self", "amount": 60}, {"op": "special_condition", "condition": "paralyzed"}]}])"), "none",

@@ -1415,7 +1415,8 @@ namespace pokebot {
                 }
                 std::string out = "you may ";
                 for (std::size_t i = 0; i < parts.size(); ++i) {
-                    out += (i == 0 ? "" : " and ") + parts[i];
+                    const bool to_hand = i > 0 && effects[0].value("op", "") == "move_attached_energy" && effects[0].value("to", "") == "hand" && parts[i].starts_with("have this attack do");
+                    out += (i == 0 ? "" : (to_hand ? " to " : " and ")) + parts[i];
                 }
                 std::vector<std::string> result{out};
                 if (shuffle_after) {
@@ -1522,6 +1523,10 @@ namespace pokebot {
                 if (!then.empty() && !otherwise.empty() && condition == json{{"heads_at_least", 1}}) {
                     return {"if heads, " + joined(then), "if tails, " + joined(otherwise)};
                 }
+                if (otherwise.empty() && condition.size() == 1 && condition.contains("opponent_active_is") && then.size() == 1 && then[0].value("op", "") == "special_condition" &&
+                    then[0].value("player", "opponent") == "opponent" && !then[0].contains("count")) {
+                    return {"if " + when(condition) + ", it is now " + condition_word(then[0].value("condition", ""))};
+                }
                 if (otherwise.empty()) {
                     return {"if " + when(condition) + ", " + joined(then)};
                 }
@@ -1543,7 +1548,7 @@ namespace pokebot {
                 if (sentence.empty()) {
                     continue;
                 }
-                out += (out.empty() ? "" : " ") + capitalize(sentence) + ".";
+                out += (out.empty() ? "" : " ") + capitalize(sentence) + (sentence.ends_with(".)") ? "" : ".");
             }
             return out;
         }
@@ -1756,7 +1761,7 @@ namespace pokebot {
                     return "prevent all damage done to this Pokémon by attacks from your opponent's Pokémon ex";
                 }
                 if (what == "prevent_effects" && only_keys(modifier, {"modify"})) {
-                    return "prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon";
+                    return "prevent all effects of attacks used by your opponent's Pokémon done to this Pokémon. (Damage is not an effect.)";
                 }
             }
             if (holder == Holder::Ability && applies == "opponents" && what == "damage_dealt" && add < 0 && modifier.value("if_active", false) &&
@@ -1843,6 +1848,9 @@ namespace pokebot {
             if (what == "damage_dealt" && modifier.value("applies_to", "holder") == "all" && add > 0 && only_keys(modifier, {"modify", "add", "applies_to", "filter"})) {
                 return prefix + "attacks used by " + pokemon_noun(modifier.value("filter", json::object()), true) + " (both yours and your opponent's) do " + text_of(add) +
                        " more damage to the opponent's Active Pokémon (before applying Weakness and Resistance)";
+            }
+            if (what == "damage_taken" && modifier.value("applies_to", "holder") == "yours" && add < 0 && only_keys(modifier, {"modify", "add", "applies_to"})) {
+                return prefix + "all of your Pokémon take " + text_of(-add) + " less damage from attacks from your opponent's Pokémon (after applying Weakness and Resistance)";
             }
             if (what == "damage_dealt" && modifier.value("applies_to", "holder") == "yours" && add > 0 && only_keys(modifier, {"modify", "add", "applies_to", "filter"})) {
                 const json filter = modifier.value("filter", json::object());
@@ -2060,6 +2068,9 @@ namespace pokebot {
                 }
                 if (ability.once_per_turn) {
                     std::vector<std::string> steps = writer.sentences(body);
+                    if (!steps.empty() && !body.empty() && body[0].value("op", "") == "special_condition" && body[0].value("player", "opponent") == "opponent" && !body[0].contains("count")) {
+                        steps.front() = "make your opponent's Active Pokémon " + condition_word(body[0].value("condition", ""));
+                    }
                     std::size_t next = 1;
                     std::string first = steps.empty() ? std::string() : steps.front();
                     if (!cost.empty() && !energy_cost) {

@@ -2555,6 +2555,28 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
   - **After the fixes:** all tests pass; the fresh sheet has the facts agreeing on 15 of 16 parts (Porygon-Z's cost
     form, above) and the words the same on 15.
   - **Signed off (2026-12-11):** the user found the 14 drafts and the 66 engine-list entries right.
+- **C3.5.12, batch 012, Pokémon 441–520 (2026-12-11, signed off):** the rest of JTG, PRE's and SSP's
+  first, 10 drafted and 70 on the engine list, which now has 517 entries.
+  - **Drafted (10), with no notes:** Articuno, Bronzong, Regigigas, Duskull, Shiinotic, Zarude, Paldean Tauros (Fire),
+    Victini, Skeledirge and Black Kyurem ex.
+  - **The engine list (70), by what they need:** moving this Pokémon's Energy to the Bench (Volcanion ex, Iron Thorns
+    ex, Shaymin, Castform Sunny Form, Kilowattrel); the opponent's Energy to their hand (Octillery, Slowking, Paldean
+    Tauros (Water)); Knocking Out by an effect (Iono's Electrode, Glaceon ex, Dusclops, Dusknoir); evolving from the
+    deck (Exeggcute, Vivillon); a deck-size condition (Rabsca, Wo-Chien); a Retreat Cost count (Grimmsnarl, Iron
+    Bundle); a Bench condition naming two Pokémon (Metagross, Mesprit); a condition on last turn's attack (Weezing,
+    Miltank); and one each for the rest.
+  - **C1 so far:** "All of your Pokémon take N less damage from attacks from your opponent's Pokémon" for a
+    `damage_taken` passive on yours (Bronzong), checked in the batch 008 test.
+  - **The first checks:** all tests pass; `--standard --offline` 1,513 of 2,201 complete (68.7%); the stress run 0
+    failures, 1,439 of 1,519 played (94.7%). The sheet: 10 cards, all load, the facts agreeing on all 14 parts and
+    the words the same on 10. Fixed in C1, with 4 checks: a once-a-turn Ability that starts with a Special Condition
+    is "you may make your opponent's Active Pokémon Asleep" (Shiinotic); a condition on the opponent's Active then a
+    Special Condition is "it is now Paralyzed" (Black Kyurem ex); Energy put into the hand for a bonus is "… into your
+    hand to have this attack do …" (Zarude); and a `prevent_effects` passive ends with the reminder "(Damage is not an
+    effect.)" (Skeledirge, and Empoleon ex from batch 010), which the translator now strips like the others.
+  - **After the fixes:** all tests pass; the fresh sheet has the facts agreeing on all 14 parts and the words the same
+    on all 14, the first batch with every written part matching its card.
+  - **Signed off (2026-12-11):** the user found the 10 drafts and the 70 engine-list entries right.
 
 ### D: The client and the deck lab
 

@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Jungle Whip": {
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "move_attached_energy",
+              "count": 60,
+              "to": "hand"
+            },
+            {
+              "op": "add_damage",
+              "amount": 80
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Leaf Drain": {
+      "effects": [
+        {
+          "amount": 20,
+          "op": "heal_self"
+        }
+      ]
+    }
+  }
+}

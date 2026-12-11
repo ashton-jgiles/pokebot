@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Ice Age": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_is": {
+              "type": "dragon"
+            }
+          },
+          "then": [
+            {
+              "op": "special_condition",
+              "condition": "paralyzed"
+            }
+          ]
+        }
+      ]
+    },
+    "Black Frost": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "damage_self"
+        }
+      ]
+    }
+  }
+}

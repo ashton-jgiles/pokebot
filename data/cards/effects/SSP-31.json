@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Unaware": {
+      "passive": [
+        {
+          "modify": "prevent_effects"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Torcherto": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "benched",
+            "player": "each"
+          },
+          "op": "add_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

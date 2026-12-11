@@ -15,8 +15,9 @@ namespace pokebot::import {
 
         using nlohmann::json;
 
-        constexpr std::array<std::string_view, 4> kReminders = {
+        constexpr std::array<std::string_view, 5> kReminders = {
             "(Don't apply Weakness and Resistance for Benched Pokémon.)",
+            "(Damage is not an effect.)",
             "(Your opponent chooses the new Active Pokémon.)",
             "(Pokémon ex, Pokémon V, etc. have Rule Boxes.)",
             "(Apply Weakness as \xC3\x97"
