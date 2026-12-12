@@ -2698,8 +2698,36 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Basic Pokémon moved to the Bench goes onto its owner's Bench, within their Bench space), `draw` with `for_each`, the
     `hand` count's filter, C1's wordings, 3 engine tests and 8 wording checks. Review sheet: facts 25/25, words 18;
     Mandibuzz's once-a-turn reveal now reads "you may use this Ability. Your opponent reveals…". The other 6 print the
-    same effect in other words ("Your opponent reveals their hand. Discard…" against "…, and you discard…"). The 20 cards are batch 017, off the
-    engine list, which now has 615 entries.
+    same effect in other words ("Your opponent reveals their hand. Discard…" against "…, and you discard…"). The 20 cards are batch 017,
+    off the engine list, which now has 615 entries.
+- **C3.9, the fourth engine slice: attack cost changes (2026-12-11).** "Attacks used by this Pokémon cost {C} less for
+  each …", "ignore all Colorless Energy in the costs of attacks", "this Pokémon can use the Double-Edge attack for
+  {P}". The rules, before any code:
+  - **One modifier, `attack_cost`,** in a passive (an Ability, a Tool, a Stadium) or on an attack itself
+    (`cost_change`, for "this attack can be used for {D}"). It may name one `attack`, and it may hold conditions
+    (`if`) that must all hold for the holder's owner, with the holder as "this Pokémon".
+  - **What it does to the printed cost:** `add` Colorless (more, or less down to none of them), or `per` Colorless for
+    each of a count (`for_each`), `less_any` Energy of any type, `ignore` `"colorless"` or `"all"`, or a whole new
+    `cost`. A new cost is taken first, then ignoring, then the Colorless and any-type changes. A cost never goes below
+    nothing, and only Colorless symbols are taken off by a Colorless reduction.
+  - **Where it counts:** every check of whether an attack can be paid for goes through the one cost the rules give
+    (`rules::attack_cost`), so the legal moves, the agents and the engine all see the changed cost. What the attack
+    does doesn't change; "extra Energy beyond this attack's cost" still reads the printed cost.
+  - **New conditions:** `opponent_discard_has` (a filter), `opponent_hand_exactly` (N), `hands_equal`, and
+    `self_affected` (this Pokémon has a Special Condition).
+  - **The cards it unblocks (19):** Food Prep (SVP-134, SCR-45), Seasoned Skill (SVP-177), Hustle Play (TEF-34), the
+    four Incarnate Solidarity Pokémon (DLR-35, DLR-48, DLR-54, DLR-85), Sniper's Eye (POR-12), Tuning Echo (JTG-128),
+    Glistening Bubbles (SSP-74), Plasma Bane (SFA-47), Counter Gain (ASC-186), Hop's Choice Band (JTG-148), Sparkling
+    Crystal (PRE-129), Nighttime Mine (ASC-197), and the attacks Cutting Riposte (MEG-85), Raging Tentacles (SSP-113)
+    and Gutsy Swing (TWM-105).
+  - **Done (built and tested by the user next):** `Modifies::AttackCost` with its fields on `Modifier` (`attack`,
+    `conditions`, `per` and `count`, `less_any`, `ignore`, `cost`), an attack's `cost_change` (loaded, written back and
+    compiled as passives on its own Pokémon; an attack with only that isn't missing effects), `rules::attack_cost`
+    applying them (conditions and counts through the interpreter's `holds_for` and `count_for`), the four conditions,
+    C1's wordings, 1 engine test and 1 wording test (Hop's Choice Band's cost and damage joined in one sentence, as
+    printed). Review sheet: facts 32/32, words 28 (Decidueye ex's "{C} Energy", Kyurem's two sentences, Enamorus's
+    markup; the band was the 4th). The 19 cards are batch 018, off the engine list, which now has 596
+    entries.
 
 ### D: The client and the deck lab
 

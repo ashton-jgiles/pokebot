@@ -532,6 +532,21 @@ namespace pokebot {
             if (key == "opponent_active_damaged") {
                 return "your opponent's Active Pokémon has any damage counters on it";
             }
+            if (key == "opponent_discard_has") {
+                if (value.is_object() && value.size() == 1 && value.contains("name_prefix")) {
+                    return "your opponent has any cards in their discard pile that have \"" + value.at("name_prefix").get<std::string>() + "\" in the name";
+                }
+                return "your opponent has any " + noun(value, true) + " in their discard pile";
+            }
+            if (key == "opponent_hand_exactly") {
+                return "your opponent has exactly " + n + (value == 1 ? " card" : " cards") + " in their hand";
+            }
+            if (key == "hands_equal") {
+                return "you have the same number of cards in your hand as your opponent";
+            }
+            if (key == "self_affected") {
+                return "this Pokémon is affected by a Special Condition";
+            }
             if (key == "opponent_active_has") {
                 if (value == "any") {
                     return "your opponent's Active Pokémon is affected by a Special Condition";
@@ -1919,9 +1934,72 @@ namespace pokebot {
             return "";
         }
 
+        std::string cost_conditions(const json& conditions) {
+            if (!conditions.is_array() || conditions.empty()) {
+                return "";
+            }
+            std::vector<std::string> names;
+            for (const json& condition : conditions) {
+                if (!condition.contains("in_play_has") || condition.at("in_play_has").size() != 1 || !condition.at("in_play_has").contains("name")) {
+                    names.clear();
+                    break;
+                }
+                names.push_back(condition.at("in_play_has").at("name").get<std::string>());
+            }
+            if (!names.empty()) {
+                return "if you have " + listed(names) + " in play, ";
+            }
+            std::vector<std::string> parts;
+            for (const json& condition : conditions) {
+                parts.push_back(condition_text(condition));
+            }
+            return "if " + listed(parts) + ", ";
+        }
+
+        std::string attack_cost_text(const json& modifier, Holder holder, bool this_attack) {
+            const std::string prefix = cost_conditions(modifier.value("if", json::array()));
+            const std::string attack = modifier.value("attack", "");
+            const std::string subject = passive_subject(modifier, holder);
+            const std::string ignore = modifier.value("ignore", "none");
+            if (modifier.contains("cost")) {
+                const std::string cost = symbols(modifier.at("cost"));
+                if (this_attack) {
+                    return prefix + "this attack can be used for " + cost;
+                }
+                return attack.empty() ? unwritten("a new cost for every attack") : prefix + subject + " can use the " + attack + " attack for " + cost;
+            }
+            if (ignore != "none") {
+                const std::string energy = ignore == "all" ? "all Energy" : "all Colorless Energy";
+                if (this_attack) {
+                    return prefix + "ignore " + energy + " in this attack's cost";
+                }
+                if (!attack.empty()) {
+                    return prefix + "ignore " + energy + " in the cost of " + attack + " used by " + subject;
+                }
+                return prefix + "ignore " + energy + " in the costs of attacks used by " + subject;
+            }
+            if (modifier.value("less_any", 0) > 0) {
+                const int n = modifier.value("less_any", 0);
+                return prefix + "when " + subject + " uses an attack, that attack costs " + text_of(n) + " Energy less. (The Energy can be of any type.)";
+            }
+            const std::string used = attack.empty() ? "attacks used by " + subject + " cost " : attack + " used by " + subject + " costs ";
+            if (modifier.contains("per") && modifier.contains("for_each")) {
+                const int per = modifier.value("per", 0);
+                return prefix + used + colorless(per < 0 ? -per : per) + (per < 0 ? " less" : " more") + " for each " + count_text(modifier.at("for_each"));
+            }
+            const int add = modifier.value("add", 0);
+            if (add == 0) {
+                return unwritten("an attack_cost that changes nothing");
+            }
+            return prefix + used + colorless(add < 0 ? -add : add) + (add < 0 ? " less" : " more");
+        }
+
         std::string modifier_text(const json& modifier, Holder holder) {
             if (std::string read = translator_modifier(modifier, holder); !read.empty()) {
                 return read;
+            }
+            if (modifier.value("modify", "") == "attack_cost") {
+                return attack_cost_text(modifier, holder, false);
             }
             const std::string what = modifier.value("modify", "");
             const int add = modifier.value("add", 0);
@@ -2055,7 +2133,16 @@ namespace pokebot {
                     ++i;
                     continue;
                 }
-                out.push_back(modifier_text(passive[i], holder));
+                const json& m = passive[i];
+                if (holder == Holder::Attached && i + 1 < passive.size() && m.value("modify", "") == "attack_cost" && only_keys(m, {"modify", "add", "filter"}) && m.value("add", 0) < 0 &&
+                    passive[i + 1].value("modify", "") == "damage_dealt" && only_keys(passive[i + 1], {"modify", "add", "filter"}) && passive[i + 1].value("add", 0) > 0 &&
+                    passive[i + 1].value("filter", json::object()) == m.value("filter", json::object())) {
+                    out.push_back("attacks used by " + passive_subject(m, holder) + " cost " + colorless(-m.value("add", 0)) + " less and do " + text_of(passive[i + 1].value("add", 0)) +
+                                  " more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)");
+                    ++i;
+                    continue;
+                }
+                out.push_back(modifier_text(m, holder));
             }
             return out;
         }
@@ -2399,6 +2486,11 @@ namespace pokebot {
         if (attack.first_turn) {
             sentences.emplace_back("if you go first, you can use this attack during your first turn");
         }
+        if (attack.cost_change.is_array()) {
+            for (const json& change : attack.cost_change) {
+                sentences.push_back(attack_cost_text(change, Holder::Ability, true));
+            }
+        }
         const json list = attack.effects.is_array() ? attack.effects : json::array();
         bool done = false;
         if (list.size() >= 2) {
@@ -2457,7 +2549,7 @@ namespace pokebot {
         std::vector<WrittenPart> out;
         const std::string label = card.id + " " + card.name;
         for (const Attack& attack : card.attacks) {
-            if ((attack.effects.is_array() && !attack.effects.empty()) || attack.first_turn) {
+            if ((attack.effects.is_array() && !attack.effects.empty()) || attack.first_turn || !attack.cost_change.empty()) {
                 out.push_back({label + ": attack " + attack.name, attack.name, "", write_attack_text(attack)});
             }
         }

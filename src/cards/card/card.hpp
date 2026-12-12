@@ -47,6 +47,8 @@ namespace pokebot {
         nlohmann::json effects = nlohmann::json::array();
         Program program;
         bool first_turn = false;
+        nlohmann::json cost_change = nlohmann::json::array();
+        std::vector<Modifier> cost_changes;
     };
 
     struct CardRules {

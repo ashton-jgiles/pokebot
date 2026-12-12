@@ -274,6 +274,41 @@ TEST_CASE("batch 003's Tools are written in their printed words, both Active Pok
           "As long as the Pokémon this card is attached to is in the Active Spot, the Retreat Cost of both Active Pokémon is {C} more.");
 }
 
+TEST_CASE("attack cost changes are written in their printed words", "[card_text]") {
+    const auto tool_text = [](const char* passive) {
+        return pokebot::write_card_rules_text(compiled(with(trainer("tool", json::array(), json::array()), json{{"passive", json::parse(passive)}})));
+    };
+    const auto ability_text = [](const char* passive) {
+        return pokebot::write_card_text(compiled(ability(json{{"passive", json::parse(passive)}})))[0].text;
+    };
+    CHECK(tool_text(R"([{"modify": "attack_cost", "add": -1, "if": [{"more_prizes_than_opponent": true}]}])") ==
+          "If you have more Prize cards remaining than your opponent, attacks used by the Pokémon this card is attached to cost {C} less.");
+    CHECK(tool_text(R"([{"modify": "attack_cost", "add": -1, "filter": {"name_prefix": "Hop's"}}, {"modify": "damage_dealt", "add": 30, "filter": {"name_prefix": "Hop's"}}])") ==
+          "Attacks used by the Hop's Pokémon this card is attached to cost {C} less and do 30 more damage to your opponent's Active Pokémon (before applying Weakness and "
+          "Resistance).");
+    CHECK(tool_text(R"([{"modify": "attack_cost", "less_any": 1, "filter": {"tera": true}}])") ==
+          "When the Tera Pokémon this card is attached to uses an attack, that attack costs 1 Energy less. (The Energy can be of any type.)");
+    CHECK(pokebot::write_card_rules_text(compiled(with(trainer("stadium", json::array(), json::array()),
+                                                       json::parse(R"({"passive": [{"modify": "attack_cost", "add": 1, "applies_to": "all", "filter": {"tera": true}}]})")))) ==
+          "Attacks used by each Tera Pokémon in play (both yours and your opponent's) cost {C} more.");
+    CHECK(ability_text(R"([{"modify": "attack_cost", "per": -1, "for_each": {"of": "discard", "filter": {"kind": "trainer", "name": "Kofu"}}}])") ==
+          "Attacks used by this Pokémon cost {C} less for each Kofu card in your discard pile.");
+    CHECK(ability_text(R"([{"modify": "attack_cost", "attack": "Blood Moon", "per": -1, "for_each": {"of": "prizes_taken", "player": "opponent"}}])") ==
+          "Blood Moon used by this Pokémon costs {C} less for each Prize card your opponent has taken.");
+    CHECK(ability_text(R"([{"modify": "attack_cost", "ignore": "colorless", "if": [{"in_play_has": {"name": "Tornadus"}}, {"in_play_has": {"name": "Thundurus"}},
+        {"in_play_has": {"name": "Landorus"}}, {"in_play_has": {"name": "Enamorus"}}]}])") ==
+          "If you have Tornadus, Thundurus, Landorus, and Enamorus in play, ignore all Colorless Energy in the costs of attacks used by this Pokémon.");
+    CHECK(ability_text(R"([{"modify": "attack_cost", "attack": "Frightening Howl", "ignore": "all", "if": [{"hands_equal": true}]}])") ==
+          "If you have the same number of cards in your hand as your opponent, ignore all Energy in the cost of Frightening Howl used by this Pokémon.");
+    CHECK(ability_text(R"([{"modify": "attack_cost", "attack": "Double-Edge", "cost": ["psychic"], "if": [{"in_play_has": {"tera": true}}]}])") ==
+          "If you have any Tera Pokémon in play, this Pokémon can use the Double-Edge attack for {P}.");
+    json card = pokemon(json::array(), "none", 130);
+    card["attacks"][0]["cost_change"] = json::parse(R"([{"modify": "attack_cost", "cost": ["darkness"], "if": [{"self_damaged": true}]}])");
+    CHECK(pokebot::write_attack_text(compiled(card).attacks[0]) == "If this Pokémon has any damage counters on it, this attack can be used for {D}.");
+    card["attacks"][0]["cost_change"] = json::parse(R"([{"modify": "attack_cost", "ignore": "all", "if": [{"self_affected": true}]}])");
+    CHECK(pokebot::write_attack_text(compiled(card).attacks[0]) == "If this Pokémon is affected by a Special Condition, ignore all Energy in this attack's cost.");
+}
+
 TEST_CASE("batch 004's Stadiums are written in their printed words: a discard in order to, the shuffle on its own, and Hop's Pokemon on both sides",
           "[card_text]") {
     const auto stadium_text = [](const json& fields) {
@@ -603,7 +638,11 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"self_has_tool", condition(R"({"self_has_tool": true})")},
           {"bench_damaged", condition(R"({"bench_damaged": true})")},
           {"extra_energy_at_least", condition(R"({"extra_energy_at_least": 2})")},
-          {"hand_besides_at_most", condition(R"({"hand_besides_at_most": 0})")}}},
+          {"hand_besides_at_most", condition(R"({"hand_besides_at_most": 0})")},
+          {"opponent_discard_has", condition(R"({"opponent_discard_has": {"name_prefix": "Colress"}})")},
+          {"opponent_hand_exactly", condition(R"({"opponent_hand_exactly": 4})")},
+          {"hands_equal", condition(R"({"hands_equal": true})")},
+          {"self_affected", condition(R"({"self_affected": true})")}}},
         {"count",
          {{"heads", count(R"({"of": "heads"})")},
           {"moved", count(R"({"of": "moved"})")},
@@ -667,7 +706,8 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"evolve_same_turn",
            stadium(R"({"passive": [{"modify": "evolve_same_turn", "applies_to": "all", "filter": {"type": "grass"}, "evolution": {"type": "grass"}}]})")},
           {"energy_provides",
-           powered(R"({"passive": [{"modify": "energy_provides", "set": 2, "type": "grass", "applies_to": "yours", "energy": {"kind": "energy", "basic": true, "type": "grass"}}]})")}}},
+           powered(R"({"passive": [{"modify": "energy_provides", "set": 2, "type": "grass", "applies_to": "yours", "energy": {"kind": "energy", "basic": true, "type": "grass"}}]})")},
+          {"attack_cost", tool(R"([{"modify": "attack_cost", "add": -1}])")}}},
         {"trigger",
          {{"played_to_bench", powered(R"({"trigger": "played_to_bench", "effects": [{"op": "may", "effects": [{"op": "draw", "count": 2}]}]})")},
           {"put_on_bench",

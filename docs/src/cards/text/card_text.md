@@ -176,6 +176,12 @@ const std::string text = write_attack_text(card.attacks[0]);
   to 2 Item cards you find there" ("choose an Energy card you find there and put it on the bottom of their deck",
   "put … onto their Bench"); in a `may`, "have your opponent reveal their hand and you put …". A `draw` with
   `for_each` is "draw a card for each …", and after shuffling your hand into your deck, "Then, draw …".
+- **`attack_cost`** is "attacks used by this Pokémon cost {C} less (for each …)", "Blood Moon used by this Pokémon
+  costs …", "ignore all Colorless Energy in the costs of attacks used by …", "this Pokémon can use the Double-Edge
+  attack for {P}", or "when the Tera Pokémon this card is attached to uses an attack, that attack costs 1 Energy
+  less. (The Energy can be of any type.)"; its `if` conditions lead ("If you have Tornadus, Thundurus, Landorus, and
+  Enamorus in play, …"). An attack's `cost_change` is "this attack can be used for {D}" or "ignore all Energy in this
+  attack's cost".
 
 ## What it can't write yet
 

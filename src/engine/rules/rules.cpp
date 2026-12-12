@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "engine/internal.hpp"
+
 namespace pokebot::rules {
 
     namespace {
@@ -382,7 +384,56 @@ namespace pokebot::rules {
     }
 
     EnergyList attack_cost(const GameState& game, const PokemonInPlay& pokemon, std::size_t attack) {
-        return to_list(game.def(pokemon.top()).attacks[attack].cost);
+        const Attack& printed = game.def(pokemon.top()).attacks[attack];
+        if (!game.cards->has_modifier(Modifies::AttackCost) && printed.cost_changes.empty()) {
+            return to_list(printed.cost);
+        }
+        std::optional<std::vector<EnergyType>> instead;
+        CostIgnore ignore = CostIgnore::None;
+        int colorless = 0;
+        int any = 0;
+        const auto change = [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+            if (m.what != Modifies::AttackCost || !applies(game, m, owner, holder, pokemon) || (!m.attack.empty() && m.attack != printed.name)) {
+                return;
+            }
+            const CardIndex self = holder != nullptr ? holder->id() : pokemon.id();
+            if (!detail::holds_for(game, owner, self, m.conditions)) {
+                return;
+            }
+            if (m.cost && (!instead || m.cost->size() < instead->size())) {
+                instead = m.cost;
+            }
+            ignore = std::max(ignore, m.ignore);
+            colorless += m.add + (m.per != 0 ? m.per * std::max(detail::count_for(game, owner, self, m.count), 0) : 0);
+            any += m.less_any;
+        };
+        if (game.cards->has_modifier(Modifies::AttackCost)) {
+            each_modifier(game, change);
+        }
+        for (const Modifier& m : printed.cost_changes) {
+            change(m, owner_of(pokemon.id()), &pokemon);
+        }
+        std::vector<EnergyType> cost = instead ? *instead : printed.cost;
+        if (ignore == CostIgnore::All) {
+            cost.clear();
+        } else if (ignore == CostIgnore::Colorless) {
+            std::erase(cost, EnergyType::Colorless);
+        }
+        for (; colorless > 0; --colorless) {
+            cost.push_back(EnergyType::Colorless);
+        }
+        for (; colorless < 0; ++colorless) {
+            const auto it = std::find(cost.begin(), cost.end(), EnergyType::Colorless);
+            if (it == cost.end()) {
+                break;
+            }
+            cost.erase(it);
+        }
+        for (; any > 0 && !cost.empty(); --any) {
+            const auto it = std::find(cost.begin(), cost.end(), EnergyType::Colorless);
+            cost.erase(it != cost.end() ? it : cost.end() - 1);
+        }
+        return to_list(cost);
     }
 
     EnergyUnits energy_provided(const GameState& game, const PokemonInPlay& pokemon, CardIndex energy) {

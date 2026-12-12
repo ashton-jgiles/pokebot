@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Raging Tentacles": {
+      "cost_change": [
+        {
+          "modify": "attack_cost",
+          "cost": [
+            "fighting"
+          ],
+          "if": [
+            {
+              "self_damaged": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

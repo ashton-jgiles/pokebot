@@ -238,10 +238,29 @@ namespace {
         db.add(trainer("TST-14", "Peek", TrainerKind::Item, R"({"effects": [{"op": "reveal_hand"}]})"));
         db.add(trainer("TST-15", "Swat", TrainerKind::Item, R"({"effects": [{"op": "from_opponent_hand", "to": "deck_bottom", "filter": {"kind": "energy"}}]})"));
         db.add(trainer("TST-16", "Lure", TrainerKind::Item, R"({"effects": [{"op": "from_opponent_hand", "to": "bench", "any": true, "filter": {"kind": "pokemon", "stage": "basic"}}]})"));
+        CardDef costmon = test::basic_pokemon("TST-17", "Costmon", 120);
+        pokebot::Ability prep;
+        prep.name = "Prep";
+        prep.passive = json::parse(R"([{"modify": "attack_cost", "per": -1, "for_each": {"of": "benched", "player": "opponent"}}])");
+        costmon.abilities.push_back(prep);
+        pokebot::Attack big;
+        big.name = "Big";
+        big.cost = {EnergyType::Darkness, EnergyType::Colorless, EnergyType::Colorless, EnergyType::Colorless};
+        big.damage = 100;
+        costmon.attacks.push_back(big);
+        pokebot::Attack riposte;
+        riposte.name = "Riposte";
+        riposte.cost = {EnergyType::Darkness, EnergyType::Darkness, EnergyType::Colorless};
+        riposte.damage = 130;
+        riposte.cost_change = json::parse(R"([{"modify": "attack_cost", "cost": ["darkness"], "if": [{"self_damaged": true}]}])");
+        costmon.attacks.push_back(riposte);
+        db.add(costmon);
+        db.add(trainer("TST-18", "Band", TrainerKind::Tool, R"({"passive": [{"modify": "attack_cost", "add": -1}]})"));
+        db.add(trainer("TST-19", "Mine", TrainerKind::Stadium, R"({"passive": [{"modify": "attack_cost", "add": 1, "applies_to": "all"}]})"));
         return db;
     }
 
-    const pokebot::Decklist kEffectDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {20, 6}, {4, 11}, {4, 12}, {4, 13}, {4, 14}, {4, 15}, {4, 16}});
+    const pokebot::Decklist kEffectDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {8, 6}, {4, 11}, {4, 12}, {4, 13}, {4, 14}, {4, 15}, {4, 16}, {4, 17}, {4, 18}, {4, 19}});
 
     struct EffectFixture {
         CardDB db = effects_db();
@@ -427,5 +446,38 @@ TEST_CASE("from_opponent_hand puts Basic Pokemon from their hand onto their Benc
     CHECK(benched);
     CHECK(f.mine().bench.empty());
     CHECK(f.game.decision().kind == DecisionKind::MainPhase);
+    f.check_cards();
+}
+
+TEST_CASE("attack_cost changes the cost the rules give: by a count, by an attack's own cost_change, by a Tool and by a Stadium", "[custom]") {
+    EffectFixture f;
+    const int them = pokebot::opponent_of(f.me);
+    test::set_active(f.game, f.me, "TST-17");
+    test::clear_bench(f.game, them);
+    const auto cost = [&](std::size_t attack) {
+        const auto list = rules::attack_cost(f.game, *f.mine().active, attack);
+        return std::vector<EnergyType>(list.begin(), list.end());
+    };
+    const EnergyType d = EnergyType::Darkness;
+    const EnergyType c = EnergyType::Colorless;
+
+    CHECK(cost(0) == std::vector<EnergyType>{d, c, c, c});
+    test::add_to_bench(f.game, them, "TST-1");
+    test::add_to_bench(f.game, them, "TST-4");
+    CHECK(cost(0) == std::vector<EnergyType>{d, c});
+    test::add_to_bench(f.game, them, "TST-2");
+    test::add_to_bench(f.game, them, "TST-3");
+    CHECK(cost(0) == std::vector<EnergyType>{d});
+
+    CHECK(cost(1) == std::vector<EnergyType>{d, d});
+    f.mine().active->damage_counters = 1;
+    CHECK(cost(1) == std::vector<EnergyType>{d});
+
+    test::clear_bench(f.game, them);
+    f.mine().active->damage_counters = 0;
+    f.mine().active->tool = test::take_from_deck(f.game, f.me, "TST-18");
+    CHECK(cost(0) == std::vector<EnergyType>{d, c, c});
+    f.mine().stadium = test::take_from_deck(f.game, f.me, "TST-19");
+    CHECK(cost(0) == std::vector<EnergyType>{d, c, c, c});
     f.check_cards();
 }

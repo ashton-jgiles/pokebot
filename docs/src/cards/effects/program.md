@@ -173,6 +173,10 @@ Each is an object with one key, from the point of view of the player the card be
 | `{"self_has_tool": true}` | This Pokémon has a Pokémon Tool attached (only inside an effect) |
 | `{"bench_damaged": true}` | One of your Benched Pokémon has damage counters |
 | `{"hand_besides_at_most": N}` | At most N cards in hand besides the card being played (`0`: "only when it is the last card in your hand") |
+| `{"opponent_discard_has": filter}` | Your opponent's discard pile has a matching card |
+| `{"opponent_hand_exactly": N}` | Your opponent has exactly N cards in their hand |
+| `{"hands_equal": true}` | You and your opponent have the same number of cards in hand |
+| `{"self_affected": true}` | This Pokémon has a Special Condition |
 | `{"extra_energy_at_least": N}` | This Pokémon has at least N Energy beyond this attack's cost (only inside an attack) |
 | `{"custom": name}` | A [one-of-a-kind card](../../engine/effects/custom.md)'s own check (`rare_candy`, `transformation_tome`) |
 
@@ -191,7 +195,7 @@ for as long as the card is in play:
 
 | Field | Meaning |
 |---|---|
-| `modify` | `"max_hp"`, `"retreat_cost"`, `"weakness_type"` (needs `type`) `"damage_dealt"` (attacks by the Pokémon do `add` more to the opponent's Active, before Weakness), `"bench_size"` (needs `set`: the owner of each Pokémon it applies to gets that many Bench spaces), `"damage_taken"` (the Pokémon takes `add` more from attacks, after Weakness and Resistance; negative for less), `"prevent_damage"` (no damage from the opponent's attacks, from attackers matching `from`) `"prevent_effects"` (no effects of the opponent's attacks), `"prevent_bench_counters"` (no damage counters on Benched Pokémon from the opponent's attacks and Abilities), `"no_abilities"`, `"no_ace_spec"` (the opponent can't play ACE SPEC cards), `"prizes_given"` (`add` to the Prize cards a Knock Out by an attack gives), `"attacks_per_turn"` (needs `set`), `"special_condition_immune"`, `"evolve_same_turn"` (Pokémon matching `filter` can evolve into ones matching `evolution` the turn they're played, except on the first turns) or `"energy_provides"` (each Energy matching `energy` attached to a Pokémon it applies to provides `set` of `type`; the first one in play wins, so it doesn't stack) |
+| `modify` | `"max_hp"`, `"retreat_cost"`, `"weakness_type"` (needs `type`) `"damage_dealt"` (attacks by the Pokémon do `add` more to the opponent's Active, before Weakness), `"bench_size"` (needs `set`: the owner of each Pokémon it applies to gets that many Bench spaces), `"damage_taken"` (the Pokémon takes `add` more from attacks, after Weakness and Resistance; negative for less), `"prevent_damage"` (no damage from the opponent's attacks, from attackers matching `from`) `"prevent_effects"` (no effects of the opponent's attacks), `"prevent_bench_counters"` (no damage counters on Benched Pokémon from the opponent's attacks and Abilities), `"no_abilities"`, `"no_ace_spec"` (the opponent can't play ACE SPEC cards), `"prizes_given"` (`add` to the Prize cards a Knock Out by an attack gives), `"attacks_per_turn"` (needs `set`), `"special_condition_immune"`, `"evolve_same_turn"` (Pokémon matching `filter` can evolve into ones matching `evolution` the turn they're played, except on the first turns) `"energy_provides"` (each Energy matching `energy` attached to a Pokémon it applies to provides `set` of `type`; the first one in play wins, so it doesn't stack) or `"attack_cost"` (the fields below change what `rules::attack_cost` gives) |
 | `add` / `set` | A change, or a new value. A `set` wins over `add`s ("has no Retreat Cost") |
 | `type` | For `weakness_type`: the new Weakness type. A Pokémon with no printed Weakness gets one, ×2 |
 | `applies_to` | `"holder"` (the default: the Pokémon the Tool is attached to, or the Pokémon with the Ability), `"yours"`, `"opponents"` or `"all"` (everyone's Pokémon in play) |
@@ -207,6 +211,8 @@ for as long as the card is in play:
 | `if_stadium` | Only while a Stadium of that name is in play (Festival Lead) |
 | `except` | Not for a Pokémon with an Ability of that name (Midnight Fluttering) |
 | `energy`, `evolution` | The Energy (`energy_provides`) or the evolution card (`evolve_same_turn`) it's about |
+| `attack`, `if` | For `attack_cost`: only that attack, and only while every condition holds for the holder's owner, with the holder as "this Pokémon" (Seasoned Skill, Incarnate Solidarity) |
+| `add`, `per`, `for_each`, `less_any`, `ignore`, `cost` | For `attack_cost`: `add` Colorless (negative for less, only Colorless taken off), `per` Colorless for each of a count, `less_any` Energy of any type less, `ignore` `"colorless"` or `"all"`, or a new `cost` (a list of types). A new cost first (the shortest if several), then ignoring, then the rest (Food Prep, Sparkling Crystal, Glistening Bubbles) |
 
 A Special Energy's `passive` applies to the Pokémon it's attached to, as a Tool's does (Mist Energy, Growing Grass Energy).
 

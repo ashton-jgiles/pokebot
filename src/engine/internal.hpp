@@ -79,6 +79,8 @@ namespace pokebot::detail {
     bool is_effect_decision(DecisionKind kind);
     bool condition_holds(const GameState& game, int player, const Condition& condition, CardIndex playing, const EffectRun* run = nullptr);
     bool requirements_met(const GameState& game, int player, CardIndex card);
+    bool holds_for(const GameState& game, int player, CardIndex self, const std::vector<Condition>& conditions);
+    int count_for(const GameState& game, int player, CardIndex self, const Count& count);
     void start_effect(GameState& game, const EffectContext& who, ProgramRef program, AfterEffect then);
     // Runs the effect now, or, if one is already running, right after its current step.
     void queue_effect(GameState& game, const EffectContext& who, ProgramRef program, AfterEffect then);

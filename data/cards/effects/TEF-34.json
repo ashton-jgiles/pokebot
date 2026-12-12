@@ -1,0 +1,26 @@
+{
+  "abilities": {
+    "Hustle Play": {
+      "passive": [
+        {
+          "modify": "attack_cost",
+          "per": -1,
+          "for_each": {
+            "of": "benched",
+            "player": "opponent"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Blaze Blast": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

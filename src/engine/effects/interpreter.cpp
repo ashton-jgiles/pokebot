@@ -1029,6 +1029,23 @@ namespace pokebot {
                    kind == DecisionKind::ChooseAttack || kind == DecisionKind::CustomChoice;
         }
 
+        bool holds_for(const GameState& game, int player, CardIndex self, const std::vector<Condition>& conditions) {
+            if (conditions.empty()) {
+                return true;
+            }
+            EffectRun run;
+            run.who.player = static_cast<std::uint8_t>(player);
+            run.who.self = self;
+            return std::all_of(conditions.begin(), conditions.end(), [&](const Condition& condition) { return condition_holds(game, player, condition, kNoCard, &run); });
+        }
+
+        int count_for(const GameState& game, int player, CardIndex self, const Count& count) {
+            EffectRun run;
+            run.who.player = static_cast<std::uint8_t>(player);
+            run.who.self = self;
+            return count_value(game, run, count);
+        }
+
         bool condition_holds(const GameState& game, int player, const Condition& condition, CardIndex playing, const EffectRun* run) {
             const PlayerState& p = game.player(player);
             const PlayerState& opponent = game.player(opponent_of(player));
@@ -1120,6 +1137,16 @@ namespace pokebot {
                     return opponent.active && opponent.active->damage_counters > 0;
                 case ConditionKind::OpponentActiveHas:
                     return opponent.active && (condition.value != 0 ? opponent.active->special.any() : has_special_condition(opponent.active->special, condition.special));
+                case ConditionKind::OpponentDiscardHas:
+                    return discard_has(game, opponent_of(player), condition.filter);
+                case ConditionKind::OpponentHandExactly:
+                    return static_cast<int>(opponent.hand.size()) == condition.value;
+                case ConditionKind::HandsEqual:
+                    return p.hand.size() == opponent.hand.size();
+                case ConditionKind::SelfAffected: {
+                    const PokemonInPlay* self = run != nullptr ? find_pokemon(game, run->who.self) : nullptr;
+                    return self != nullptr && self->special.any();
+                }
                 case ConditionKind::SelfDamaged: {
                     const PokemonInPlay* self = run != nullptr ? find_pokemon(game, run->who.self) : nullptr;
                     return self != nullptr && (self->damage_counters > 0) == (condition.value != 0);

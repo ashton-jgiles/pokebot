@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Food Prep": {
+      "passive": [
+        {
+          "modify": "attack_cost",
+          "per": -1,
+          "for_each": {
+            "of": "discard",
+            "filter": {
+              "kind": "trainer",
+              "name": "Kofu"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Haymaker": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

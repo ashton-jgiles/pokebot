@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Tuning Echo": {
+      "passive": [
+        {
+          "modify": "attack_cost",
+          "attack": "Frightening Howl",
+          "ignore": "all",
+          "if": [
+            {
+              "hands_equal": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Frightening Howl": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

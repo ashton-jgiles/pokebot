@@ -109,6 +109,12 @@ namespace pokebot {
         for (Attack& attack : card.attacks) {
             try {
                 attack.program = compile_attack(attack.effects);
+                attack.cost_changes = compile_passive(attack.cost_change);
+                for (const Modifier& m : attack.cost_changes) {
+                    if (m.what != Modifies::AttackCost || m.to != AppliesTo::Holder) {
+                        throw CardDataError("an attack's cost_change is an attack_cost on this Pokemon");
+                    }
+                }
             } catch (const CardDataError& e) {
                 throw CardDataError(card.id + " attack '" + attack.name + "': " + e.what());
             }
@@ -171,7 +177,7 @@ namespace pokebot {
             }
         }
         for (const auto& a : c.attacks) {
-            if (!a.text.empty() && a.effects.empty()) {
+            if (!a.text.empty() && a.effects.empty() && a.cost_change.empty()) {
                 missing.push_back(label + ": attack " + a.name);
             }
         }

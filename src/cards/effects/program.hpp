@@ -157,6 +157,10 @@ namespace pokebot {
         ExtraEnergyAtLeast,
         HandBesidesAtMost,
         ActiveDamaged,
+        OpponentDiscardHas,
+        OpponentHandExactly,
+        HandsEqual,
+        SelfAffected,
     };
 
     // The one-of-a-kind cards with their own C++.
@@ -293,6 +297,13 @@ namespace pokebot {
         SpecialConditionImmune,
         EvolveSameTurn,
         EnergyProvides,
+        AttackCost, // attacks cost `add` (or `per` for each of `count`) Colorless more, or as `ignore`, `less_any` and `cost` say
+    };
+
+    enum class CostIgnore : std::uint8_t {
+        None,
+        Colorless,
+        All,
     };
 
     enum class AppliesTo : std::uint8_t {
@@ -323,6 +334,13 @@ namespace pokebot {
         std::string except_ability;
         CardFilter energy;
         CardFilter evolution;
+        std::string attack;
+        std::vector<Condition> conditions;
+        int per = 0;
+        Count count;
+        int less_any = 0;
+        CostIgnore ignore = CostIgnore::None;
+        std::optional<std::vector<EnergyType>> cost;
 
         bool operator==(const Modifier&) const = default;
     };

@@ -1,0 +1,12 @@
+{
+  "passive": [
+    {
+      "modify": "attack_cost",
+      "add": 1,
+      "applies_to": "all",
+      "filter": {
+        "tera": true
+      }
+    }
+  ]
+}

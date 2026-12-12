@@ -133,6 +133,10 @@ uses. The importer writes it; see [reprints](../../tools/import/standard.md#repr
 An attack can say `"first_turn": true`, and so can a Supporter: it can be used on the first player's first turn ("If you go
 first, you can use this attack during your first turn").
 
+An attack can have a `"cost_change"`: a list of `attack_cost` passives on its own Pokémon, for "If this Pokémon has any
+damage counters on it, this attack can be used for {D}" (Crawdaunt, Grapploct, Conkeldurr). An attack whose only rule
+is a cost change needs no `effects`.
+
 A card with neither an effects file nor `same_as` may have `"translation"`: what the
 [translator](../../tools/import/translate.md) read of its text, in the effects file's format, which `CardDB::load`
 merges as if it were one. The importer writes it and takes it away; see

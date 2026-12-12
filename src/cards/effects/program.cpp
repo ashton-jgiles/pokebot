@@ -423,6 +423,16 @@ namespace pokebot {
             } else if (key == "hand_besides_at_most") {
                 condition.kind = ConditionKind::HandBesidesAtMost;
                 condition.value = value.get<int>();
+            } else if (key == "opponent_discard_has") {
+                condition.kind = ConditionKind::OpponentDiscardHas;
+                condition.filter = parse_filter_fields(value);
+            } else if (key == "opponent_hand_exactly") {
+                condition.kind = ConditionKind::OpponentHandExactly;
+                condition.value = value.get<int>();
+            } else if (key == "hands_equal") {
+                condition.kind = ConditionKind::HandsEqual;
+            } else if (key == "self_affected") {
+                condition.kind = ConditionKind::SelfAffected;
             } else {
                 throw CardDataError("unknown condition '" + key + "'");
             }
@@ -1302,6 +1312,8 @@ namespace pokebot {
                     m.what = Modifies::EvolveSameTurn;
                 } else if (what == "energy_provides") {
                     m.what = Modifies::EnergyProvides;
+                } else if (what == "attack_cost") {
+                    m.what = Modifies::AttackCost;
                 } else {
                     throw CardDataError("unknown thing to modify '" + what + "'");
                 }
@@ -1341,6 +1353,34 @@ namespace pokebot {
                 m.except_ability = item.value("except", "");
                 m.energy = item.contains("energy") ? parse_filter_fields(item.at("energy")) : CardFilter{};
                 m.evolution = item.contains("evolution") ? parse_filter_fields(item.at("evolution")) : CardFilter{};
+                if (m.what == Modifies::AttackCost) {
+                    m.attack = item.value("attack", "");
+                    m.conditions = compile_conditions(item.value("if", json::array()));
+                    m.per = item.value("per", 0);
+                    if (item.contains("for_each")) {
+                        m.count = parse_count(item.at("for_each"));
+                    } else if (m.per != 0) {
+                        throw CardDataError("\"per\" needs \"for_each\"");
+                    }
+                    m.less_any = item.value("less_any", 0);
+                    const std::string ignore = item.value("ignore", "none");
+                    if (ignore == "colorless") {
+                        m.ignore = CostIgnore::Colorless;
+                    } else if (ignore == "all") {
+                        m.ignore = CostIgnore::All;
+                    } else if (ignore != "none") {
+                        throw CardDataError("attack_cost \"ignore\" is \"colorless\" or \"all\", not '" + ignore + "'");
+                    }
+                    if (item.contains("cost")) {
+                        std::vector<EnergyType> cost;
+                        for (const auto& unit : item.at("cost")) {
+                            cost.push_back(energy_type_from_string(unit.get<std::string>()));
+                        }
+                        m.cost = cost;
+                    }
+                } else if (item.contains("attack") || item.contains("if") || item.contains("per") || item.contains("less_any") || item.contains("ignore") || item.contains("cost")) {
+                    throw CardDataError("only attack_cost takes \"attack\", \"if\", \"per\", \"less_any\", \"ignore\" or \"cost\"");
+                }
                 if (m.what == Modifies::AttacksPerTurn && !m.set) {
                     throw CardDataError("'attacks_per_turn' needs \"set\"");
                 }
@@ -1353,7 +1393,10 @@ namespace pokebot {
                 const bool prevents = m.what == Modifies::PreventDamage || m.what == Modifies::PreventEffects || m.what == Modifies::PreventBenchCounters ||
                                       m.what == Modifies::NoAbilities || m.what == Modifies::NoAceSpec || m.what == Modifies::SpecialConditionImmune ||
                                       m.what == Modifies::EvolveSameTurn || m.what == Modifies::EnergyProvides;
-                if (!prevents && (m.what == Modifies::WeaknessType ? !m.type : (m.add == 0 && !m.set))) {
+                if (m.what == Modifies::AttackCost && m.add == 0 && m.per == 0 && m.less_any == 0 && m.ignore == CostIgnore::None && !m.cost) {
+                    throw CardDataError("'attack_cost' needs \"add\", \"per\", \"less_any\", \"ignore\" or \"cost\"");
+                }
+                if (!prevents && m.what != Modifies::AttackCost && (m.what == Modifies::WeaknessType ? !m.type : (m.add == 0 && !m.set))) {
                     throw CardDataError("'" + what + "' needs " + (m.what == Modifies::WeaknessType ? "a \"type\"" : "\"add\" or \"set\""));
                 }
                 modifiers.push_back(m);
@@ -1479,7 +1522,11 @@ namespace pokebot {
               "self_has_tool",
               "bench_damaged",
               "extra_energy_at_least",
-              "hand_besides_at_most"}},
+              "hand_besides_at_most",
+              "opponent_discard_has",
+              "opponent_hand_exactly",
+              "hands_equal",
+              "self_affected"}},
             {"count",
              {"heads",
               "moved",
@@ -1531,7 +1578,8 @@ namespace pokebot {
               "attacks_per_turn",
               "special_condition_immune",
               "evolve_same_turn",
-              "energy_provides"}},
+              "energy_provides",
+              "attack_cost"}},
             {"trigger", {"played_to_bench", "put_on_bench", "evolved", "damaged_by_attack", "attached_from_hand"}},
             {"custom", {"rare_candy", "transformation_tome"}},
         };

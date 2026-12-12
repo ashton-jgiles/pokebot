@@ -1,0 +1,31 @@
+{
+  "abilities": {
+    "Food Prep": {
+      "passive": [
+        {
+          "modify": "attack_cost",
+          "per": -1,
+          "for_each": {
+            "of": "discard",
+            "filter": {
+              "kind": "trainer",
+              "name": "Kofu"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Sonic Edge": {
+      "effects": [
+        {
+          "op": "ignore_defender_effects"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

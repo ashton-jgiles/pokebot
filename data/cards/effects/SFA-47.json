@@ -1,0 +1,36 @@
+{
+  "abilities": {
+    "Plasma Bane": {
+      "passive": [
+        {
+          "modify": "attack_cost",
+          "attack": "Trifrost",
+          "cost": [
+            "colorless"
+          ],
+          "if": [
+            {
+              "opponent_discard_has": {
+                "name_prefix": "Colress"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Trifrost": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        },
+        {
+          "amount": 110,
+          "op": "damage_to",
+          "targets": 3
+        }
+      ]
+    }
+  }
+}

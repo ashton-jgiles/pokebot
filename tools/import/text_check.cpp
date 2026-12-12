@@ -191,6 +191,7 @@ namespace pokebot::import {
             attack.text.clear();
             attack.effects = json::array();
             attack.first_turn = false;
+            attack.cost_change = json::array();
         }
         for (Ability& ability : copy.abilities) {
             ability.text.clear();

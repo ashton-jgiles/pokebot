@@ -1,0 +1,13 @@
+{
+  "passive": [
+    {
+      "modify": "attack_cost",
+      "add": -1,
+      "if": [
+        {
+          "more_prizes_than_opponent": true
+        }
+      ]
+    }
+  ]
+}
