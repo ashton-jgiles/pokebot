@@ -1,0 +1,43 @@
+{
+  "attacks": {
+    "Wondrous Cotton": {
+      "effects": [
+        {
+          "op": "reveal_hand"
+        },
+        {
+          "op": "set_damage",
+          "per": 50,
+          "for_each": {
+            "of": "hand",
+            "player": "opponent",
+            "filter": {
+              "kind": "trainer"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Energy Gift": {
+      "effects": [
+        {
+          "count": 3,
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "from": "deck",
+          "op": "attach_spread",
+          "shuffle": false,
+          "up_to": true
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  }
+}

@@ -430,6 +430,22 @@ TEST_CASE("batch 008's Pokemon are written in their printed words: each Pokemon 
           "Flip 3 coins. If all of them are heads, Knock Out 1 of your opponent's Pokémon.");
     CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"effects": [{"op": "counters_to", "count": 5}, {"op": "knock_out", "on": "self"}]})"))))[0].text ==
           "Once during your turn, you may put 5 damage counters on 1 of your opponent's Pokémon. If you use this Ability, this Pokémon is Knocked Out.");
+    CHECK(attack_text(json::parse(R"([{"op": "reveal_hand"}])"), "none", 0) == "Your opponent reveals their hand.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"effects": [{"op": "from_opponent_hand", "to": "bench", "filter": {"kind": "pokemon", "stage": "basic"}}]})"))))[0].text ==
+          "Once during your turn, you may use this Ability. Your opponent reveals their hand, and you put a Basic Pokémon you find there onto their Bench.");
+    CHECK(attack_text(json::parse(R"([{"op": "from_opponent_hand", "count": 2, "up_to": true, "filter": {"trainer": "item"}}])"), "none", 0) ==
+          "Your opponent reveals their hand, and you discard up to 2 Item cards you find there.");
+    CHECK(attack_text(json::parse(R"([{"op": "from_opponent_hand", "to": "deck_bottom", "filter": {"kind": "energy"}}])"), "none", 0) ==
+          "Your opponent reveals their hand, and you choose an Energy card you find there and put it on the bottom of their deck.");
+    CHECK(attack_text(json::parse(R"([{"op": "from_opponent_hand", "all": true, "filter": {"any_of": [{"trainer": "item"}, {"trainer": "tool"}]}}])"), "none", 0) ==
+          "Your opponent reveals their hand, and you discard all Item cards and Pokémon Tool cards you find there.");
+    CHECK(attack_text(json::parse(R"([{"op": "from_opponent_hand", "to": "bench", "count": 2, "up_to": true, "filter": {"kind": "pokemon", "stage": "basic"}}])"), "none", 0) ==
+          "Your opponent reveals their hand, and you put up to 2 Basic Pokémon you find there onto their Bench.");
+    CHECK(attack_text(json::parse(R"([{"op": "reveal_hand"}, {"op": "set_damage", "per": 80, "for_each": {"of": "hand", "player": "opponent", "filter": {"kind": "energy"}}},
+        {"op": "damage"}])"),
+                      "times", 80) == "Your opponent reveals their hand. This attack does 80 damage for each Energy card you find there.");
+    CHECK(attack_text(json::parse(R"([{"op": "shuffle_hand_into_deck"}, {"op": "draw", "for_each": {"of": "hand", "player": "opponent"}}])"), "none", 0) ==
+          "Shuffle your hand into your deck. Then, draw a card for each card in your opponent's hand.");
     CHECK(attack_text(json::parse(R"([{"op": "set_damage", "per": 70, "for_each": {"of": "self_energy", "filter": {"special": true}}}, {"op": "damage"}])"), "times", 70) ==
           "This attack does 70 damage for each Special Energy card attached to this Pokémon.");
     CHECK(attack_text(json::parse(R"([{"op": "may", "effects": [{"op": "move_attached_energy", "count": 60, "to": "hand"}, {"op": "add_damage", "amount": 80}]}, {"op": "damage"}])"), "plus",
@@ -538,6 +554,8 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"shuffle_self_into_deck", attack(R"([{"op": "shuffle_self_into_deck"}])")},
           {"evolve_from_deck", attack(R"([{"op": "evolve_from_deck", "on": "self"}])")},
           {"knock_out", attack(R"([{"op": "knock_out", "on": "both_active"}])")},
+          {"reveal_hand", attack(R"([{"op": "reveal_hand"}])")},
+          {"from_opponent_hand", item(R"([{"op": "from_opponent_hand", "count": 2, "up_to": true, "filter": {"trainer": "item"}}])")},
           {"look_at_top", item(R"([{"op": "look_at_top", "count": 4, "take": 1}])")},
           {"attach_from_hand", attack(R"([{"op": "attach_from_hand", "count": 2, "filter": {"kind": "energy", "basic": true}}])")},
           {"move_counters", powered(R"({"effects": [{"op": "move_counters", "count": 2}]})")},

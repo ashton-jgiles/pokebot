@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Fetch and Hide": {
+      "effects": [
+        {
+          "op": "from_opponent_hand",
+          "to": "deck_bottom",
+          "filter": {
+            "trainer": "item"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "attacks": {
+    "Eerie Gaze": {
+      "effects": [
+        {
+          "op": "reveal_hand"
+        }
+      ]
+    }
+  }
+}

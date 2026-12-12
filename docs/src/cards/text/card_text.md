@@ -171,6 +171,11 @@ const std::string text = write_attack_text(card.attacks[0]);
   "If you use this Ability, this Pokémon is Knocked Out." After a condition on the opponent's Active Pokémon it is
   "…, it is Knocked Out"; `opponent_active_has: "any"` is "is affected by a Special Condition". A flip of 3 or more
   with every one heads is "If all of them are heads", and `damage_self` in an attack that does no damage drops "also".
+- **`reveal_hand`** is "Your opponent reveals their hand", and a count of their hand with a filter after it is "for
+  each Energy card you find there". **`from_opponent_hand`** is "your opponent reveals their hand, and you discard up
+  to 2 Item cards you find there" ("choose an Energy card you find there and put it on the bottom of their deck",
+  "put … onto their Bench"); in a `may`, "have your opponent reveal their hand and you put …". A `draw` with
+  `for_each` is "draw a card for each …", and after shuffling your hand into your deck, "Then, draw …".
 
 ## What it can't write yet
 

@@ -403,6 +403,9 @@ namespace pokebot {
                 return "damage counter on that Pokémon";
             }
             if (of == "hand") {
+                if (opponent && !filter.empty()) {
+                    return noun(filter, false) + " you find there";
+                }
                 return opponent ? "card in your opponent's hand" : "card in your hand";
             }
             if (of == "prizes_taken") {
@@ -952,6 +955,10 @@ namespace pokebot {
             std::vector<std::string> sentences(const json& list) const {
                 std::vector<std::string> out;
                 for (const std::string& clause : clauses(list)) {
+                    if (clause.starts_with("draw ") && !out.empty() && out.back() == "shuffle your hand into your deck") {
+                        out.push_back("then, " + clause);
+                        continue;
+                    }
                     out.push_back(clause == "shuffle your deck" && !out.empty() ? "then, shuffle your deck" : clause);
                 }
                 return out;
@@ -1004,6 +1011,9 @@ namespace pokebot {
                 if (op == "draw") {
                     if (b.contains("until")) {
                         return {"draw cards until you have " + text_of(b.at("until").get<int>()) + " cards in your hand"};
+                    }
+                    if (b.contains("for_each") && player == "you") {
+                        return {"draw a card for each " + count_text(b.at("for_each"))};
                     }
                     const std::string cards = count == 1 ? "a card" : text_of(count) + " cards";
                     if (player == "opponent") {
@@ -1260,6 +1270,12 @@ namespace pokebot {
                 if (op == "knock_out") {
                     return {knock_out(b)};
                 }
+                if (op == "reveal_hand") {
+                    return {"your opponent reveals their hand"};
+                }
+                if (op == "from_opponent_hand") {
+                    return {from_opponent_hand(b)};
+                }
                 if (op == "use_attack") {
                     const std::string owner = filter.value("name_prefix", "");
                     if (filter.size() > (owner.empty() ? 0U : 1U)) {
@@ -1406,6 +1422,9 @@ namespace pokebot {
                     if (op == "special_condition" && e.value("player", "opponent") == "opponent" && !e.contains("count")) {
                         parts.push_back("make your opponent's Active Pokémon " + condition_word(e.value("condition", "")));
                         acts = true;
+                    } else if (op == "from_opponent_hand" && from_opponent_hand(e).starts_with("your opponent reveals their hand, and you ")) {
+                        parts.push_back("have your opponent reveal their hand and you " + from_opponent_hand(e).substr(std::string("your opponent reveals their hand, and you ").size()));
+                        acts = true;
                     } else if (op == "damage_self") {
                         parts.push_back("have this Pokémon also do " + text_of(e.value("amount", 0)) + " damage to itself");
                         acts = true;
@@ -1438,6 +1457,39 @@ namespace pokebot {
             }
 
         private:
+            static std::string from_opponent_hand(const json& b) {
+                const json filter = b.value("filter", json::object());
+                const std::string to = b.value("to", "discard");
+                const bool all = b.value("all", false);
+                const bool any = b.value("any", false);
+                const bool up_to = any || b.value("up_to", false);
+                const int count = any ? kAll : b.value("count", 1);
+                std::string what;
+                if (all && filter.contains("any_of") && filter.size() == 1) {
+                    for (const json& option : filter.at("any_of")) {
+                        what += (what.empty() ? "all " : " and ") + noun(option, true);
+                    }
+                } else if (all) {
+                    what = "all " + noun(filter, true);
+                } else {
+                    what = quantity(count, up_to, noun(filter, false), noun(filter, true));
+                }
+                const std::string reveal = "your opponent reveals their hand, and you ";
+                if (to == "discard") {
+                    return reveal + "discard " + what + " you find there";
+                }
+                if (to == "bench") {
+                    return reveal + "put " + what + " you find there onto their Bench";
+                }
+                if (to == "deck_bottom" && !all && !up_to && count == 1) {
+                    return reveal + "choose " + what + " you find there and put it on the bottom of their deck";
+                }
+                if (to == "deck_bottom") {
+                    return reveal + "put " + what + " you find there on the bottom of their deck";
+                }
+                return unwritten("from_opponent_hand to " + to);
+            }
+
             std::string knock_out(const json& b) const {
                 const std::string on = b.value("on", "any");
                 if (on == "self") {
@@ -2144,6 +2196,9 @@ namespace pokebot {
                     std::string first = steps.empty() ? std::string() : steps.front();
                     if (!cost.empty() && !energy_cost) {
                         first = cost;
+                        next = 0;
+                    } else if (first.starts_with("your opponent reveals their hand")) {
+                        first = "use this Ability";
                         next = 0;
                     }
                     sentences.push_back("once during your turn, " + std::string(ability.active_only ? "if this Pokémon is in the Active Spot, " : "") + condition + "you may " + first);

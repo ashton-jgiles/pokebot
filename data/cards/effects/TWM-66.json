@@ -1,0 +1,11 @@
+{
+  "attacks": {
+    "Curiosity": {
+      "effects": [
+        {
+          "op": "reveal_hand"
+        }
+      ]
+    }
+  }
+}

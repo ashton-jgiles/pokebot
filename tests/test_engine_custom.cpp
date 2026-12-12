@@ -2,6 +2,7 @@
 
 #include "engine/engine.hpp"
 #include "engine/invariants/invariants.hpp"
+#include "engine/knowledge/knowledge.hpp"
 #include "engine/rules/rules.hpp"
 #include "support/test_cards.hpp"
 #include "support/test_game.hpp"
@@ -234,10 +235,13 @@ namespace {
         db.add(trainer("TST-11", "Evo", TrainerKind::Item, R"({"effects": [{"op": "evolve_from_deck", "each": true}]})"));
         db.add(trainer("TST-12", "Faint", TrainerKind::Item, R"({"effects": [{"op": "knock_out", "on": "active"}]})"));
         db.add(trainer("TST-13", "Swoon", TrainerKind::Item, R"({"effects": [{"op": "knock_out", "on": "active", "player": "you"}]})"));
+        db.add(trainer("TST-14", "Peek", TrainerKind::Item, R"({"effects": [{"op": "reveal_hand"}]})"));
+        db.add(trainer("TST-15", "Swat", TrainerKind::Item, R"({"effects": [{"op": "from_opponent_hand", "to": "deck_bottom", "filter": {"kind": "energy"}}]})"));
+        db.add(trainer("TST-16", "Lure", TrainerKind::Item, R"({"effects": [{"op": "from_opponent_hand", "to": "bench", "any": true, "filter": {"kind": "pokemon", "stage": "basic"}}]})"));
         return db;
     }
 
-    const pokebot::Decklist kEffectDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {32, 6}, {4, 11}, {4, 12}, {4, 13}});
+    const pokebot::Decklist kEffectDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {20, 6}, {4, 11}, {4, 12}, {4, 13}, {4, 14}, {4, 15}, {4, 16}});
 
     struct EffectFixture {
         CardDB db = effects_db();
@@ -350,5 +354,78 @@ TEST_CASE("knock_out on your own Pokemon gives your opponent a Prize card", "[cu
     pokebot::apply(f.game, test::find_action(f.game, ActionKind::Promote));
     CHECK(f.game.decision().kind == DecisionKind::MainPhase);
     CHECK_FALSE(f.mine().active->knocked_out);
+    f.check_cards();
+}
+
+TEST_CASE("reveal_hand shows you every card in your opponent's hand", "[custom]") {
+    EffectFixture f;
+    const int them = pokebot::opponent_of(f.me);
+    test::put_in_hand(f.game, them, "TST-6");
+    test::put_in_hand(f.game, f.me, "TST-14");
+    bool hidden = false;
+    for (const auto card : f.game.player(them).hand) {
+        hidden = hidden || !pokebot::knows_where(f.game, f.me, card);
+    }
+    REQUIRE(hidden);
+
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-14"));
+
+    for (const auto card : f.game.player(them).hand) {
+        CHECK(pokebot::knows_where(f.game, f.me, card));
+    }
+    CHECK(f.game.decision().kind == DecisionKind::MainPhase);
+    f.check_cards();
+}
+
+TEST_CASE("from_opponent_hand puts the card you choose on the bottom of their deck", "[custom]") {
+    EffectFixture f;
+    const int them = pokebot::opponent_of(f.me);
+    test::put_in_hand(f.game, them, "TST-6");
+    test::put_in_hand(f.game, f.me, "TST-15");
+    const auto hand = f.game.player(them).hand.size();
+
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-15"));
+    REQUIRE(f.game.decision().kind == DecisionKind::ChooseCards);
+    CHECK(f.game.decision().player == f.me);
+    for (const auto& action : pokebot::legal_actions(f.game)) {
+        if (action.kind == ActionKind::ChooseCard) {
+            CHECK(f.game.def(action.card).kind == pokebot::CardKind::Energy);
+        }
+    }
+    const Action pick = test::find_action(f.game, ActionKind::ChooseCard, "TST-6");
+    const auto energy = pick.card;
+    pokebot::apply(f.game, pick);
+
+    CHECK(f.game.player(them).hand.size() == hand - 1);
+    CHECK(f.game.player(them).deck[0] == energy);
+    CHECK(pokebot::knows_where(f.game, f.me, energy));
+    CHECK(f.game.decision().kind == DecisionKind::MainPhase);
+    f.check_cards();
+}
+
+TEST_CASE("from_opponent_hand puts Basic Pokemon from their hand onto their Bench", "[custom]") {
+    EffectFixture f;
+    const int them = pokebot::opponent_of(f.me);
+    test::clear_bench(f.game, them);
+    test::put_in_hand(f.game, them, "TST-1");
+    test::put_in_hand(f.game, f.me, "TST-16");
+
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-16"));
+    REQUIRE(f.game.decision().kind == DecisionKind::ChooseCards);
+    const Action pick = test::find_action(f.game, ActionKind::ChooseCard, "TST-1");
+    const auto basic = pick.card;
+    pokebot::apply(f.game, pick);
+    while (f.game.decision().kind == DecisionKind::ChooseCards) {
+        pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChooseDone));
+    }
+
+    REQUIRE(f.game.player(them).bench.size() >= 1);
+    bool benched = false;
+    for (const auto& pokemon : f.game.player(them).bench) {
+        benched = benched || pokemon.id() == basic;
+    }
+    CHECK(benched);
+    CHECK(f.mine().bench.empty());
+    CHECK(f.game.decision().kind == DecisionKind::MainPhase);
     f.check_cards();
 }

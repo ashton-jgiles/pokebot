@@ -627,6 +627,34 @@ namespace pokebot {
                 add(choose);
             }
 
+            void from_opponent_hand(const json& block) {
+                const std::string to = block.value("to", "discard");
+                Zone zone = Zone::Discard;
+                if (to == "deck_bottom") {
+                    zone = Zone::DeckBottom;
+                } else if (to == "bench") {
+                    zone = Zone::Bench;
+                } else if (to != "discard") {
+                    throw CardDataError("from_opponent_hand goes \"to\" \"discard\", \"deck_bottom\" or \"bench\", not '" + to + "'");
+                }
+                const bool all = block.value("all", false);
+                const bool any = block.value("any", false);
+                if ((all || any) && (block.contains("count") || block.contains("up_to") || (all && any))) {
+                    throw CardDataError("from_opponent_hand takes \"count\" (with \"up_to\"), \"any\" or \"all\"");
+                }
+                std::uint8_t max = count_of(block, 1);
+                std::uint8_t min = block.value("up_to", false) ? 0 : max;
+                if (all || any) {
+                    max = static_cast<std::uint8_t>(kMaxCount);
+                    min = all ? max : 0;
+                }
+                Step reveal;
+                reveal.op = Op::RevealHand;
+                reveal.side = Side::Opponent;
+                add(reveal);
+                choose_and_move(Zone::OpponentHand, zone, min, max, parse_filter(block));
+            }
+
             void knock_out(const json& block) {
                 const std::string on = block.value("on", "any");
                 if (on == "both_active") {
@@ -702,6 +730,12 @@ namespace pokebot {
                         }
                         draw.op = Op::DrawUntil;
                         draw.max = static_cast<std::uint8_t>(until);
+                    }
+                    if (block.contains("for_each")) {
+                        if (block.contains("count") || block.contains("until")) {
+                            throw CardDataError("draw takes \"count\", \"until\" or \"for_each\"");
+                        }
+                        draw.count = parse_count(block.at("for_each"));
                     }
                     add(draw);
                 } else if (op == "discard_hand") {
@@ -893,6 +927,16 @@ namespace pokebot {
                     add(custom);
                 } else if (op == "attach_to") {
                     attach_to(block);
+                } else if (op == "reveal_hand") {
+                    Step reveal;
+                    reveal.op = Op::RevealHand;
+                    reveal.side = opponent_unless_said(block);
+                    if (reveal.side != Side::Opponent) {
+                        throw CardDataError("reveal_hand reveals your opponent's hand");
+                    }
+                    add(reveal);
+                } else if (op == "from_opponent_hand") {
+                    from_opponent_hand(block);
                 } else if (op == "knock_out") {
                     knock_out(block);
                 } else if (op == "evolve_from_deck") {
@@ -1378,6 +1422,8 @@ namespace pokebot {
               "attach_to",
               "evolve_from_deck",
               "knock_out",
+              "reveal_hand",
+              "from_opponent_hand",
               "move_energy",
               "counters_on_self",
               "discard_stadium",
@@ -1554,6 +1600,8 @@ namespace pokebot {
                 return "damage targets";
             case Op::KnockOutTargets:
                 return "knock out targets";
+            case Op::RevealHand:
+                return "reveal hand";
             case Op::PlaceCounters:
                 return "place damage counters";
             case Op::DiscardAllEnergy:

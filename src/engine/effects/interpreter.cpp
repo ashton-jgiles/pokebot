@@ -75,9 +75,12 @@ namespace pokebot {
                         const PokemonInPlay* chosen = run.chosen_pokemon == kNoCard ? nullptr : find_pokemon(game, run.chosen_pokemon);
                         return chosen != nullptr ? &chosen->energy : nullptr;
                     }
+                    case Zone::OpponentHand:
+                        return &game.player(opponent_of(run.who.player)).hand;
                     case Zone::Active:
                     case Zone::Self:
                     case Zone::TargetEvolution:
+                    case Zone::DeckBottom:
                         return nullptr;
                 }
                 return nullptr;
@@ -143,7 +146,7 @@ namespace pokebot {
                     return 0;
                 }
                 if (step.to == Zone::Bench) {
-                    const int player = run.who.player;
+                    const int player = step.from == Zone::OpponentHand ? opponent_of(run.who.player) : run.who.player;
                     const std::size_t bench = game.player(player).bench.size();
                     const std::size_t size = rules::bench_size(game, player);
                     limit = std::min(limit, size > bench ? size - bench : 0);
@@ -271,6 +274,7 @@ namespace pokebot {
                         return &owner.discard;
                     case Zone::Deck:
                     case Zone::DeckTop:
+                    case Zone::DeckBottom:
                         return &owner.deck;
                     default:
                         return zone_of(game, run, zone);
@@ -475,8 +479,16 @@ namespace pokebot {
                         show(game, run.who.player, card); // you put it there
                     }
                     if (step.to == Zone::Bench) {
-                        game.player(run.who.player).bench.push_back(new_pokemon(card, game.turn));
-                        raise(game, Event{EventKind::PutOnBench, run.who.player, card, kNoCard});
+                        game.player(owner_of(card)).bench.push_back(new_pokemon(card, game.turn));
+                        raise(game, Event{EventKind::PutOnBench, static_cast<std::uint8_t>(owner_of(card)), card, kNoCard});
+                    } else if (step.to == Zone::DeckBottom) {
+                        CardZone& deck = game.player(owner_of(card)).deck;
+                        CardZone bottom;
+                        bottom.push_back(card);
+                        for (const CardIndex rest : deck) {
+                            bottom.push_back(rest);
+                        }
+                        deck = bottom;
                     } else if (CardZone* to = owner_zone(game, run, step.to, card)) {
                         to->push_back(card);
                     }
@@ -512,7 +524,9 @@ namespace pokebot {
                         case CountKind::Value:
                             return run.value;
                         case CountKind::Hand:
-                            total += static_cast<int>(p.hand.size());
+                            for (const CardIndex card : p.hand) {
+                                total += matches(count.filter, game.def(card)) ? 1 : 0;
+                            }
                             break;
                         case CountKind::Discard:
                             for (const CardIndex card : p.discard) {
@@ -617,8 +631,9 @@ namespace pokebot {
                         break;
                     case Op::Draw: {
                         int drawn = 0;
+                        const int amount = step.count.kind != CountKind::None ? std::max(count_value(game, run, step.count), 0) : step.max;
                         for (const int player : players_on(step.side, run.who.player)) {
-                            drawn += draw_cards(game, player, step.max);
+                            drawn += draw_cards(game, player, amount);
                         }
                         run.value = static_cast<std::int16_t>(drawn);
                         break;
@@ -744,6 +759,13 @@ namespace pokebot {
                     }
                     case Op::DamageTargets:
                         damage_targets(game, run, step);
+                        break;
+                    case Op::RevealHand:
+                        for (const int player : players_on(step.side, run.who.player)) {
+                            for (const CardIndex card : game.player(player).hand) {
+                                show(game, run.who.player, card);
+                            }
+                        }
                         break;
                     case Op::KnockOutTargets:
                         for (const CardIndex id : run.targets) {

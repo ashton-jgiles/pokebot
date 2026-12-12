@@ -1,0 +1,17 @@
+{
+  "abilities": {
+    "Look for Prey": {
+      "effects": [
+        {
+          "op": "from_opponent_hand",
+          "to": "bench",
+          "filter": {
+            "kind": "pokemon",
+            "stage": "basic",
+            "max_hp": 70
+          }
+        }
+      ]
+    }
+  }
+}

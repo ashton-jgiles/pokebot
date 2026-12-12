@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "op": "from_opponent_hand",
+      "to": "deck_bottom",
+      "filter": {
+        "kind": "energy"
+      }
+    }
+  ]
+}

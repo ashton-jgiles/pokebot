@@ -15,7 +15,7 @@ Each block is a JSON object with an `"op"`:
 | `op` | Fields | Means | Compiles to |
 |---|---|---|---|
 | `damage` | — | The attack's damage, at this point in the list (attacks only) | `Damage` |
-| `draw` | `count` (1), `player`, or `until` | Draw cards; with `until`, draw until the hand has that many (none if it has them already) | `Draw`, or `DrawUntil` |
+| `draw` | `count` (1), `player`, or `until`, or `for_each` | Draw cards; with `until`, draw until the hand has that many (none if it has them already); with `for_each`, one per thing counted (Emma, Mr. Mime's Mimic) | `Draw`, or `DrawUntil` |
 | `discard_tools` | `player` (`"opponent"`) | Discard the Pokémon Tool attached to that player's Active Pokémon ("before doing damage" places it before a `damage` step). The number discarded is the working value | `DiscardTools` |
 | `discard_random` | `count` (1) or `for_each`, `player` (`"opponent"`) | Discard that many random cards from that player's hand | `DiscardRandom` |
 | `discard_deck_top` | `count` (1) or `for_each`, `player` (`"you"`) | Discard that many cards from the top of that player's deck | `DiscardDeckTop` |
@@ -26,6 +26,8 @@ Each block is a JSON object with an `"op"`:
 | `discard_from_hand` | `count` (1), `filter` | Discard exactly `count` cards from your hand | `ChooseCards`, `MoveChosen` |
 | `from_discard` | `count` (1), `filter`, `to` (`"hand"`), `up_to` (`false`) | Take exactly `count` matching cards from your discard pile, or up to `count` with `"up_to": true` | `ChooseCards`, `MoveChosen` |
 | `evolve_from_deck` | `on` (`"any"`; `"self"` for the Pokémon using it), `each`, `targets` (1), `up_to`, `target`, `shuffle` (`true`) | Choose your Pokémon as `damage_to` does (or take this one), then for **each** one you may choose 1 card from your deck that it could evolve into from the hand and put it on it: it evolves (Special Conditions and effects on it end), but no "play from your hand to evolve" Ability answers. Then the deck is shuffled (the Ascension attacks, Vivillon's Evo-Powder, Team Rocket's Nidorina) | `ChooseTargets`, `EachTarget`, `ChooseCards`, `MoveChosen`, `NextTarget`, `ShuffleDeck` |
+| `reveal_hand` | — | Your opponent reveals their hand: you know where each of its cards is until one is shuffled away | `RevealHand` |
+| `from_opponent_hand` | `to` (`"discard"`), `count` (1), `up_to`, `any`, `all`, `filter` | Reveal your opponent's hand, then choose matching cards from it (`count`, up to `count`, any number, or all of them) for their discard pile, the bottom of their deck (`"deck_bottom"`) or their Bench (`"bench"`, Basic Pokémon that fit) (Eri, Energy Swatter, Lickitung's Tongue Pull) | `RevealHand`, `ChooseCards`, `MoveChosen` |
 | `knock_out` | `on` (`"any"`; `"active"`, `"bench"`, `"self"` for the Pokémon using it, `"both_active"` for your opponent's Active Pokémon and this one), `player` (`"opponent"`), `targets` (1), `up_to`, `each`, `target` | Choose targets as `damage_to` does, then mark each one Knocked Out: the usual Knock Out step after the attack, Ability or Trainer discards it and gives up its Prize cards, whatever its HP. A Pokémon protected from the effects of attacks can't be chosen (Annihilape's Destined Fight, Team Rocket's Exeggutor's Tri Kinesis, Dusknoir's Cursed Blast) | `ChooseTargets`, `KnockOutTargets` |
 | `attach_to` | `from` (`"discard"`), `targets` (1), `up_to_targets`, `on` (`"any"`), `target`, `count` (1), `up_to`, `filter` | Choose that many of your Pokémon (matching the `target` filter), then for **each** one choose `count` matching cards from `from` (`"discard"`, `"deck"` or `"hand"`) and attach them. From the deck, it shuffles afterwards (N's PP Up, Rosa's Encouragement, Glass Trumpet, Janine's Secret Art) | `ChooseTargets`, `EachTarget`, `ChooseCards`, `MoveChosen`, `NextTarget` |
 | `move_energy` | `filter` | Choose one of your Pokémon with Energy, one of its matching Energy, then another of your Pokémon to move it to (Energy Switch) | `ChooseTargets`, `ChooseCards`, `ChooseDestination`, `MoveChosen` |
@@ -91,7 +93,7 @@ applied afterwards, in the [damage pipeline](../../engine/rules/rules.md#the-dam
 
 | `"of"` | Counts |
 |---|---|
-| `"hand"` | Cards in hand |
+| `"hand"` | Cards in hand matching the `filter`; `"player": "opponent"` counts your opponent's |
 | `"discard"` | Cards in the discard pile matching `filter` |
 | `"benched"` | Benched Pokémon |
 | `"prizes_taken"` | Prize cards taken (6 minus those left) |
@@ -259,6 +261,8 @@ A Special Energy's `passive` applies to the Pokémon it's attached to, as a Tool
 the Energy of the current target. `ChosenEnergy` is the Energy of the Pokémon `ChooseDestination` chose. `Self`, as
 `ChooseTargets`' zone, takes only the Pokémon using the effect. `TargetEvolution`, as a destination, evolves
 the current target: `ChooseCards` offers only cards it could evolve into, and `MoveChosen` puts the card on it.
+`OpponentHand` is your opponent's hand, to choose from; `DeckBottom` puts a card on the bottom of its owner's deck.
+A Basic Pokémon moved to the `Bench` goes onto its owner's Bench.
 
 ### Special Energy
 

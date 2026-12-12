@@ -1,0 +1,11 @@
+{
+  "attacks": {
+    "Peer At": {
+      "effects": [
+        {
+          "op": "reveal_hand"
+        }
+      ]
+    }
+  }
+}

@@ -2676,6 +2676,30 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     reads beside HP (and the planner's state hash), `opponent_active_has: "any"`, C1's wordings (with "This Pokémon does
     N damage to itself" for an attack that does no damage, and "If all of them are heads"), 2 engine tests and 6 wording
     checks. The 8 cards are batch 016, off the engine list, which now has 635 entries.
+- **C3.8, the third engine slice: revealing the opponent's hand (2026-12-11).** "Your opponent reveals their hand",
+  alone or followed by something done with what's found there. The rules, before any code:
+  - **`reveal_hand`:** your opponent's hand is shown to you. Nothing moves; you now know where each of those cards is
+    (the knowledge the observation already reads), until one is shuffled into a deck, as any card you've seen.
+  - **`from_opponent_hand`:** reveals the hand, then you choose cards from it matching `filter`, `count` of them (1),
+    `up_to` that many, `any` number, or `all` of them, and they go `to` the owner's discard pile (`"discard"`), the
+    bottom of their deck (`"deck_bottom"`; you know where they are) or their Bench (`"bench"`,
+    Basic Pokémon only, as many as fit there; they're put into play this turn). A "choose" with nothing that matches
+    does nothing; the hand is still revealed.
+  - **Counting what's there:** the `hand` count takes a `filter` and `"player": "opponent"` ("for each Energy card you
+    find there", "for each card in your opponent's hand"), and `draw` takes `for_each` ("draw a card for each …").
+  - **No shield:** protection from the effects of attacks guards Pokémon, not a hand, so it stops none of this.
+  - **The cards it unblocks (20):** the reveal-only attacks (SVP-185, 30C-26, BLK-71, SSP-84, SFA-16, TWM-66, TEF-126);
+    discarding (PRE-136 Eri, TWM-68, SSP-61), the bottom of the deck (POR-73 Energy Swatter, 30C-116, JTG-96) and the
+    Bench (TEF-124, WHT-64, SVP-183); counting (CRI-77 Emma, ASC-13, WHT-5, JTG-58). Revealing your own hand (MEP-67,
+    DLR-83), one card per heads shuffled into their deck (CRI-71), the opponent's own discard and hand-size conditions
+    (BLK-59, SCR-84) and Mega Absol ex (MEG-86, a state test) stay listed.
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,504/1,575 played; 71.3% complete):** `reveal_hand` and `from_opponent_hand` in the compiler
+    (`Op::RevealHand`, `Zone::OpponentHand`, `Zone::DeckBottom`), the interpreter (revealing shows each card to you; a
+    Basic Pokémon moved to the Bench goes onto its owner's Bench, within their Bench space), `draw` with `for_each`, the
+    `hand` count's filter, C1's wordings, 3 engine tests and 8 wording checks. Review sheet: facts 25/25, words 18;
+    Mandibuzz's once-a-turn reveal now reads "you may use this Ability. Your opponent reveals…". The other 6 print the
+    same effect in other words ("Your opponent reveals their hand. Discard…" against "…, and you discard…"). The 20 cards are batch 017, off the
+    engine list, which now has 615 entries.
 
 ### D: The client and the deck lab
 

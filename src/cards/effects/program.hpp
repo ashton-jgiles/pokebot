@@ -29,6 +29,8 @@ namespace pokebot {
         Active,
         Self,            // the Pokemon using the effect
         TargetEvolution, // evolving the target being worked on
+        OpponentHand,    // the opponent's hand, revealed to you
+        DeckBottom,      // the bottom of the owner's deck
     };
 
     enum class Side : std::uint8_t {
@@ -59,6 +61,7 @@ namespace pokebot {
         ChooseTargets,
         DamageTargets,
         KnockOutTargets,
+        RevealHand,
         PlaceCounters,
         DiscardAllEnergy,
         ReturnSelfToHand,
