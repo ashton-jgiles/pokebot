@@ -201,7 +201,7 @@ namespace pokebot {
                 return options_noun(filter.at("any_of"), plural);
             }
             for (const auto& [key, value] : filter.items()) {
-                const bool known = key == "name_prefix" || key == "name_has" || key == "ancient" || key == "future" || key == "stage" || key == "not_type" || key == "type" || key == "rule_box" || key == "max_hp" || key == "tera" ||
+                const bool known = key == "name_prefix" || key == "name_has" || key == "ancient" || key == "future" || key == "hp_left_at_most" || key == "damage_counters" || key == "stage" || key == "not_type" || key == "type" || key == "rule_box" || key == "max_hp" || key == "tera" ||
                                    key == "name" || key == "not_name" || key == "has_attack" || key == "has_ability" || key == "has_any_ability" || key == "mega" ||
                                    (key == "basic" && value == true);
                 if (!known) {
@@ -259,6 +259,12 @@ namespace pokebot {
             if (filter.contains("name_has")) {
                 words += has + " \"" + filter.at("name_has").get<std::string>() + (plural ? "\" in their name" : "\" in its name");
             }
+            if (filter.contains("hp_left_at_most")) {
+                words += has + " " + text_of(filter.at("hp_left_at_most").get<int>()) + " HP or less remaining";
+            }
+            if (filter.contains("damage_counters")) {
+                words += has + " exactly " + text_of(filter.at("damage_counters").get<int>()) + (plural ? " damage counters on them" : " damage counters on it");
+            }
             if (filter.contains("has_ability")) {
                 words += has + " the " + filter.at("has_ability").get<std::string>() + " Ability";
             }
@@ -299,7 +305,7 @@ namespace pokebot {
         }
 
         bool pokemon_keys(const json& filter) {
-            for (const char* key : {"stage", "rule_box", "max_hp", "name_prefix", "name_has", "tera", "not_type", "has_attack", "has_ability", "has_any_ability", "mega"}) {
+            for (const char* key : {"stage", "rule_box", "max_hp", "name_prefix", "name_has", "hp_left_at_most", "damage_counters", "tera", "not_type", "has_attack", "has_ability", "has_any_ability", "mega"}) {
                 if (filter.contains(key)) {
                     return true;
                 }
@@ -571,6 +577,12 @@ namespace pokebot {
             if (key == "opponent_active_is") {
                 if (value == json{{"rule_box", true}}) {
                     return "your opponent's Active Pokémon is a Pokémon ex";
+                }
+                if (value == json{{"has_special_energy", true}}) {
+                    return "your opponent's Active Pokémon has any Special Energy attached";
+                }
+                if (value.size() == 1 && value.contains("damage_counters")) {
+                    return "your opponent's Active Pokémon has exactly " + text_of(value.at("damage_counters").get<int>()) + " damage counters on it";
                 }
                 return "your opponent's Active Pokémon is " + article(pokemon_noun(value, false));
             }
@@ -1301,6 +1313,9 @@ namespace pokebot {
                 if (op == "counters_to") {
                     const bool active = on == "active" && b.value("player", "opponent") == "opponent";
                     const std::string whom = active ? std::string("your opponent's Active Pokémon") : targets_text(b, "opponent");
+                    if (b.contains("until_hp")) {
+                        return {"put damage counters on " + whom + " until its remaining HP is " + text_of(b.at("until_hp").get<int>())};
+                    }
                     if (b.contains("for_each")) {
                         const int per = b.value("per", 1);
                         return {"put " + text_of(per) + (per == 1 ? " damage counter on " : " damage counters on ") + whom + " for each " + count_text(b.at("for_each"))};
@@ -1348,6 +1363,9 @@ namespace pokebot {
                     const std::string chooser = b.value("chooser", "you");
                     if (player == "opponent" && filter.empty()) {
                         return {chooser == "opponent" ? "switch out your opponent's Active Pokémon to the Bench" : "switch in 1 of your opponent's Benched Pokémon to the Active Spot"};
+                    }
+                    if (player == "opponent" && chooser == "you") {
+                        return {"switch in 1 of your opponent's Benched " + pokemon_noun(filter, false) + " to the Active Spot"};
                     }
                     if (player == "you" && filter.empty()) {
                         return {"switch your Active Pokémon with 1 of your Benched Pokémon"};

@@ -121,6 +121,9 @@ namespace pokebot {
         std::optional<bool> has_any_ability;
         std::optional<bool> ancient;
         std::optional<bool> future;
+        int hp_left_at_most = 0;
+        std::optional<int> damage_counters;
+        std::optional<bool> has_special_energy;
         std::vector<CardFilter> any_of;
 
         bool operator==(const CardFilter&) const = default;

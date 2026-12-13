@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Terminal Period": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_is": {
+              "damage_counters": 6
+            }
+          },
+          "then": [
+            {
+              "op": "knock_out",
+              "on": "active"
+            }
+          ]
+        }
+      ]
+    },
+    "Claw of Darkness": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "from_opponent_hand",
+          "to": "discard",
+          "count": 1
+        }
+      ]
+    }
+  }
+}

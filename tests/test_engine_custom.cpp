@@ -259,6 +259,8 @@ namespace {
         db.add(trainer("TST-18", "Band", TrainerKind::Tool, R"({"passive": [{"modify": "attack_cost", "add": -1}]})"));
         db.add(trainer("TST-19", "Mine", TrainerKind::Stadium, R"({"passive": [{"modify": "attack_cost", "add": 1, "applies_to": "all"}]})"));
         db.add(trainer("TST-20", "Need", TrainerKind::Item, R"({"requires": [{"supporter_played": {"name": "Helper"}}], "effects": [{"op": "draw", "count": 1}]})"));
+        db.add(trainer("TST-23", "Jab", TrainerKind::Item, R"({"effects": [{"op": "counters_to", "until_hp": 30, "on": "active"}]})"));
+        db.add(trainer("TST-24", "Doom", TrainerKind::Item, R"({"effects": [{"op": "knock_out", "each": true, "target": {"hp_left_at_most": 30}}]})"));
         db.add(trainer("TST-21", "Helper", TrainerKind::Supporter, R"({"effects": [{"op": "draw", "count": 1}]})"));
         CardDef slider = test::basic_pokemon("TST-22", "Slider", 80, 2);
         pokebot::Ability agile;
@@ -269,7 +271,7 @@ namespace {
         return db;
     }
 
-    const pokebot::Decklist kEffectDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {4, 6}, {4, 11}, {4, 12}, {4, 13}, {4, 14}, {4, 15}, {4, 16}, {4, 17}, {3, 18}, {3, 19}, {2, 20}, {2, 21}, {2, 22}});
+    const pokebot::Decklist kEffectDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {4, 6}, {4, 11}, {4, 12}, {4, 13}, {3, 14}, {3, 15}, {3, 16}, {3, 17}, {3, 18}, {3, 19}, {2, 20}, {2, 21}, {2, 22}, {2, 23}, {2, 24}});
 
     struct EffectFixture {
         CardDB db = effects_db();
@@ -535,5 +537,33 @@ TEST_CASE("a Benched count matches its filter", "[custom]") {
     count.filter = pokebot::CardFilter{};
     count.filter.name_has = "lain";
     CHECK(pokebot::detail::count_for(f.game, f.me, pokebot::kNoCard, count) == 2);
+    f.check_cards();
+}
+
+TEST_CASE("counters go on until an HP left, and state filters match HP left and damage counters", "[custom]") {
+    EffectFixture f;
+    const int them = pokebot::opponent_of(f.me);
+    test::set_active(f.game, them, "TST-1");
+    test::clear_bench(f.game, them);
+    test::add_to_bench(f.game, them, "TST-1");
+    f.game.player(them).active->damage_counters = 2;
+    test::put_in_hand(f.game, f.me, "TST-23");
+    test::put_in_hand(f.game, f.me, "TST-24");
+    const auto prizes = f.mine().prizes.size();
+
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-23"));
+    CHECK(f.game.player(them).active->damage_counters == 4);
+    pokebot::CardFilter exact;
+    exact.damage_counters = 4;
+    CHECK(pokebot::detail::matches_pokemon(f.game, exact, *f.game.player(them).active));
+    CHECK_FALSE(pokebot::detail::matches_pokemon(f.game, exact, f.game.player(them).bench[0]));
+    pokebot::CardFilter low;
+    low.hp_left_at_most = 30;
+    CHECK(pokebot::detail::matches_pokemon(f.game, low, *f.game.player(them).active));
+    CHECK_FALSE(pokebot::detail::matches_pokemon(f.game, low, f.game.player(them).bench[0]));
+
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-24"));
+    CHECK(f.mine().prizes.size() == prizes - 1);
+    CHECK(f.game.player(them).bench.size() == 1);
     f.check_cards();
 }

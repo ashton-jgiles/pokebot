@@ -304,7 +304,7 @@ namespace pokebot {
                         continue;
                     }
                     if (run.targets.contains(pokemon.id()) || (step.needs_energy && pokemon.energy.empty()) || (step.needs_damage && pokemon.damage_counters == 0) ||
-                        !matches(step.filter, game.def(pokemon.top())) || (may_shield && rules::effects_prevented(game, pokemon))) {
+                        !matches_pokemon(game, step.filter, pokemon) || (may_shield && rules::effects_prevented(game, pokemon))) {
                         continue;
                     }
                     slots.push_back(slot);
@@ -532,7 +532,7 @@ namespace pokebot {
                             break;
                         case CountKind::Benched:
                             total += static_cast<int>(
-                                std::count_if(p.bench.begin(), p.bench.end(), [&](const PokemonInPlay& pokemon) { return matches(count.filter, game.def(pokemon.top())); }));
+                                std::count_if(p.bench.begin(), p.bench.end(), [&](const PokemonInPlay& pokemon) { return matches_pokemon(game, count.filter, pokemon); }));
                             break;
                         case CountKind::PrizesTaken:
                             total += static_cast<int>(kPrizeCount - p.prizes.size());
@@ -551,7 +551,7 @@ namespace pokebot {
                             break;
                         case CountKind::InPlay:
                             for (const Slot slot : in_play_slots(p)) {
-                                total += matches(count.filter, game.def(pokemon_at(p, slot).top())) ? 1 : 0;
+                                total += matches_pokemon(game, count.filter, pokemon_at(p, slot)) ? 1 : 0;
                             }
                             break;
                         case CountKind::ToolsInPlay:
@@ -683,7 +683,7 @@ namespace pokebot {
                         run.chosen_pokemon = kNoCard;
                         const PlayerState& side = game.player(player_on(step.side, run.who.player));
                         if (std::none_of(side.bench.begin(), side.bench.end(), [&](const PokemonInPlay& pokemon) {
-                                return matches(step.filter, game.def(pokemon.top()));
+                                return matches_pokemon(game, step.filter, pokemon);
                             })) {
                             break;
                         }
@@ -809,7 +809,8 @@ namespace pokebot {
                         const int counters = step.count.kind == CountKind::None ? step.max : step.per * count_value(game, run, step.count);
                         for (const CardIndex id : run.targets) {
                             if (PokemonInPlay* target = find_pokemon(game, id)) {
-                                target->damage_counters = static_cast<std::uint16_t>(target->damage_counters + std::max(counters, 0));
+                                const int put = step.amount > 0 ? (rules::remaining_hp(game, *target) - step.amount) / 10 : counters;
+                                target->damage_counters = static_cast<std::uint16_t>(target->damage_counters + std::max(put, 0));
                             }
                         }
                         break;
@@ -1067,10 +1068,10 @@ namespace pokebot {
                     });
                 case ConditionKind::BenchHas:
                     return std::any_of(p.bench.begin(), p.bench.end(), [&](const PokemonInPlay& pokemon) {
-                        return matches(condition.filter, game.def(pokemon.top()));
+                        return matches_pokemon(game, condition.filter, pokemon);
                     });
                 case ConditionKind::ActiveIs:
-                    return p.active && matches(condition.filter, game.def(p.active->top()));
+                    return p.active && matches_pokemon(game, condition.filter, *p.active);
                 case ConditionKind::SelfHasEnergy: {
                     const PokemonInPlay* self = run != nullptr ? find_pokemon(game, run->who.self) : nullptr;
                     return self != nullptr && std::any_of(self->energy.begin(), self->energy.end(), [&](CardIndex card) {
@@ -1079,7 +1080,7 @@ namespace pokebot {
                 }
                 case ConditionKind::YouHaveDamaged:
                     for (const Slot slot : damaged_slots(game, player)) {
-                        if (matches(condition.filter, game.def(pokemon_at(p, slot).top()))) {
+                        if (matches_pokemon(game, condition.filter, pokemon_at(p, slot))) {
                             return true;
                         }
                     }
@@ -1088,7 +1089,7 @@ namespace pokebot {
                     return p.active && p.active->damage_counters > 0;
                 case ConditionKind::SelfIs: {
                     const PokemonInPlay* self = run != nullptr ? find_pokemon(game, run->who.self) : nullptr;
-                    return self != nullptr && matches(condition.filter, game.def(self->top()));
+                    return self != nullptr && matches_pokemon(game, condition.filter, *self);
                 }
                 case ConditionKind::StadiumInPlay:
                     return rules::stadium_in_play(game) != kNoCard;
@@ -1096,7 +1097,7 @@ namespace pokebot {
                     return p.prizes.size() > opponent.prizes.size();
                 case ConditionKind::InPlayHas:
                     for (const Slot slot : in_play_slots(p)) {
-                        if (matches(condition.filter, game.def(pokemon_at(p, slot).top()))) {
+                        if (matches_pokemon(game, condition.filter, pokemon_at(p, slot))) {
                             return true;
                         }
                     }
@@ -1133,7 +1134,7 @@ namespace pokebot {
                     return self != nullptr && static_cast<int>(self->energy.size()) >= condition.value;
                 }
                 case ConditionKind::OpponentActiveIs:
-                    return opponent.active && matches(condition.filter, game.def(opponent.active->top()));
+                    return opponent.active && matches_pokemon(game, condition.filter, *opponent.active);
                 case ConditionKind::OpponentActiveDamaged:
                     return opponent.active && opponent.active->damage_counters > 0;
                 case ConditionKind::OpponentActiveHas:
@@ -1152,7 +1153,7 @@ namespace pokebot {
                     return opponent.active && rules::retreat_cost(game, *opponent.active) <= condition.value;
                 case ConditionKind::OpponentInPlayHas:
                     for (const Slot slot : in_play_slots(opponent)) {
-                        if (matches(condition.filter, game.def(pokemon_at(opponent, slot).top()))) {
+                        if (matches_pokemon(game, condition.filter, pokemon_at(opponent, slot))) {
                             return true;
                         }
                     }
@@ -1240,7 +1241,7 @@ namespace pokebot {
                     if (step.op == Op::ChooseBenched) {
                         const PlayerState& p = game.player(player_on(step.side, run.who.player));
                         for (std::size_t i = 0; i < p.bench.size(); ++i) {
-                            if (matches(step.filter, game.def(p.bench[i].top()))) {
+                            if (matches_pokemon(game, step.filter, p.bench[i])) {
                                 out.push_back(Action{ActionKind::ChoosePokemon, kNoCard, bench_slot(i), 0});
                             }
                         }

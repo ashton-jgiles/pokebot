@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Sand Tomb": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "cant_retreat",
+          "on": "defending",
+          "until": "opponents_next_turn"
+        }
+      ]
+    },
+    "Barite Jail": {
+      "effects": [
+        {
+          "op": "counters_to",
+          "until_hp": 100,
+          "on": "bench",
+          "each": true
+        }
+      ]
+    }
+  }
+}

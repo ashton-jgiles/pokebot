@@ -259,6 +259,12 @@ namespace pokebot {
                     filter.ancient = value.get<bool>();
                 } else if (key == "future") {
                     filter.future = value.get<bool>();
+                } else if (key == "hp_left_at_most") {
+                    filter.hp_left_at_most = value.get<int>();
+                } else if (key == "damage_counters") {
+                    filter.damage_counters = value.get<int>();
+                } else if (key == "has_special_energy") {
+                    filter.has_special_energy = value.get<bool>();
                 } else if (key == "not_name") {
                     filter.not_name = value.get<std::string>();
                 } else if (key == "not_type") {
@@ -1004,6 +1010,10 @@ namespace pokebot {
                     Step put;
                     put.op = Op::CountersOnTargets;
                     put.max = count_of(block, 1);
+                    put.amount = static_cast<std::int16_t>(block.value("until_hp", 0));
+                    if (put.amount != 0 && (block.contains("count") || block.contains("for_each"))) {
+                        throw CardDataError("counters_to takes \"until_hp\" or a count, not both");
+                    }
                     if (block.contains("for_each")) {
                         if (block.contains("count")) {
                             throw CardDataError("counters_to takes \"count\" or \"per\" and \"for_each\", not both");
@@ -1609,6 +1619,9 @@ namespace pokebot {
               "name_has",
               "ancient",
               "future",
+              "hp_left_at_most",
+              "damage_counters",
+              "has_special_energy",
               "not_name",
               "not_type",
               "tera",

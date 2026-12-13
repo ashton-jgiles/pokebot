@@ -21,6 +21,7 @@ namespace pokebot::detail {
     const PokemonInPlay& pokemon_at(const PlayerState& player, Slot slot);
 
     // the Pokemon in play whose id() is this card, or nullptr if it has left play
+    bool matches_pokemon(const GameState& game, const CardFilter& filter, const PokemonInPlay& pokemon);
     PokemonInPlay* find_pokemon(GameState& game, CardIndex id);
     const PokemonInPlay* find_pokemon(const GameState& game, CardIndex id);
 

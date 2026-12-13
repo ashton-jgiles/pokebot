@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Soul Destroyer": {
+      "effects": [
+        {
+          "op": "knock_out",
+          "each": true,
+          "target": {
+            "hp_left_at_most": 50
+          }
+        }
+      ]
+    },
+    "Dark Strike": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "cant_use_attack",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

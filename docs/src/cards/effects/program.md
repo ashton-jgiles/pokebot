@@ -48,7 +48,7 @@ Each block is a JSON object with an `"op"`:
 | `special_condition` | `condition`, `player` (`"opponent"`), `count` (1) | Give that player's Active Pokémon a [Special Condition](../../engine/actions/conditions.md): `"asleep"`, `"burned"`, `"confused"`, `"paralyzed"` or `"poisoned"`. **Defaults to the opponent**, since cards almost always say "your opponent's Active Pokémon is now …". `count` is the Poison damage counters per Checkup | `ApplySpecialCondition` |
 | `switch_self` | — | Switch this Pokémon with 1 of your Benched Pokémon | `ChooseBenched`, `SwitchWithChosen` |
 | `switch_active` | `player` (`"you"` or `"opponent"`), `filter`, `chooser` (`"you"`) | Switch that player's Active with 1 of their Benched Pokémon that matches `filter`, chosen by you (Switch, Boss's Orders, Subjugating Chains), or by the opponent with `"chooser": "opponent"` ("switch out your opponent's Active Pokémon") | `ChooseBenched`, `SwitchWithChosen` |
-| `counters_to` | `count` (1), or `per` and `for_each`; `targets` (1), `on`, `player` (`"opponent"`), `each` | Put `count` (or `per` × the count) damage counters on each chosen Pokémon (Mortal Shuriken, Powerful Hand), or on every one with `"each": true` | `ChooseTargets`, `CountersOnTargets` |
+| `counters_to` | `count` (1), or `per` and `for_each`, or `until_hp`; `targets` (1), `on`, `player` (`"opponent"`), `each` | Put `count` (or `per` × the count) damage counters on each chosen Pokémon (Mortal Shuriken, Powerful Hand), or on every one with `"each": true`. With `until_hp`, as many as leave each one that much HP, and none if it has that much or less (Chi-Atsu) | `ChooseTargets`, `CountersOnTargets` |
 | `target_energy_to_hand` | — | Put all Energy attached to the first target into its owner's hand (Wally's Compassion) | `TargetEnergyToHand` |
 | `choose_one` | `options` (2 lists) | "Choose 1": the player picks the first list (yes) or the second (no) | `AskYesNo`, the first list, `Jump`, the second |
 | `move_counters` | `count` (1), `on`, `player` (`"opponent"`) | Choose one of your damaged Pokémon, then one of that player's, and move up to `count` damage counters (as many as it has, up to `count`) | `ChooseCounterSource`, `ChooseTargets`, `MoveCounters` |
@@ -127,6 +127,7 @@ applied afterwards, in the [damage pipeline](../../engine/rules/rules.md#the-dam
 | `name_prefix` | A name starting with this ("N's") |
 | `name_has` | A name with this anywhere in it ("Pokémon that have "Rotom" in their name") |
 | `ancient`, `future` | The card prints the Ancient or Future label (from the corrections file's `tags`) |
+| `hp_left_at_most`, `damage_counters`, `has_special_energy` | A Pokémon in play with N HP or less remaining, exactly N damage counters, or a Special Energy attached. They're its state, not its card's, so they match only Pokémon in play (`detail::matches_pokemon`) |
 | `not_name` | Any name except this one ("except any Pecharunt ex") |
 | `not_type` | Not of this type ("non-{D}") |
 | `tera` | `true` / `false`: a Tera Pokémon or not |

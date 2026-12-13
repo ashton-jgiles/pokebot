@@ -297,6 +297,14 @@ TEST_CASE("Knock Out reactions are written in their printed words", "[card_text]
     CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"stadium_in_play": true}, "then": [{"op": "add_damage", "amount": 140}]}, {"op": "damage"},
         {"op": "discard_stadium"}])"),
                       "plus", 120) == "If a Stadium is in play, this attack does 140 more damage. Then, discard that Stadium.");
+    CHECK(attack_text(json::parse(R"([{"op": "switch_active", "player": "opponent", "filter": {"hp_left_at_most": 90}}])"), "none", 0) ==
+          "Switch in 1 of your opponent's Benched Pokémon that has 90 HP or less remaining to the Active Spot.");
+    CHECK(attack_text(json::parse(R"([{"op": "counters_to", "until_hp": 50, "on": "active"}])"), "none", 0) ==
+          "Put damage counters on your opponent's Active Pokémon until its remaining HP is 50.");
+    CHECK(attack_text(json::parse(R"([{"op": "knock_out", "target": {"damage_counters": 6}}])"), "none", 0) ==
+          "Knock Out 1 of your opponent's Pokémon that has exactly 6 damage counters on it.");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"opponent_active_is": {"has_special_energy": true}}, "then": [{"op": "knock_out", "on": "active"}]}])"),
+                      "none", 0) == "If your opponent's Active Pokémon has any Special Energy attached, it is Knocked Out.");
     CHECK(tool_text(R"({"trigger": "knocked_out_by_attack", "effects": [{"op": "search_deck", "count": 3}]})") ==
           "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, search your deck for up to 3 cards and put "
           "them into your hand. Then, shuffle your deck.");
@@ -743,6 +751,9 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"name_has", found(R"({"kind": "pokemon", "name_has": "Rotom"})")},
           {"ancient", found(R"({"kind": "pokemon", "ancient": true})")},
           {"future", found(R"({"kind": "pokemon", "future": true})")},
+          {"hp_left_at_most", found(R"({"kind": "pokemon", "hp_left_at_most": 30})")},
+          {"damage_counters", found(R"({"kind": "pokemon", "damage_counters": 6})")},
+          {"has_special_energy", condition(R"({"opponent_active_is": {"has_special_energy": true}})")},
           {"not_name", found(R"({"kind": "pokemon", "not_name": "Pecharunt ex"})")},
           {"not_type", found(R"({"kind": "pokemon", "not_type": "darkness"})")},
           {"tera", found(R"({"kind": "pokemon", "tera": true})")},

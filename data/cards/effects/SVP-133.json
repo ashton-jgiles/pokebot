@@ -1,0 +1,39 @@
+{
+  "abilities": {
+    "Glittering Star Pattern": {
+      "trigger": "evolved",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "switch_active",
+              "player": "opponent",
+              "filter": {
+                "hp_left_at_most": 90
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Swift": {
+      "effects": [
+        {
+          "op": "ignore_weakness"
+        },
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "ignore_defender_effects"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

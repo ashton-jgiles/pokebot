@@ -51,6 +51,26 @@ namespace pokebot {
             return player.bench[static_cast<std::size_t>(slot) - 1];
         }
 
+        bool matches_pokemon(const GameState& game, const CardFilter& filter, const PokemonInPlay& pokemon) {
+            if (!matches(filter, game.def(pokemon.top()))) {
+                return false;
+            }
+            if (filter.hp_left_at_most > 0 && rules::remaining_hp(game, pokemon) > filter.hp_left_at_most) {
+                return false;
+            }
+            if (filter.damage_counters && pokemon.damage_counters != *filter.damage_counters) {
+                return false;
+            }
+            if (filter.has_special_energy) {
+                const bool special = std::any_of(pokemon.energy.begin(), pokemon.energy.end(),
+                                                 [&](CardIndex card) { return game.def(card).energy_kind == EnergyKind::Special; });
+                if (special != *filter.has_special_energy) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         const PokemonInPlay* find_pokemon(const GameState& game, CardIndex id) {
             const PlayerState& p = game.player(owner_of(id));
             if (p.active && p.active->id() == id) {

@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Frost Bullet": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "damage_to",
+          "amount": 30,
+          "on": "bench"
+        }
+      ]
+    },
+    "Euclase": {
+      "effects": [
+        {
+          "op": "knock_out",
+          "target": {
+            "damage_counters": 6
+          }
+        }
+      ]
+    }
+  }
+}

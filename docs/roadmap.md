@@ -2805,7 +2805,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     (ASC-116), Survival Brace (TWM-164), Maractus (JTG-8), Amulet of Hope (SSP-162) and Gengar ex (30C-90). The
     Miraidon (Energy to the Bench), Flygon, Huntail, Togekiss, Gengar (to the hand), Shedinja, Munkidori ex,
     Pecharunt and Heavy Baton stay listed for what else they need.
-  - **Done, built and tested (all tests pass; sim 0 failures, 1,530/1,635 played):** `Modifies::SurviveKnockOut` with its four fields,
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,530/1,635 played):** `Modifies::SurviveKnockOut` with its four fields,
     `rules::knock_out_survival`, `Trigger::KnockedOutByAttack` for Abilities and Tools (a Tool with a trigger now
     compiles its effects), `detail::take_attack_damage` for the `Damage` step and `damage_to`, C1's wordings ("the
     Attacking Pokémon" in a reaction), 3 engine tests, a wording test and the language examples. The 8 cards are
@@ -2816,6 +2816,26 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     after the Stadium condition, with a wording check. Annihilape and Gengar ex print "Place … damage counters",
     where the other sets' "put" is kept.
     Re-run: all tests pass; facts 14/14, words 12 (the two "Place" printings).
+- **C3.13, the eighth engine slice: HP left (2026-12-12).** The rules, before any code:
+  - **Filters on a Pokémon's state:** `hp_left_at_most` (N: its remaining HP, changes included, is N or less),
+    `damage_counters` (exactly N on it) and `has_special_energy` (a Special Energy attached). A card in a deck or a
+    hand has no state, so they match only Pokémon in play: wherever effects choose, count or test Pokémon in play,
+    the engine now matches the Pokémon, not only its card.
+  - **Damage counters until an HP left** (`counters_to` with `until_hp`): each target gets as many counters as
+    leave it N HP, and none if it has N or less already.
+  - **The cards it unblocks (11):** Bianca's Devotion (TEF-142), Weavile (MEP-21), Ledian (SVP-133), Yveltal ex
+    (POR-53), Glaceon ex (PRE-26), Mega Absol ex (MEG-86), Haxorus (SFA-46), Hisuian Zoroark (30C-123), Palossand
+    ex (SSP-91), Medicham ex (SCR-80) and Scolipede (TWM-117). Inteleon (the least HP in play), Toxtricity,
+    Hydrapple and Alolan Exeggutor ex stay listed for what else they need.
+  - **Done, built and tested (all tests pass; sim 0 failures, 1,537/1,646 played):** the three state filters, `detail::matches_pokemon` used for every
+    Pokémon in play the interpreter chooses, counts or tests, `counters_to`'s `until_hp`, C1's wordings, an engine
+    test, 3 wording checks and the language examples. The 11 cards are batch 022, off the engine list, which now has
+    544 entries.
+  - **First run:** all tests pass; the import counts 1,640 complete cards (74.5%); sim 0 failures, 1,537/1,646
+    played. Review sheet: facts 17/17, words 15, and Ledian's switch wasn't written: "switch in 1 of your opponent's
+    Benched Pokémon that has 90 HP or less remaining" now is, with a wording check. Mega Absol ex prints "that
+    Pokémon is Knocked Out" where Haxorus prints "it is"; Hisuian Zoroark prints "Place".
+    Re-run: all tests pass; facts 18/18, words 16 (those two printings).
 
 ### D: The client and the deck lab
 
