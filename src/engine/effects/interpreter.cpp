@@ -568,6 +568,9 @@ namespace pokebot {
                                 }
                             }
                             break;
+                        case CountKind::RetreatCost:
+                            total += p.active ? rules::retreat_cost(game, *p.active) : 0;
+                            break;
                         case CountKind::SelfEnergy: {
                             const PokemonInPlay* self = find_pokemon(game, run.who.self);
                             if (self == nullptr) {
@@ -1143,6 +1146,27 @@ namespace pokebot {
                     return static_cast<int>(opponent.hand.size()) == condition.value;
                 case ConditionKind::HandsEqual:
                     return p.hand.size() == opponent.hand.size();
+                case ConditionKind::SupporterPlayed:
+                    return game.current_player == player && game.flags.supporter != kNoCard && matches(condition.filter, game.def(game.flags.supporter));
+                case ConditionKind::OpponentRetreatAtLeast:
+                    return opponent.active && rules::retreat_cost(game, *opponent.active) >= condition.value;
+                case ConditionKind::OpponentRetreatAtMost:
+                    return opponent.active && rules::retreat_cost(game, *opponent.active) <= condition.value;
+                case ConditionKind::OpponentInPlayHas:
+                    for (const Slot slot : in_play_slots(opponent)) {
+                        if (matches(condition.filter, game.def(pokemon_at(opponent, slot).top()))) {
+                            return true;
+                        }
+                    }
+                    return false;
+                case ConditionKind::SelfNoEnergy: {
+                    const PokemonInPlay* self = run != nullptr ? find_pokemon(game, run->who.self) : nullptr;
+                    return self != nullptr && self->energy.empty();
+                }
+                case ConditionKind::SelfHpAtMost: {
+                    const PokemonInPlay* self = run != nullptr ? find_pokemon(game, run->who.self) : nullptr;
+                    return self != nullptr && rules::remaining_hp(game, *self) <= condition.value;
+                }
                 case ConditionKind::SelfAffected: {
                     const PokemonInPlay* self = run != nullptr ? find_pokemon(game, run->who.self) : nullptr;
                     return self != nullptr && self->special.any();

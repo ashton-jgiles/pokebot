@@ -257,10 +257,18 @@ namespace {
         db.add(costmon);
         db.add(trainer("TST-18", "Band", TrainerKind::Tool, R"({"passive": [{"modify": "attack_cost", "add": -1}]})"));
         db.add(trainer("TST-19", "Mine", TrainerKind::Stadium, R"({"passive": [{"modify": "attack_cost", "add": 1, "applies_to": "all"}]})"));
+        db.add(trainer("TST-20", "Need", TrainerKind::Item, R"({"requires": [{"supporter_played": {"name": "Helper"}}], "effects": [{"op": "draw", "count": 1}]})"));
+        db.add(trainer("TST-21", "Helper", TrainerKind::Supporter, R"({"effects": [{"op": "draw", "count": 1}]})"));
+        CardDef slider = test::basic_pokemon("TST-22", "Slider", 80, 2);
+        pokebot::Ability agile;
+        agile.name = "Agile";
+        agile.passive = json::parse(R"([{"modify": "retreat_cost", "set": 0, "if": [{"self_no_energy": true}]}])");
+        slider.abilities.push_back(agile);
+        db.add(slider);
         return db;
     }
 
-    const pokebot::Decklist kEffectDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {8, 6}, {4, 11}, {4, 12}, {4, 13}, {4, 14}, {4, 15}, {4, 16}, {4, 17}, {4, 18}, {4, 19}});
+    const pokebot::Decklist kEffectDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {4, 6}, {4, 11}, {4, 12}, {4, 13}, {4, 14}, {4, 15}, {4, 16}, {4, 17}, {3, 18}, {3, 19}, {2, 20}, {2, 21}, {2, 22}});
 
     struct EffectFixture {
         CardDB db = effects_db();
@@ -479,5 +487,35 @@ TEST_CASE("attack_cost changes the cost the rules give: by a count, by an attack
     CHECK(cost(0) == std::vector<EnergyType>{d, c, c});
     f.mine().stadium = test::take_from_deck(f.game, f.me, "TST-19");
     CHECK(cost(0) == std::vector<EnergyType>{d, c, c, c});
+    f.check_cards();
+}
+
+TEST_CASE("supporter_played holds only after that Supporter was played from the hand this turn", "[custom]") {
+    EffectFixture f;
+    test::put_in_hand(f.game, f.me, "TST-20");
+    test::put_in_hand(f.game, f.me, "TST-21");
+    const auto playable = [&](const char* id) {
+        for (const auto& action : pokebot::legal_actions(f.game)) {
+            if (action.kind == ActionKind::PlayTrainer && f.game.def(action.card).id == id) {
+                return true;
+            }
+        }
+        return false;
+    };
+    CHECK_FALSE(playable("TST-20"));
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-21"));
+    REQUIRE(f.game.decision().kind == DecisionKind::MainPhase);
+    CHECK(playable("TST-20"));
+    test::end_turns(f.game, 2);
+    CHECK(f.game.flags.supporter == pokebot::kNoCard);
+    f.check_cards();
+}
+
+TEST_CASE("a passive's if conditions are tested on the Pokemon it applies to", "[custom]") {
+    EffectFixture f;
+    test::set_active(f.game, f.me, "TST-22");
+    CHECK(rules::retreat_cost(f.game, *f.mine().active) == 0);
+    test::attach_from_deck(f.game, f.me, kActiveSlot, "TST-6");
+    CHECK(rules::retreat_cost(f.game, *f.mine().active) == 2);
     f.check_cards();
 }

@@ -182,6 +182,12 @@ const std::string text = write_attack_text(card.attacks[0]);
   less. (The Energy can be of any type.)"; its `if` conditions lead ("If you have Tornadus, Thundurus, Landorus, and
   Enamorus in play, …"). An attack's `cost_change` is "this attack can be used for {D}" or "ignore all Energy in this
   attack's cost".
+- **A passive's `if`** leads its sentence ("If this Pokémon has no Energy attached, it has no Retreat Cost."; on a Tool,
+  "that Pokémon"); Metal Bridge's form is "All of your Pokémon that have {M} Energy attached have no Retreat Cost."
+  A Stadium's `supporter_played` requirement is "Once during each player's turn, if they played a Supporter card from
+  their hand this turn, they may …" (an attack's condition keeps "during this turn"). The count `retreat_cost` is "for each {C} in your opponent's Active
+  Pokémon's Retreat Cost", and the opponent's Active Retreat Cost passive is "Your opponent's Active Evolution
+  Pokémon's Retreat Cost is {C} more."
 
 ## What it can't write yet
 

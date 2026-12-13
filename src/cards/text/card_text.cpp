@@ -162,6 +162,16 @@ namespace pokebot {
         }
 
         std::string noun(const json& filter, bool plural);
+        std::string colorless(int count);
+        std::string condition_text(const json& condition);
+
+        std::string requirement_text(const json& requirement) {
+            std::string text = condition_text(requirement);
+            if (requirement.contains("supporter_played") && text.ends_with(" during this turn")) {
+                text.replace(text.size() - std::string(" during this turn").size(), std::string(" during").size(), "");
+            }
+            return text;
+        }
 
         std::string options_noun(const json& options, bool plural) {
             std::string out;
@@ -402,6 +412,9 @@ namespace pokebot {
             if (of == "target_damage_counters") {
                 return "damage counter on that Pokémon";
             }
+            if (of == "retreat_cost") {
+                return opponent ? "{C} in your opponent's Active Pokémon's Retreat Cost" : "{C} in your Active Pokémon's Retreat Cost";
+            }
             if (of == "hand") {
                 if (opponent && !filter.empty()) {
                     return noun(filter, false) + " you find there";
@@ -546,6 +559,34 @@ namespace pokebot {
             }
             if (key == "self_affected") {
                 return "this Pokémon is affected by a Special Condition";
+            }
+            if (key == "supporter_played") {
+                if (value.is_object() && value.size() == 1 && value.contains("name")) {
+                    return "you played " + value.at("name").get<std::string>() + " from your hand during this turn";
+                }
+                if (value.is_object() && value.size() == 1 && value.contains("name_prefix")) {
+                    return "you played a Supporter card that has \"" + value.at("name_prefix").get<std::string>() + "\" in its name from your hand during this turn";
+                }
+                return value.empty() ? "you played a Supporter card from your hand during this turn" : unwritten("this Supporter filter");
+            }
+            if (key == "opponent_retreat_at_least") {
+                return "the Retreat Cost of your opponent's Active Pokémon is " + colorless(value.get<int>()) + " or more";
+            }
+            if (key == "opponent_retreat_at_most") {
+                return value == 0 ? std::string("your opponent's Active Pokémon has no Retreat Cost")
+                                  : "the Retreat Cost of your opponent's Active Pokémon is " + colorless(value.get<int>()) + " or less";
+            }
+            if (key == "opponent_in_play_has") {
+                if (value == json{{"rule_box", true}}) {
+                    return "your opponent has any Pokémon ex in play";
+                }
+                return "your opponent has any " + pokemon_noun(value, false) + " in play";
+            }
+            if (key == "self_no_energy") {
+                return "this Pokémon has no Energy attached";
+            }
+            if (key == "self_hp_at_most") {
+                return "this Pokémon's remaining HP is " + n + " or less";
             }
             if (key == "opponent_active_has") {
                 if (value == "any") {
@@ -2001,6 +2042,26 @@ namespace pokebot {
             if (modifier.value("modify", "") == "attack_cost") {
                 return attack_cost_text(modifier, holder, false);
             }
+            if (modifier.contains("if")) {
+                const json conditions = modifier.at("if");
+                if (modifier.value("modify", "") == "retreat_cost" && modifier.value("set", -1) == 0 && modifier.value("applies_to", "") == "yours" && conditions.size() == 1 &&
+                    conditions[0].contains("self_has_energy") && only_keys(modifier, {"modify", "set", "applies_to", "if"})) {
+                    return "all of your Pokémon that have " + energy_noun(conditions[0].at("self_has_energy"), false, false) + " attached have no Retreat Cost";
+                }
+                json rest = modifier;
+                rest.erase("if");
+                std::string prefix = cost_conditions(conditions);
+                std::string body = modifier_text(rest, holder);
+                const std::string mine = holder_noun(holder);
+                const bool about_it = prefix.find("this Pokémon") != std::string::npos;
+                if (about_it && holder == Holder::Attached) {
+                    prefix.replace(prefix.find("this Pokémon"), std::string("this Pokémon").size(), "that Pokémon");
+                }
+                if (about_it && body.starts_with(mine)) {
+                    body = "it" + body.substr(mine.size());
+                }
+                return prefix + body;
+            }
             const std::string what = modifier.value("modify", "");
             const int add = modifier.value("add", 0);
             const bool has_set = modifier.contains("set");
@@ -2034,6 +2095,10 @@ namespace pokebot {
             if (what == "retreat_cost" && !has_set && modifier.value("applies_to", "holder") == "yours" && modifier.value("target_active", false) &&
                 modifier.value("filter", json::object()).empty() && !modifier.contains("except")) {
                 return prefix + "your Active Pokémon's Retreat Cost is " + colorless(add < 0 ? -add : add) + (add < 0 ? " less" : " more");
+            }
+            if (what == "retreat_cost" && !has_set && modifier.value("applies_to", "holder") == "opponents" && modifier.value("target_active", false) && !modifier.contains("except")) {
+                const json filter = modifier.value("filter", json::object());
+                return prefix + "your opponent's Active " + pokemon_noun(filter, false) + "'s Retreat Cost is " + colorless(add < 0 ? -add : add) + (add < 0 ? " less" : " more");
             }
             if (what == "retreat_cost") {
                 if (has_set) {
@@ -2268,7 +2333,7 @@ namespace pokebot {
                     condition = "if you have " + listed(names) + " in play, ";
                     requirements = json::array();
                 } else if (requirements.size() == 1 && !ability.active_only) {
-                    condition = "if " + (requirements[0] == json{{"hand_besides_at_most", 0}} ? std::string("you have no cards in your hand") : condition_text(requirements[0])) + ", ";
+                    condition = "if " + (requirements[0] == json{{"hand_besides_at_most", 0}} ? std::string("you have no cards in your hand") : requirement_text(requirements[0])) + ", ";
                     requirements = json::array();
                 }
                 for (const json& requirement : requirements) {
@@ -2441,6 +2506,16 @@ namespace pokebot {
                     break;
                 }
             }
+            std::string stadium_if;
+            if (card.trainer_kind == TrainerKind::Stadium) {
+                for (const json& requirement : requirements) {
+                    if (requirement.contains("supporter_played")) {
+                        stadium_if = "if " + their(requirement_text(requirement)) + ", ";
+                        take(requirements, requirement);
+                        break;
+                    }
+                }
+            }
             for (const json& requirement : requirements) {
                 sentences.push_back("you can use this card only if " + condition_text(requirement));
             }
@@ -2456,7 +2531,7 @@ namespace pokebot {
                     for (const std::string& part : parts) {
                         done += (done.empty() ? "" : " and ") + part;
                     }
-                    sentences.push_back("once during each player's turn, that player may " + their(stadium_cost + done));
+                    sentences.push_back("once during each player's turn, " + (stadium_if.empty() ? std::string("that player may ") : stadium_if + "they may ") + their(stadium_cost + done));
                     if (shuffle) {
                         sentences.emplace_back("then, that player shuffles their deck");
                     }

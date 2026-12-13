@@ -105,6 +105,7 @@ returns `nullptr` once it has left play.
 `energy_attached`, `supporter_played`, `stadium_played`, `stadium_used`, `retreated`: the
 once-per-turn limits. `attacks_used` counts attacks this turn (Festival Lead allows two), and
 `abilities_used` lists the [Abilities used](../actions/abilities.md) as `AbilityUse{pokemon, card, index}`.
+`supporter` is the Supporter played from the hand this turn (`kNoCard` for none), for `supporter_played`.
 They're reset at the start of every turn.
 
 ## `AttackRef` and `EffectContext`
@@ -123,7 +124,7 @@ An effect part way through: who it's for (`EffectContext`), which compiled progr
 card, `ProgramKind` (`Attack` or `Trainer`), index), what to do when it finishes (`AfterEffect`), the next step (`pc`), and
 the choices made so far (`chosen`, `chosen_pokemon`), and two working numbers: the attack's
 `damage` so far and the latest `value` (heads, or cards moved), plus the chosen `targets` and
-`chosen_attack`. `GameState::effects` stacks up to 4. See the
+`chosen_attack`. `GameState::effects` stacks up to `kMaxBenchSize + 4` (12). See the
 [interpreter](../effects/interpreter.md).
 
 ## `LastingEffect`
@@ -188,7 +189,7 @@ same number of win conditions. The rulebook's tiebreaker game isn't modeled.
 | `flags` | `TurnFlags` for the current turn |
 | `history` | `GameHistory`: this turn and the two before |
 | `pending` | Stack of up to 8 open decisions; `back()` is decided first |
-| `effects` | Stack of up to 4 running effects ([`EffectRun`](#effectrun)) |
+| `effects` | Stack of up to 12 running effects ([`EffectRun`](#effectrun)) |
 | `lasting` | Up to 8 [lasting effects](#lastingeffect) |
 | `knowledge` | What each player knows ([`Knowledge`](#knowledge)) |
 | `rng` | The game's random number generator |

@@ -56,7 +56,7 @@ namespace pokebot {
         Decision decision;
         FixedVector<Decision, 8> pending;
         std::uint8_t choice_owner = 0;
-        FixedVector<EffectRun, 4> effects;
+        FixedVector<EffectRun, kMaxBenchSize + 4> effects;
         GameResult result = GameResult::Ongoing;
         std::array<PlayerView, kPlayers> players;
         FixedVector<CardIndex, kDeckSize> deck_or_prizes;

@@ -1,0 +1,34 @@
+{
+  "abilities": {
+    "Big Net": {
+      "passive": [
+        {
+          "modify": "retreat_cost",
+          "add": 1,
+          "applies_to": "opponents",
+          "target_active": true,
+          "filter": {
+            "stage": "evolution"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "String Bind": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 30,
+          "for_each": {
+            "of": "retreat_cost",
+            "player": "opponent"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

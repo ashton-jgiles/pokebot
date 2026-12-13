@@ -2720,14 +2720,47 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Glistening Bubbles (SSP-74), Plasma Bane (SFA-47), Counter Gain (ASC-186), Hop's Choice Band (JTG-148), Sparkling
     Crystal (PRE-129), Nighttime Mine (ASC-197), and the attacks Cutting Riposte (MEG-85), Raging Tentacles (SSP-113)
     and Gutsy Swing (TWM-105).
-  - **Done (built and tested by the user next):** `Modifies::AttackCost` with its fields on `Modifier` (`attack`,
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,489/1,594 played):** `Modifies::AttackCost` with its fields on `Modifier` (`attack`,
     `conditions`, `per` and `count`, `less_any`, `ignore`, `cost`), an attack's `cost_change` (loaded, written back and
     compiled as passives on its own Pokémon; an attack with only that isn't missing effects), `rules::attack_cost`
     applying them (conditions and counts through the interpreter's `holds_for` and `count_for`), the four conditions,
     C1's wordings, 1 engine test and 1 wording test (Hop's Choice Band's cost and damage joined in one sentence, as
-    printed). Review sheet: facts 32/32, words 28 (Decidueye ex's "{C} Energy", Kyurem's two sentences, Enamorus's
-    markup; the band was the 4th). The 19 cards are batch 018, off the engine list, which now has 596
+    printed). Review sheet: facts 32/32, words 29 (Decidueye ex's "{C} Energy", Kyurem's two sentences, Enamorus's
+    markup). The 19 cards are batch 018, off the engine list, which now has 596
     entries.
+- **C3.10, the fifth engine slice: conditions and counts (2026-12-11).** Small additions that each unblock a few
+  cards. The rules, before any code:
+  - **The Supporter played this turn:** the turn remembers which Supporter its player played from their hand. The
+    condition `supporter_played` (a filter, `{}` for any) holds when there is one and it matches. A Supporter's effect
+    used some other way doesn't count, as the cards say "from your hand".
+  - **Retreat Cost:** the count `retreat_cost` is that player's Active Pokémon's Retreat Cost as the rules give it,
+    changes included (`"player": "opponent"` for theirs); the conditions `opponent_retreat_at_least` and
+    `opponent_retreat_at_most` (N) test it.
+  - **Conditions on every passive:** a passive may hold `if` conditions, for any thing it modifies. They hold for the
+    card's owner, with the Pokémon the passive applies to as "this Pokémon" (so a passive on all your Pokémon tests
+    each one). New conditions: `opponent_in_play_has` (a filter), `self_no_energy`, and `self_hp_at_most` (N, the HP
+    left).
+  - **Your opponent's Active Pokémon's Retreat Cost is {C} more** (`retreat_cost` on `opponents` with `target_active`)
+    is already in the engine; its words are added.
+  - **The cards it unblocks (20):** Team Rocket's Factory (ASC-203), Community Center (TWM-146), Espurr (CRI-36),
+    Hippowdon (POR-40), Heliolisk (ASC-64), Team Rocket's Kangaskhan ex (ASC-162), Crobat (SFA-29); Marshadow (PBL-40),
+    Grimmsnarl (JTG-73), Throh (BLK-50), Iron Bundle (SSP-55), Mega Chandelure ex (PBL-38), Ariados (TWM-5); Carnivine
+    (CRI-4), Talonflame (SCR-123); Wimpod (DLR-10), Ethan's Magcargo (ASC-24), Charmander (PFL-11), Rescue Board
+    (PRE-126) and Archaludon (PRE-70). Ancient and Future Supporters (PRE-55, TEF-80), Malamar's gust that needs the
+    Supporter (SFA-34), Roxie's Performance (CRI-81), Goodra (MEP-77) and Palafin (TWM-60) stay listed.
+  - **Done, built and tested (all tests pass; sim 0 failures, 1,501/1,614 played):** `TurnFlags::supporter` (set by playing a Supporter, in the planner's
+    state hash), the `retreat_cost` count, the six conditions, `if` compiled for every passive and tested in
+    `applies` on the Pokémon each one applies to (C3.9's cost changes now read "this Pokémon" the same way), C1's
+    wordings, 2 engine tests and 10 wording checks. The 20 cards are batch 019 (Crobat's Poison Fang drafted with it),
+    off the engine list, which now has 576 entries.
+  - **Sim fix:** the first sim failed 1 game ("FixedVector is full"). Precious Trolley put 4 Basic Pokémon on the Bench
+    under Risky Ruins, and each one queued a trigger, past the stack of 4 running effects. The stack now holds
+    `kMaxBenchSize + 4`, with a test (Trolley filling the Bench under the Stadium). This was an old limit, not part of
+    this slice.
+  - **Review sheet (first run):** facts 27/27, words 23. The Abilities and Stadiums print "from your hand this turn"
+    without "during", as the attacks do; C1 now writes it that way for a requirement. Heliolisk prints "you may use
+    this Ability." before its search; ours joins them, with the same facts.
+    Re-run: facts 27/27, words 26 (Heliolisk the one left).
 
 ### D: The client and the deck lab
 

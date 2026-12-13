@@ -1,0 +1,47 @@
+{
+  "abilities": {
+    "Frilled Generator": {
+      "requires": [
+        {
+          "supporter_played": {
+            "name": "Canari"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 2,
+          "to": "self",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "lightning"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Powerful Bolt": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy"
+          },
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 70
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "abilities": {
+    "Binding Flame": {
+      "passive": [
+        {
+          "modify": "retreat_cost",
+          "add": 1,
+          "applies_to": "opponents",
+          "target_active": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Phantom Maze": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 50,
+          "for_each": {
+            "of": "retreat_cost",
+            "player": "opponent"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

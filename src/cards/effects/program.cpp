@@ -314,6 +314,8 @@ namespace pokebot {
                 count.kind = CountKind::EnergyInPlay;
             } else if (of == "self_energy") {
                 count.kind = CountKind::SelfEnergy;
+            } else if (of == "retreat_cost") {
+                count.kind = CountKind::RetreatCost;
             } else {
                 throw CardDataError("unknown thing to count '" + of + "'");
             }
@@ -433,6 +435,23 @@ namespace pokebot {
                 condition.kind = ConditionKind::HandsEqual;
             } else if (key == "self_affected") {
                 condition.kind = ConditionKind::SelfAffected;
+            } else if (key == "supporter_played") {
+                condition.kind = ConditionKind::SupporterPlayed;
+                condition.filter = parse_filter_fields(value);
+            } else if (key == "opponent_retreat_at_least") {
+                condition.kind = ConditionKind::OpponentRetreatAtLeast;
+                condition.value = value.get<int>();
+            } else if (key == "opponent_retreat_at_most") {
+                condition.kind = ConditionKind::OpponentRetreatAtMost;
+                condition.value = value.get<int>();
+            } else if (key == "opponent_in_play_has") {
+                condition.kind = ConditionKind::OpponentInPlayHas;
+                condition.filter = parse_filter_fields(value);
+            } else if (key == "self_no_energy") {
+                condition.kind = ConditionKind::SelfNoEnergy;
+            } else if (key == "self_hp_at_most") {
+                condition.kind = ConditionKind::SelfHpAtMost;
+                condition.value = value.get<int>();
             } else {
                 throw CardDataError("unknown condition '" + key + "'");
             }
@@ -1353,9 +1372,9 @@ namespace pokebot {
                 m.except_ability = item.value("except", "");
                 m.energy = item.contains("energy") ? parse_filter_fields(item.at("energy")) : CardFilter{};
                 m.evolution = item.contains("evolution") ? parse_filter_fields(item.at("evolution")) : CardFilter{};
+                m.conditions = compile_conditions(item.value("if", json::array()));
                 if (m.what == Modifies::AttackCost) {
                     m.attack = item.value("attack", "");
-                    m.conditions = compile_conditions(item.value("if", json::array()));
                     m.per = item.value("per", 0);
                     if (item.contains("for_each")) {
                         m.count = parse_count(item.at("for_each"));
@@ -1378,8 +1397,8 @@ namespace pokebot {
                         }
                         m.cost = cost;
                     }
-                } else if (item.contains("attack") || item.contains("if") || item.contains("per") || item.contains("less_any") || item.contains("ignore") || item.contains("cost")) {
-                    throw CardDataError("only attack_cost takes \"attack\", \"if\", \"per\", \"less_any\", \"ignore\" or \"cost\"");
+                } else if (item.contains("attack") || item.contains("per") || item.contains("less_any") || item.contains("ignore") || item.contains("cost")) {
+                    throw CardDataError("only attack_cost takes \"attack\", \"per\", \"less_any\", \"ignore\" or \"cost\"");
                 }
                 if (m.what == Modifies::AttacksPerTurn && !m.set) {
                     throw CardDataError("'attacks_per_turn' needs \"set\"");
@@ -1526,7 +1545,13 @@ namespace pokebot {
               "opponent_discard_has",
               "opponent_hand_exactly",
               "hands_equal",
-              "self_affected"}},
+              "self_affected",
+              "supporter_played",
+              "opponent_retreat_at_least",
+              "opponent_retreat_at_most",
+              "opponent_in_play_has",
+              "self_no_energy",
+              "self_hp_at_most"}},
             {"count",
              {"heads",
               "moved",
@@ -1541,7 +1566,8 @@ namespace pokebot {
               "in_play",
               "tools_in_play",
               "energy_in_play",
-              "self_energy"}},
+              "self_energy",
+              "retreat_cost"}},
             {"filter",
              {"kind",
               "trainer",

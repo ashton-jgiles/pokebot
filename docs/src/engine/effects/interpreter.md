@@ -7,7 +7,7 @@ player's choice, it pushes a decision and stops; the answer resumes it.
 
 ## Where an effect is up to: `EffectRun`
 
-`GameState::effects` is a stack of up to 4 `EffectRun`s (see [game_state](../game/game_state.md#effectrun)):
+`GameState::effects` is a stack of up to 12 `EffectRun`s (a trigger for each of a full Bench put down at once, plus nesting) (see [game_state](../game/game_state.md#effectrun)):
 
 | Field | Meaning |
 |---|---|

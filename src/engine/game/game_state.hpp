@@ -110,6 +110,7 @@ namespace pokebot {
     struct TurnFlags {
         bool energy_attached = false;
         bool supporter_played = false;
+        CardIndex supporter = kNoCard;
         bool stadium_played = false;
         bool stadium_used = false;
         bool retreated = false;
@@ -293,7 +294,7 @@ namespace pokebot {
         TurnFlags flags;
         GameHistory history;
         FixedVector<Decision, 8> pending;
-        FixedVector<EffectRun, 4> effects;
+        FixedVector<EffectRun, kMaxBenchSize + 4> effects;
         FixedVector<LastingEffect, 8> lasting;
         Knowledge knowledge;
         Rng rng;

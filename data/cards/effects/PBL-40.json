@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Shadowy Knot": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 30,
+          "for_each": {
+            "of": "retreat_cost",
+            "player": "opponent"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

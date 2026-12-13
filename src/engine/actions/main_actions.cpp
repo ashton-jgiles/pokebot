@@ -266,6 +266,7 @@ namespace pokebot {
                 }
                 if (game.def(card).trainer_kind == TrainerKind::Supporter) {
                     game.flags.supporter_played = true;
+                    game.flags.supporter = card;
                 }
                 p.resolving.push_back(card);
                 start_effect(game, EffectContext{player, kNoCard, card}, ProgramRef{card, ProgramKind::Trainer, 0}, AfterEffect::DiscardTrainer);

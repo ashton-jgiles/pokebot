@@ -48,6 +48,7 @@ namespace {
     // TST-4 Plainmon (Colorless). TST-5 Darkmon (Darkness). TST-6 Energy. TST-7 Helper (Supporter: draw 1).
     // TST-8 Ruins (Stadium: a Basic non-Darkness Pokemon put on its owner's Bench during their turn gets 2 damage counters).
     // TST-9 Poffin (Item: put a Basic from the deck onto the Bench).
+    // TST-10 Trolley (Item: put any number of Basic Pokemon from the deck onto the Bench).
     CardDB sample_db() {
         using E = EnergyType;
         CardDB db;
@@ -71,10 +72,11 @@ namespace {
         ruins.trigger = pokebot::Trigger::PutOnBench;
         db.add(ruins);
         db.add(trainer("TST-9", "Poffin", TrainerKind::Item, R"([{"op": "search_deck", "to": "bench", "filter": {"name": "Plainmon"}}])"));
+        db.add(trainer("TST-10", "Trolley", TrainerKind::Item, R"([{"op": "search_deck", "count": 60, "to": "bench", "filter": {"kind": "pokemon", "stage": "basic"}}])"));
         return db;
     }
 
-    const pokebot::Decklist kDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {4, 5}, {28, 6}, {4, 7}, {4, 8}, {4, 9}});
+    const pokebot::Decklist kDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {4, 5}, {24, 6}, {4, 7}, {4, 8}, {4, 9}, {4, 10}});
 
     // Turn 2: `me` has Plainmon Active with one Energy and an empty Bench.
     struct Fixture {
@@ -180,6 +182,24 @@ TEST_CASE("a Stadium's trigger: 2 damage counters on a Basic non-Darkness Pokemo
     pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-9"));
     pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChooseCard, "TST-4"));
     CHECK(f.mine().bench[2].damage_counters == 2);
+    CHECK(f.game.decision().kind == DecisionKind::MainPhase);
+    f.check_cards();
+}
+
+TEST_CASE("a Stadium's trigger answers each of a full Bench put down at once", "[triggers]") {
+    Fixture f;
+    f.mine().stadium = test::take_from_deck(f.game, f.me, "TST-8");
+    test::put_in_hand(f.game, f.me, "TST-10");
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-10"));
+    for (int picks = 0; picks < 5 && f.game.decision().kind != DecisionKind::MainPhase; ++picks) {
+        for (const auto& action : pokebot::legal_actions(f.game)) {
+            if (action.kind == ActionKind::ChooseCard) {
+                pokebot::apply(f.game, action);
+                break;
+            }
+        }
+    }
+    CHECK(f.mine().bench.size() == 5);
     CHECK(f.game.decision().kind == DecisionKind::MainPhase);
     f.check_cards();
 }

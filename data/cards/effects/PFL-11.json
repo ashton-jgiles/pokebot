@@ -1,0 +1,17 @@
+{
+  "abilities": {
+    "Agile": {
+      "passive": [
+        {
+          "modify": "retreat_cost",
+          "set": 0,
+          "if": [
+            {
+              "self_no_energy": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

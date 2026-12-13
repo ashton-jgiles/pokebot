@@ -302,6 +302,24 @@ TEST_CASE("attack cost changes are written in their printed words", "[card_text]
           "If you have the same number of cards in your hand as your opponent, ignore all Energy in the cost of Frightening Howl used by this Pokémon.");
     CHECK(ability_text(R"([{"modify": "attack_cost", "attack": "Double-Edge", "cost": ["psychic"], "if": [{"in_play_has": {"tera": true}}]}])") ==
           "If you have any Tera Pokémon in play, this Pokémon can use the Double-Edge attack for {P}.");
+    CHECK(ability_text(R"([{"modify": "retreat_cost", "set": 0, "if": [{"self_no_energy": true}]}])") == "If this Pokémon has no Energy attached, it has no Retreat Cost.");
+    CHECK(ability_text(R"([{"modify": "retreat_cost", "set": 0, "if": [{"opponent_in_play_has": {"rule_box": true}}]}])") ==
+          "If your opponent has any Pokémon ex in play, this Pokémon has no Retreat Cost.");
+    CHECK(ability_text(R"([{"modify": "retreat_cost", "set": 0, "applies_to": "yours", "if": [{"self_has_energy": {"type": "metal"}}]}])") ==
+          "All of your Pokémon that have {M} Energy attached have no Retreat Cost.");
+    CHECK(ability_text(R"([{"modify": "retreat_cost", "add": 1, "applies_to": "opponents", "target_active": true, "filter": {"stage": "evolution"}}])") ==
+          "Your opponent's Active Evolution Pokémon's Retreat Cost is {C} more.");
+    CHECK(tool_text(R"([{"modify": "retreat_cost", "add": -1}, {"modify": "retreat_cost", "set": 0, "if": [{"self_hp_at_most": 30}]}])") ==
+          "The Retreat Cost of the Pokémon this card is attached to is {C} less. If that Pokémon's remaining HP is 30 or less, it has no Retreat Cost.");
+    CHECK(attack_text(json::parse(R"([{"op": "set_damage", "per": 30, "for_each": {"of": "retreat_cost", "player": "opponent"}}, {"op": "damage"}])"), "times", 30) ==
+          "This attack does 30 damage for each {C} in your opponent's Active Pokémon's Retreat Cost.");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"opponent_retreat_at_least": 2}, "then": [{"op": "add_damage", "amount": 110}]}, {"op": "damage"}])"), "plus", 110) ==
+          "If the Retreat Cost of your opponent's Active Pokémon is {C}{C} or more, this attack does 110 more damage.");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"supporter_played": {"name_prefix": "Team Rocket"}}, "then": [{"op": "add_damage", "amount": 100}]}, {"op": "damage"}])"),
+                      "plus", 120) == "If you played a Supporter card that has \"Team Rocket\" in its name from your hand during this turn, this attack does 100 more damage.");
+    CHECK(pokebot::write_card_rules_text(compiled(with(trainer("stadium", json::array(), json::array()),
+                                                       json::parse(R"({"requires": [{"supporter_played": {}}], "effects": [{"op": "draw", "count": 2}]})")))) ==
+          "Once during each player's turn, if they played a Supporter card from their hand this turn, they may draw 2 cards.");
     json card = pokemon(json::array(), "none", 130);
     card["attacks"][0]["cost_change"] = json::parse(R"([{"modify": "attack_cost", "cost": ["darkness"], "if": [{"self_damaged": true}]}])");
     CHECK(pokebot::write_attack_text(compiled(card).attacks[0]) == "If this Pokémon has any damage counters on it, this attack can be used for {D}.");
@@ -642,7 +660,13 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"opponent_discard_has", condition(R"({"opponent_discard_has": {"name_prefix": "Colress"}})")},
           {"opponent_hand_exactly", condition(R"({"opponent_hand_exactly": 4})")},
           {"hands_equal", condition(R"({"hands_equal": true})")},
-          {"self_affected", condition(R"({"self_affected": true})")}}},
+          {"self_affected", condition(R"({"self_affected": true})")},
+          {"supporter_played", condition(R"({"supporter_played": {"name": "Emma"}})")},
+          {"opponent_retreat_at_least", condition(R"({"opponent_retreat_at_least": 2})")},
+          {"opponent_retreat_at_most", condition(R"({"opponent_retreat_at_most": 0})")},
+          {"opponent_in_play_has", condition(R"({"opponent_in_play_has": {"rule_box": true}})")},
+          {"self_no_energy", condition(R"({"self_no_energy": true})")},
+          {"self_hp_at_most", condition(R"({"self_hp_at_most": 30})")}}},
         {"count",
          {{"heads", count(R"({"of": "heads"})")},
           {"moved", count(R"({"of": "moved"})")},
@@ -657,7 +681,8 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"in_play", count(R"({"of": "in_play"})")},
           {"tools_in_play", count(R"({"of": "tools_in_play"})")},
           {"energy_in_play", count(R"({"of": "energy_in_play", "player": "opponent"})")},
-          {"self_energy", count(R"({"of": "self_energy", "filter": {"type": "fire"}})")}}},
+          {"self_energy", count(R"({"of": "self_energy", "filter": {"type": "fire"}})")},
+          {"retreat_cost", count(R"({"of": "retreat_cost", "player": "opponent"})")}}},
         {"filter",
          {{"kind", found(R"({"kind": "trainer"})")},
           {"trainer", found(R"({"trainer": "supporter"})")},

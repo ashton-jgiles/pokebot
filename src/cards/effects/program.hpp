@@ -161,6 +161,12 @@ namespace pokebot {
         OpponentHandExactly,
         HandsEqual,
         SelfAffected,
+        SupporterPlayed,
+        OpponentRetreatAtLeast,
+        OpponentRetreatAtMost,
+        OpponentInPlayHas,
+        SelfNoEnergy,
+        SelfHpAtMost,
     };
 
     // The one-of-a-kind cards with their own C++.
@@ -204,6 +210,7 @@ namespace pokebot {
         ToolsInPlay,
         EnergyInPlay,
         SelfEnergy,
+        RetreatCost,
     };
 
     struct Count {

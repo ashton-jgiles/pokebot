@@ -1,0 +1,42 @@
+{
+  "abilities": {
+    "Melt Away": {
+      "passive": [
+        {
+          "modify": "retreat_cost",
+          "set": 0,
+          "if": [
+            {
+              "self_no_energy": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Lava Burst": {
+      "effects": [
+        {
+          "count": 5,
+          "filter": {
+            "type": "fire"
+          },
+          "op": "move_attached_energy",
+          "to": "discard",
+          "up_to": true
+        },
+        {
+          "for_each": {
+            "of": "moved"
+          },
+          "op": "set_damage",
+          "per": 70
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

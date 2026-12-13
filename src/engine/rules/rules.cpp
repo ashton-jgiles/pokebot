@@ -174,7 +174,8 @@ namespace pokebot::rules {
                     return false;
                 }
             }
-            return in_reach && matches(m.filter, game.def(target.top())) && (!m.only_if_poisoned || target.special.poison > 0);
+            return in_reach && matches(m.filter, game.def(target.top())) && (!m.only_if_poisoned || target.special.poison > 0) &&
+                   (m.conditions.empty() || detail::holds_for(game, owner, target.id(), m.conditions));
         }
 
         bool abilities_locked(const GameState& game, const PokemonInPlay& pokemon) {
@@ -396,10 +397,7 @@ namespace pokebot::rules {
             if (m.what != Modifies::AttackCost || !applies(game, m, owner, holder, pokemon) || (!m.attack.empty() && m.attack != printed.name)) {
                 return;
             }
-            const CardIndex self = holder != nullptr ? holder->id() : pokemon.id();
-            if (!detail::holds_for(game, owner, self, m.conditions)) {
-                return;
-            }
+            const CardIndex self = pokemon.id();
             if (m.cost && (!instead || m.cost->size() < instead->size())) {
                 instead = m.cost;
             }

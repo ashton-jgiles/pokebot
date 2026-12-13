@@ -71,6 +71,7 @@ namespace pokebot {
                 void add(const TurnFlags& flags) {
                     add(flags.energy_attached);
                     add(flags.supporter_played);
+                    add(flags.supporter);
                     add(flags.stadium_played);
                     add(flags.stadium_used);
                     add(flags.retreated);

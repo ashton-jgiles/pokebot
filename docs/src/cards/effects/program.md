@@ -105,6 +105,7 @@ applied afterwards, in the [damage pipeline](../../engine/rules/rules.md#the-dam
 | `"tools_in_play"` | Pokémon Tools attached to that player's Pokémon |
 | `"energy_in_play"` | Energy cards attached to that player's Pokémon, matching `filter` |
 | `"self_energy"` | Energy cards attached to this Pokémon, matching `filter` |
+| `"retreat_cost"` | That player's Active Pokémon's Retreat Cost as the rules give it (`"player": "opponent"` for theirs) |
 | `"heads"`, `"moved"` | The heads from the last flip, or the cards moved by the last choice (both read the same working number) |
 
 ```json
@@ -177,6 +178,11 @@ Each is an object with one key, from the point of view of the player the card be
 | `{"opponent_hand_exactly": N}` | Your opponent has exactly N cards in their hand |
 | `{"hands_equal": true}` | You and your opponent have the same number of cards in hand |
 | `{"self_affected": true}` | This Pokémon has a Special Condition |
+| `{"supporter_played": filter}` | The player played a matching Supporter from their hand this turn (`{}` for any) |
+| `{"opponent_retreat_at_least": N}`, `{"opponent_retreat_at_most": N}` | Your opponent's Active Pokémon's Retreat Cost is at least, or at most, N |
+| `{"opponent_in_play_has": filter}` | Your opponent has a matching Pokémon in play |
+| `{"self_no_energy": true}` | This Pokémon has no Energy attached |
+| `{"self_hp_at_most": N}` | This Pokémon has N HP or less left |
 | `{"extra_energy_at_least": N}` | This Pokémon has at least N Energy beyond this attack's cost (only inside an attack) |
 | `{"custom": name}` | A [one-of-a-kind card](../../engine/effects/custom.md)'s own check (`rare_candy`, `transformation_tome`) |
 
@@ -211,7 +217,8 @@ for as long as the card is in play:
 | `if_stadium` | Only while a Stadium of that name is in play (Festival Lead) |
 | `except` | Not for a Pokémon with an Ability of that name (Midnight Fluttering) |
 | `energy`, `evolution` | The Energy (`energy_provides`) or the evolution card (`evolve_same_turn`) it's about |
-| `attack`, `if` | For `attack_cost`: only that attack, and only while every condition holds for the holder's owner, with the holder as "this Pokémon" (Seasoned Skill, Incarnate Solidarity) |
+| `if` | Only while every condition holds for the card's owner, with the Pokémon it applies to as "this Pokémon", for any `modify` (Seasoned Skill, Incarnate Solidarity, Agile, Metal Bridge) |
+| `attack` | For `attack_cost`: only that attack |
 | `add`, `per`, `for_each`, `less_any`, `ignore`, `cost` | For `attack_cost`: `add` Colorless (negative for less, only Colorless taken off), `per` Colorless for each of a count, `less_any` Energy of any type less, `ignore` `"colorless"` or `"all"`, or a new `cost` (a list of types). A new cost first (the shortest if several), then ignoring, then the rest (Food Prep, Sparkling Crystal, Glistening Bubbles) |
 
 A Special Energy's `passive` applies to the Pokémon it's attached to, as a Tool's does (Mist Energy, Growing Grass Energy).
