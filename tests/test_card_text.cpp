@@ -299,6 +299,13 @@ TEST_CASE("Knock Out reactions are written in their printed words", "[card_text]
                       "plus", 120) == "If a Stadium is in play, this attack does 140 more damage. Then, discard that Stadium.");
     CHECK(attack_text(json::parse(R"([{"op": "attach_to", "from": "hand", "on": "active", "target": {"name_prefix": "Larry's"}, "filter": {"kind": "energy"}}])"), "none", 0) ==
           "Attach an Energy card from your hand to your Active Larry's Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "damage"}, {"op": "heal_self", "same_as_damage": true}])"), "none", 30) ==
+          "Heal from this Pokémon the same amount of damage you did to your opponent's Active Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "damage"}, {"op": "may", "effects": [{"op": "move_energy", "player": "opponent", "on": "active", "to": "bench"}]}])"), "none", 30) ==
+          "You may move an Energy from your opponent's Active Pokémon to 1 of their Benched Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "opponent_discards", "count": 2}])"), "none", 0) == "Your opponent discards 2 cards from their hand.");
+    CHECK(attack_text(json::parse(R"([{"op": "opponent_discards"}, {"op": "if", "condition": {"self_evolved_from": "Salandit"}, "then": [{"op": "opponent_discards", "count": 2}]}])"),
+                      "none", 0) == "Your opponent discards a card from their hand. If this Pokémon evolved from Salandit during this turn, your opponent discards 2 more cards.");
     CHECK(attack_text(json::parse(R"([{"op": "move_attached_energy", "to": "bench"}])"), "none", 0) ==
           "Move an Energy from this Pokémon to 1 of your Benched Pokémon.");
     CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"self_evolved_from": "Wattrel"}, "then": [{"op": "add_damage", "amount": 90}]}, {"op": "damage"}])"),
@@ -660,6 +667,7 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"counters_on_self",
            stadium(R"({"trigger": "put_on_bench", "effects": [{"op": "if", "condition": {"self_is": {"kind": "pokemon", "stage": "basic"}}, "then": [{"op": "counters_on_self", "count": 2}]}]})")},
           {"discard_stadium", attack(R"([{"op": "discard_stadium"}])")},
+          {"opponent_discards", attack(R"([{"op": "opponent_discards"}])")},
           {"end_turn", item(R"([{"op": "draw", "count": 1}, {"op": "end_turn"}])")},
           {"switch_to_active", powered(R"({"trigger": "played_to_bench", "effects": [{"op": "may", "effects": [{"op": "switch_to_active"}]}]})")},
           {"counters_to", attack(R"([{"op": "counters_to", "count": 2, "targets": 2}])")},
@@ -721,6 +729,7 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"hand_besides_at_most", condition(R"({"hand_besides_at_most": 0})")},
           {"opponent_discard_has", condition(R"({"opponent_discard_has": {"name_prefix": "Colress"}})")},
           {"opponent_hand_exactly", condition(R"({"opponent_hand_exactly": 4})")},
+          {"opponent_hand_at_most", condition(R"({"opponent_hand_at_most": 3})")},
           {"hands_equal", condition(R"({"hands_equal": true})")},
           {"self_affected", condition(R"({"self_affected": true})")},
           {"supporter_played", condition(R"({"supporter_played": {"name": "Emma"}})")},

@@ -1,0 +1,12 @@
+{
+  "attacks": {
+    "Slight Shift": {
+      "effects": [
+        {
+          "op": "move_energy",
+          "player": "opponent"
+        }
+      ]
+    }
+  }
+}

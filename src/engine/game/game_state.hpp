@@ -199,6 +199,7 @@ namespace pokebot {
         CardIndex chosen_pokemon = kNoCard;
         std::int16_t damage = 0;                           // the attack's damage so far
         std::int16_t value = 0;                            // heads flipped, or cards just moved
+        std::int16_t dealt = 0;                            // the damage the attack's damage step did
         FixedVector<CardIndex, kMaxBenchSize + 1> targets; // ids of the Pokemon chosen as targets
         AttackRef chosen_attack;
         std::uint8_t target_index = 0;   // which target a loop over the targets is on

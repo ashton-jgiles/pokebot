@@ -102,7 +102,8 @@ namespace pokebot {
                 if (step.from == Zone::DeckTop) {
                     const auto& deck = game.player(run.who.player).deck;
                     const std::size_t look = std::min<std::size_t>(static_cast<std::size_t>(step.amount), deck.size());
-                    for (std::size_t i = deck.size() - look; i < deck.size(); ++i) {
+                    const std::size_t first = step.from_bottom ? 0 : deck.size() - look;
+                    for (std::size_t i = first; i < first + look; ++i) {
                         if (!run.chosen.contains(deck[i]) && fits(step, game.def(deck[i]))) {
                             cards.push_back(deck[i]);
                         }
@@ -255,7 +256,7 @@ namespace pokebot {
             // Your other Pokemon: anywhere in play except the targets (where something is being moved from).
             FixedVector<Slot, kMaxBenchSize + 1> destinations(const GameState& game, const EffectRun& run, const Step& step) {
                 FixedVector<Slot, kMaxBenchSize + 1> slots;
-                const PlayerState& p = game.player(run.who.player);
+                const PlayerState& p = game.player(player_on(step.side, run.who.player));
                 for (const Slot slot : in_play_slots(p)) {
                     if (step.from == Zone::Bench && (slot == kActiveSlot || pokemon_at(p, slot).id() == run.who.self)) {
                         continue;
@@ -631,7 +632,7 @@ namespace pokebot {
                 PlayerState& p = game.player(run.who.player);
                 switch (step.op) {
                     case Op::Damage:
-                        deal_attack_damage(game, run.who, run.damage, damage_options(run));
+                        run.dealt = static_cast<std::int16_t>(deal_attack_damage(game, run.who, run.damage, damage_options(run)));
                         break;
                     case Op::Draw: {
                         int drawn = 0;
@@ -659,7 +660,8 @@ namespace pokebot {
                         if (step.from == Zone::DeckTop) { // looking at the top cards: you now know where they are
                             const auto& deck = p.deck;
                             const std::size_t look = std::min<std::size_t>(static_cast<std::size_t>(step.amount), deck.size());
-                            for (std::size_t i = deck.size() - look; i < deck.size(); ++i) {
+                            const std::size_t first = step.from_bottom ? 0 : deck.size() - look;
+                            for (std::size_t i = first; i < first + look; ++i) {
                                 show(game, run.who.player, deck[i]);
                             }
                         } else if (step.from == Zone::Deck) { // searching: you look through the whole deck
@@ -675,6 +677,11 @@ namespace pokebot {
                         }
                         if (max == 0) {
                             break;
+                        }
+                        if (step.opponent_chooses) {
+                            game.pending.push_back(Decision{DecisionKind::ChooseCards, static_cast<std::uint8_t>(opponent_of(run.who.player)), static_cast<std::uint8_t>(max),
+                                                            static_cast<std::uint8_t>(min)});
+                            return false;
                         }
                         ask(game, run, DecisionKind::ChooseCards, max, min);
                         return false;
@@ -939,7 +946,7 @@ namespace pokebot {
                         break;
                     case Op::HealSelf:
                         if (PokemonInPlay* self = find_pokemon(game, run.who.self)) {
-                            run.value = static_cast<std::int16_t>(heal(*self, step.amount));
+                            run.value = static_cast<std::int16_t>(heal(*self, step.same_as_damage ? run.dealt : step.amount));
                         }
                         break;
                     case Op::HealTargets: {
@@ -1159,6 +1166,8 @@ namespace pokebot {
                     return opponent.active && (condition.value != 0 ? opponent.active->special.any() : has_special_condition(opponent.active->special, condition.special));
                 case ConditionKind::OpponentDiscardHas:
                     return discard_has(game, opponent_of(player), condition.filter);
+                case ConditionKind::OpponentHandAtMost:
+                    return static_cast<int>(opponent.hand.size()) <= condition.value;
                 case ConditionKind::OpponentHandExactly:
                     return static_cast<int>(opponent.hand.size()) == condition.value;
                 case ConditionKind::HandsEqual:
@@ -1329,8 +1338,7 @@ namespace pokebot {
                     break;
                 case ActionKind::ChoosePokemon: {
                     const Step& step = current_step(game);
-                    const bool yours = step.op == Op::ChooseCounterSource || step.op == Op::ChooseDestination;
-                    const int owner = yours ? run.who.player : player_on(step.side, run.who.player);
+                    const int owner = step.op == Op::ChooseCounterSource ? run.who.player : player_on(step.side, run.who.player);
                     PokemonInPlay& pokemon = pokemon_at(game.player(owner), action.target);
                     if (step.op == Op::ChooseBenched || step.op == Op::ChooseCounterSource || step.op == Op::ChooseDestination) {
                         run.chosen_pokemon = pokemon.id();

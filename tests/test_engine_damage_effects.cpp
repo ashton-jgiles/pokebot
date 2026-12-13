@@ -39,6 +39,10 @@ namespace {
             with("Tally", 0, R"([{"op": "set_damage", "per": 10, "for_each": {"of": "in_play"}}, {"op": "damage"}])"),
             with("Sum", 0, R"([{"op": "set_damage", "per": 10, "for_each": {"of": "active_damage_counters", "player": "opponent"}}, {"op": "damage"}])"),
             with("Strip", 0, R"([{"op": "discard_target_energy", "on": "active"}])"),
+            with("Drain", 30, R"([{"op": "damage"}, {"op": "heal_self", "same_as_damage": true}])"),
+            with("Steps", 0, R"([{"op": "move_energy", "player": "opponent", "on": "active", "to": "bench"}])"),
+            with("Tighten", 0, R"([{"op": "opponent_discards", "count": 2}])"),
+            with("Dig", 0, R"([{"op": "look_at_top", "count": 2, "bottom": true, "take": 1, "rest": "shuffle"}])"),
         };
         CardDef resist = test::basic_pokemon("TST-2", "Resistmon", 200);
         resist.types = {E::Grass};
@@ -232,5 +236,64 @@ TEST_CASE("discarding an Energy from the opponent's Active needs no choice of Po
     CHECK(f.theirs().active->energy.empty());
     CHECK(f.theirs().bench[0].energy.size() == 1);
     CHECK(f.theirs().discard.size() == discard + 1);
+    f.check_cards();
+}
+
+TEST_CASE("healing this Pokemon by the damage its attack did", "[damage_effects]") {
+    Fixture f;
+    f.mine().active->damage_counters = 8;
+    pokebot::apply(f.game, attack(11)); // 30, doubled for Weakness, less 30 for Resistance
+    CHECK(f.theirs().active->damage_counters == 3);
+    CHECK(f.mine().active->damage_counters == 5);
+    f.check_cards();
+}
+
+TEST_CASE("moving an Energy from the opponent's Active to 1 of their Benched Pokemon", "[damage_effects]") {
+    Fixture f;
+    test::attach_from_deck(f.game, f.them, kActiveSlot, "TST-4");
+    pokebot::apply(f.game, attack(12));
+    REQUIRE(f.game.decision().kind == DecisionKind::ChooseCards);
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChooseCard, "TST-4"));
+    REQUIRE(f.game.decision().kind == DecisionKind::ChoosePokemon);
+    CHECK(f.game.decision().player == f.me);
+    const auto choices = pokebot::legal_actions(f.game);
+    REQUIRE(choices.size() == 2);
+    pokebot::apply(f.game, choices[1]);
+    CHECK(f.theirs().active->energy.empty());
+    CHECK(f.theirs().bench[1].energy.size() == 1);
+    f.check_cards();
+}
+
+TEST_CASE("the opponent chooses the cards they discard from their hand", "[damage_effects]") {
+    Fixture f;
+    const auto hand = f.theirs().hand.size();
+    const auto discard = f.theirs().discard.size();
+    REQUIRE(hand >= 2);
+    pokebot::apply(f.game, attack(13));
+    REQUIRE(f.game.decision().kind == DecisionKind::ChooseCards);
+    CHECK(f.game.decision().player == f.them);
+    for (const auto& action : pokebot::legal_actions(f.game)) {
+        CHECK(f.theirs().hand.contains(action.card));
+    }
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChooseCard));
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChooseCard));
+    CHECK(f.theirs().discard.size() == discard + 2);
+    CHECK(f.theirs().hand.size() == hand - 1); // 2 discarded, and 1 drawn as their turn starts
+    f.check_cards();
+}
+
+TEST_CASE("looking at the bottom cards of the deck", "[damage_effects]") {
+    Fixture f;
+    const auto& deck = f.mine().deck;
+    const auto bottom = deck[0];
+    const auto second = deck[1];
+    pokebot::apply(f.game, attack(14));
+    REQUIRE(f.game.decision().kind == DecisionKind::ChooseCards);
+    for (const auto& action : pokebot::legal_actions(f.game)) {
+        CHECK((action.card == bottom || action.card == second));
+    }
+    const auto taken = test::find_action(f.game, ActionKind::ChooseCard).card;
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChooseCard));
+    CHECK(f.mine().hand.contains(taken));
     f.check_cards();
 }

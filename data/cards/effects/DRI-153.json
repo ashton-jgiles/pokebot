@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Hacking": {
+      "effects": [
+        {
+          "op": "discard_from_hand"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "moved_at_least": 1
+          },
+          "then": [
+            {
+              "op": "opponent_discards"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

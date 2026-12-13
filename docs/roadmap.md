@@ -2852,7 +2852,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Castform Sunny Form (SSP-20), if their other parts are already in the engine. Celebratory Fanfare (the end only
     if it healed), Salazzle (the opponent's own discard), Misty's Psyduck, Kilowattrel SSP-67 (in any way you like),
     Iron Thorns ex and Iron Treads stay listed.
-  - **Done, built and tested (all tests pass; sim 0 failures, 1,558/1,660 played):** `end_turn` (a turn flag; the turn ends when a Trainer or Ability
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,558/1,660 played):** `end_turn` (a turn flag; the turn ends when a Trainer or Ability
     has finished from the main phase), `self_evolved_from`, `bench_only`, and `move_attached_energy` to the Bench (a
     destination step limited to your other Benched Pokémon), with C1's wordings. Tests: Bench only and the Energy
     move in `[abilities]`, ending the turn and evolved-from in `[custom]`, 2 wording checks. The 14 cards are batch
@@ -2862,6 +2862,34 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Larry's" requirement; now its `attach_to` is `on` the Active with a Larry's `target` and no requirement, written
     "to your Active Larry's Pokémon", with a wording check. Solgaleo's "Metal" for {M} is the printing's own.
     Re-run: all tests pass; facts 21/21, words 20 (Solgaleo).
+- **C3.15, the tenth engine slice: attack follow-ups (2026-12-13).** The rules, before any code:
+  - **Healing by the damage done** (`heal_self` with `"same_as_damage": true`): heal from this Pokémon as much damage
+    as this attack's damage step put on the opponent's Active, after Weakness, Resistance and prevention. None was
+    done, none is healed.
+  - **The opponent's own discard** (`opponent_discards`, `count`): your opponent chooses that many cards from their
+    hand and discards them, or all of them if they have fewer. You don't see their hand.
+  - **The bottom of the deck** (`look_at_top` with `"bottom": true`): the same look, at the bottom cards; the rest
+    are shuffled back.
+  - **The opponent's Energy** (`move_energy` with `"player": "opponent"`, `on`, `"to": "bench"`): you choose 1 of
+    their Pokémon with Energy (or their Active), one of its Energy, and another of their Pokémon (or 1 of their
+    Benched Pokémon) to move it to.
+  - **A hand-size condition** (`opponent_hand_at_most`) for Krookodile.
+  - **The cards it unblocks (13):** Dusk Ball (SSP-175), Virizion (WHT-10), Paras (JTG-4), Volcarona (SSP-25),
+    Trevenant (TWM-13), Sandile (BLK-57), Krokorok (BLK-58), Krookodile (BLK-59), Team Rocket's Porygon (DRI-153),
+    Salazzle (ASC-35), Meowstic (CRI-37), Elgyem (BLK-40) and Team Rocket's Zapdos (DRI-70). Bug Out (4 cards),
+    Jellicent, Iron Moth (damage from Ancient Pokémon) and Gengar ex (its trigger) stay listed.
+  - **Done, built and tested (all tests pass):** `deal_attack_damage` returns what it did, kept as the run's
+    `dealt`; `heal_self`'s `same_as_damage`; `opponent_discards` (a card choice the opponent makes);
+    `look_at_top`'s `bottom`; `move_energy` for the opponent's Pokémon (the destination step follows the
+    `player`); `opponent_hand_at_most`; C1's wordings. Tests: 4 in `[damage_effects]`, 3 wording checks, the
+    language examples. The 13 cards are batch 024, off the engine list, which now has 517 entries.
+  - **First run:** 2 of the new tests failed. `move_energy` `on` the Active asked to choose the one Active; it now
+    takes it with no choice, as other effects on the Active do. The discard test counted the hand after the
+    opponent's next draw; it now counts the discard pile.
+  - **Second run:** all tests pass. Review sheet: facts 17/18, words 16. Salazzle's "2 more cards" was written "2
+    cards from their hand", a place the printing doesn't have; a discard of the opponent's after one is now "N more
+    cards", with a wording check. Virizion's "can't use attacks" is the printing's own words for `cant_attack`.
+    Re-run: all tests pass; facts 18/18, words 17 (Virizion); no failed sim game saved.
 
 ### D: The client and the deck lab
 

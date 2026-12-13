@@ -440,6 +440,9 @@ namespace pokebot {
             } else if (key == "opponent_discard_has") {
                 condition.kind = ConditionKind::OpponentDiscardHas;
                 condition.filter = parse_filter_fields(value);
+            } else if (key == "opponent_hand_at_most") {
+                condition.kind = ConditionKind::OpponentHandAtMost;
+                condition.value = value.get<int>();
             } else if (key == "opponent_hand_exactly") {
                 condition.kind = ConditionKind::OpponentHandExactly;
                 condition.value = value.get<int>();
@@ -992,23 +995,40 @@ namespace pokebot {
                     add(reveal);
                 } else if (op == "from_opponent_hand") {
                     from_opponent_hand(block);
+                } else if (op == "opponent_discards") {
+                    const std::uint8_t count = count_of(block, 1);
+                    choose_and_move(Zone::OpponentHand, Zone::Discard, count, count, CardFilter{});
+                    program[program.size() - 2].opponent_chooses = true;
                 } else if (op == "knock_out") {
                     knock_out(block);
                 } else if (op == "evolve_from_deck") {
                     evolve_from_deck(block);
                 } else if (op == "move_energy") {
+                    const Side side = side_of(block);
+                    if (side == Side::Each) {
+                        throw CardDataError("move_energy is for \"you\" or \"opponent\"");
+                    }
+                    const std::string to = block.value("to", "any");
+                    if (to != "any" && to != "bench") {
+                        throw CardDataError("move_energy goes \"to\" \"any\" or \"bench\"");
+                    }
                     Step source;
                     source.op = Op::ChooseTargets;
-                    source.side = Side::You;
-                    source.from = Zone::InPlay;
+                    source.side = side;
+                    source.from = where_on(block);
                     source.min = 1;
                     source.max = 1;
+                    source.each = source.from == Zone::Active;
                     source.needs_energy = true;
                     add(source);
                     choose_and_move(Zone::TargetEnergy, Zone::ChosenEnergy, 1, 1, parse_filter(block));
                     // choose the destination between choosing the Energy and moving it
                     Step destination;
                     destination.op = Op::ChooseDestination;
+                    destination.side = side;
+                    if (to == "bench") {
+                        destination.from = Zone::Bench;
+                    }
                     program.insert(program.end() - 1, destination);
                 } else if (op == "counters_on_self") {
                     Step put;
@@ -1066,6 +1086,7 @@ namespace pokebot {
                     choose.from = Zone::DeckTop;
                     choose.to = destination(block);
                     choose.amount = look;
+                    choose.from_bottom = block.value("bottom", false);
                     choose.min = block.value("up_to", false) ? 0 : take;
                     choose.max = take;
                     choose.filter = parse_filter(block);
@@ -1077,6 +1098,9 @@ namespace pokebot {
                     move.reveal = reveal_of(block);
                     add(move);
                     const std::string rest_to = block.value("rest", "bottom");
+                    if (choose.from_bottom && rest_to != "shuffle") {
+                        throw CardDataError("look_at_top from the \"bottom\" shuffles the rest (\"rest\": \"shuffle\")");
+                    }
                     if (rest_to == "shuffle") {
                         add(Op::ShuffleDeck);
                     } else if (rest_to == "bottom") {
@@ -1121,7 +1145,15 @@ namespace pokebot {
                 } else if (op == "heal_self") {
                     Step heal;
                     heal.op = Op::HealSelf;
-                    heal.amount = heal_amount(block, op);
+                    heal.same_as_damage = block.value("same_as_damage", false);
+                    if (heal.same_as_damage) {
+                        attack_only(op);
+                        if (block.contains("amount") || block.contains("all")) {
+                            throw CardDataError("heal_self heals \"same_as_damage\", \"all\" or an \"amount\"");
+                        }
+                    } else {
+                        heal.amount = heal_amount(block, op);
+                    }
                     add(heal);
                 } else if (op == "heal_to") {
                     choose_targets(block, false, Side::You, true);
@@ -1543,6 +1575,7 @@ namespace pokebot {
               "knock_out",
               "reveal_hand",
               "from_opponent_hand",
+              "opponent_discards",
               "move_energy",
               "counters_on_self",
               "discard_stadium",
@@ -1602,6 +1635,7 @@ namespace pokebot {
               "hand_besides_at_most",
               "opponent_discard_has",
               "opponent_hand_exactly",
+              "opponent_hand_at_most",
               "hands_equal",
               "self_affected",
               "supporter_played",

@@ -166,6 +166,7 @@ namespace pokebot {
         ActiveDamaged,
         OpponentDiscardHas,
         OpponentHandExactly,
+        OpponentHandAtMost,
         HandsEqual,
         SelfAffected,
         SupporterPlayed,
@@ -285,6 +286,8 @@ namespace pokebot {
         bool needs_damage = false;
         bool each = false;
         bool opponent_chooses = false;
+        bool from_bottom = false;    // ChooseCards: the bottom cards of the deck, not the top
+        bool same_as_damage = false; // HealSelf: as much as this attack's damage did
         LastingSpec lasting;
         CustomEffect custom = CustomEffect::RareCandy;
         std::uint8_t jump = 0;

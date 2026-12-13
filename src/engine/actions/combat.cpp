@@ -190,15 +190,16 @@ namespace pokebot {
             start_effect(game, who, ProgramRef{attack.text_from, ProgramKind::Attack, attack.index}, AfterEffect::Nothing);
         }
 
-        void deal_attack_damage(GameState& game, const EffectContext& who, int base, rules::DamageOptions options) {
+        int deal_attack_damage(GameState& game, const EffectContext& who, int base, rules::DamageOptions options) {
             const PokemonInPlay* attacker = find_pokemon(game, who.self);
             PlayerState& opponent = game.player(opponent_of(who.player));
             if (attacker == nullptr || !opponent.active) {
-                return;
+                return 0;
             }
             PokemonInPlay& defender = *opponent.active;
             const int damage = rules::attack_damage(game, *attacker, defender, base, options);
             take_attack_damage(game, defender, who.self, damage);
+            return std::max(damage, 0);
         }
 
         void take_attack_damage(GameState& game, PokemonInPlay& target, CardIndex attacker, int damage) {

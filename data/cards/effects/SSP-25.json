@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Leech Life": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "heal_self",
+          "same_as_damage": true
+        }
+      ]
+    },
+    "Turbulent Wings": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "damage_self",
+          "amount": 50
+        }
+      ]
+    }
+  }
+}

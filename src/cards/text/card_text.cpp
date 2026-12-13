@@ -595,6 +595,9 @@ namespace pokebot {
                 }
                 return "your opponent has any " + noun(value, true) + " in their discard pile";
             }
+            if (key == "opponent_hand_at_most") {
+                return "your opponent has " + n + " or fewer cards in their hand";
+            }
             if (key == "opponent_hand_exactly") {
                 return "your opponent has exactly " + n + (value == 1 ? " card" : " cards") + " in their hand";
             }
@@ -888,6 +891,18 @@ namespace pokebot {
                                 continue;
                             }
                         }
+                    }
+                    if (op == "if" && i > 0 && list[i - 1].value("op", "") == "opponent_discards" && b.value("then", json::array()).size() == 1 &&
+                        b.at("then")[0].value("op", "") == "opponent_discards" && !b.contains("else")) {
+                        const int more = b.at("then")[0].value("count", 1);
+                        const std::string plain = "your opponent discards " + (more == 1 ? std::string("a card") : text_of(more) + " cards") + " from their hand";
+                        for (std::string part : block(b)) {
+                            if (const std::size_t at = part.find(plain); at != std::string::npos) {
+                                part.replace(at, plain.size(), "your opponent discards " + text_of(more) + (more == 1 ? " more card" : " more cards"));
+                            }
+                            out.push_back(std::move(part));
+                        }
+                        continue;
                     }
                     if (op == "from_discard" && b.value("to", "hand") == "deck" && b.value("count", 1) >= 60 && !b.value("up_to", false) && i + 1 < list.size() &&
                         list[i + 1].value("op", "") == "shuffle_deck" &&
@@ -1265,7 +1280,13 @@ namespace pokebot {
                     return {"attach " + quantity(count, false, energy_noun(filter, false, true), energy_noun(filter, true, true)) + " from your hand to this Pokémon"};
                 }
                 if (op == "move_energy") {
-                    return {"move " + article(energy_noun(filter, false, false)) + " from 1 of your Pokémon to another of your Pokémon"};
+                    const std::string energy = article(energy_noun(filter, false, false));
+                    if (player == "opponent") {
+                        const std::string from = on == "active" ? "your opponent's Active Pokémon" : "1 of your opponent's Pokémon";
+                        const std::string to = b.value("to", "any") == "bench" ? "1 of their Benched Pokémon" : "another of their Pokémon";
+                        return {"move " + energy + " from " + from + " to " + to};
+                    }
+                    return {"move " + energy + " from 1 of your Pokémon to another of your Pokémon"};
                 }
                 if (op == "move_attached_energy") {
                     const std::string to = b.value("to", "hand");
@@ -1412,6 +1433,9 @@ namespace pokebot {
                 if (op == "from_opponent_hand") {
                     return {from_opponent_hand(b)};
                 }
+                if (op == "opponent_discards") {
+                    return {"your opponent discards " + (count == 1 ? std::string("a card") : text_of(count) + " cards") + " from their hand"};
+                }
                 if (op == "use_attack") {
                     const std::string owner = filter.value("name_prefix", "");
                     if (filter.size() > (owner.empty() ? 0U : 1U)) {
@@ -1420,6 +1444,9 @@ namespace pokebot {
                     return {"choose 1 of your Benched " + (owner.empty() ? "" : owner + " ") + "Pokémon's attacks and use it as this attack"};
                 }
                 if (op == "heal_self") {
+                    if (b.value("same_as_damage", false)) {
+                        return {"heal from this Pokémon the same amount of damage you did to your opponent's Active Pokémon"};
+                    }
                     return {"heal " + heal_amount(b) + " from this Pokémon"};
                 }
                 if (op == "heal_to") {
@@ -1466,6 +1493,7 @@ namespace pokebot {
                     return {"your turn ends"};
                 }
                 if (op == "look_at_top") {
+                    const std::string where = b.value("bottom", false) ? "bottom" : "top";
                     const int take = b.value("take", 1);
                     const std::string to = b.value("to", "hand");
                     const std::string rest = b.value("rest", "bottom");
@@ -1482,16 +1510,16 @@ namespace pokebot {
                         const std::string back =
                             rest == "shuffle" ? "shuffle the other cards back into your deck" : "put the other cards on the bottom of your deck";
                         if (!up_to) {
-                            return {"look at the top " + text_of(count) + " cards of your deck, reveal " + found + " you find there, and put it into your hand", back};
+                            return {"look at the " + where + " " + text_of(count) + " cards of your deck, reveal " + found + " you find there, and put it into your hand", back};
                         }
-                        return {"look at the top " + text_of(count) + " cards of your deck",
+                        return {"look at the " + where + " " + text_of(count) + " cards of your deck",
                                 "you may reveal " + found + " you find there and put " + (take > 1 ? "them" : "it") + " into your hand", back};
                     }
                     std::string put = std::string(up_to ? "up to " : "") + text_of(take) + " of them";
                     if (!filter.empty()) {
                         put = take == 1 ? article(noun(filter, false)) + " you find there" : std::string(up_to ? "up to " : "") + text_of(take) + " " + noun(filter, true) + " you find there";
                         if (up_to && take >= count && take > 1) {
-                            return {"look at the top " + text_of(count) + " cards of your deck, and you may put any number of " + noun(filter, true) + " you find there" +
+                            return {"look at the " + where + " " + text_of(count) + " cards of your deck, and you may put any number of " + noun(filter, true) + " you find there" +
                                         (to == "bench" ? " onto your Bench" : " into your hand"),
                                     rest == "shuffle" ? "shuffle the other cards back into your deck" : "put the other cards on the bottom of your deck"};
                         }
@@ -1500,7 +1528,7 @@ namespace pokebot {
                     if (rest == "shuffle") {
                         other = "shuffle the other cards back into your deck";
                     }
-                    return {"look at the top " + text_of(count) + " cards of your deck and put " + put + (to == "bench" ? " onto your Bench" : " into your hand"), other};
+                    return {"look at the " + where + " " + text_of(count) + " cards of your deck and put " + put + (to == "bench" ? " onto your Bench" : " into your hand"), other};
                 }
                 if (op == "target_energy_to_hand") {
                     return {"put all Energy attached to that Pokémon into its owner's hand"};
@@ -1878,7 +1906,7 @@ namespace pokebot {
                     } else {
                         add(filter.empty() ? json{{"has_benched", true}} : json{{"bench_has", filter}});
                     }
-                } else if (op == "move_energy") {
+                } else if (op == "move_energy" && block.value("player", "you") == "you") {
                     add({{"your_energy_has", filter}});
                     add({{"has_benched", true}});
                 } else if (op == "search_deck" && block.value("to", "hand") == "bench") {

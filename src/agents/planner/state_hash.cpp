@@ -115,6 +115,7 @@ namespace pokebot {
                     add(run.chosen_pokemon);
                     add(static_cast<std::uint64_t>(static_cast<std::uint16_t>(run.damage)));
                     add(static_cast<std::uint64_t>(static_cast<std::uint16_t>(run.value)));
+                    add(static_cast<std::uint64_t>(static_cast<std::uint16_t>(run.dealt)));
                     add(run.targets);
                     add(run.chosen_attack);
                     add(run.target_index);
