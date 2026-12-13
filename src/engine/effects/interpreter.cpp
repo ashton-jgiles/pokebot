@@ -253,10 +253,13 @@ namespace pokebot {
             }
 
             // Your other Pokemon: anywhere in play except the targets (where something is being moved from).
-            FixedVector<Slot, kMaxBenchSize + 1> destinations(const GameState& game, const EffectRun& run) {
+            FixedVector<Slot, kMaxBenchSize + 1> destinations(const GameState& game, const EffectRun& run, const Step& step) {
                 FixedVector<Slot, kMaxBenchSize + 1> slots;
                 const PlayerState& p = game.player(run.who.player);
                 for (const Slot slot : in_play_slots(p)) {
+                    if (step.from == Zone::Bench && (slot == kActiveSlot || pokemon_at(p, slot).id() == run.who.self)) {
+                        continue;
+                    }
                     if (!run.targets.contains(pokemon_at(p, slot).id())) {
                         slots.push_back(slot);
                     }
@@ -836,6 +839,9 @@ namespace pokebot {
                             self->damage_counters = static_cast<std::uint16_t>(self->damage_counters + step.max);
                         }
                         break;
+                    case Op::EndTurn:
+                        game.flags.turn_ends = game.current_player == run.who.player;
+                        break;
                     case Op::DiscardStadium:
                         for (int player = 0; player < kPlayers; ++player) {
                             PlayerState& owner = game.player(player);
@@ -869,7 +875,7 @@ namespace pokebot {
                         break;
                     case Op::ChooseDestination:
                         run.chosen_pokemon = kNoCard;
-                        if (destinations(game, run).empty()) {
+                        if (destinations(game, run, step).empty()) {
                             break;
                         }
                         ask(game, run, DecisionKind::ChoosePokemon, 1, 1);
@@ -971,6 +977,16 @@ namespace pokebot {
                 return true;
             }
 
+            void end_turn_if_asked(GameState& game) {
+                if (!game.flags.turn_ends || !game.effects.empty()) {
+                    return;
+                }
+                game.flags.turn_ends = false;
+                if (!game.pending.empty() && game.pending.back().kind == DecisionKind::MainPhase && game.pending.back().player == game.current_player) {
+                    end_turn(game);
+                }
+            }
+
             void finish_run(GameState& game, const EffectRun& run) {
                 switch (run.then) {
                     case AfterEffect::Nothing:
@@ -980,6 +996,7 @@ namespace pokebot {
                         break;
                     case AfterEffect::FinishAbility:
                         handle_knockouts(game);
+                        end_turn_if_asked(game);
                         break;
                     case AfterEffect::DiscardTrainer: {
                         PlayerState& p = game.player(run.who.player);
@@ -987,6 +1004,7 @@ namespace pokebot {
                             p.discard.push_back(run.who.source);
                         }
                         handle_knockouts(game); // Transformation Tome can swap in a Basic with less HP than its damage; also checks Bench limits
+                        end_turn_if_asked(game);
                         break;
                     }
                 }
@@ -1166,6 +1184,11 @@ namespace pokebot {
                     const PokemonInPlay* self = run != nullptr ? find_pokemon(game, run->who.self) : nullptr;
                     return self != nullptr && rules::remaining_hp(game, *self) <= condition.value;
                 }
+                case ConditionKind::SelfEvolvedFrom: {
+                    const PokemonInPlay* self = run != nullptr ? find_pokemon(game, run->who.self) : nullptr;
+                    return self != nullptr && self->turn_played == game.turn && self->stack.size() >= 2 &&
+                           game.def(self->stack[self->stack.size() - 2]).name == condition.filter.name;
+                }
                 case ConditionKind::SelfAffected: {
                     const PokemonInPlay* self = run != nullptr ? find_pokemon(game, run->who.self) : nullptr;
                     return self != nullptr && self->special.any();
@@ -1254,7 +1277,7 @@ namespace pokebot {
                         break;
                     }
                     if (step.op == Op::ChooseDestination) {
-                        for (const Slot slot : destinations(game, run)) {
+                        for (const Slot slot : destinations(game, run, step)) {
                             out.push_back(Action{ActionKind::ChoosePokemon, kNoCard, slot, 0});
                         }
                         break;

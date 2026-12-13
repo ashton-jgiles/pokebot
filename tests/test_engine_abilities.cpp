@@ -28,6 +28,7 @@ namespace {
         a.once_per_turn = j.value("once_per_turn", true);
         a.one_per_name = j.value("one_per_name", false);
         a.active_only = j.value("active_only", false);
+        a.bench_only = j.value("bench_only", false);
         return a;
     }
 
@@ -44,7 +45,8 @@ namespace {
     // TST-5 Reconmon: "Recon" (look at the top 2, 1 to hand, 1 to the bottom). TST-6 Runmon: "Run" (draw 1, then shuffle itself into the deck).
     // TST-7 Brainmon (Darkness): "Brain" (needs Darkness Energy and a damaged Pokemon: move up to 3 counters to 1 of theirs).
     // TST-8 Chainmon (Darkness): "Chains" (switch in a Benched Darkness Pokemon other than Chainmon; it's Poisoned).
-    // TST-9 Darkmon (Darkness). TST-10 Watermon (Water). TST-11 Darkness Energy. TST-12 Water Energy.
+    // TST-9 Darkmon (Darkness). TST-10 Watermon (Water): "Dash" (Bench only: switch into the Active Spot) and "Pass" (move an Energy
+    // from itself to a Benched Pokemon). TST-11 Darkness Energy. TST-12 Water Energy.
     // TST-13 Beach (Stadium: switch an Active Water Pokemon with a Benched one).
     CardDB sample_db() {
         using E = EnergyType;
@@ -74,9 +76,9 @@ namespace {
         CardDef dark = test::basic_pokemon("TST-9", "Darkmon", 100);
         dark.types = {E::Darkness};
         db.add(dark);
-        CardDef water = test::basic_pokemon("TST-10", "Watermon", 100);
-        water.types = {E::Water};
-        db.add(water);
+        db.add(with_abilities("TST-10", "Watermon", E::Water,
+                              {ability("Dash", R"({"bench_only": true, "effects": [{"op": "switch_to_active"}]})"),
+                               ability("Pass", R"({"effects": [{"op": "move_attached_energy", "to": "bench"}]})")}));
         db.add(test::basic_energy("TST-11", "Darkness Energy", E::Darkness));
         db.add(test::basic_energy("TST-12", "Water Energy", E::Water));
         CardDef beach;
@@ -289,5 +291,33 @@ TEST_CASE("a Stadium's action, once per turn for each player", "[abilities]") {
     pokebot::apply(f.game, test::find_action(f.game, ActionKind::UseStadium));
     pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChoosePokemon));
     CHECK_FALSE(test::offers(pokebot::legal_actions(f.game), ActionKind::UseStadium));
+    f.check_cards();
+}
+
+TEST_CASE("a Bench-only Ability is offered only on the Bench", "[abilities]") {
+    Fixture f("TST-9");
+    test::add_to_bench(f.game, f.me, "TST-10");
+    REQUIRE(f.can("Dash"));
+    f.use("Dash");
+    CHECK(f.game.def(f.mine().active->top()).id == "TST-10");
+    CHECK_FALSE(f.can("Dash"));
+    f.check_cards();
+}
+
+TEST_CASE("moving an Energy from this Pokemon to 1 of your Benched Pokemon", "[abilities]") {
+    Fixture f("TST-10");
+    const auto energy = test::take_from_deck(f.game, f.me, "TST-12");
+    f.mine().active->energy.push_back(energy);
+    test::add_to_bench(f.game, f.me, "TST-9");
+    f.use("Pass");
+    REQUIRE(f.game.decision().kind == DecisionKind::ChooseCards);
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChooseCard));
+    REQUIRE(f.game.decision().kind == DecisionKind::ChoosePokemon);
+    const auto choices = pokebot::legal_actions(f.game);
+    REQUIRE(choices.size() == 1); // not the Active Pokemon itself
+    CHECK(choices[0].target == pokebot::bench_slot(0));
+    pokebot::apply(f.game, choices[0]);
+    CHECK(f.mine().active->energy.empty());
+    CHECK(f.mine().bench[0].energy.contains(energy));
     f.check_cards();
 }

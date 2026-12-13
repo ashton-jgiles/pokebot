@@ -261,6 +261,7 @@ namespace {
         db.add(trainer("TST-20", "Need", TrainerKind::Item, R"({"requires": [{"supporter_played": {"name": "Helper"}}], "effects": [{"op": "draw", "count": 1}]})"));
         db.add(trainer("TST-23", "Jab", TrainerKind::Item, R"({"effects": [{"op": "counters_to", "until_hp": 30, "on": "active"}]})"));
         db.add(trainer("TST-24", "Doom", TrainerKind::Item, R"({"effects": [{"op": "knock_out", "each": true, "target": {"hp_left_at_most": 30}}]})"));
+        db.add(trainer("TST-25", "Rest", TrainerKind::Item, R"({"effects": [{"op": "draw", "count": 1}, {"op": "end_turn"}]})"));
         db.add(trainer("TST-21", "Helper", TrainerKind::Supporter, R"({"effects": [{"op": "draw", "count": 1}]})"));
         CardDef slider = test::basic_pokemon("TST-22", "Slider", 80, 2);
         pokebot::Ability agile;
@@ -271,7 +272,7 @@ namespace {
         return db;
     }
 
-    const pokebot::Decklist kEffectDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {4, 6}, {4, 11}, {4, 12}, {4, 13}, {3, 14}, {3, 15}, {3, 16}, {3, 17}, {3, 18}, {3, 19}, {2, 20}, {2, 21}, {2, 22}, {2, 23}, {2, 24}});
+    const pokebot::Decklist kEffectDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {4, 6}, {4, 11}, {3, 12}, {3, 13}, {3, 14}, {3, 15}, {3, 16}, {3, 17}, {3, 18}, {3, 19}, {2, 20}, {2, 21}, {2, 22}, {2, 23}, {2, 24}, {2, 25}});
 
     struct EffectFixture {
         CardDB db = effects_db();
@@ -565,5 +566,35 @@ TEST_CASE("counters go on until an HP left, and state filters match HP left and 
     pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-24"));
     CHECK(f.mine().prizes.size() == prizes - 1);
     CHECK(f.game.player(them).bench.size() == 1);
+    f.check_cards();
+}
+
+TEST_CASE("an Item that ends the turn ends it once it's finished", "[custom]") {
+    EffectFixture f;
+    test::put_in_hand(f.game, f.me, "TST-25");
+    const auto discard = f.mine().discard.size();
+
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-25"));
+
+    CHECK(f.mine().discard.size() == discard + 1);
+    CHECK(f.game.current_player == pokebot::opponent_of(f.me));
+    CHECK(f.game.decision().kind == DecisionKind::MainPhase);
+    CHECK_FALSE(f.game.flags.turn_ends);
+    f.check_cards();
+}
+
+TEST_CASE("evolved from a Pokemon of that name this turn", "[custom]") {
+    EffectFixture f;
+    const auto conditions = pokebot::compile_conditions(json::parse(R"([{"self_evolved_from": "Basicmon"}])"));
+    auto& active = *f.mine().active;
+    CHECK_FALSE(pokebot::detail::holds_for(f.game, f.me, active.id(), conditions)); // not evolved
+    const auto evolution = test::take_from_deck(f.game, f.me, "TST-4");
+    active.stack.push_back(evolution);
+    active.turn_played = f.game.turn;
+    CHECK(pokebot::detail::holds_for(f.game, f.me, active.id(), conditions));
+    active.turn_played = static_cast<std::uint16_t>(f.game.turn - 1);
+    CHECK_FALSE(pokebot::detail::holds_for(f.game, f.me, active.id(), conditions)); // on an earlier turn
+    active.stack.pop_back();
+    f.mine().deck.push_back(evolution);
     f.check_cards();
 }

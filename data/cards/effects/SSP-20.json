@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Singe": {
+      "effects": [
+        {
+          "op": "special_condition",
+          "condition": "burned"
+        }
+      ]
+    },
+    "Sunny Assist": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "move_attached_energy",
+          "to": "bench",
+          "count": 60
+        }
+      ]
+    }
+  }
+}

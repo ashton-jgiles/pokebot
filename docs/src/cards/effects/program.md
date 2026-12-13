@@ -31,7 +31,7 @@ Each block is a JSON object with an `"op"`:
 | `knock_out` | `on` (`"any"`; `"active"`, `"bench"`, `"self"` for the Pokémon using it, `"both_active"` for your opponent's Active Pokémon and this one), `player` (`"opponent"`), `targets` (1), `up_to`, `each`, `target` | Choose targets as `damage_to` does, then mark each one Knocked Out: the usual Knock Out step after the attack, Ability or Trainer discards it and gives up its Prize cards, whatever its HP. A Pokémon protected from the effects of attacks can't be chosen (Annihilape's Destined Fight, Team Rocket's Exeggutor's Tri Kinesis, Dusknoir's Cursed Blast) | `ChooseTargets`, `KnockOutTargets` |
 | `attach_to` | `from` (`"discard"`), `targets` (1), `up_to_targets`, `on` (`"any"`), `target`, `count` (1), `up_to`, `filter` | Choose that many of your Pokémon (matching the `target` filter), then for **each** one choose `count` matching cards from `from` (`"discard"`, `"deck"` or `"hand"`) and attach them. From the deck, it shuffles afterwards (N's PP Up, Rosa's Encouragement, Glass Trumpet, Janine's Secret Art) | `ChooseTargets`, `EachTarget`, `ChooseCards`, `MoveChosen`, `NextTarget` |
 | `move_energy` | `filter` | Choose one of your Pokémon with Energy, one of its matching Energy, then another of your Pokémon to move it to (Energy Switch) | `ChooseTargets`, `ChooseCards`, `ChooseDestination`, `MoveChosen` |
-| `move_attached_energy` | `count` (1), `filter`, `to` (`"hand"`), `from` (`"self"`), `up_to` (`false`) | Move exactly `count` Energy attached to this Pokémon (fewer if it has fewer), or up to `count` with `"up_to": true`. `"from": "your_pokemon"` takes it from any of your Pokémon | `ChooseCards`, `MoveChosen` |
+| `move_attached_energy` | `count` (1), `filter`, `to` (`"hand"`), `from` (`"self"`), `up_to` (`false`) | Move exactly `count` Energy attached to this Pokémon (fewer if it has fewer), or up to `count` with `"up_to": true`. `"from": "your_pokemon"` takes it from any of your Pokémon. `"to": "bench"` then asks for 1 of your Benched Pokémon (not this one) to move them to, and moves nothing with none (Reflect Energy) | `ChooseCards`, `MoveChosen` |
 | `set_damage` | `amount`, `per`, `for_each` | The attack's damage becomes `amount` + `per` × the [count](#counting). For "×" attacks | `SetDamage` |
 | `add_damage` | `amount`, `per`, `for_each` | The attack's damage goes up by `amount` + `per` × the count. For "+" attacks and "this attack does N more damage" | `AddDamage` |
 | `attach_spread` | `from` (`"discard"`), `count` (1 to 6), `up_to`, `on`, `target`, `filter`, `shuffle` (`true`) | "Attach … to your Pokémon in any way you like": `count` rounds of choosing one of your Pokémon (matching `target`), then a matching card for it (or none, with `up_to`). With no Pokémon to choose, nothing is offered or taken | `ChooseTargets`, `ChooseCards`, `MoveChosen` each round |
@@ -57,6 +57,7 @@ Each block is a JSON object with an `"op"`:
 | `shuffle_self_into_deck` | — | Shuffle this Pokémon and everything attached into your deck (Run Away Draw) | `ShuffleSelfIntoDeck` |
 | `counters_on_self` | `count` (1) | Put damage counters on "this Pokémon" (Risky Ruins, where "this Pokémon" is the one put on the Bench) | `CountersOnSelf` |
 | `discard_stadium` | — | Discard the Stadium in play, to its owner's discard pile (Snow Sink) | `DiscardStadium` |
+| `end_turn` | — | "Your turn ends": once the card or Ability has finished (the Trainer discarded), the turn goes to its end as after an attack, with no attack. Only on that player's own turn; not for attacks (Boxed Order, Lumiose City) | `EndTurn` |
 | `switch_to_active` | — | This Benched Pokémon switches with your Active Pokémon (Rapid Vernier) | `SwitchToActive` |
 | `may` | `effects` (a list) | "You may …": ask first, and skip the list on no | `AskYesNo`, then the list |
 | `ignore_weakness`, `ignore_resistance` | — | "This attack's damage isn't affected by Weakness" (or Resistance): that stage of the [damage pipeline](../../engine/rules/rules.md#the-damage-pipeline) is skipped, for the `damage` step and `damage_to`. Must come before a placed `damage` step. Attacks only | `IgnoreWeakness`, `IgnoreResistance` |
@@ -186,6 +187,7 @@ Each is an object with one key, from the point of view of the player the card be
 | `{"opponent_in_play_has": filter}` | Your opponent has a matching Pokémon in play |
 | `{"self_no_energy": true}` | This Pokémon has no Energy attached |
 | `{"self_hp_at_most": N}` | This Pokémon has N HP or less left |
+| `{"self_evolved_from": "Name"}` | This Pokémon evolved this turn from a Pokémon of that name, the card just under it (Rare Candy from a Basic is not from the Stage 1) |
 | `{"extra_energy_at_least": N}` | This Pokémon has at least N Energy beyond this attack's cost (only inside an attack) |
 | `{"custom": name}` | A [one-of-a-kind card](../../engine/effects/custom.md)'s own check (`rare_candy`, `transformation_tome`) |
 

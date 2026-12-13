@@ -1,0 +1,19 @@
+{
+  "abilities": {
+    "Excited Dash": {
+      "bench_only": true,
+      "requires": [
+        {
+          "in_play_has": {
+            "mega": true
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "switch_to_active"
+        }
+      ]
+    }
+  }
+}

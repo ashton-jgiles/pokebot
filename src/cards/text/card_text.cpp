@@ -632,6 +632,9 @@ namespace pokebot {
             if (key == "self_no_energy") {
                 return "this Pokémon has no Energy attached";
             }
+            if (key == "self_evolved_from") {
+                return "this Pokémon evolved from " + value.get<std::string>() + " during this turn";
+            }
             if (key == "self_hp_at_most") {
                 return "this Pokémon's remaining HP is " + n + " or less";
             }
@@ -1231,6 +1234,9 @@ namespace pokebot {
                     if (from == "discard" && targets == 1) {
                         return {"attach " + energy + " from your discard pile to 1 of your " + bench + pokemon_noun(target, false)};
                     }
+                    if (from == "hand" && targets == 1 && on == "active") {
+                        return {"attach " + energy + " from your hand to your Active " + pokemon_noun(target, false)};
+                    }
                     if (from == "hand" && targets == 1) {
                         return {"attach " + energy + " from your hand to 1 of your " + bench + pokemon_noun(target, false)};
                     }
@@ -1276,6 +1282,9 @@ namespace pokebot {
                     }
                     if (to == "deck" && from == "self") {
                         return {"shuffle " + energy + " attached to this Pokémon into your deck"};
+                    }
+                    if (to == "bench" && from == "self") {
+                        return {"move " + energy + " from this Pokémon to 1 of your Benched Pokémon"};
                     }
                     return {unwritten("moving Energy from " + from + " to " + to)};
                 }
@@ -1452,6 +1461,9 @@ namespace pokebot {
                 }
                 if (op == "discard_stadium") {
                     return {"discard a Stadium in play"};
+                }
+                if (op == "end_turn") {
+                    return {"your turn ends"};
                 }
                 if (op == "look_at_top") {
                     const int take = b.value("take", 1);
@@ -2446,7 +2458,18 @@ namespace pokebot {
                 for (const json& requirement : requirements) {
                     sentences.push_back("you can use this Ability only if " + condition_text(requirement));
                 }
-                if (ability.once_per_turn) {
+                if (ability.once_per_turn && ability.bench_only) {
+                    std::vector<std::string> steps = writer.sentences(body);
+                    const std::string lead = "once during your turn, if this Pokémon is on your Bench, " + (condition.empty() ? std::string() : "and " + condition);
+                    if (condition.empty() && body.size() == 1 && body[0].value("op", "") == "switch_to_active") {
+                        sentences.push_back(lead + "you may switch it with your Active Pokémon");
+                    } else {
+                        sentences.push_back(lead + "you may use this Ability");
+                        for (std::string& step : steps) {
+                            sentences.push_back(step == "switch it with your Active Pokémon" ? std::string("switch this Pokémon with your Active Pokémon") : std::move(step));
+                        }
+                    }
+                } else if (ability.once_per_turn) {
                     std::vector<std::string> steps = writer.sentences(body);
                     if (!steps.empty() && !body.empty() && body[0].value("op", "") == "special_condition" && body[0].value("player", "opponent") == "opponent" && !body[0].contains("count")) {
                         steps.front() = "make your opponent's Active Pokémon " + condition_word(body[0].value("condition", ""));
@@ -2636,6 +2659,10 @@ namespace pokebot {
             if (card.trainer_kind == TrainerKind::Stadium) {
                 if (!body.empty()) {
                     std::vector<std::string> parts = writer.clauses(body);
+                    const bool ends = !parts.empty() && parts.back() == "your turn ends";
+                    if (ends) {
+                        parts.pop_back();
+                    }
                     const bool shuffle = !parts.empty() && (parts.back() == "shuffle your deck" || parts.back() == "then, shuffle your deck");
                     if (shuffle) {
                         parts.pop_back();
@@ -2647,6 +2674,9 @@ namespace pokebot {
                     sentences.push_back("once during each player's turn, " + (stadium_if.empty() ? std::string("that player may ") : stadium_if + "they may ") + their(stadium_cost + done));
                     if (shuffle) {
                         sentences.emplace_back("then, that player shuffles their deck");
+                    }
+                    if (ends) {
+                        sentences.emplace_back(body[0].value("op", "") == "search_deck" ? "if a player searches their deck in this way, their turn ends" : "then, that player's turn ends");
                     }
                 }
             } else {

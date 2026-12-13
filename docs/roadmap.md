@@ -2827,7 +2827,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     (POR-53), Glaceon ex (PRE-26), Mega Absol ex (MEG-86), Haxorus (SFA-46), Hisuian Zoroark (30C-123), Palossand
     ex (SSP-91), Medicham ex (SCR-80) and Scolipede (TWM-117). Inteleon (the least HP in play), Toxtricity,
     Hydrapple and Alolan Exeggutor ex stay listed for what else they need.
-  - **Done, built and tested (all tests pass; sim 0 failures, 1,537/1,646 played):** the three state filters, `detail::matches_pokemon` used for every
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,537/1,646 played):** the three state filters, `detail::matches_pokemon` used for every
     Pokémon in play the interpreter chooses, counts or tests, `counters_to`'s `until_hp`, C1's wordings, an engine
     test, 3 wording checks and the language examples. The 11 cards are batch 022, off the engine list, which now has
     544 entries.
@@ -2836,6 +2836,32 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Benched Pokémon that has 90 HP or less remaining" now is, with a wording check. Mega Absol ex prints "that
     Pokémon is Knocked Out" where Haxorus prints "it is"; Hisuian Zoroark prints "Place".
     Re-run: all tests pass; facts 18/18, words 16 (those two printings).
+- **C3.14, the ninth engine slice: small turn additions (2026-12-12).** The rules, before any code:
+  - **Your turn ends** (`end_turn`): once the card or Ability that says so has finished (the Trainer discarded),
+    the turn goes on to its end as after an attack, with no attack. Only on the player's own turn, from the main
+    phase.
+  - **Evolved this turn** (`self_evolved_from`, a name): this Pokémon became what it is this turn by evolving from
+    a Pokémon of that name, the card just under it. Rare Candy from a Basic doesn't count as from the Stage 1.
+  - **Bench-only Abilities** (`bench_only`): offered only while the Pokémon is on the Bench, as `active_only` is
+    only in the Active Spot.
+  - **Energy to a Benched Pokémon** (`move_attached_energy` with `"to": "bench"`): choose that many Energy attached
+    to this Pokémon and 1 of your Benched Pokémon, and move them there. With no Benched Pokémon, nothing moves.
+  - **The cards it unblocks (14):** Misty's Vitality (PBL-80), Boxed Order (TEF-143), Lumiose City (POR-77),
+    Kilowattrel (DLR-41), Magnezone (MEG-47), Misty's Starmie (DRI-47), Gholdengo (SSP-131), Solgaleo (30C-105),
+    Larry's Komala (ASC-175), Linoone (PFL-82), Meowscarada (JTG-18), Volcanion ex (JTG-31), Shaymin (PRE-87) and
+    Castform Sunny Form (SSP-20), if their other parts are already in the engine. Celebratory Fanfare (the end only
+    if it healed), Salazzle (the opponent's own discard), Misty's Psyduck, Kilowattrel SSP-67 (in any way you like),
+    Iron Thorns ex and Iron Treads stay listed.
+  - **Done, built and tested (all tests pass; sim 0 failures, 1,558/1,660 played):** `end_turn` (a turn flag; the turn ends when a Trainer or Ability
+    has finished from the main phase), `self_evolved_from`, `bench_only`, and `move_attached_energy` to the Bench (a
+    destination step limited to your other Benched Pokémon), with C1's wordings. Tests: Bench only and the Energy
+    move in `[abilities]`, ending the turn and evolved-from in `[custom]`, 2 wording checks. The 14 cards are batch
+    023, off the engine list, which now has 530 entries.
+  - **First run:** all tests pass; the import counts 1,654 complete cards (75.1%); sim 0 failures, 1,558/1,660
+    played. Review sheet: facts 20/21, words 19. Larry's Komala attached to any of your Pokémon behind an "Active is
+    Larry's" requirement; now its `attach_to` is `on` the Active with a Larry's `target` and no requirement, written
+    "to your Active Larry's Pokémon", with a wording check. Solgaleo's "Metal" for {M} is the printing's own.
+    Re-run: all tests pass; facts 21/21, words 20 (Solgaleo).
 
 ### D: The client and the deck lab
 

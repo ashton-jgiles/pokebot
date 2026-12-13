@@ -13,7 +13,7 @@ An Ability is offered when all of these hold:
 1. It has effects (a passive or not-yet-written Ability has none).
 2. `rules::has_abilities(game, pokemon)` says the Pokémon has its Abilities. The rulebook answer is
    always yes; Ability locks will change it.
-3. If it's `active_only`, the Pokémon is in the Active Spot.
+3. If it's `active_only`, the Pokémon is in the Active Spot; if it's `bench_only`, it's on the Bench.
 4. If it's `once_per_turn` (the default), this Pokémon hasn't used this Ability this turn.
 5. If it's `one_per_name`, no Pokémon of yours has used an Ability with that name this turn ("You
    can't use more than 1 Run Errand Ability each turn").

@@ -241,8 +241,8 @@ A Stadium printed on two cards sets `"two_halves": true` in both halves' files: 
 half (the same name, another printing) in the hand, and both go into play and leave it together. So far:
 Legendary Pyroduct (DLR 94 and 95), whose passive turns off every Evolution Pokémon's Abilities.
 
-An Ability you choose to use has `effects`, optional `requires`, and `active_only`, `one_per_name`
-or `once_per_turn` (see [Abilities](../../src/engine/actions/abilities.md)). So far: N's Zoroark ex
+An Ability you choose to use has `effects`, optional `requires`, and `active_only`, `bench_only`,
+`one_per_name` or `once_per_turn` (see [Abilities](../../src/engine/actions/abilities.md)). So far: N's Zoroark ex
 (Trade), Mega Kangaskhan ex (Run Errand), Fezandipiti ex (Flip the Script), Pecharunt ex
 (Subjugating Chains), Dudunsparce (Run Away Draw), Drakloak (Recon Directive), Teal Mask Ogerpon ex
 (Teal Dance), Munkidori (Adrena-Brain) and Mega Greninja ex (Mortal Shuriken), plus Surfing Beach's

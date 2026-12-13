@@ -177,7 +177,7 @@ namespace pokebot {
             bool ability_ready(const GameState& game, int player, Slot slot, std::size_t index) {
                 const PokemonInPlay& pokemon = pokemon_at(game.player(player), slot);
                 const Ability& ability = game.def(pokemon.top()).abilities[index];
-                if (ability.program.empty() || ability.trigger != Trigger::None || (ability.active_only && slot != kActiveSlot)) {
+                if (ability.program.empty() || ability.trigger != Trigger::None || (ability.active_only && slot != kActiveSlot) || (ability.bench_only && slot == kActiveSlot)) {
                     return false;
                 }
                 return ability_allowed(game, player, pokemon, index);

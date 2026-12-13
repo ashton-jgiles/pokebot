@@ -34,6 +34,7 @@ namespace pokebot {
         bool once_per_turn = true; // "Once during your turn"
         bool one_per_name = false; // "You can't use more than 1 <name> Ability each turn"
         bool active_only = false;  // "if this Pokemon is in the Active Spot"
+        bool bench_only = false;   // "if this Pokemon is on your Bench"
         Trigger trigger = Trigger::None;
         std::string no_effect; // why this Ability needs no effects with the cards we have (Damp)
     };

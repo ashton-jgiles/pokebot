@@ -464,6 +464,9 @@ namespace pokebot {
             } else if (key == "self_hp_at_most") {
                 condition.kind = ConditionKind::SelfHpAtMost;
                 condition.value = value.get<int>();
+            } else if (key == "self_evolved_from") {
+                condition.kind = ConditionKind::SelfEvolvedFrom;
+                condition.filter.name = value.get<std::string>();
             } else {
                 throw CardDataError("unknown condition '" + key + "'");
             }
@@ -808,7 +811,18 @@ namespace pokebot {
                         throw CardDataError("move_attached_energy is from \"self\" or \"your_pokemon\"");
                     }
                     const Zone zone = from == "self" ? Zone::AttachedEnergy : Zone::YourAttachedEnergy;
-                    choose_and_move(zone, destination(block), min, count, parse_filter(block));
+                    if (block.value("to", "hand") == "bench") {
+                        if (from != "self") {
+                            throw CardDataError("move_attached_energy to \"bench\" is from \"self\"");
+                        }
+                        choose_and_move(zone, Zone::ChosenEnergy, min, count, parse_filter(block));
+                        Step bench;
+                        bench.op = Op::ChooseDestination;
+                        bench.from = Zone::Bench;
+                        program.insert(program.end() - 1, bench);
+                    } else {
+                        choose_and_move(zone, destination(block), min, count, parse_filter(block));
+                    }
                 } else if (op == "switch_self") {
                     switch_active(Side::You);
                 } else if (op == "switch_active") {
@@ -1003,6 +1017,11 @@ namespace pokebot {
                     add(put);
                 } else if (op == "discard_stadium") {
                     add(Op::DiscardStadium);
+                } else if (op == "end_turn") {
+                    if (attack_) {
+                        throw CardDataError("an attack ends the turn already; \"end_turn\" is for Trainers and Abilities");
+                    }
+                    add(Op::EndTurn);
                 } else if (op == "switch_to_active") {
                     add(Op::SwitchToActive);
                 } else if (op == "counters_to") {
@@ -1527,6 +1546,7 @@ namespace pokebot {
               "move_energy",
               "counters_on_self",
               "discard_stadium",
+              "end_turn",
               "switch_to_active",
               "counters_to",
               "target_energy_to_hand",
@@ -1589,7 +1609,8 @@ namespace pokebot {
               "opponent_retreat_at_most",
               "opponent_in_play_has",
               "self_no_energy",
-              "self_hp_at_most"}},
+              "self_hp_at_most",
+              "self_evolved_from"}},
             {"count",
              {"heads",
               "moved",
@@ -1751,6 +1772,8 @@ namespace pokebot {
                 return "damage counters on this Pokemon";
             case Op::DiscardStadium:
                 return "discard the Stadium";
+            case Op::EndTurn:
+                return "end the turn";
             case Op::SwitchToActive:
                 return "switch into the Active Spot";
             case Op::EachTarget:

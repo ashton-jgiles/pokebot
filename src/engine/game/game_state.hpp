@@ -114,6 +114,7 @@ namespace pokebot {
         bool stadium_played = false;
         bool stadium_used = false;
         bool retreated = false;
+        bool turn_ends = false;
         std::uint8_t attacks_used = 0;
         FixedVector<AbilityUse, 12> abilities_used;
 

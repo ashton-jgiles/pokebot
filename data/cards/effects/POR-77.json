@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "op": "search_deck",
+      "count": 1,
+      "to": "bench",
+      "filter": {
+        "kind": "pokemon",
+        "stage": "basic"
+      }
+    },
+    {
+      "op": "end_turn"
+    }
+  ]
+}

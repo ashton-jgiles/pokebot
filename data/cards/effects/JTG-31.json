@@ -1,0 +1,26 @@
+{
+  "abilities": {
+    "Scalding Steam": {
+      "active_only": true,
+      "effects": [
+        {
+          "op": "special_condition",
+          "condition": "burned"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Scorching Cyclone": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "move_attached_energy",
+          "to": "bench"
+        }
+      ]
+    }
+  }
+}

@@ -297,6 +297,12 @@ TEST_CASE("Knock Out reactions are written in their printed words", "[card_text]
     CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"stadium_in_play": true}, "then": [{"op": "add_damage", "amount": 140}]}, {"op": "damage"},
         {"op": "discard_stadium"}])"),
                       "plus", 120) == "If a Stadium is in play, this attack does 140 more damage. Then, discard that Stadium.");
+    CHECK(attack_text(json::parse(R"([{"op": "attach_to", "from": "hand", "on": "active", "target": {"name_prefix": "Larry's"}, "filter": {"kind": "energy"}}])"), "none", 0) ==
+          "Attach an Energy card from your hand to your Active Larry's Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "move_attached_energy", "to": "bench"}])"), "none", 0) ==
+          "Move an Energy from this Pokémon to 1 of your Benched Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"self_evolved_from": "Wattrel"}, "then": [{"op": "add_damage", "amount": 90}]}, {"op": "damage"}])"),
+                      "plus", 30) == "If this Pokémon evolved from Wattrel during this turn, this attack does 90 more damage.");
     CHECK(attack_text(json::parse(R"([{"op": "switch_active", "player": "opponent", "filter": {"hp_left_at_most": 90}}])"), "none", 0) ==
           "Switch in 1 of your opponent's Benched Pokémon that has 90 HP or less remaining to the Active Spot.");
     CHECK(attack_text(json::parse(R"([{"op": "counters_to", "until_hp": 50, "on": "active"}])"), "none", 0) ==
@@ -654,6 +660,7 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"counters_on_self",
            stadium(R"({"trigger": "put_on_bench", "effects": [{"op": "if", "condition": {"self_is": {"kind": "pokemon", "stage": "basic"}}, "then": [{"op": "counters_on_self", "count": 2}]}]})")},
           {"discard_stadium", attack(R"([{"op": "discard_stadium"}])")},
+          {"end_turn", item(R"([{"op": "draw", "count": 1}, {"op": "end_turn"}])")},
           {"switch_to_active", powered(R"({"trigger": "played_to_bench", "effects": [{"op": "may", "effects": [{"op": "switch_to_active"}]}]})")},
           {"counters_to", attack(R"([{"op": "counters_to", "count": 2, "targets": 2}])")},
           {"target_energy_to_hand",
@@ -721,7 +728,8 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"opponent_retreat_at_most", condition(R"({"opponent_retreat_at_most": 0})")},
           {"opponent_in_play_has", condition(R"({"opponent_in_play_has": {"rule_box": true}})")},
           {"self_no_energy", condition(R"({"self_no_energy": true})")},
-          {"self_hp_at_most", condition(R"({"self_hp_at_most": 30})")}}},
+          {"self_hp_at_most", condition(R"({"self_hp_at_most": 30})")},
+          {"self_evolved_from", condition(R"({"self_evolved_from": "Wattrel"})")}}},
         {"count",
          {{"heads", count(R"({"of": "heads"})")},
           {"moved", count(R"({"of": "moved"})")},

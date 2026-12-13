@@ -76,6 +76,7 @@ namespace pokebot {
         MoveCounters,
         CountersOnSelf,
         DiscardStadium,
+        EndTurn, // "your turn ends": the turn ends once this effect is finished
         SwitchToActive,
         EachTarget,        // the start of a loop over the targets: done, carry on at `jump`
         NextTarget,        // the end of the loop: go back to `jump` for the next target
@@ -173,6 +174,7 @@ namespace pokebot {
         OpponentInPlayHas,
         SelfNoEnergy,
         SelfHpAtMost,
+        SelfEvolvedFrom,
     };
 
     // The one-of-a-kind cards with their own C++.

@@ -1,0 +1,38 @@
+{
+  "attacks": {
+    "Strike It Rich": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_evolved_from": "Gimmighoul"
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 90
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Surf Back": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "shuffle_self_into_deck"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
