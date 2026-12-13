@@ -59,7 +59,8 @@ Fixes to what TCGdex gets wrong, applied to its card before it's converted, in T
 {
   "cards": { "30th-021": { "stage": "Stage2", "evolveFrom": "Frogadier" } },
   "evolves_from": { "Arcanine": "Growlithe" },
-  "standard_sets": ["me06"]
+  "standard_sets": ["me06"],
+  "tags": { "ancient": ["sv05-096"], "future": ["sv05-079"] }
 }
 ```
 
@@ -70,6 +71,9 @@ Fixes to what TCGdex gets wrong, applied to its card before it's converted, in T
 - `standard_sets`: TCGdex set ids whose every card is Standard-legal, whatever TCGdex marks. TCGdex can take weeks
   to mark a new set: Delta Reign (`me06`, DLR, out 2026-11-06) was still marked not legal, with no regulation
   marks, on 2026-12-09. A set can be taken off the list once TCGdex marks it.
+- `tags`: TCGdex ids of the cards that print the Ancient or Future label, which TCGdex doesn't give. They come out
+  as `"tags": ["ancient"]` (or `"future"`) in our card format. An import adds or removes the tags of a card already
+  written, and leaves the rest of it.
 
 The importer stops if the file is missing. A test checks that Greninja ex (30C 21) comes out as a Stage 2.
 

@@ -1,0 +1,19 @@
+{
+  "abilities": {
+    "Smog Signals": {
+      "trigger": "damaged_by_attack",
+      "once_per_turn": false,
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 2,
+          "to": "bench",
+          "filter": {
+            "kind": "pokemon",
+            "name_has": "Koffing"
+          }
+        }
+      ]
+    }
+  }
+}

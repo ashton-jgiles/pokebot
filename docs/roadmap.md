@@ -2748,7 +2748,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     (CRI-4), Talonflame (SCR-123); Wimpod (DLR-10), Ethan's Magcargo (ASC-24), Charmander (PFL-11), Rescue Board
     (PRE-126) and Archaludon (PRE-70). Ancient and Future Supporters (PRE-55, TEF-80), Malamar's gust that needs the
     Supporter (SFA-34), Roxie's Performance (CRI-81), Goodra (MEP-77) and Palafin (TWM-60) stay listed.
-  - **Done, built and tested (all tests pass; sim 0 failures, 1,501/1,614 played):** `TurnFlags::supporter` (set by playing a Supporter, in the planner's
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,501/1,614 played):** `TurnFlags::supporter` (set by playing a Supporter, in the planner's
     state hash), the `retreat_cost` count, the six conditions, `if` compiled for every passive and tested in
     `applies` on the Pokémon each one applies to (C3.9's cost changes now read "this Pokémon" the same way), C1's
     wordings, 2 engine tests and 10 wording checks. The 20 cards are batch 019 (Crobat's Poison Fang drafted with it),
@@ -2761,6 +2761,33 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     without "during", as the attacks do; C1 now writes it that way for a requirement. Heliolisk prints "you may use
     this Ability." before its search; ours joins them, with the same facts.
     Re-run: facts 27/27, words 26 (Heliolisk the one left).
+- **C3.11, the sixth engine slice: filters and counts (2026-12-12).** The rules, before any code:
+  - **Ancient and Future:** a label printed on the card, which TCGdex doesn't give and the text never says. The
+    corrections file lists the TCGdex ids under `tags`; the importer writes `"tags": ["ancient"]` (or `"future"`)
+    into our card format, and updates the tags of cards already written. The filters `ancient` and `future` match it.
+    The list has every printing of the Paradox Pokémon in the pool (Great Tusk to Raging Bolt, Iron Treads to Iron
+    Crown), Koraidon SVP-91 and TEF-119, Miraidon SVP-92 and TEF-121, Awakening Drum, Explorer's Guidance and Reboot
+    Pod. **Left off until checked:** the other Koraidon and Miraidon printings (ex included), Hand Trimmer and Heavy
+    Baton.
+  - **A word in the name:** the filter `name_has` matches a name with that text anywhere ("Team Rocket's Koffing" has
+    "Koffing").
+  - **The Benched count takes a filter** ("for each Stage 2 Pokémon on your Bench", "of your Benched Charjabug").
+  - **The cards it unblocks (13):** Awakening Drum (TEF-141), Koraidon (SVP-91), Miraidon (SVP-92), Roaring Moon
+    (PRE-65), Slither Wing (SFA-26), Scream Tail (TEF-77), Great Tusk (PRE-55), Rotom (ASC-92), Team Rocket's
+    Nidoqueen (DRI-116), Team Rocket's Koffing (DRI-125), Team Rocket's Weezing (DRI-126), Mamoswine ex (JTG-79) and
+    Vikavolt (TEF-56). Reboot Pod, Iron Thorns, Iron Crown ex, Flutter Mane, Iron Moth, the Bug Out cards, Igglybuff,
+    Relicanth and the Tauros stay listed for what else they need.
+  - **Done, built and tested (all tests pass; sim 0 failures, 1,533/1,627 played):** `CardDef::ancient` and `future` with the `tags` key, the corrections
+    `tags` list, the two filters and `name_has`, the Benched count's filter, C1's wordings, 2 tests (filters and tags;
+    the Benched count) and 7 wording checks. The 13 cards are batch 020, off the engine list, which now has 563
+    entries.
+  - **First run:** two tests failed. The Benched-count test benched a Stage 2 on its own (fixed in the test), and the
+    import read a test's placeholder file as a card (it now skips a file it can't read). Then all tests passed; the
+    import tagged 79 cards; sim 0 failures, 1,533/1,627 played. Review sheet: facts 16/17, words 15. Great Tusk's
+    second discard reads "discard 3 more cards in this way", as printed (the facts check had counted it as different),
+    and a damaged-by-attack Ability with several steps keeps "Then, shuffle your deck." apart (Team Rocket's Koffing),
+    with a wording check.
+    Re-run: all tests pass; facts 17/17, words 17/17.
 
 ### D: The client and the deck lab
 

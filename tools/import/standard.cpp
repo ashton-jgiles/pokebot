@@ -229,6 +229,16 @@ namespace pokebot::import {
                 const std::filesystem::path file = generated_dir / (id + ".json");
                 if (std::filesystem::exists(file)) {
                     ++out.kept;
+                    json kept = json::parse(std::ifstream(file, std::ios::binary), nullptr, false);
+                    const json tags = corrected.value("pokebot_tags", json::array());
+                    if (kept.is_object() && kept.value("tags", json::array()) != tags) {
+                        if (tags.empty()) {
+                            kept.erase("tags");
+                        } else {
+                            kept["tags"] = tags;
+                        }
+                        std::ofstream(file, std::ios::binary) << kept.dump(2) << '\n';
+                    }
                     continue;
                 }
                 try {

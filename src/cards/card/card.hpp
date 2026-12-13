@@ -64,6 +64,8 @@ namespace pokebot {
         std::string name;
         CardKind kind = CardKind::Pokemon;
         CardRules rules;
+        bool ancient = false;
+        bool future = false;
 
         // Pokemon
         Stage stage = Stage::None;

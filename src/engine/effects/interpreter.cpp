@@ -534,7 +534,8 @@ namespace pokebot {
                             }
                             break;
                         case CountKind::Benched:
-                            total += static_cast<int>(p.bench.size());
+                            total += static_cast<int>(
+                                std::count_if(p.bench.begin(), p.bench.end(), [&](const PokemonInPlay& pokemon) { return matches(count.filter, game.def(pokemon.top())); }));
                             break;
                         case CountKind::PrizesTaken:
                             total += static_cast<int>(kPrizeCount - p.prizes.size());

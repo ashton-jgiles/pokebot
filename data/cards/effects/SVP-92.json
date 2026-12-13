@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Peak Acceleration": {
+      "effects": [
+        {
+          "op": "attach_spread",
+          "from": "deck",
+          "count": 2,
+          "up_to": true,
+          "target": {
+            "future": true
+          },
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          },
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  }
+}

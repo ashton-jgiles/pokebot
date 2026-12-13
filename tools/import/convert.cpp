@@ -207,6 +207,10 @@ namespace pokebot::import {
             c.id = our_id;
             c.tcgdex_id = tcgdex.at("id").get<std::string>();
             c.name = tcgdex.at("name").get<std::string>();
+            for (const auto& tag : tcgdex.value("pokebot_tags", json::array())) {
+                c.ancient = c.ancient || tag == "ancient";
+                c.future = c.future || tag == "future";
+            }
 
             const auto category = tcgdex.at("category").get<std::string>();
             if (category == "Pokemon") {
@@ -234,6 +238,12 @@ namespace pokebot::import {
         const std::string id = tcgdex.at("id").get<std::string>();
         if (const auto card = cards.find(id); card != cards.end()) {
             tcgdex.update(*card);
+        }
+        const json tags = corrections.value("tags", json::object());
+        for (const auto& [tag, ids] : tags.items()) {
+            if (std::find(ids.begin(), ids.end(), json(id)) != ids.end()) {
+                tcgdex["pokebot_tags"].push_back(tag);
+            }
         }
         const json standard_sets = corrections.value("standard_sets", json::array());
         if (const std::size_t dash = id.rfind('-'); dash != std::string::npos) {

@@ -70,6 +70,31 @@ TEST_CASE("mistakes in an effects list are rejected", "[effects]") {
     CHECK_THROWS_AS(compile_attack(json::parse(R"([{"op": "draw", "count": "three"}])")), CardDataError);
 }
 
+TEST_CASE("filters match Ancient, Future and a word in the name, and the tags round-trip", "[effects]") {
+    using pokebot::CardFilter;
+    auto tusk = test::basic_pokemon("TST-1", "Team Rocket's Koffing");
+    tusk.ancient = true;
+    const auto plain = test::basic_pokemon("TST-2", "Koffing");
+    CardFilter ancient;
+    ancient.ancient = true;
+    CHECK(matches(ancient, tusk));
+    CHECK_FALSE(matches(ancient, plain));
+    CardFilter future;
+    future.future = true;
+    CHECK_FALSE(matches(future, tusk));
+    CardFilter word;
+    word.name_has = "Koffing";
+    CHECK(matches(word, tusk));
+    CHECK(matches(word, plain));
+    word.name_has = "Weezing";
+    CHECK_FALSE(matches(word, tusk));
+    const pokebot::CardDef back = nlohmann::json(tusk).get<pokebot::CardDef>();
+    CHECK(back.ancient);
+    CHECK_FALSE(back.future);
+    CHECK_THROWS_AS(nlohmann::json::parse(R"({"id": "X-1", "name": "X", "kind": "pokemon", "stage": "basic", "hp": 60, "tags": ["paradox"]})").get<pokebot::CardDef>(),
+                    pokebot::CardDataError);
+}
+
 TEST_CASE("filters match kind, type, Basic and name", "[effects]") {
     using pokebot::CardFilter;
     using E = pokebot::EnergyType;

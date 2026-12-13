@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Vengeance Fletching": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 10,
+          "for_each": {
+            "of": "discard",
+            "filter": {
+              "ancient": true
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

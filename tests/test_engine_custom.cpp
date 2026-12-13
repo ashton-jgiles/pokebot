@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "engine/engine.hpp"
+#include "engine/internal.hpp"
 #include "engine/invariants/invariants.hpp"
 #include "engine/knowledge/knowledge.hpp"
 #include "engine/rules/rules.hpp"
@@ -517,5 +518,22 @@ TEST_CASE("a passive's if conditions are tested on the Pokemon it applies to", "
     CHECK(rules::retreat_cost(f.game, *f.mine().active) == 0);
     test::attach_from_deck(f.game, f.me, kActiveSlot, "TST-6");
     CHECK(rules::retreat_cost(f.game, *f.mine().active) == 2);
+    f.check_cards();
+}
+
+TEST_CASE("a Benched count matches its filter", "[custom]") {
+    EffectFixture f;
+    test::clear_bench(f.game, f.me);
+    test::add_to_bench(f.game, f.me, "TST-1");
+    test::add_to_bench(f.game, f.me, "TST-4");
+    test::add_to_bench(f.game, f.me, "TST-4");
+    pokebot::Count count;
+    count.kind = pokebot::CountKind::Benched;
+    CHECK(pokebot::detail::count_for(f.game, f.me, pokebot::kNoCard, count) == 3);
+    count.filter.name = "Basicmon";
+    CHECK(pokebot::detail::count_for(f.game, f.me, pokebot::kNoCard, count) == 1);
+    count.filter = pokebot::CardFilter{};
+    count.filter.name_has = "lain";
+    CHECK(pokebot::detail::count_for(f.game, f.me, pokebot::kNoCard, count) == 2);
     f.check_cards();
 }

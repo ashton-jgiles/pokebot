@@ -111,6 +111,9 @@ namespace pokebot {
             rules.push_back("ace_spec");
         }
         j["rules"] = rules;
+        if (c.ancient || c.future) {
+            j["tags"] = json::array({c.ancient ? "ancient" : "future"});
+        }
 
         if (c.kind == CardKind::Pokemon) {
             j["stage"] = name_of(kStages, c.stage);
@@ -223,6 +226,16 @@ namespace pokebot {
                     c.rules.ace_spec = true;
                 } else {
                     throw CardDataError("unknown rule '" + rule + "'");
+                }
+            }
+            for (const auto& t : j.value("tags", json::array())) {
+                const auto tag = t.get<std::string>();
+                if (tag == "ancient") {
+                    c.ancient = true;
+                } else if (tag == "future") {
+                    c.future = true;
+                } else {
+                    throw CardDataError("unknown tag '" + tag + "'");
                 }
             }
 

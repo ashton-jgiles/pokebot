@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Circuit Cannon": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 80,
+          "for_each": {
+            "of": "benched",
+            "filter": {
+              "name": "Charjabug"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

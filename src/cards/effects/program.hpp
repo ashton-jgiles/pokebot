@@ -110,6 +110,7 @@ namespace pokebot {
         int max_hp = 0;
         std::string name;
         std::string name_prefix;
+        std::string name_has;
         std::string not_name;
         std::optional<EnergyType> not_type;
         std::optional<bool> tera;
@@ -118,6 +119,8 @@ namespace pokebot {
         std::optional<bool> mega;
         std::string has_ability;
         std::optional<bool> has_any_ability;
+        std::optional<bool> ancient;
+        std::optional<bool> future;
         std::vector<CardFilter> any_of;
 
         bool operator==(const CardFilter&) const = default;

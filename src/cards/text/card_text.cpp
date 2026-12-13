@@ -201,7 +201,7 @@ namespace pokebot {
                 return options_noun(filter.at("any_of"), plural);
             }
             for (const auto& [key, value] : filter.items()) {
-                const bool known = key == "name_prefix" || key == "stage" || key == "not_type" || key == "type" || key == "rule_box" || key == "max_hp" || key == "tera" ||
+                const bool known = key == "name_prefix" || key == "name_has" || key == "ancient" || key == "future" || key == "stage" || key == "not_type" || key == "type" || key == "rule_box" || key == "max_hp" || key == "tera" ||
                                    key == "name" || key == "not_name" || key == "has_attack" || key == "has_ability" || key == "has_any_ability" || key == "mega" ||
                                    (key == "basic" && value == true);
                 if (!known) {
@@ -214,6 +214,12 @@ namespace pokebot {
             }
             if (filter.contains("mega")) {
                 words += filter.at("mega") == true ? "Mega Evolution " : "non-Mega Evolution ";
+            }
+            if (filter.value("ancient", false)) {
+                words += "Ancient ";
+            }
+            if (filter.value("future", false)) {
+                words += "Future ";
             }
             const std::string stage = filter.value("basic", false) ? "basic" : filter.value("stage", "");
             if (stage == "basic") {
@@ -249,6 +255,9 @@ namespace pokebot {
             }
             if (filter.contains("has_attack")) {
                 words += has + " the " + filter.at("has_attack").get<std::string>() + " attack";
+            }
+            if (filter.contains("name_has")) {
+                words += has + " \"" + filter.at("name_has").get<std::string>() + (plural ? "\" in their name" : "\" in its name");
             }
             if (filter.contains("has_ability")) {
                 words += has + " the " + filter.at("has_ability").get<std::string>() + " Ability";
@@ -290,7 +299,7 @@ namespace pokebot {
         }
 
         bool pokemon_keys(const json& filter) {
-            for (const char* key : {"stage", "rule_box", "max_hp", "name_prefix", "tera", "not_type", "has_attack", "has_ability", "has_any_ability", "mega"}) {
+            for (const char* key : {"stage", "rule_box", "max_hp", "name_prefix", "name_has", "tera", "not_type", "has_attack", "has_ability", "has_any_ability", "mega"}) {
                 if (filter.contains(key)) {
                     return true;
                 }
@@ -304,6 +313,9 @@ namespace pokebot {
                 return filter.size() == 1 ? options_noun(filter.at("any_of"), plural) : unwritten("any_of beside other filters");
             }
             const std::string kind = filter.value("kind", "");
+            if ((filter.value("ancient", false) || filter.value("future", false)) && filter.size() == 1) {
+                return (filter.value("ancient", false) ? "Ancient" : "Future") + cards;
+            }
             if (filter.contains("trainer")) {
                 const std::string trainer = filter.at("trainer").get<std::string>();
                 std::string base;
@@ -320,6 +332,9 @@ namespace pokebot {
                 }
                 if (filter.contains("name")) {
                     return filter.at("name").get<std::string>();
+                }
+                if ((filter.value("ancient", false) || filter.value("future", false)) && filter.size() == (filter.contains("kind") ? 3U : 2U)) {
+                    return (filter.value("ancient", false) ? "Ancient " : "Future ") + base + cards;
                 }
                 if (filter.contains("name_prefix") && filter.size() == (filter.contains("kind") ? 3U : 2U)) {
                     return base + cards + (plural ? " that have \"" : " that has \"") + filter.at("name_prefix").get<std::string>() + (plural ? "\" in their name" : "\" in its name");
@@ -428,6 +443,12 @@ namespace pokebot {
                 if (player == "each") {
                     return "Benched Pokémon (both yours and your opponent's)";
                 }
+                if (filter.contains("name") && filter.size() == (filter.contains("kind") ? 2U : 1U)) {
+                    return (opponent ? "of your opponent's Benched " : "of your Benched ") + filter.at("name").get<std::string>();
+                }
+                if (!filter.empty()) {
+                    return pokemon_noun(filter, false) + (opponent ? " on your opponent's Bench" : " on your Bench");
+                }
                 return opponent ? "of your opponent's Benched Pokémon" : "of your Benched Pokémon";
             }
             if (of == "active_energy") {
@@ -449,6 +470,17 @@ namespace pokebot {
                 return energy_noun(filter, false, false) + " attached to this Pokémon";
             }
             if (of == "in_play") {
+                if (player == "each" && filter.contains("any_of") && filter.size() == 1) {
+                    std::string names;
+                    const json& options = filter.at("any_of");
+                    for (std::size_t i = 0; i < options.size(); ++i) {
+                        if (!options[i].contains("name_has") || options[i].size() != 1) {
+                            return unwritten("this count in play");
+                        }
+                        names += (i == 0 ? "" : (i + 1 == options.size() ? " or " : ", ")) + std::string("\"") + options[i].at("name_has").get<std::string>() + "\"";
+                    }
+                    return "Pokémon in play that has " + names + " in its name (both yours and your opponent's)";
+                }
                 if (filter.contains("has_attack") && filter.size() == 1 && !opponent) {
                     return "of your Pokémon in play that has the " + filter.at("has_attack").get<std::string>() + " attack";
                 }
@@ -567,6 +599,9 @@ namespace pokebot {
                 if (value.is_object() && value.size() == 1 && value.contains("name_prefix")) {
                     return "you played a Supporter card that has \"" + value.at("name_prefix").get<std::string>() + "\" in its name from your hand during this turn";
                 }
+                if (value == json{{"ancient", true}} || value == json{{"future", true}}) {
+                    return std::string(value.contains("ancient") ? "you played an Ancient" : "you played a Future") + " Supporter card from your hand during this turn";
+                }
                 return value.empty() ? "you played a Supporter card from your hand during this turn" : unwritten("this Supporter filter");
             }
             if (key == "opponent_retreat_at_least") {
@@ -606,6 +641,9 @@ namespace pokebot {
             if (key == "bench_has") {
                 if (value.contains("name") && value.size() == 1) {
                     return value.at("name").get<std::string>() + " is on your Bench";
+                }
+                if (value.contains("name_has") && value.size() == 1) {
+                    return "a Pokémon that has \"" + value.at("name_has").get<std::string>() + "\" in its name is on your Bench";
                 }
                 return "you have any " + pokemon_noun(value, false) + " on your Bench";
             }
@@ -1014,6 +1052,17 @@ namespace pokebot {
                     if (clause.starts_with("draw ") && !out.empty() && out.back() == "shuffle your hand into your deck") {
                         out.push_back("then, " + clause);
                         continue;
+                    }
+                    if (!out.empty() && clause.starts_with("if ") && out.back().starts_with("discard the top ")) {
+                        const std::size_t of = out.back().find(" of ");
+                        const std::string whose = of == std::string::npos ? std::string() : out.back().substr(of);
+                        const std::size_t comma = clause.find(", discard the top ");
+                        if (!whose.empty() && comma != std::string::npos && clause.ends_with(" cards" + whose)) {
+                            const std::size_t start = comma + std::string(", discard the top ").size();
+                            const std::string n = clause.substr(start, clause.size() - whose.size() - std::string(" cards").size() - start);
+                            out.push_back(clause.substr(0, comma) + ", discard " + n + " more cards in this way");
+                            continue;
+                        }
                     }
                     out.push_back(clause == "shuffle your deck" && !out.empty() ? "then, shuffle your deck" : clause);
                 }
@@ -2291,8 +2340,14 @@ namespace pokebot {
                 } else if (effects.size() == 1 && first.value("op", "") == "counters_to" && first.value("on", "") == "active" && first.contains("for_each")) {
                     const int per = first.value("per", 1);
                     reaction = "put " + text_of(per) + (per == 1 ? " damage counter" : " damage counters") + " on the Attacking Pokémon for each " + count_text(first.at("for_each"));
+                } else if (const std::vector<std::string> steps = writer.sentences(effects); steps.size() > 1) {
+                    sentences.push_back(trigger_when(ability.trigger) + steps.front());
+                    sentences.insert(sentences.end(), steps.begin() + 1, steps.end());
+                    reaction.clear();
                 }
-                sentences.push_back(trigger_when(ability.trigger) + reaction);
+                if (!reaction.empty()) {
+                    sentences.push_back(trigger_when(ability.trigger) + reaction);
+                }
             } else if (!effects.empty() && ability.trigger != Trigger::None && requirements.size() == 1 && effects.size() == 1 && effects[0].value("op", "") == "may" &&
                        (ability.trigger == Trigger::Evolved || ability.trigger == Trigger::PlayedToBench)) {
                 std::vector<std::string> steps = writer.sentences(effects[0].at("effects"));

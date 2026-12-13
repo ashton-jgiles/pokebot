@@ -95,7 +95,7 @@ applied afterwards, in the [damage pipeline](../../engine/rules/rules.md#the-dam
 |---|---|
 | `"hand"` | Cards in hand matching the `filter`; `"player": "opponent"` counts your opponent's |
 | `"discard"` | Cards in the discard pile matching `filter` |
-| `"benched"` | Benched Pokémon |
+| `"benched"` | Benched Pokémon, matching `filter` |
 | `"prizes_taken"` | Prize cards taken (6 minus those left) |
 | `"active_energy"` | Energy cards attached to the Active Pokémon |
 | `"damage_counters"` | Damage counters on this Pokémon |
@@ -125,6 +125,8 @@ applied afterwards, in the [damage pipeline](../../engine/rules/rules.md#the-dam
 | `max_hp` | A Pokémon with at most this much HP |
 | `name` | That exact card name |
 | `name_prefix` | A name starting with this ("N's") |
+| `name_has` | A name with this anywhere in it ("Pokémon that have "Rotom" in their name") |
+| `ancient`, `future` | The card prints the Ancient or Future label (from the corrections file's `tags`) |
 | `not_name` | Any name except this one ("except any Pecharunt ex") |
 | `not_type` | Not of this type ("non-{D}") |
 | `tera` | `true` / `false`: a Tera Pokémon or not |

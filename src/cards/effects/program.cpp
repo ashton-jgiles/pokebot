@@ -253,6 +253,12 @@ namespace pokebot {
                     filter.name = value.get<std::string>();
                 } else if (key == "name_prefix") {
                     filter.name_prefix = value.get<std::string>();
+                } else if (key == "name_has") {
+                    filter.name_has = value.get<std::string>();
+                } else if (key == "ancient") {
+                    filter.ancient = value.get<bool>();
+                } else if (key == "future") {
+                    filter.future = value.get<bool>();
                 } else if (key == "not_name") {
                     filter.not_name = value.get<std::string>();
                 } else if (key == "not_type") {
@@ -1190,6 +1196,15 @@ namespace pokebot {
         if (!filter.not_name.empty() && card.name == filter.not_name) {
             return false;
         }
+        if (!filter.name_has.empty() && card.name.find(filter.name_has) == std::string::npos) {
+            return false;
+        }
+        if (filter.ancient && card.ancient != *filter.ancient) {
+            return false;
+        }
+        if (filter.future && card.future != *filter.future) {
+            return false;
+        }
         if (filter.not_type) {
             const auto& types = card.kind == CardKind::Energy ? card.provides : card.types;
             if (std::find(types.begin(), types.end(), *filter.not_type) != types.end()) {
@@ -1578,6 +1593,9 @@ namespace pokebot {
               "max_hp",
               "name",
               "name_prefix",
+              "name_has",
+              "ancient",
+              "future",
               "not_name",
               "not_type",
               "tera",

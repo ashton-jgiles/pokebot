@@ -320,6 +320,25 @@ TEST_CASE("attack cost changes are written in their printed words", "[card_text]
     CHECK(pokebot::write_card_rules_text(compiled(with(trainer("stadium", json::array(), json::array()),
                                                        json::parse(R"({"requires": [{"supporter_played": {}}], "effects": [{"op": "draw", "count": 2}]})")))) ==
           "Once during each player's turn, if they played a Supporter card from their hand this turn, they may draw 2 cards.");
+    CHECK(attack_text(json::parse(R"([{"op": "set_damage", "per": 30, "for_each": {"of": "in_play", "filter": {"ancient": true}}}, {"op": "damage"}])"), "times", 30) ==
+          "This attack does 30 damage for each of your Ancient Pokémon in play.");
+    CHECK(attack_text(json::parse(R"([{"op": "add_damage", "per": 10, "for_each": {"of": "discard", "filter": {"ancient": true}}}, {"op": "damage"}])"), "plus", 70) ==
+          "This attack does 10 more damage for each Ancient card in your discard pile.");
+    CHECK(attack_text(json::parse(R"([{"op": "add_damage", "per": 40, "for_each": {"of": "benched", "filter": {"stage": "stage2"}}}, {"op": "damage"}])"), "plus", 180) ==
+          "This attack does 40 more damage for each Stage 2 Pokémon on your Bench.");
+    CHECK(attack_text(json::parse(R"([{"op": "add_damage", "per": 80, "for_each": {"of": "benched", "filter": {"name": "Charjabug"}}}, {"op": "damage"}])"), "plus", 120) ==
+          "This attack does 80 more damage for each of your Benched Charjabug.");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"bench_has": {"name_has": "Nidoking"}}, "then": [{"op": "add_damage", "amount": 120}]}, {"op": "damage"}])"), "plus", 60) ==
+          "If a Pokémon that has \"Nidoking\" in its name is on your Bench, this attack does 120 more damage.");
+    CHECK(attack_text(json::parse(R"([{"op": "set_damage", "per": 40, "for_each": {"of": "in_play", "player": "each", "filter": {"any_of": [{"name_has": "Koffing"}, {"name_has": "Weezing"}]}}}, {"op": "damage"}])"),
+                      "times", 40) == "This attack does 40 damage for each Pokémon in play that has \"Koffing\" or \"Weezing\" in its name (both yours and your opponent's).");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"opponent_in_play_has": {"future": true}}, "then": [{"op": "add_damage", "amount": 120}]}, {"op": "damage"}])"), "plus", 20) ==
+          "If your opponent has any Future Pokémon in play, this attack does 120 more damage.");
+    CHECK(attack_text(json::parse(R"([{"op": "discard_deck_top", "count": 1, "player": "opponent"}, {"op": "if", "condition": {"supporter_played": {"ancient": true}},
+                                    "then": [{"op": "discard_deck_top", "count": 3, "player": "opponent"}]}])"),
+                      "none", 0) ==
+          "Discard the top card of your opponent's deck. If you played an Ancient Supporter card from your hand during this turn, discard 3 more cards in "
+          "this way.");
     json card = pokemon(json::array(), "none", 130);
     card["attacks"][0]["cost_change"] = json::parse(R"([{"modify": "attack_cost", "cost": ["darkness"], "if": [{"self_damaged": true}]}])");
     CHECK(pokebot::write_attack_text(compiled(card).attacks[0]) == "If this Pokémon has any damage counters on it, this attack can be used for {D}.");
@@ -693,6 +712,9 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"max_hp", found(R"({"kind": "pokemon", "max_hp": 70})")},
           {"name", found(R"({"name": "Lunatone"})")},
           {"name_prefix", found(R"({"kind": "pokemon", "name_prefix": "N's"})")},
+          {"name_has", found(R"({"kind": "pokemon", "name_has": "Rotom"})")},
+          {"ancient", found(R"({"kind": "pokemon", "ancient": true})")},
+          {"future", found(R"({"kind": "pokemon", "future": true})")},
           {"not_name", found(R"({"kind": "pokemon", "not_name": "Pecharunt ex"})")},
           {"not_type", found(R"({"kind": "pokemon", "not_type": "darkness"})")},
           {"tera", found(R"({"kind": "pokemon", "tera": true})")},
