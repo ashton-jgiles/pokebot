@@ -100,6 +100,33 @@ namespace pokebot {
 
         } // namespace
 
+        void knocked_out_by_attack(GameState& game, std::uint8_t owner, CardIndex id) {
+            const PokemonInPlay* pokemon = find_pokemon(game, id);
+            if (pokemon == nullptr) {
+                return;
+            }
+            const PlayerState& player = game.player(owner);
+            const bool active = player.active && player.active->id() == id;
+            const CardIndex top = pokemon->top();
+            const auto& abilities = game.def(top).abilities;
+            for (std::size_t i = 0; i < abilities.size(); ++i) {
+                if (abilities[i].trigger == Trigger::KnockedOutByAttack && !abilities[i].program.empty() && (active || !abilities[i].active_only) &&
+                    ability_allowed(game, owner, *pokemon, i)) {
+                    queue_effect(game, EffectContext{owner, id, top}, ProgramRef{top, ProgramKind::Ability, static_cast<std::uint8_t>(i)}, AfterEffect::Nothing);
+                }
+            }
+            pokemon = find_pokemon(game, id);
+            if (pokemon == nullptr || pokemon->tool == kNoCard) {
+                return;
+            }
+            const CardIndex tool = pokemon->tool;
+            const CardDef& def = game.def(tool);
+            if (def.trigger != Trigger::KnockedOutByAttack || def.program.empty() || !requirements_met(game, owner, tool)) {
+                return;
+            }
+            queue_effect(game, EffectContext{owner, id, tool}, ProgramRef{tool, ProgramKind::Trainer, 0}, AfterEffect::Nothing);
+        }
+
         void run_triggers(GameState& game, const Event& event) {
             switch (event.kind) {
                 case EventKind::PlayedToBench:

@@ -724,6 +724,21 @@ namespace pokebot::rules {
 
     } // namespace
 
+    std::optional<Survival> knock_out_survival(const GameState& game, const PokemonInPlay& pokemon, bool from_opponent, bool had_full_hp) {
+        if (!game.cards->has_modifier(Modifies::SurviveKnockOut)) {
+            return std::nullopt;
+        }
+        std::optional<Survival> found;
+        each_modifier(game, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+            if (found || m.what != Modifies::SurviveKnockOut || !applies(game, m, owner, holder, pokemon) || (m.from_opponent && !from_opponent) ||
+                (m.if_full_hp && !had_full_hp)) {
+                return;
+            }
+            found = Survival{m.flip, m.discard && holder != nullptr ? holder->tool : kNoCard};
+        });
+        return found;
+    }
+
     int attack_damage(const GameState& game, const PokemonInPlay& attacker, const PokemonInPlay& defender, int base, DamageOptions options) {
         return damage_from(game, InPlay{game}, attacker, defender, base, options);
     }

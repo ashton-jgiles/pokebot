@@ -60,6 +60,8 @@ namespace pokebot::detail {
     void deal_attack_damage(GameState& game, const EffectContext& who, int base, rules::DamageOptions options = {});
     void finish_attack(GameState& game, const EffectContext& who);
     void handle_knockouts(GameState& game, bool after_attack = false);
+    void take_attack_damage(GameState& game, PokemonInPlay& target, CardIndex attacker, int damage);
+    void knocked_out_by_attack(GameState& game, std::uint8_t owner, CardIndex pokemon);
     void add_promote_actions(const GameState& game, std::vector<Action>& out);
     void add_extra_attack_actions(const GameState& game, std::vector<Action>& out);
     void apply_promote(GameState& game, const Action& action);

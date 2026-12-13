@@ -121,7 +121,7 @@ namespace pokebot {
         }
         try {
             if (card.trainer_kind == TrainerKind::Item || card.trainer_kind == TrainerKind::Supporter || card.trainer_kind == TrainerKind::Stadium ||
-                (card.kind == CardKind::Energy && card.trigger != Trigger::None)) {
+                (card.kind == CardKind::Energy && card.trigger != Trigger::None) || (card.trainer_kind == TrainerKind::Tool && card.trigger != Trigger::None)) {
                 card.program = compile_trainer(card.effects);
             }
             card.conditions = compile_conditions(card.requirements);

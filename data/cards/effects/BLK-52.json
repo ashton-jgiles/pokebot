@@ -1,0 +1,36 @@
+{
+  "abilities": {
+    "Sturdy": {
+      "passive": [
+        {
+          "modify": "survive_knock_out",
+          "if_full_hp": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Stone Edge": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "heads_at_least": 1
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 60
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

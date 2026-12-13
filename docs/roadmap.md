@@ -2777,7 +2777,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Nidoqueen (DRI-116), Team Rocket's Koffing (DRI-125), Team Rocket's Weezing (DRI-126), Mamoswine ex (JTG-79) and
     Vikavolt (TEF-56). Reboot Pod, Iron Thorns, Iron Crown ex, Flutter Mane, Iron Moth, the Bug Out cards, Igglybuff,
     Relicanth and the Tauros stay listed for what else they need.
-  - **Done, built and tested (all tests pass; sim 0 failures, 1,533/1,627 played):** `CardDef::ancient` and `future` with the `tags` key, the corrections
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,533/1,627 played):** `CardDef::ancient` and `future` with the `tags` key, the corrections
     `tags` list, the two filters and `name_has`, the Benched count's filter, C1's wordings, 2 tests (filters and tags;
     the Benched count) and 7 wording checks. The 13 cards are batch 020, off the engine list, which now has 563
     entries.
@@ -2788,6 +2788,34 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     and a damaged-by-attack Ability with several steps keeps "Then, shuffle your deck." apart (Team Rocket's Koffing),
     with a wording check.
     Re-run: all tests pass; facts 17/17, words 17/17.
+- **C3.12, the seventh engine slice: Knock Out reactions (2026-12-12).** The rules, before any code:
+  - **When it's decided:** a Pokémon is "Knocked Out by damage from an attack" at the moment the attack's damage
+    leaves it with no HP left, having had some before. The reactions happen then, while the attack goes on, and the
+    usual Knock Out step after the attack discards it and gives up its Prize cards. The same goes for damage from
+    `damage_to`, on the Active Pokémon or the Bench.
+  - **Not Knocked Out** (`"modify": "survive_knock_out"`, a passive): if it would be Knocked Out that way, its
+    remaining HP becomes 10 instead. `if_full_hp` needs it to have had no damage counters before the damage;
+    `flip` needs heads; `from_opponent` needs the attack to be the opponent's; `discard` discards the Tool it's on
+    afterwards (Survival Brace). Only the first such passive that applies is used.
+  - **Reactions to a Knock Out** (the trigger `knocked_out_by_attack`): when one of the opponent's attacks Knocks
+    Out a Pokémon that way, its Abilities with this trigger run (an Active-only one only if it was Active), then the
+    Tool attached to it, if that Tool has this trigger. They run for the Pokémon's owner, with "the Attacking
+    Pokémon" as the opponent's Active Pokémon, before the Knock Out step. No new event is raised.
+  - **The cards it unblocks (8):** Pikachu ex (ASC-57), Crustle (BLK-52), Annihilape (PBL-41), Mega Hawlucha ex
+    (ASC-116), Survival Brace (TWM-164), Maractus (JTG-8), Amulet of Hope (SSP-162) and Gengar ex (30C-90). The
+    Miraidon (Energy to the Bench), Flygon, Huntail, Togekiss, Gengar (to the hand), Shedinja, Munkidori ex,
+    Pecharunt and Heavy Baton stay listed for what else they need.
+  - **Done, built and tested (all tests pass; sim 0 failures, 1,530/1,635 played):** `Modifies::SurviveKnockOut` with its four fields,
+    `rules::knock_out_survival`, `Trigger::KnockedOutByAttack` for Abilities and Tools (a Tool with a trigger now
+    compiles its effects), `detail::take_attack_damage` for the `Damage` step and `damage_to`, C1's wordings ("the
+    Attacking Pokémon" in a reaction), 3 engine tests, a wording test and the language examples. The 8 cards are
+    batch 021, off the engine list, which now has 555 entries.
+  - **First run:** 94 tests failed: the old check that a passive has "add" or "set" stopped `survive_knock_out`
+    loading (as with `attack_cost` in C3.9); it's exempt now. Then all tests passed; sim 0 failures, 1,530/1,635
+    played. Review sheet: facts 14/14, words 11. Mega Hawlucha ex's discard now reads "Then, discard that Stadium."
+    after the Stadium condition, with a wording check. Annihilape and Gengar ex print "Place … damage counters",
+    where the other sets' "put" is kept.
+    Re-run: all tests pass; facts 14/14, words 12 (the two "Place" printings).
 
 ### D: The client and the deck lab
 

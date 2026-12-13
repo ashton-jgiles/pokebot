@@ -274,6 +274,34 @@ TEST_CASE("batch 003's Tools are written in their printed words, both Active Pok
           "As long as the Pokémon this card is attached to is in the Active Spot, the Retreat Cost of both Active Pokémon is {C} more.");
 }
 
+TEST_CASE("Knock Out reactions are written in their printed words", "[card_text]") {
+    const auto tool_text = [](const char* fields) {
+        return pokebot::write_card_rules_text(compiled(with(trainer("tool", json::array(), json::array()), json::parse(fields))));
+    };
+    const auto ability_text = [](const char* fields) {
+        return pokebot::write_card_text(compiled(ability(json::parse(fields))))[0].text;
+    };
+    CHECK(ability_text(R"({"passive": [{"modify": "survive_knock_out", "if_full_hp": true}]})") ==
+          "If this Pokémon has full HP and would be Knocked Out by damage from an attack, it is not Knocked Out, and its remaining HP becomes 10.");
+    CHECK(ability_text(R"({"passive": [{"modify": "survive_knock_out", "flip": true}]})") ==
+          "If this Pokémon would be Knocked Out by damage from an attack, flip a coin. If heads, this Pokémon is not Knocked Out, and its remaining HP becomes 10.");
+    CHECK(tool_text(R"({"passive": [{"modify": "survive_knock_out", "if_full_hp": true, "from_opponent": true, "discard": true}]})") ==
+          "If the Pokémon this card is attached to has full HP and would be Knocked Out by damage from an attack from your opponent's Pokémon, it is not Knocked Out, "
+          "and its remaining HP becomes 10. Then, discard this card.");
+    CHECK(ability_text(R"({"trigger": "knocked_out_by_attack", "once_per_turn": false, "active_only": true, "effects": [{"op": "counters_to", "count": 6, "on": "active"}]})") ==
+          "If this Pokémon is in the Active Spot and is Knocked Out by damage from an attack from your opponent's Pokémon, put 6 damage counters on the Attacking "
+          "Pokémon.");
+    CHECK(ability_text(R"({"trigger": "knocked_out_by_attack", "once_per_turn": false, "effects": [{"op": "flip_coins"}, {"op": "if", "condition": {"heads_at_least": 1},
+        "then": [{"op": "knock_out", "on": "active"}]}]})") ==
+          "If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, flip a coin. If heads, the Attacking Pokémon is Knocked Out.");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"stadium_in_play": true}, "then": [{"op": "add_damage", "amount": 140}]}, {"op": "damage"},
+        {"op": "discard_stadium"}])"),
+                      "plus", 120) == "If a Stadium is in play, this attack does 140 more damage. Then, discard that Stadium.");
+    CHECK(tool_text(R"({"trigger": "knocked_out_by_attack", "effects": [{"op": "search_deck", "count": 3}]})") ==
+          "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, search your deck for up to 3 cards and put "
+          "them into your hand. Then, shuffle your deck.");
+}
+
 TEST_CASE("attack cost changes are written in their printed words", "[card_text]") {
     const auto tool_text = [](const char* passive) {
         return pokebot::write_card_rules_text(compiled(with(trainer("tool", json::array(), json::array()), json{{"passive", json::parse(passive)}})));
@@ -754,14 +782,16 @@ TEST_CASE("every name the effect language has is written, with an example of eac
            stadium(R"({"passive": [{"modify": "evolve_same_turn", "applies_to": "all", "filter": {"type": "grass"}, "evolution": {"type": "grass"}}]})")},
           {"energy_provides",
            powered(R"({"passive": [{"modify": "energy_provides", "set": 2, "type": "grass", "applies_to": "yours", "energy": {"kind": "energy", "basic": true, "type": "grass"}}]})")},
-          {"attack_cost", tool(R"([{"modify": "attack_cost", "add": -1}])")}}},
+          {"attack_cost", tool(R"([{"modify": "attack_cost", "add": -1}])")},
+          {"survive_knock_out", tool(R"([{"modify": "survive_knock_out", "if_full_hp": true}])")}}},
         {"trigger",
          {{"played_to_bench", powered(R"({"trigger": "played_to_bench", "effects": [{"op": "may", "effects": [{"op": "draw", "count": 2}]}]})")},
           {"put_on_bench",
            stadium(R"({"trigger": "put_on_bench", "effects": [{"op": "if", "condition": {"self_is": {"kind": "pokemon", "stage": "basic"}}, "then": [{"op": "counters_on_self", "count": 2}]}]})")},
           {"evolved", powered(R"({"trigger": "evolved", "effects": [{"op": "may", "effects": [{"op": "search_deck", "count": 1, "filter": {"kind": "pokemon"}}]}]})")},
           {"damaged_by_attack", powered(R"({"trigger": "damaged_by_attack", "once_per_turn": false, "effects": [{"op": "special_condition", "condition": "poisoned"}]})")},
-          {"attached_from_hand", special_energy(json::parse(R"({"trigger": "attached_from_hand", "effects": [{"op": "draw", "count": 4}]})"))}}},
+          {"attached_from_hand", special_energy(json::parse(R"({"trigger": "attached_from_hand", "effects": [{"op": "draw", "count": 4}]})"))},
+          {"knocked_out_by_attack", powered(R"({"trigger": "knocked_out_by_attack", "once_per_turn": false, "effects": [{"op": "counters_to", "count": 6, "on": "active"}]})")}}},
         {"custom",
          {{"rare_candy", item(R"([{"op": "custom", "name": "rare_candy"}])", R"([{"custom": "rare_candy"}])")},
           {"transformation_tome",

@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Exploding Needles": {
+      "trigger": "knocked_out_by_attack",
+      "once_per_turn": false,
+      "active_only": true,
+      "effects": [
+        {
+          "op": "counters_to",
+          "count": 6,
+          "on": "active"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Corner": {
+      "effects": [
+        {
+          "op": "lasting",
+          "effect": "cant_retreat",
+          "on": "defending",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

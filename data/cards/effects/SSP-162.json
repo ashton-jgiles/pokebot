@@ -1,0 +1,9 @@
+{
+  "trigger": "knocked_out_by_attack",
+  "effects": [
+    {
+      "op": "search_deck",
+      "count": 3
+    }
+  ]
+}

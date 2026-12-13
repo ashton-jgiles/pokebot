@@ -1,0 +1,36 @@
+{
+  "abilities": {
+    "Tenacious Body": {
+      "passive": [
+        {
+          "modify": "survive_knock_out",
+          "flip": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Somersault Dive": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "stadium_in_play": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 140
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        },
+        {
+          "op": "discard_stadium"
+        }
+      ]
+    }
+  }
+}

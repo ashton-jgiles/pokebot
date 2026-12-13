@@ -79,6 +79,12 @@ namespace pokebot::rules {
 
     int attack_damage(const GameState& game, const PokemonInPlay& attacker, const PokemonInPlay& defender, int base, DamageOptions options = {});
 
+    struct Survival {
+        bool flip = false;
+        CardIndex discard = kNoCard;
+    };
+    std::optional<Survival> knock_out_survival(const GameState& game, const PokemonInPlay& pokemon, bool from_opponent, bool had_full_hp);
+
     Passives passives_in_play(const GameState& game);
     int max_hp(const GameState& game, const Passives& passives, const PokemonInPlay& pokemon);
     int remaining_hp(const GameState& game, const Passives& passives, const PokemonInPlay& pokemon);

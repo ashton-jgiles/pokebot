@@ -1,0 +1,23 @@
+{
+  "abilities": {
+    "Durable Body": {
+      "passive": [
+        {
+          "modify": "survive_knock_out",
+          "flip": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Ghostly Blow": {
+      "effects": [
+        {
+          "op": "counters_to",
+          "count": 5,
+          "on": "bench"
+        }
+      ]
+    }
+  }
+}

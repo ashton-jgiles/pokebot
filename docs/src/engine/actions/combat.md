@@ -61,7 +61,14 @@ check or pay a cost. Copy attacks work the same way inside the interpreter (see
 
 `deal_attack_damage(game, who, base, options)` is the `Damage` step: `base` damage (the attack's working
 damage) to the opponent's Active, through the damage pipeline with the run's `DamageOptions`, with `who.self` as the attacker,
-raising `DamagedByAttack` when it's above 0.
+then `take_attack_damage`.
+
+`take_attack_damage(game, target, attacker, damage)` puts an attack's damage on a Pokémon (the `Damage` step and
+`damage_to` both use it). If that leaves it with no HP left when it had some, a `survive_knock_out` passive
+(`rules::knock_out_survival`) can leave it at 10 HP instead, discarding a Tool that says so. It then raises
+`DamagedByAttack`; if the Pokémon is still Knocked Out and the attack was the opponent's, `knocked_out_by_attack` (see
+[abilities](abilities.md)) queues its Abilities and its Tool with that trigger. The Knock Out itself still
+happens in `handle_knockouts`.
 
 ## Knock Outs: `handle_knockouts(game, after_attack)`
 

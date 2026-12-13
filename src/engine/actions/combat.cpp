@@ -198,9 +198,33 @@ namespace pokebot {
             }
             PokemonInPlay& defender = *opponent.active;
             const int damage = rules::attack_damage(game, *attacker, defender, base, options);
-            defender.damage_counters = static_cast<std::uint16_t>(defender.damage_counters + damage / 10);
-            if (damage > 0) {
-                raise(game, Event{EventKind::DamagedByAttack, static_cast<std::uint8_t>(opponent_of(who.player)), defender.id(), who.self});
+            take_attack_damage(game, defender, who.self, damage);
+        }
+
+        void take_attack_damage(GameState& game, PokemonInPlay& target, CardIndex attacker, int damage) {
+            if (damage <= 0) {
+                return;
+            }
+            const CardIndex id = target.id();
+            const std::uint8_t owner = static_cast<std::uint8_t>(owner_of(id));
+            const bool from_opponent = owner_of(attacker) != owner;
+            const bool was_out = rules::is_knocked_out(game, target);
+            const bool had_full_hp = target.damage_counters == 0;
+            target.damage_counters = static_cast<std::uint16_t>(target.damage_counters + damage / 10);
+            bool knocked_out = !was_out && rules::is_knocked_out(game, target);
+            if (knocked_out && !target.knocked_out) {
+                if (const auto survival = rules::knock_out_survival(game, target, from_opponent, had_full_hp); survival && (!survival->flip || game.rng.coin_flip())) {
+                    target.damage_counters = static_cast<std::uint16_t>(std::max(0, rules::max_hp(game, target) - 10) / 10);
+                    if (survival->discard != kNoCard && target.tool == survival->discard) {
+                        game.player(owner).discard.push_back(target.tool);
+                        target.tool = kNoCard;
+                    }
+                    knocked_out = false;
+                }
+            }
+            raise(game, Event{EventKind::DamagedByAttack, owner, id, attacker});
+            if (knocked_out && from_opponent) {
+                knocked_out_by_attack(game, owner, id);
             }
         }
 

@@ -75,6 +75,11 @@ through `run_triggers`:
 | `EnergyAttached` (from the hand) | The Energy's own effects, if it has `"trigger": "attached_from_hand"` and its `requires` hold with the Pokémon it went on as "this Pokémon" |
 | `DamagedByAttack` | The damaged Pokémon's Abilities with `"trigger": "damaged_by_attack"`, if it's the Active Pokémon and the attack is the opponent's. They run straight after that damage, inside the attack, and leave Knock Outs to the attack's end. The use isn't recorded |
 
+Not an event: when the opponent's attack's damage Knocks Out a Pokémon, `take_attack_damage` (in
+[combat](combat.md)) calls `knocked_out_by_attack`, which queues that Pokémon's Abilities with
+`"trigger": "knocked_out_by_attack"` (an `active_only` one only if it was Active), then its Tool's effects if the
+Tool has that trigger. They run inside the attack, before the Knock Out step, and the use isn't recorded.
+
 "You may use this Ability" is written as a `may` block in the effects. Triggers start through
 [`queue_effect`](../effects/interpreter.md), so one firing in the middle of another effect waits for
 the current step to finish. They end with `FinishAbility`.

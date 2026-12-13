@@ -390,10 +390,7 @@ namespace pokebot {
                     }
                     const int base = step.amount + step.per * count_value(game, run, step.count, target);
                     const int damage = rules::attack_damage(game, *attacker, *target, base, damage_options(run));
-                    target->damage_counters = static_cast<std::uint16_t>(target->damage_counters + damage / 10);
-                    if (damage > 0) {
-                        raise(game, Event{EventKind::DamagedByAttack, static_cast<std::uint8_t>(owner_of(id)), id, run.who.self});
-                    }
+                    take_attack_damage(game, *target, run.who.self, damage);
                 }
             }
 

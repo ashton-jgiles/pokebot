@@ -1053,6 +1053,10 @@ namespace pokebot {
                         out.push_back("then, " + clause);
                         continue;
                     }
+                    if (clause == "discard a Stadium in play" && !out.empty() && out.back().starts_with("if a Stadium is in play, ")) {
+                        out.emplace_back("then, discard that Stadium");
+                        continue;
+                    }
                     if (!out.empty() && clause.starts_with("if ") && out.back().starts_with("discard the top ")) {
                         const std::size_t of = out.back().find(" of ");
                         const std::string whose = of == std::string::npos ? std::string() : out.back().substr(of);
@@ -2091,6 +2095,16 @@ namespace pokebot {
             if (modifier.value("modify", "") == "attack_cost") {
                 return attack_cost_text(modifier, holder, false);
             }
+            if (modifier.value("modify", "") == "survive_knock_out") {
+                if (!only_keys(modifier, {"modify", "if_full_hp", "flip", "from_opponent", "discard"})) {
+                    return unwritten("this survive_knock_out");
+                }
+                const std::string lead = "if " + holder_noun(holder) + (modifier.value("if_full_hp", false) ? " has full HP and would" : " would") +
+                                         " be Knocked Out by damage from an attack" + (modifier.value("from_opponent", false) ? " from your opponent's Pokémon" : "") + ", ";
+                std::string out = modifier.value("flip", false) ? lead + "flip a coin. If heads, this Pokémon is not Knocked Out, and its remaining HP becomes 10"
+                                                                : lead + "it is not Knocked Out, and its remaining HP becomes 10";
+                return modifier.value("discard", false) ? out + ". Then, discard this card" : out;
+            }
             if (modifier.contains("if")) {
                 const json conditions = modifier.at("if");
                 if (modifier.value("modify", "") == "retreat_cost" && modifier.value("set", -1) == 0 && modifier.value("applies_to", "") == "yours" && conditions.size() == 1 &&
@@ -2298,6 +2312,16 @@ namespace pokebot {
             return out;
         }
 
+        std::vector<std::string> attacking_pokemon(std::vector<std::string> steps) {
+            const std::string active = "your opponent's Active Pokémon";
+            for (std::string& step : steps) {
+                for (std::size_t at = step.find(active); at != std::string::npos; at = step.find(active, at)) {
+                    step.replace(at, active.size(), "the Attacking Pokémon");
+                }
+            }
+            return steps;
+        }
+
         std::string trigger_when(Trigger trigger) {
             switch (trigger) {
                 case Trigger::PlayedToBench:
@@ -2310,6 +2334,8 @@ namespace pokebot {
                     return "whenever any player puts a Pokémon onto their Bench during their turn, ";
                 case Trigger::AttachedFromHand:
                     return "when you attach this card from your hand to a Pokémon, ";
+                case Trigger::KnockedOutByAttack:
+                    return "if this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, ";
                 case Trigger::None:
                     break;
             }
@@ -2326,7 +2352,15 @@ namespace pokebot {
             Context context;
             context.requirements = ability.requirements.is_array() ? ability.requirements : json::array();
             const Writer writer(context);
-            if (!effects.empty() && ability.trigger == Trigger::DamagedByAttack) {
+            if (!effects.empty() && ability.trigger == Trigger::KnockedOutByAttack) {
+                std::vector<std::string> steps = attacking_pokemon(writer.sentences(effects));
+                if (!steps.empty()) {
+                    sentences.push_back(std::string(ability.active_only ? "if this Pokémon is in the Active Spot and is Knocked Out by damage from an attack from your opponent's Pokémon, "
+                                                                        : trigger_when(ability.trigger)) +
+                                        steps.front());
+                    sentences.insert(sentences.end(), steps.begin() + 1, steps.end());
+                }
+            } else if (!effects.empty() && ability.trigger == Trigger::DamagedByAttack) {
                 const json& first = effects[0];
                 std::string reaction = writer.joined(effects);
                 if (effects.size() == 1 && first.value("op", "") == "special_condition" && first.value("player", "opponent") == "opponent" && !first.contains("count")) {
@@ -2522,6 +2556,12 @@ namespace pokebot {
                     const int n = then[0].value("count", 1);
                     sentences.push_back("whenever any player puts " + article(pokemon_noun(condition.at("self_is"), false)) + " onto their Bench during their turn, place " +
                                         text_of(n) + (n == 1 ? " damage counter on that Pokémon" : " damage counters on that Pokémon"));
+                } else if (card.trigger == Trigger::KnockedOutByAttack) {
+                    std::vector<std::string> steps = attacking_pokemon(Writer(Context{}).sentences(effects));
+                    if (!steps.empty()) {
+                        sentences.push_back("if the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, " + steps.front());
+                        sentences.insert(sentences.end(), steps.begin() + 1, steps.end());
+                    }
                 } else {
                     sentences.push_back(trigger_when(card.trigger) + their(Writer(Context{}).joined(effects)));
                 }

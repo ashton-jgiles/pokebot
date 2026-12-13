@@ -186,6 +186,7 @@ namespace pokebot {
         Evolved,
         DamagedByAttack,
         AttachedFromHand,
+        KnockedOutByAttack, // an Ability or a Tool: "if this Pokemon is Knocked Out by damage from an attack from your opponent's Pokemon"
     };
 
     struct Condition {
@@ -307,7 +308,8 @@ namespace pokebot {
         SpecialConditionImmune,
         EvolveSameTurn,
         EnergyProvides,
-        AttackCost, // attacks cost `add` (or `per` for each of `count`) Colorless more, or as `ignore`, `less_any` and `cost` say
+        AttackCost,      // attacks cost `add` (or `per` for each of `count`) Colorless more, or as `ignore`, `less_any` and `cost` say
+        SurviveKnockOut, // "if this Pokemon would be Knocked Out by damage from an attack, it is not Knocked Out, and its remaining HP becomes 10"
     };
 
     enum class CostIgnore : std::uint8_t {
@@ -351,6 +353,10 @@ namespace pokebot {
         int less_any = 0;
         CostIgnore ignore = CostIgnore::None;
         std::optional<std::vector<EnergyType>> cost;
+        bool if_full_hp = false;
+        bool flip = false;
+        bool from_opponent = false;
+        bool discard = false;
 
         bool operator==(const Modifier&) const = default;
     };

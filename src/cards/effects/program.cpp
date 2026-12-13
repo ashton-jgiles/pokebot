@@ -1348,6 +1348,8 @@ namespace pokebot {
                     m.what = Modifies::EnergyProvides;
                 } else if (what == "attack_cost") {
                     m.what = Modifies::AttackCost;
+                } else if (what == "survive_knock_out") {
+                    m.what = Modifies::SurviveKnockOut;
                 } else {
                     throw CardDataError("unknown thing to modify '" + what + "'");
                 }
@@ -1415,6 +1417,14 @@ namespace pokebot {
                 } else if (item.contains("attack") || item.contains("per") || item.contains("less_any") || item.contains("ignore") || item.contains("cost")) {
                     throw CardDataError("only attack_cost takes \"attack\", \"per\", \"less_any\", \"ignore\" or \"cost\"");
                 }
+                if (m.what == Modifies::SurviveKnockOut) {
+                    m.if_full_hp = item.value("if_full_hp", false);
+                    m.flip = item.value("flip", false);
+                    m.from_opponent = item.value("from_opponent", false);
+                    m.discard = item.value("discard", false);
+                } else if (item.contains("if_full_hp") || item.contains("flip") || item.contains("from_opponent") || item.contains("discard")) {
+                    throw CardDataError("only survive_knock_out takes \"if_full_hp\", \"flip\", \"from_opponent\" or \"discard\"");
+                }
                 if (m.what == Modifies::AttacksPerTurn && !m.set) {
                     throw CardDataError("'attacks_per_turn' needs \"set\"");
                 }
@@ -1430,7 +1440,7 @@ namespace pokebot {
                 if (m.what == Modifies::AttackCost && m.add == 0 && m.per == 0 && m.less_any == 0 && m.ignore == CostIgnore::None && !m.cost) {
                     throw CardDataError("'attack_cost' needs \"add\", \"per\", \"less_any\", \"ignore\" or \"cost\"");
                 }
-                if (!prevents && m.what != Modifies::AttackCost && (m.what == Modifies::WeaknessType ? !m.type : (m.add == 0 && !m.set))) {
+                if (!prevents && m.what != Modifies::AttackCost && m.what != Modifies::SurviveKnockOut && (m.what == Modifies::WeaknessType ? !m.type : (m.add == 0 && !m.set))) {
                     throw CardDataError("'" + what + "' needs " + (m.what == Modifies::WeaknessType ? "a \"type\"" : "\"add\" or \"set\""));
                 }
                 modifiers.push_back(m);
@@ -1460,6 +1470,9 @@ namespace pokebot {
         }
         if (name == "attached_from_hand") {
             return Trigger::AttachedFromHand;
+        }
+        if (name == "knocked_out_by_attack") {
+            return Trigger::KnockedOutByAttack;
         }
         throw CardDataError("unknown trigger '" + name + "'");
     }
@@ -1623,8 +1636,9 @@ namespace pokebot {
               "special_condition_immune",
               "evolve_same_turn",
               "energy_provides",
-              "attack_cost"}},
-            {"trigger", {"played_to_bench", "put_on_bench", "evolved", "damaged_by_attack", "attached_from_hand"}},
+              "attack_cost",
+              "survive_knock_out"}},
+            {"trigger", {"played_to_bench", "put_on_bench", "evolved", "damaged_by_attack", "attached_from_hand", "knocked_out_by_attack"}},
             {"custom", {"rare_candy", "transformation_tome"}},
         };
         return names;
@@ -1644,6 +1658,8 @@ namespace pokebot {
                 return "damaged_by_attack";
             case Trigger::AttachedFromHand:
                 return "attached_from_hand";
+            case Trigger::KnockedOutByAttack:
+                return "knocked_out_by_attack";
         }
         return "none";
     }
