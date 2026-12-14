@@ -10,6 +10,8 @@
 
 namespace pokebot::detail {
 
+    inline constexpr std::uint16_t kUntilLeavesActive = 0xFFFF;
+
     // check is basic pokemon
     bool is_basic_pokemon(const GameState& game, CardIndex card);
 
@@ -71,6 +73,7 @@ namespace pokebot::detail {
     // conditions.cpp
     void apply_special_condition(GameState& game, PokemonInPlay& pokemon, SpecialCondition condition, int poison_counters);
     void clear_special_conditions(PokemonInPlay& pokemon);
+    void clear_on_evolve(const GameState& game, PokemonInPlay& pokemon);
     void special_conditions_checkup(GameState& game);
     void checkup_triggers(GameState& game);
     bool confusion_stops_attack(GameState& game, PokemonInPlay& attacker);
@@ -104,7 +107,7 @@ namespace pokebot::detail {
     void apply_discard_benched(GameState& game, const Action& action);
 
     // effects/triggers.cpp
-    bool ability_allowed(const GameState& game, int player, const PokemonInPlay& pokemon, std::size_t index);
+    bool ability_allowed(const GameState& game, int player, const PokemonInPlay& pokemon, std::size_t index, CardIndex subject = kNoCard);
     void run_triggers(GameState& game, const Event& event);
     void add_effect_choice_actions(const GameState& game, std::vector<Action>& out);
     void apply_effect_choice(GameState& game, const Action& action);

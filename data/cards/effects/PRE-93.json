@@ -1,0 +1,15 @@
+{
+  "effects": [
+    {
+      "op": "draw",
+      "count": 4
+    },
+    {
+      "op": "lasting",
+      "effect": "end_of_turn_discard_hand",
+      "until": "this_turn",
+      "on": "player",
+      "amount": 5
+    }
+  ]
+}

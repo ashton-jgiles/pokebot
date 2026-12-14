@@ -478,8 +478,8 @@ TEST_CASE("damage prevented on heads, and effects of Abilities prevented", "[pro
 
     ToolFixture f;
     test::set_active(f.game, f.them, "TST-12");
-    CHECK(pokebot::rules::effects_prevented(f.game, *f.theirs().active, true));
-    CHECK_FALSE(pokebot::rules::effects_prevented(f.game, *f.mine().active, true));
+    CHECK(pokebot::rules::effects_prevented(f.game, *f.theirs().active, pokebot::rules::EffectSource::Ability));
+    CHECK_FALSE(pokebot::rules::effects_prevented(f.game, *f.mine().active, pokebot::rules::EffectSource::Ability));
 }
 
 TEST_CASE("lasting protection with a filter on the attacker or on your Pokemon, and a bonus for this attack only", "[protection]") {

@@ -1,0 +1,29 @@
+{
+  "abilities": {
+    "Multiplying Cocoon": {
+      "trigger": "evolved",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "search_deck",
+              "to": "bench",
+              "filter": {
+                "any_of": [
+                  {
+                    "name": "Silcoon"
+                  },
+                  {
+                    "name": "Cascoon"
+                  }
+                ]
+              },
+              "any_stage": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

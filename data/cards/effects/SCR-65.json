@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Colorful Confection": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 5,
+          "filter": {
+            "kind": "pokemon"
+          },
+          "self_energy_types": true,
+          "reveal": true
+        }
+      ]
+    }
+  }
+}

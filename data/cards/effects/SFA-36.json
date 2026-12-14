@@ -1,0 +1,54 @@
+{
+  "attacks": {
+    "Poisonous Musculature": {
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "deck",
+          "on": "self",
+          "count": 2,
+          "up_to": true,
+          "filter": {
+            "kind": "energy",
+            "type": "darkness",
+            "basic": true
+          }
+        },
+        {
+          "op": "if",
+          "condition": {
+            "moved_at_least": 1
+          },
+          "then": [
+            {
+              "op": "special_condition",
+              "condition": "poisoned",
+              "player": "you"
+            }
+          ]
+        }
+      ]
+    },
+    "Chain-Crazed": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_affected_by": [
+              "poisoned"
+            ]
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 130
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

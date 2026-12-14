@@ -1,0 +1,32 @@
+{
+  "abilities": {
+    "Mighty Shell": {
+      "passive": [
+        {
+          "modify": "prevent_damage",
+          "from": {
+            "has_special_energy": true
+          }
+        },
+        {
+          "modify": "prevent_effects",
+          "from": {
+            "has_special_energy": true
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Big Bite": {
+      "effects": [
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

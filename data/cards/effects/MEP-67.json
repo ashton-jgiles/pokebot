@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Weaponized Swords": {
+      "effects": [
+        {
+          "op": "reveal_from_hand",
+          "filter": {
+            "any_of": [
+              {
+                "name": "Honedge"
+              },
+              {
+                "name": "Doublade"
+              },
+              {
+                "name": "Aegislash"
+              }
+            ]
+          }
+        },
+        {
+          "op": "set_damage",
+          "per": 60,
+          "for_each": {
+            "of": "moved"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

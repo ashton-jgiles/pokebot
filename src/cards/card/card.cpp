@@ -147,6 +147,9 @@ namespace pokebot {
                 if (a.bench_only) {
                     ability["bench_only"] = true;
                 }
+                if (a.no_stack) {
+                    ability["no_stack"] = true;
+                }
                 if (a.trigger != Trigger::None) {
                     ability["trigger"] = to_string(a.trigger);
                 }
@@ -268,6 +271,7 @@ namespace pokebot {
                     ability.one_per_name = a.value("one_per_name", false);
                     ability.active_only = a.value("active_only", false);
                     ability.bench_only = a.value("bench_only", false);
+                    ability.no_stack = a.value("no_stack", false);
                     ability.trigger = trigger_from_string(a.value("trigger", "none"));
                     ability.no_effect = a.value("no_effect", "");
                     c.abilities.push_back(std::move(ability));

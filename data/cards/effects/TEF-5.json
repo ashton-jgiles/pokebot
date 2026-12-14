@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Expelling Tornado": {
+      "effects": [
+        {
+          "op": "shuffle_into_deck",
+          "on": "bench",
+          "targets": 3,
+          "others": true
+        }
+      ]
+    },
+    "Energy Loop": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "hand"
+        }
+      ]
+    }
+  }
+}

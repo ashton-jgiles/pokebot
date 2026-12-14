@@ -67,6 +67,9 @@ namespace pokebot {
             if (filter.burned && pokemon.special.burned != *filter.burned) {
                 return false;
             }
+            if (filter.poisoned && (pokemon.special.poison > 0) != *filter.poisoned) {
+                return false;
+            }
             if (filter.has_tool && (pokemon.tool != kNoCard) != *filter.has_tool) {
                 return false;
             }

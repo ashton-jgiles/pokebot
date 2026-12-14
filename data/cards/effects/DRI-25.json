@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Upside-Down Draw": {
+      "effects": [
+        {
+          "op": "draw",
+          "count": 3,
+          "bottom": true
+        }
+      ]
+    },
+    "Psychic": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 90
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

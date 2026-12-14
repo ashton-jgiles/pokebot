@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Damage Collection": {
+      "effects": [
+        {
+          "op": "move_counters",
+          "any": true,
+          "source_player": "opponent",
+          "source_bench": true,
+          "player": "opponent",
+          "on": "active"
+        }
+      ]
+    }
+  }
+}

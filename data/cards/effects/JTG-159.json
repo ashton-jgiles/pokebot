@@ -1,0 +1,10 @@
+{
+  "trigger": "damaged_by_attack",
+  "effects": [
+    {
+      "op": "counters_to",
+      "on": "active",
+      "count": 2
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Calculation": {
+      "effects": [
+        {
+          "op": "reorder_top",
+          "count": 4
+        }
+      ]
+    },
+    "Majestic Sword": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "supporter_played": {
+              "future": true
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 100
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

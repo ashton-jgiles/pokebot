@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "op": "heal_to",
+      "each": true,
+      "amount": 10
+    },
+    {
+      "op": "if",
+      "condition": {
+        "healed_any": true
+      },
+      "then": [
+        {
+          "op": "end_turn"
+        }
+      ]
+    }
+  ]
+}

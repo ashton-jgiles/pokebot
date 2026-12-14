@@ -1,0 +1,40 @@
+{
+  "attacks": {
+    "Unified Beatdown": {
+      "requires": [
+        {
+          "second_players_first_turn": false
+        }
+      ],
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 30,
+          "for_each": {
+            "of": "benched"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Crown Opal": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "prevent_damage",
+          "until": "opponents_next_turn",
+          "on": "self",
+          "from": {
+            "stage": "basic",
+            "not_type": "colorless"
+          }
+        }
+      ]
+    }
+  }
+}

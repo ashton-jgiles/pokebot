@@ -1,0 +1,7 @@
+{
+  "effects": [
+    {
+      "op": "prizes_to_deck"
+    }
+  ]
+}

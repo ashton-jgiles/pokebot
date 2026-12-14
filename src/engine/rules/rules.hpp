@@ -64,7 +64,20 @@ namespace pokebot::rules {
 
     // base damage -> attacker effects -> Weakness -> Resistance -> defender effects
     bool damage_prevented(const GameState& game, const PokemonInPlay& attacker, const PokemonInPlay& defender);
-    bool effects_prevented(const GameState& game, const PokemonInPlay& pokemon, bool by_ability = false);
+    enum class EffectSource : std::uint8_t {
+        Attack,
+        Ability,
+        Item,
+        Supporter,
+        Other,
+    };
+
+    bool effects_prevented(const GameState& game, const PokemonInPlay& pokemon, EffectSource source = EffectSource::Attack, const PokemonInPlay* attacker = nullptr);
+    bool counter_moves_blocked(const GameState& game);
+    bool ignores_defender_effects(const GameState& game, const PokemonInPlay& attacker);
+    bool attacks_first_turn(const GameState& game, const PokemonInPlay& pokemon);
+    bool tools_work(const GameState& game);
+    bool keeps_confusion(const GameState& game);
     bool damage_prevented_on_heads(const GameState& game, const PokemonInPlay& pokemon);
     int attack_flip_coins(const GameState& game, const PokemonInPlay& attacker);
     bool can_attach_from_hand(const GameState& game, const PokemonInPlay& pokemon);
@@ -81,6 +94,7 @@ namespace pokebot::rules {
         bool ignore_defender_effects = false;
         bool ignore_weakness = false;
         bool ignore_resistance = false;
+        bool on_every_target = false; // ignore_defender_effects reaches Benched targets too
     };
 
     int attack_damage(const GameState& game, const PokemonInPlay& attacker, const PokemonInPlay& defender, int base, DamageOptions options = {});

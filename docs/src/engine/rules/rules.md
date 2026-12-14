@@ -107,6 +107,17 @@ Pokémon takes at Checkup; `can_heal` answers `no_heal`; `can_play_supporter` an
 modifier); `max_hp` and `damage_dealt` add `per` for each of their `for_each`; `prizes_given` takes a `from`
 filter on the Attacking Pokémon and a `set` (0: no Prize cards for it).
 
+`effects_prevented(game, pokemon, source, attacker)` asks by `EffectSource` (an attack, an Ability, an
+Item, a Supporter): `prevent_effects` covers attacks (matching `from` against the attacker), `abilities`
+attacks and Abilities, `only_abilities` Abilities, and `trainers` the opponent's Items and Supporters.
+`prevent_damage` with `at_least` stops only damage that big. `counter_moves_blocked` answers
+`no_counter_moves`, `ignores_defender_effects` the attacker's `ignore_defender_effects`,
+`attacks_first_turn` `attack_first_turn`, `tools_work` a Stadium's `no_tools` (a Tool's passives and
+triggers then do nothing) and `keeps_confusion` `keep_confusion`. `apply_weakness` uses
+`weakness_times`; `retreat_cost` and `attack_cost` add the lasting `retreat_cost_more` and
+`attack_cost_more`; `can_play_stadium` answers `no_stadiums`; `evolves_into` lets an `evolve_any` Pokémon
+take a Stage 1 matching its `evolution`.
+
 Nothing is cached: each question looks through what's in play when it's asked, so a Tool or Stadium
 works the moment it's played and stops the moment it leaves.
 

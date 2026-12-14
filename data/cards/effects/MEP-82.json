@@ -1,0 +1,32 @@
+{
+  "abilities": {
+    "Photon Cord": {
+      "trigger": "knocked_out_by_attack",
+      "once_per_turn": false,
+      "active_only": true,
+      "effects": [
+        {
+          "op": "move_attached_energy",
+          "count": 2,
+          "up_to": true,
+          "filter": {
+            "kind": "energy",
+            "type": "lightning",
+            "basic": true
+          },
+          "to": "bench"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Thunder": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "damage_self"
+        }
+      ]
+    }
+  }
+}

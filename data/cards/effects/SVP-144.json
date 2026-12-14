@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Blaze Blitz": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "cant_use_attack",
+          "until": "leaves_active",
+          "on": "self"
+        }
+      ]
+    }
+  }
+}

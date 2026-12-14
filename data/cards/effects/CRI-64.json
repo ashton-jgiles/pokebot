@@ -1,0 +1,36 @@
+{
+  "abilities": {
+    "Metal Road": {
+      "trigger": "promoted",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "attach_spread",
+              "from": "your_pokemon",
+              "source": "other",
+              "on": "self",
+              "any": true,
+              "filter": {
+                "kind": "energy",
+                "type": "metal"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Power Tackle": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

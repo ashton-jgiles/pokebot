@@ -34,7 +34,9 @@ Ability or Tera Pokémon leaving play (Area Zero).
 
 `raise` tells the **event hook**, if one is set, then calls `run_triggers`, which starts any
 [triggered effects](../actions/abilities.md#triggered-effects) for the event. Today those are
-`PlayedToBench` (Abilities) and `PutOnBench` (Stadiums); `Evolved`, `DamagedByAttack` and Knock Outs; `Promoted`
+`PlayedToBench` (Abilities) and `PutOnBench` (Stadiums); `Evolved` (the Pokémon's own Abilities, and the
+opponent's `opponent_evolved` ones, each name once when it doesn't stack); `DamagedByAttack` (the Active Pokémon's
+Ability, Tool and Special Energy, and `any_damaged_by_attack` Abilities of the damaged Pokémon's owner) and Knock Outs; `Promoted`
 and `MovedToBench` (Abilities that watch a Pokémon move, their own or the opponent's during their turn);
 `EnergyAttached` (Special Energy, Abilities that watch attaching from the hand, and lasting effects on the
 Defending Pokémon); and Pokémon Checkup, after the Special Conditions.

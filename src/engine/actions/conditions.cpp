@@ -68,6 +68,14 @@ namespace pokebot {
             pokemon.special = SpecialConditions{};
         }
 
+        void clear_on_evolve(const GameState& game, PokemonInPlay& pokemon) {
+            const bool confused = pokemon.special.confused && rules::keeps_confusion(game);
+            const std::uint8_t confusion = pokemon.special.confusion;
+            pokemon.special = SpecialConditions{};
+            pokemon.special.confused = confused;
+            pokemon.special.confusion = confused ? confusion : 0;
+        }
+
         void special_conditions_checkup(GameState& game) {
             const int current = game.current_player;
             for (const int player : {current, opponent_of(current)}) {

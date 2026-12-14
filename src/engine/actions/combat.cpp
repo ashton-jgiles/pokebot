@@ -145,7 +145,7 @@ namespace pokebot {
             const PlayerState& p = game.player(game.current_player);
             const auto& attacks = game.def(p.active->top()).attacks;
             for (std::size_t i = 0; i < attacks.size(); ++i) {
-                if ((game.turn != 1 || attacks[i].first_turn) && rules::can_use_attack(game, *p.active, i) && can_pay_cost(game, *p.active, rules::attack_cost(game, *p.active, i)) &&
+                if ((game.turn != 1 || attacks[i].first_turn || rules::attacks_first_turn(game, *p.active)) && rules::can_use_attack(game, *p.active, i) && can_pay_cost(game, *p.active, rules::attack_cost(game, *p.active, i)) &&
                     (attacks[i].conditions.empty() || holds_for(game, game.current_player, p.active->id(), attacks[i].conditions))) {
                     out.push_back(Action{ActionKind::Attack, kNoCard, kActiveSlot, static_cast<std::uint8_t>(i)});
                 }

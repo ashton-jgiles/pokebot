@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Sparkling Scales": {
+      "passive": [
+        {
+          "modify": "prevent_damage",
+          "from": {
+            "tera": true
+          }
+        },
+        {
+          "modify": "prevent_effects",
+          "from": {
+            "tera": true
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Hypno Splash": {
+      "effects": [
+        {
+          "condition": "asleep",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

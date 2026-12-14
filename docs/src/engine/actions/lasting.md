@@ -32,6 +32,7 @@ your attacks do 40 more damage".
 | `opponents_next_turn` | This turn + 1 |
 | `your_next_turn` | This turn + 2 |
 | `end_of_your_next_turn` | This turn + 1 and this turn + 2 (two entries) |
+| `leaves_active` | Every turn (`kUntilLeavesActive`), until the effects on the Pokémon end; only `cant_use_attack` on itself |
 
 Turns alternate, so "your next turn" is two turns ahead. An effect does nothing until its turn
 comes, and `begin_turn` removes it once that turn has passed (`expire_lasting`).
@@ -63,6 +64,14 @@ Each is a [rules](../rules/rules.md) question, so the rest of the engine just as
 | `NoEvolving` | `rules::can_evolve_from_hand`: the evolve actions and Rare Candy |
 | `NoEnergyFromHand` | `rules::can_attach_from_hand`: no attach action onto that Pokémon |
 | `EndOfTurnCounters`, `EndOfTurnKnockOut` | `end_of_turn_effects`, at the end of the turn before Pokémon Checkup: `amount` worth of damage counters, or `knocked_out` (Knocked Out at Checkup, not by an attack) |
+| `AttackCostMore`, `RetreatCostMore` | `rules::attack_cost` and `rules::retreat_cost`: `amount` more {C} for that Pokémon |
+| `BaseDamage` | `make_run`: that Pokémon's named attack starts from `amount` damage |
+| `EndOfTurnDiscardHand` | `end_of_turn_effects`: the player's hand is discarded if it has `amount` or more cards |
+| `NoStadiums` | `rules::can_play_stadium` |
+
+A lasting effect on a player can have a `target` filter (`cant_attack`, `cant_retreat`, `takes_less`): only that
+player's Pokémon matching it are affected, checked when the question is asked. `"on": "target"` puts the effect on
+the Pokémon the step chose, here a Pokémon of yours for `prevent_damage` (with `only_ex`: only against Pokémon ex).
 
 A lasting effect put on the Defending Pokémon is itself an effect of an attack, so it isn't added when that Pokémon's
 effects are prevented.

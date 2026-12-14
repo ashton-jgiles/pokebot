@@ -1,0 +1,52 @@
+{
+  "abilities": {
+    "Counterattack Grouping": {
+      "trigger": "any_damaged_by_attack",
+      "once_per_turn": false,
+      "requires": [
+        {
+          "that_is": {
+            "any_of": [
+              {
+                "name": "Wishiwashi"
+              },
+              {
+                "name": "Wishiwashi ex"
+              }
+            ]
+          }
+        },
+        {
+          "that_active": true
+        }
+      ],
+      "effects": [
+        {
+          "op": "counters_to",
+          "on": "active",
+          "count": 3
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Surprise Attack": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "abilities": {
+    "Spiteful Swirl": {
+      "trigger": "any_damaged_by_attack",
+      "once_per_turn": false,
+      "requires": [
+        {
+          "that_is": {
+            "type": "darkness"
+          }
+        },
+        {
+          "that_active": true
+        }
+      ],
+      "effects": [
+        {
+          "op": "counters_to",
+          "on": "active",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Mountain Breaker": {
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    }
+  }
+}

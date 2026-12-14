@@ -1,0 +1,43 @@
+{
+  "attacks": {
+    "Iron Shake-Up": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "attach_spread",
+              "from": "your_pokemon",
+              "any": true,
+              "filter": {
+                "kind": "energy",
+                "type": "metal"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "Hurricane of Needles": {
+      "effects": [
+        {
+          "count": 4,
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 80
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

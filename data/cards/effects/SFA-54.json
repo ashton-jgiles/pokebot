@@ -1,0 +1,14 @@
+{
+  "requires": [
+    {
+      "hand_besides": 1
+    }
+  ],
+  "effects": [
+    {
+      "op": "hand_to_deck",
+      "count": 1,
+      "to": "top"
+    }
+  ]
+}

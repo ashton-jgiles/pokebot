@@ -1,0 +1,32 @@
+{
+  "attacks": {
+    "Energy Blender": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "attach_spread",
+              "from": "your_pokemon",
+              "any": true,
+              "filter": {
+                "kind": "energy"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "Tail Trickery": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

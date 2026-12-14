@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Snap Inspection": {
+      "effects": [
+        {
+          "op": "flip_coins",
+          "count": 3
+        },
+        {
+          "op": "if",
+          "condition": {
+            "heads_at_least": 1
+          },
+          "then": [
+            {
+              "op": "from_opponent_hand",
+              "to": "deck",
+              "for_each": {
+                "of": "heads"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

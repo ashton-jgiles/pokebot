@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Mischievous Tentacles": {
+      "effects": [
+        {
+          "op": "reorder_top",
+          "count": 1,
+          "player": "opponent"
+        },
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "shuffle_deck",
+              "player": "opponent"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

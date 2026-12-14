@@ -1,0 +1,24 @@
+{
+  "abilities": {
+    "Flustered Leap": {
+      "bench_only": true,
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "bottom": true
+        },
+        {
+          "op": "if",
+          "condition": {
+            "moved_at_least": 1
+          },
+          "then": [
+            {
+              "op": "self_to_deck_top"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

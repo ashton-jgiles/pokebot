@@ -1,0 +1,26 @@
+{
+  "requires": [
+    {
+      "hand_besides": 2
+    }
+  ],
+  "effects": [
+    {
+      "op": "hand_to_deck",
+      "count": 2,
+      "to": "bottom"
+    },
+    {
+      "op": "if",
+      "condition": {
+        "moved_at_least": 2
+      },
+      "then": [
+        {
+          "op": "draw",
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

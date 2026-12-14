@@ -1,0 +1,28 @@
+{
+  "trigger": "damaged_by_attack",
+  "requires": [
+    {
+      "self_is": {
+        "mega": false
+      }
+    },
+    {
+      "opponent_active_is": {
+        "mega": true
+      }
+    },
+    {
+      "damage_taken_at_least": 240
+    }
+  ],
+  "effects": [
+    {
+      "op": "counters_to",
+      "on": "active",
+      "count": 12
+    },
+    {
+      "op": "discard_this_card"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "trigger": "knocked_out_by_attack",
+  "requires": [
+    {
+      "self_retreat_exactly": 4
+    },
+    {
+      "self_active": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "attach_spread",
+      "from": "your_pokemon",
+      "source": "self",
+      "on": "bench",
+      "count": 3,
+      "up_to": true,
+      "filter": {
+        "kind": "energy",
+        "basic": true
+      }
+    }
+  ]
+}

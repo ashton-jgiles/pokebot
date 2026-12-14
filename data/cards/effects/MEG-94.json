@@ -1,0 +1,37 @@
+{
+  "attacks": {
+    "Huge Bite": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_damaged": true
+          },
+          "then": [
+            {
+              "op": "set_damage",
+              "amount": 30
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Gobble Down": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "prizes_taken"
+          },
+          "op": "set_damage",
+          "per": 80
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

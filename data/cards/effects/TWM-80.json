@@ -1,0 +1,12 @@
+{
+  "abilities": {
+    "Teleporter": {
+      "active_only": true,
+      "effects": [
+        {
+          "op": "shuffle_self_into_deck"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "abilities": {
+    "Power Saver": {
+      "passive": [
+        {
+          "modify": "cant_attack",
+          "if": [
+            {
+              "count_in": {
+                "of": "in_play",
+                "filter": {
+                  "name_prefix": "Team Rocket's"
+                },
+                "at_most": 3
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Erasure Ball": {
+      "effects": [
+        {
+          "op": "discard_from_your_pokemon",
+          "source": "bench",
+          "count": 2,
+          "up_to": true,
+          "filter": {
+            "kind": "energy"
+          }
+        },
+        {
+          "op": "add_damage",
+          "per": 60,
+          "for_each": {
+            "of": "moved"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

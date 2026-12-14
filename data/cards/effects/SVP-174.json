@@ -1,0 +1,15 @@
+{
+  "abilities": {
+    "Rainbow DNA": {
+      "passive": [
+        {
+          "modify": "evolve_any",
+          "evolution": {
+            "rule_box": true,
+            "evolves_from": "Eevee"
+          }
+        }
+      ]
+    }
+  }
+}

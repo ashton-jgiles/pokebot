@@ -1,0 +1,15 @@
+{
+  "effects": [
+    {
+      "op": "attach_spread",
+      "from": "your_pokemon",
+      "source": "bench",
+      "on": "active",
+      "count": 2,
+      "up_to": true,
+      "filter": {
+        "kind": "energy"
+      }
+    }
+  ]
+}

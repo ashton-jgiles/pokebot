@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Potent Glare": {
+      "passive": [
+        {
+          "modify": "no_play",
+          "if_active": true,
+          "cards": {
+            "kind": "pokemon",
+            "has_any_ability": true,
+            "not_name_prefix": "Team Rocket's"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Spinning Tail": {
+      "effects": [
+        {
+          "amount": 30,
+          "each": true,
+          "op": "damage_to"
+        }
+      ]
+    }
+  }
+}

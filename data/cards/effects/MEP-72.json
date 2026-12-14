@@ -1,0 +1,36 @@
+{
+  "abilities": {
+    "Luminous Wing": {
+      "passive": [
+        {
+          "modify": "prevent_effects",
+          "only_abilities": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Shooting Moons": {
+      "effects": [
+        {
+          "op": "discard_from_hand",
+          "count": 4,
+          "up_to": true,
+          "filter": {
+            "kind": "energy"
+          }
+        },
+        {
+          "op": "add_damage",
+          "per": 40,
+          "for_each": {
+            "of": "moved"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

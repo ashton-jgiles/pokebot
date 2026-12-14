@@ -309,7 +309,7 @@ namespace pokebot {
                     PokemonInPlay& pokemon = pokemon_at(p, action.target);
                     pokemon.stack.push_back(action.card);
                     pokemon.turn_played = game.turn;
-                    clear_special_conditions(pokemon);
+                    clear_on_evolve(game, pokemon);
                     end_effects_on(game, pokemon.id());
                     raise(game, Event{EventKind::Evolved, player, pokemon.id(), action.card});
                     break;

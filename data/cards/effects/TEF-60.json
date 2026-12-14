@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Tricolor Pump": {
+      "effects": [
+        {
+          "op": "discard_from_hand",
+          "count": 3,
+          "up_to": true,
+          "filter": {
+            "kind": "energy"
+          }
+        },
+        {
+          "op": "damage_to",
+          "per": 60,
+          "for_each": {
+            "of": "moved"
+          }
+        }
+      ]
+    },
+    "Numbing Hold": {
+      "effects": [
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

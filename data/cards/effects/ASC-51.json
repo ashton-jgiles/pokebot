@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Snow Coating": {
+      "effects": [
+        {
+          "op": "multiply_counters",
+          "each": true,
+          "factor": 2
+        }
+      ]
+    },
+    "Blizzard": {
+      "effects": [
+        {
+          "amount": 10,
+          "each": true,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  }
+}

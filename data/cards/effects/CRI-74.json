@@ -1,0 +1,14 @@
+{
+  "trigger": "damaged_by_attack",
+  "requires": [
+    {
+      "weak_to_opponent_active": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "draw",
+      "count": 3
+    }
+  ]
+}

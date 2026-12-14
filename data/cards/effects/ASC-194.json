@@ -1,0 +1,26 @@
+{
+  "requires": [
+    {
+      "hand_has": {
+        "kind": "energy"
+      }
+    }
+  ],
+  "effects": [
+    {
+      "op": "discard_from_hand",
+      "filter": {
+        "kind": "energy"
+      }
+    },
+    {
+      "op": "draw",
+      "until_count": {
+        "of": "in_play",
+        "filter": {
+          "type": "psychic"
+        }
+      }
+    }
+  ]
+}

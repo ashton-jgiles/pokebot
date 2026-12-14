@@ -17,6 +17,8 @@ namespace pokebot {
                     case Until::YourNextTurn:
                     case Until::EndOfYourNextTurn:
                         return static_cast<std::uint16_t>(game.turn + 2);
+                    case Until::LeavesActive:
+                        return kUntilLeavesActive;
                 }
                 return game.turn;
             }
@@ -41,7 +43,8 @@ namespace pokebot {
                 case LastingOn::Defending: {
                     effect.player = static_cast<std::uint8_t>(opponent_of(run.who.player));
                     const PlayerState& opponent = game.player(effect.player);
-                    if (!opponent.active || (run.program.kind == ProgramKind::Attack && rules::effects_prevented(game, *opponent.active))) {
+                    if (!opponent.active ||
+                        (run.program.kind == ProgramKind::Attack && rules::effects_prevented(game, *opponent.active, rules::EffectSource::Attack, find_pokemon(game, run.who.self)))) {
                         return;
                     }
                     effect.pokemon = opponent.active->id();
@@ -49,6 +52,13 @@ namespace pokebot {
                 }
                 case LastingOn::Player:
                     effect.player = static_cast<std::uint8_t>(step.side == Side::Opponent ? opponent_of(run.who.player) : run.who.player);
+                    break;
+                case LastingOn::Target:
+                    if (run.targets.empty()) {
+                        return;
+                    }
+                    effect.pokemon = run.targets[0];
+                    effect.player = static_cast<std::uint8_t>(owner_of(run.targets[0]));
                     break;
             }
             if (step.lasting.filtered) {
@@ -58,6 +68,17 @@ namespace pokebot {
             }
             if (step.lasting.this_attack) {
                 effect.attack = AttackRef{run.program.card, run.program.index};
+            }
+            if (effect.kind == LastingKind::BaseDamage) {
+                const auto& attacks = game.def(run.program.card).attacks;
+                for (std::size_t i = 0; i < attacks.size(); ++i) {
+                    if (attacks[i].name == step.filter.has_attack) {
+                        effect.attack = AttackRef{run.program.card, static_cast<std::uint8_t>(i)};
+                    }
+                }
+                if (effect.attack.text_from == kNoCard) {
+                    return;
+                }
             }
             if (effect.kind == LastingKind::CantUseAttack) {
                 effect.attack = step.lasting.on == LastingOn::Defending ? run.chosen_attack : AttackRef{run.program.card, run.program.index};
@@ -85,6 +106,17 @@ namespace pokebot {
             }
             for (const CardIndex id : discarded) {
                 discard_from_play(game, id);
+            }
+            for (const LastingEffect& effect : game.lasting) {
+                if (effect.turn != game.turn || effect.kind != LastingKind::EndOfTurnDiscardHand) {
+                    continue;
+                }
+                PlayerState& p = game.player(effect.player);
+                if (static_cast<int>(p.hand.size()) >= effect.amount) {
+                    while (!p.hand.empty()) {
+                        p.discard.push_back(p.hand.pop_back());
+                    }
+                }
             }
             for (const LastingEffect& effect : game.lasting) {
                 if (effect.turn != game.turn || (effect.kind != LastingKind::EndOfTurnCounters && effect.kind != LastingKind::EndOfTurnKnockOut)) {

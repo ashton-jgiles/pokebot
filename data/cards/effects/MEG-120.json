@@ -1,0 +1,22 @@
+{
+  "effects": [
+    {
+      "op": "choose_one",
+      "chooser": "opponent",
+      "options": [
+        [
+          {
+            "op": "take_prizes",
+            "player": "each"
+          }
+        ],
+        [
+          {
+            "op": "draw",
+            "count": 4
+          }
+        ]
+      ]
+    }
+  ]
+}

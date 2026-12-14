@@ -1,0 +1,23 @@
+{
+  "abilities": {
+    "Obliging Heal": {
+      "trigger": "played_to_bench",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "heal_to",
+              "on": "active",
+              "amount": 30
+            },
+            {
+              "op": "recover",
+              "one": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

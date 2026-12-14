@@ -1,0 +1,31 @@
+{
+  "abilities": {
+    "Lustrous Assist": {
+      "trigger": "other_promoted",
+      "requires": [
+        {
+          "that_is": {
+            "name": "Mega Latias ex"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "attach_spread",
+              "from": "your_pokemon",
+              "source": "bench",
+              "on": "active",
+              "any": true,
+              "filter": {
+                "kind": "energy"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "abilities": {
+    "Fan Call": {
+      "one_per_name": true,
+      "requires": [
+        {
+          "your_first_turn": true
+        }
+      ],
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 3,
+          "filter": {
+            "kind": "pokemon",
+            "type": "colorless",
+            "max_hp": 100
+          },
+          "reveal": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Assault Landing": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "stadium_in_play": true
+          },
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

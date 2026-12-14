@@ -1,0 +1,52 @@
+{
+  "attacks": {
+    "Split Bomb": {
+      "effects": [
+        {
+          "op": "damage_to",
+          "targets": 2,
+          "amount": 60
+        }
+      ]
+    },
+    "Disaster Shock": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "self_energy",
+              "filter": {
+                "type": "lightning"
+              },
+              "at_least": 2
+            }
+          },
+          "then": [
+            {
+              "op": "may",
+              "effects": [
+                {
+                  "op": "move_attached_energy",
+                  "count": 2,
+                  "filter": {
+                    "kind": "energy",
+                    "type": "lightning"
+                  },
+                  "to": "discard"
+                },
+                {
+                  "op": "special_condition",
+                  "condition": "paralyzed"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

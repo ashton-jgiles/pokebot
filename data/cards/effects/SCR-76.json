@@ -1,0 +1,24 @@
+{
+  "abilities": {
+    "Wide Wall": {
+      "passive": [
+        {
+          "modify": "prevent_effects",
+          "trainers": "supporters",
+          "applies_to": "yours",
+          "if_active": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Drill Run": {
+      "effects": [
+        {
+          "on": "active",
+          "op": "discard_target_energy"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "abilities": {
+    "Darkest Impulse": {
+      "trigger": "opponent_evolved",
+      "once_per_turn": false,
+      "no_stack": true,
+      "effects": [
+        {
+          "op": "counters_to",
+          "on": "that",
+          "count": 4
+        }
+      ]
+    }
+  }
+}

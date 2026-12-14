@@ -257,6 +257,37 @@ a value of the wrong JSON type) throws `CardDataError`.
 - **Triggers:** `checkup`, `promoted`, `other_promoted`, `to_bench`, `opponent_to_bench`, `attached`,
   `opponent_attached`.
 
+## Added in the final engine slice, third part (C3.19)
+
+- **Ops:** `hand_to_deck` (chosen cards from a `player`'s hand into the deck, shuffled, or `"to"` `top` or
+  `bottom`; `count`, `up_to`, `filter`, `reveal`, `swap` takes the top card into the hand first),
+  `reorder_top` (`count`, `player`; `or_bottom`: you may put them on the bottom instead), `multiply_counters`
+  (`factor`, on the targets or `self`), `prizes_to_deck`, `shuffle_this_into_deck` (Trainers),
+  `self_to_deck_top`, `discard_from_your_pokemon` (`source` `any` or `bench`), `reveal_from_hand`
+  (`count_types`: the count is the types revealed).
+- **New fields:** `draw` `bottom` and `until_count`; `discard_deck_top` `bottom`; `shuffle_deck` `player`;
+  `look_at_top` `player`, `any`, `different_kinds`; `from_opponent_hand` `"to": "deck"`;
+  `move_attached_energy` `"to": "that"`; `attach_spread` `"from": "your_pokemon"` with `source` (`any`,
+  `bench`, `self`, `other`, `that`), `all` and `per_type`; `move_counters` `spread`, `any` and
+  `source_player`; `evolve_from_deck` `filter`, `early`, `"from": "hand"`, `"on": "that"`; `search_deck`
+  `any_stage`, `opponent_names`, `self_energy_types`; `special_condition` `choose`; `recover` `one`;
+  `choose_one` `"chooser": "opponent"`; `heal_to` `"player": "each"` and `discard_energy`; `damage_self`
+  `per` and `for_each`; `return_self_to_hand` `discard_attached`; `shuffle_into_deck` `others`;
+  `take_prizes` `player`; `damage_to` `ignore_effects`.
+- **Conditions:** `that_is`, `that_is_self`, `that_active`, `active_affected_by`, `opponent_stadium_in_play`,
+  `weak_to_opponent_active`, `damage_taken_at_least`, `self_active`, `self_retreat_exactly`,
+  `your_first_turn`, `healed_any`; `second_players_first_turn: false`.
+- **Filters:** `poisoned`, `not_name_prefix`, `evolves_from`; the `energy_in_play` count takes `holder`.
+- **Lasting:** `attack_cost_more`, `retreat_cost_more`, `base_damage` (with `attack`),
+  `end_of_turn_discard_hand`, `no_stadiums`; `cant_attack` and `cant_retreat` on a player take `target`;
+  `"on": "target"` (a chosen Pokémon of yours) for `prevent_damage` with `prevent_effects` and `only_ex`;
+  `"until": "leaves_active"` for `cant_use_attack`.
+- **Passives:** `weakness_times`, `ignore_defender_effects`, `attack_first_turn`, `no_tools`,
+  `keep_confusion`, `no_counter_moves`, `evolve_any` (with `evolution`); `prevent_damage` takes
+  `at_least`; `prevent_effects` takes `from`, `only_abilities` and `trainers`.
+- **Triggers:** `opponent_evolved`, `any_damaged_by_attack`; an Ability's `no_stack` answers each event
+  once. Special Energy can trigger on `damaged_by_attack`.
+
 ## Always-on effects (`"passive"`)
 
 A Tool, a Stadium or a passive Ability has a `"passive"` list instead of `effects`. Each entry is

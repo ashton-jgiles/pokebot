@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Interjet": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "has_benched": true
+          },
+          "then": [
+            {
+              "op": "switch_self"
+            },
+            {
+              "op": "switch_active",
+              "player": "opponent",
+              "chooser": "opponent"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

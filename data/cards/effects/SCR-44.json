@@ -1,0 +1,33 @@
+{
+  "abilities": {
+    "Impervious Shell": {
+      "passive": [
+        {
+          "modify": "prevent_damage",
+          "at_least": 200
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Hard Crunch": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_damaged": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 80,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

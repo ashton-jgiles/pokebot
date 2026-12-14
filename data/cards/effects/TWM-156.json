@@ -1,0 +1,12 @@
+{
+  "effects": [
+    {
+      "op": "search_deck",
+      "filter": {
+        "kind": "pokemon"
+      },
+      "opponent_names": true,
+      "reveal": true
+    }
+  ]
+}

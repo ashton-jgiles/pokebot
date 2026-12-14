@@ -1,0 +1,46 @@
+{
+  "abilities": {
+    "Rocket Brain": {
+      "once_per_turn": false,
+      "requires": [
+        {
+          "has_damaged": {
+            "name_prefix": "Team Rocket's"
+          }
+        },
+        {
+          "count_at_least": {
+            "of": "in_play",
+            "at_least": 2
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "move_counters",
+          "player": "you",
+          "source": {
+            "name_prefix": "Team Rocket's"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Psychic": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 40
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

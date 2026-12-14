@@ -2988,7 +2988,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Tauros read "your opponent's Active Pokémon" (it now has its own wording); words 27/31 (Boundless Power's "can't use
     attacks", Glimmora's "Energy cards" and "that Pokémon").
     Re-run: all 673 tests pass; facts 31/31, words 29; no failed sim game saved.
-- **C3.19, the final engine slice: the rest of the engine list (2026-12-13). First part (156 cards) signed off. Second part (79 cards) built and tested (695 tests, batch 028: facts 338/341).** Every card left on the engine list, in one
+- **C3.19, the final engine slice: the rest of the engine list (2026-12-13). First part (156 cards) signed off. Second part (79 cards) signed off. Third part (113 cards) built and tested (703 tests, batch 028: facts 495/501).** Every card left on the engine list, in one
   batch (028), group by group; a card is drafted only if it does exactly what it says, and the ones that need something
   large and one-off stay on the list with their reasons. The rules, before any code:
   - **Requirements on attacks:** an attack takes `requires`, like a Trainer: it is offered only while every condition
@@ -3074,6 +3074,76 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
       may attach" now comes after the damage, and Team Rocket's Hypno's damage names "your opponent's Active Pokémon"
       before its Weakness sentence (its steps now set the damage before ignoring Weakness and Resistance).
       Rerun: both now word for word; facts 338/341 (only the first part's 3), words 236.
+  - **Third part, the rules, before any code.** The same batch (028) takes the cards these unblock; 64 cards stay on
+    the engine list with their reasons (Fossils, face-up Prize cards, copying attacks or Supporters, guessing games,
+    dual types and other one-offs).
+    - **Hand and deck:** a new op `hand_to_deck` puts chosen cards from a hand (`player`) into the deck (shuffled), on
+      `top` or on the `bottom`, with `count`, `up_to`, a `filter`, `reveal`, and `swap` (the top card of the deck goes
+      to the hand first). `reorder_top` looks at the top `count` cards of a deck and puts them back in any order
+      (`or_bottom`: you may instead put them on the bottom in a random order). `draw` takes `bottom` (from the bottom
+      of the deck) and `until_count` (until the hand has as many cards as a count); `discard_deck_top` takes `bottom`.
+      `look_at_top` takes `player` (whose deck), `any` (any number of matching cards) and `different_kinds` (at most
+      one card of each option in the filter). `shuffle_deck` takes `player`. `prizes_to_deck` shuffles the Prize cards
+      onto the bottom of the deck and deals as many new Prize cards from the top. `shuffle_this_into_deck` (Trainers)
+      shuffles the played card into the deck instead of the discard pile. `self_to_deck_top` discards the Pokémon's
+      attached cards and puts the Pokémon on top of the deck. `from_opponent_hand` takes `"to": "deck"`.
+    - **Energy:** `attach_spread` takes `"from": "your_pokemon"`: Energy already attached is moved, from a `source`
+      (`any`, `bench`, `self`, `other` or `that`, the Pokémon a switch moved to the Bench) onto the destinations,
+      never onto the Pokémon it came from; `all` moves every matching Energy, `per_type` caps each type taken.
+      `move_attached_energy` takes `"to": "that"`. `discard_from_your_pokemon` discards attached Energy from your
+      Pokémon (`source` `any` or `bench`).
+    - **Damage counters:** `move_counters` takes `spread` (gather any number of the opponent's counters and put them
+      back on their Pokémon in any way), `any` (move counters one at a time while you like) and `source_player`.
+      `multiply_counters` multiplies the counters on its targets (or `self`) by `factor`. A new passive
+      `no_counter_moves` stops every counter move.
+    - **Evolving:** `evolve_from_deck` takes a `filter`, `early` (also on a Pokémon put down at setup or played this
+      turn, and on the first turn), `"from": "hand"` and `"on": "that"`. `search_deck` takes `any_stage` (Evolution
+      Pokémon onto the Bench), `opponent_names` and `self_energy_types`. A passive `evolve_any` lets this Pokémon
+      evolve into any Pokémon matching `evolution` that evolves from the named Pokémon. A stadium passive
+      `keep_confusion`: Confusion stays when a Pokémon evolves or devolves.
+    - **Conditions:** `that_is`, `that_is_self`, `that_active` (the Pokémon a trigger names), `active_affected_by`,
+      `opponent_stadium_in_play`, `weak_to_opponent_active`, `damage_taken_at_least` (the damage this attack did),
+      `self_active`, `self_retreat_exactly`, `your_first_turn` and `healed_any`; `second_players_first_turn: false`
+      is the opposite of `true`. Filters `poisoned`, `not_name_prefix` and `evolves_from`; a count of Energy in play
+      takes `holder`.
+    - **Lasting effects:** `attack_cost_more` and `retreat_cost_more` (on the Defending Pokémon), `base_damage` (this
+      Pokémon's named attack does that base damage), `end_of_turn_discard_hand` (at the end of the turn, a hand of
+      `amount` or more cards is discarded), `no_stadiums` (the player can't play Stadium cards), `cant_attack` and
+      `cant_retreat` on a player's Pokémon matching a `target` filter, and `prevent_damage` on a chosen `target`
+      (with `prevent_effects` and `only_ex`). `until: "leaves_active"` keeps `cant_use_attack` until the Pokémon
+      leaves the Active Spot.
+    - **Passives:** `prevent_damage` takes `at_least` (only damage that big); `prevent_effects` takes `from`,
+      `only_abilities` (the opponent's Abilities, not their attacks; `abilities` keeps meaning both) and `trainers`
+      (`items_supporters` or `supporters`: the effects of the opponent's Item and Supporter cards). New passives
+      `weakness_times` (Weakness is that many times), `ignore_defender_effects` (this Pokémon's attack damage isn't
+      changed by effects on the Defending Pokémon), `attack_first_turn` (it can attack on its owner's first turn) and
+      a Stadium's `no_tools` (Tools have no effect). `damage_to` takes `ignore_effects` (no Weakness, no Resistance and
+      no effects on the targets).
+    - **Triggers:** `opponent_evolved` (the opponent played a Pokémon from their hand to evolve: "that Pokémon" is
+      the evolved one) and `any_damaged_by_attack` (one of your Pokémon was damaged by an attack from the opponent's
+      Pokémon: "that Pokémon" is the damaged one). An Ability with `no_stack` answers each event once however many
+      copies are in play. Special Energy can trigger on `damaged_by_attack`. Tool triggers check that Tools work and
+      read their requirements on the Pokémon they're attached to.
+    - **Choices:** `special_condition` takes `choose` (you pick one of the listed conditions); `recover` takes `one`
+      (one Special Condition of your choice is removed from your Active Pokémon); `choose_one` takes
+      `"chooser": "opponent"`; `heal_to` takes `"player": "each"` and `discard_energy`; `damage_self` counts with
+      `per` and `for_each`; `return_self_to_hand` takes `discard_attached`; `shuffle_into_deck` takes `others` (the
+      opponent's Benched Pokémon not chosen); `take_prizes` takes `player`; `reveal_from_hand` reveals any number of
+      matching cards (`count_types` counts their types).
+    - **The cards it unblocks in the third part (113):** the last 113 lines of `data/cards/batches/028.txt`.
+    - **Results.** The build first stopped at an older protection test still calling `effects_prevented` with a
+      bool; it now names `EffectSource::Ability`. Then 9 tests failed, all in the tests: the new fixture's deck had
+      10 copies of one Pokémon (over the limit of 4), and the coverage examples for the new conditions were in the
+      list of counts. Then one real bug: `prizes_to_deck` forgot what was known about the old Prize cards but not
+      about the new ones dealt from the top of the deck. After those, all 703 tests pass. Review 028: 348 cards, all
+      load; facts 482/498, 3 parts not written. Fixed in the writer: a chosen Special Condition and a set base
+      damage are written; the new counter-move wording had taken over the older "move all damage counters" cards
+      (now only for the new shapes); `hand_to_deck`, `draw` until a hand size and counter moves among your Pokémon
+      imply their requirements; "if any of them are heads"; attaching from the deck to this Pokémon. AZ's
+      Tranquility and Scramble Switch use `switch_active` (your Active Pokémon). Left as they are: the first part's
+      3 sentence-order cases, Meowstic's "You must discard" cost order and Fan Rotom's "during your turn".
+      Rerun: all 703 tests pass; review 028: 348 cards, all load, facts 495/501, words 333. AZ's Tranquility's
+      "If you moved a Pokémon ex to your Bench in this way" is now written too; the other 5 are the ones left above.
 
 ### D: The client and the deck lab
 

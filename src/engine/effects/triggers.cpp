@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <string>
 #include <vector>
 
 #include "engine/internal.hpp"
@@ -6,7 +8,7 @@ namespace pokebot {
 
     namespace detail {
 
-        bool ability_allowed(const GameState& game, int player, const PokemonInPlay& pokemon, std::size_t index) {
+        bool ability_allowed(const GameState& game, int player, const PokemonInPlay& pokemon, std::size_t index, CardIndex subject) {
             const Ability& ability = game.def(pokemon.top()).abilities[index];
             if (!rules::has_abilities(game, pokemon)) {
                 return false;
@@ -22,6 +24,7 @@ namespace pokebot {
             }
             EffectRun context;
             context.who = EffectContext{static_cast<std::uint8_t>(player), pokemon.id(), pokemon.top()};
+            context.subject = subject;
             for (const Condition& condition : ability.conditions) {
                 if (!condition_holds(game, player, condition, kNoCard, &context)) {
                     return false;
@@ -54,11 +57,39 @@ namespace pokebot {
                 }
             }
 
+            void fire_all(GameState& game, int owner, Trigger trigger, CardIndex subject, AfterEffect then = AfterEffect::FinishAbility);
+
+            bool conditions_hold(const GameState& game, std::uint8_t player, CardIndex holder, CardIndex card) {
+                EffectRun context;
+                context.who = EffectContext{player, holder, card};
+                for (const Condition& condition : game.def(card).conditions) {
+                    if (!condition_holds(game, player, condition, kNoCard, &context)) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
             void damaged_by_attack(GameState& game, const Event& event) {
                 const PokemonInPlay* pokemon = find_pokemon(game, event.pokemon);
                 const PlayerState& owner = game.player(event.player);
+                if (pokemon != nullptr && event.card != kNoCard && owner_of(event.card) != event.player) {
+                    fire_all(game, event.player, Trigger::AnyDamagedByAttack, event.pokemon, AfterEffect::Nothing);
+                    pokemon = find_pokemon(game, event.pokemon);
+                }
                 if (pokemon == nullptr || !owner.active || owner.active->id() != pokemon->id() || event.card == kNoCard || owner_of(event.card) == event.player) {
                     return;
+                }
+                std::vector<CardIndex> energies;
+                for (const CardIndex card : pokemon->energy) {
+                    if (game.def(card).trigger == Trigger::DamagedByAttack && !game.def(card).program.empty()) {
+                        energies.push_back(card);
+                    }
+                }
+                for (const CardIndex card : energies) {
+                    if (conditions_hold(game, event.player, pokemon->id(), card)) {
+                        queue_effect(game, EffectContext{event.player, pokemon->id(), card}, ProgramRef{card, ProgramKind::Trainer, 0}, AfterEffect::Nothing);
+                    }
                 }
                 const CardIndex top = pokemon->top();
                 const auto& abilities = game.def(top).abilities;
@@ -69,15 +100,9 @@ namespace pokebot {
                     }
                 }
                 const CardIndex tool = pokemon->tool;
-                if (tool == kNoCard || game.def(tool).trigger != Trigger::DamagedByAttack || game.def(tool).program.empty()) {
+                if (tool == kNoCard || game.def(tool).trigger != Trigger::DamagedByAttack || game.def(tool).program.empty() || !rules::tools_work(game) ||
+                    !conditions_hold(game, event.player, pokemon->id(), tool)) {
                     return;
-                }
-                EffectRun context;
-                context.who = EffectContext{event.player, pokemon->id(), tool};
-                for (const Condition& condition : game.def(tool).conditions) {
-                    if (!condition_holds(game, event.player, condition, kNoCard, &context)) {
-                        return;
-                    }
                 }
                 queue_effect(game, EffectContext{event.player, pokemon->id(), tool}, ProgramRef{tool, ProgramKind::Trainer, 0}, AfterEffect::Nothing);
             }
@@ -101,7 +126,8 @@ namespace pokebot {
                 queue_effect(game, EffectContext{event.player, pokemon->id(), event.card}, ProgramRef{event.card, ProgramKind::Trainer, 0}, AfterEffect::FinishAbility);
             }
 
-            void fire(GameState& game, int owner, CardIndex id, Trigger trigger, CardIndex subject) {
+            void fire(GameState& game, int owner, CardIndex id, Trigger trigger, CardIndex subject, AfterEffect then = AfterEffect::FinishAbility,
+                      std::vector<std::string>* fired = nullptr) {
                 const PokemonInPlay* pokemon = find_pokemon(game, id);
                 if (pokemon == nullptr) {
                     return;
@@ -111,25 +137,32 @@ namespace pokebot {
                 const auto& abilities = game.def(top).abilities;
                 for (std::size_t i = 0; i < abilities.size(); ++i) {
                     if (abilities[i].trigger != trigger || abilities[i].program.empty() || (abilities[i].active_only && !active) ||
-                        !ability_allowed(game, owner, *pokemon, i)) {
+                        !ability_allowed(game, owner, *pokemon, i, subject)) {
                         continue;
+                    }
+                    if (abilities[i].no_stack && fired != nullptr) {
+                        if (std::find(fired->begin(), fired->end(), abilities[i].name) != fired->end()) {
+                            continue;
+                        }
+                        fired->push_back(abilities[i].name);
                     }
                     if (abilities[i].once_per_turn || abilities[i].one_per_name) {
                         game.flags.abilities_used.push_back(AbilityUse{id, top, static_cast<std::uint8_t>(i)});
                     }
-                    queue_effect(game, EffectContext{static_cast<std::uint8_t>(owner), id, top}, ProgramRef{top, ProgramKind::Ability, static_cast<std::uint8_t>(i)},
-                                 AfterEffect::FinishAbility, subject);
+                    queue_effect(game, EffectContext{static_cast<std::uint8_t>(owner), id, top}, ProgramRef{top, ProgramKind::Ability, static_cast<std::uint8_t>(i)}, then,
+                                 subject);
                 }
             }
 
-            void fire_all(GameState& game, int owner, Trigger trigger, CardIndex subject) {
+            void fire_all(GameState& game, int owner, Trigger trigger, CardIndex subject, AfterEffect then) {
                 std::vector<CardIndex> ids;
                 const PlayerState& p = game.player(owner);
                 for (const Slot slot : in_play_slots(p)) {
                     ids.push_back(pokemon_at(p, slot).id());
                 }
+                std::vector<std::string> fired;
                 for (const CardIndex id : ids) {
-                    fire(game, owner, id, trigger, subject);
+                    fire(game, owner, id, trigger, subject, then, &fired);
                 }
             }
 
@@ -211,7 +244,7 @@ namespace pokebot {
             }
             const CardIndex tool = pokemon->tool;
             const CardDef& def = game.def(tool);
-            if (def.trigger != Trigger::KnockedOutByAttack || def.program.empty() || !requirements_met(game, owner, tool)) {
+            if (def.trigger != Trigger::KnockedOutByAttack || def.program.empty() || !rules::tools_work(game) || !conditions_hold(game, owner, id, tool)) {
                 return;
             }
             queue_effect(game, EffectContext{owner, id, tool}, ProgramRef{tool, ProgramKind::Trainer, 0}, AfterEffect::Nothing);
@@ -234,6 +267,9 @@ namespace pokebot {
                     break;
                 case EventKind::Evolved:
                     played_to_bench(game, event, Trigger::Evolved);
+                    if (event.player == game.current_player) {
+                        fire_all(game, opponent_of(event.player), Trigger::OpponentEvolved, event.pokemon);
+                    }
                     break;
                 case EventKind::DamagedByAttack:
                     damaged_by_attack(game, event);

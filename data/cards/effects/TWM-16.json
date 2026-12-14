@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Drum Beating": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "attack_cost_more",
+          "until": "opponents_next_turn",
+          "on": "defending",
+          "amount": 1
+        },
+        {
+          "op": "lasting",
+          "effect": "retreat_cost_more",
+          "until": "opponents_next_turn",
+          "on": "defending",
+          "amount": 1
+        }
+      ]
+    },
+    "Wood Hammer": {
+      "effects": [
+        {
+          "amount": 50,
+          "op": "damage_self"
+        }
+      ]
+    }
+  }
+}

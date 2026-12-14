@@ -1,0 +1,39 @@
+{
+  "abilities": {
+    "Repelling Veil": {
+      "passive": [
+        {
+          "modify": "prevent_effects",
+          "applies_to": "yours",
+          "filter": {
+            "stage": "basic",
+            "name_prefix": "Team Rocket's"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Dark Frost": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_has_energy": {
+              "name": "Team Rocket's Energy"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 60
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

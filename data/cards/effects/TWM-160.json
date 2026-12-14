@@ -1,0 +1,32 @@
+{
+  "effects": [
+    {
+      "op": "hand_to_deck",
+      "count": 2,
+      "up_to": true,
+      "filter": {
+        "kind": "pokemon"
+      },
+      "reveal": true,
+      "shuffle": false
+    },
+    {
+      "op": "if",
+      "condition": {
+        "moved_at_least": 1
+      },
+      "then": [
+        {
+          "op": "search_deck",
+          "for_each": {
+            "of": "moved"
+          },
+          "filter": {
+            "kind": "pokemon"
+          },
+          "reveal": true
+        }
+      ]
+    }
+  ]
+}

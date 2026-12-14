@@ -98,7 +98,7 @@ namespace pokebot {
                 p.hand.remove(stage2);
                 pokemon.stack.push_back(stage2);
                 pokemon.turn_played = game.turn;
-                clear_special_conditions(pokemon);
+                clear_on_evolve(game, pokemon);
                 end_effects_on(game, pokemon.id());
                 raise(game, Event{EventKind::Evolved, run.who.player, pokemon.id(), stage2});
             }

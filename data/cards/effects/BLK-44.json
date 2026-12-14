@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Debut Performance": {
+      "passive": [
+        {
+          "modify": "attack_first_turn"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Echoed Voice": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "damage_bonus",
+          "until": "your_next_turn",
+          "on": "self",
+          "amount": 80,
+          "this_attack": true
+        }
+      ]
+    }
+  }
+}

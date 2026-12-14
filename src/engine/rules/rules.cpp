@@ -21,14 +21,32 @@ namespace pokebot::rules {
         }
 
         // A lasting effect of this kind on this player (and this Pokemon, unless it's player-wide) this turn.
+        bool lasting_matches(const GameState& game, const LastingEffect& effect, const PokemonInPlay& pokemon);
+
         bool lasting_applies(const GameState& game, LastingKind kind, int player, CardIndex pokemon) {
             for (const LastingEffect& effect : game.lasting) {
                 if (effect.kind == kind && effect.turn == game.turn && effect.player == player &&
                     (effect.pokemon == kNoCard || effect.pokemon == pokemon)) {
+                    if (effect.filtered && pokemon != kNoCard) {
+                        const PokemonInPlay* in_play = detail::find_pokemon(game, pokemon);
+                        if (in_play == nullptr || !lasting_matches(game, effect, *in_play)) {
+                            continue;
+                        }
+                    }
                     return true;
                 }
             }
             return false;
+        }
+
+        int lasting_amount(const GameState& game, LastingKind kind, const PokemonInPlay& pokemon) {
+            int total = 0;
+            for (const LastingEffect& effect : game.lasting) {
+                if (effect.kind == kind && effect.turn == game.turn && effect.pokemon == pokemon.id()) {
+                    total += effect.amount;
+                }
+            }
+            return total;
         }
 
         bool abilities_locked(const GameState& game, const PokemonInPlay& pokemon);
@@ -54,7 +72,7 @@ namespace pokebot::rules {
             for (int p = 0; p < kPlayers; ++p) {
                 const PlayerState& player = game.player(p);
                 const auto each_pokemon = [&](const PokemonInPlay& pokemon) {
-                    if (pokemon.tool != kNoCard) {
+                    if (pokemon.tool != kNoCard && tools_work(game)) {
                         for (const Modifier& m : game.def(pokemon.tool).modifiers) {
                             visit(m, p, &pokemon);
                         }
@@ -264,6 +282,7 @@ namespace pokebot::rules {
             int dealt = 0;
             int taken = 0;
             bool prevented = false;
+            int prevent_at_least = 0;
         };
 
         template <class Walk>
@@ -285,7 +304,11 @@ namespace pokebot::rules {
                     }
                 } else if (m.what == Modifies::PreventDamage) {
                     if (!m.flip && defender_effects && opponents && applies(game, m, owner, holder, defender) && detail::matches_pokemon(game, m.from, attacker)) {
-                        totals.prevented = true;
+                        if (m.at_least > 0) {
+                            totals.prevent_at_least = totals.prevent_at_least == 0 ? m.at_least : std::min(totals.prevent_at_least, m.at_least);
+                        } else {
+                            totals.prevented = true;
+                        }
                     }
                 }
             });
@@ -354,7 +377,15 @@ namespace pokebot::rules {
         int apply_weakness(const GameState& game, const Walk& walk, const PokemonInPlay& attacker, const PokemonInPlay& defender, int damage, bool printed) {
             const auto w = printed ? game.def(defender.top()).weakness : weakness_from(game, walk, defender);
             if (w && attacker_has_type(game, attacker, w->type)) {
-                damage *= w->multiplier;
+                int multiplier = w->multiplier;
+                if (game.cards->has_modifier(Modifies::WeaknessTimes)) {
+                    walk([&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+                        if (m.what == Modifies::WeaknessTimes && m.set && applies(game, m, owner, holder, defender)) {
+                            multiplier = std::max(multiplier, *m.set);
+                        }
+                    });
+                }
+                damage *= multiplier;
             }
             return damage;
         }
@@ -381,6 +412,7 @@ namespace pokebot::rules {
             }
             for (const LastingEffect& effect : game.lasting) {
                 if (opponents && lasting_on(game, effect, LastingKind::PreventDamage, defender) && (!effect.from_basic || attacking.stage == Stage::Basic) &&
+                    (!effect.only_ex || attacking.rules.ex) &&
                     lasting_matches(game, effect, attacker) &&
                     (effect.amount == 0 || std::max(damage, 0) <= effect.amount)) {
                     prevented = true;
@@ -428,7 +460,7 @@ namespace pokebot::rules {
     }
 
     int retreat_cost(const GameState& game, const PokemonInPlay& pokemon) {
-        int cost = game.def(pokemon.top()).retreat;
+        int cost = game.def(pokemon.top()).retreat + lasting_amount(game, LastingKind::RetreatCostMore, pokemon);
         if (!game.cards->has_modifier(Modifies::RetreatCost)) {
             return std::max(cost, 0);
         }
@@ -450,7 +482,8 @@ namespace pokebot::rules {
 
     EnergyList attack_cost(const GameState& game, const PokemonInPlay& pokemon, std::size_t attack) {
         const Attack& printed = game.def(pokemon.top()).attacks[attack];
-        if (!game.cards->has_modifier(Modifies::AttackCost) && printed.cost_changes.empty()) {
+        const int more = lasting_amount(game, LastingKind::AttackCostMore, pokemon);
+        if (!game.cards->has_modifier(Modifies::AttackCost) && printed.cost_changes.empty() && more == 0) {
             return to_list(printed.cost);
         }
         std::optional<std::vector<EnergyType>> instead;
@@ -475,6 +508,7 @@ namespace pokebot::rules {
         for (const Modifier& m : printed.cost_changes) {
             change(m, owner_of(pokemon.id()), &pokemon);
         }
+        colorless += more;
         std::vector<EnergyType> cost = instead ? *instead : printed.cost;
         if (ignore == CostIgnore::All) {
             cost.clear();
@@ -644,7 +678,8 @@ namespace pokebot::rules {
     bool can_use_attack(const GameState& game, const PokemonInPlay& pokemon, std::size_t attack) {
         const AttackRef ref{pokemon.top(), static_cast<std::uint8_t>(attack)};
         for (const LastingEffect& effect : game.lasting) {
-            if (effect.kind == LastingKind::CantUseAttack && effect.turn == game.turn && effect.pokemon == pokemon.id() && effect.attack == ref) {
+            if (effect.kind == LastingKind::CantUseAttack && (effect.turn == game.turn || effect.turn == detail::kUntilLeavesActive) && effect.pokemon == pokemon.id() &&
+                effect.attack == ref) {
                 return false;
             }
         }
@@ -661,7 +696,8 @@ namespace pokebot::rules {
 
     bool can_play_stadium(const GameState& game, int player, CardIndex stadium) {
         const CardIndex in_play = stadium_in_play(game);
-        if (game.flags.stadium_played || (in_play != kNoCard && game.def(in_play).name == game.def(stadium).name)) {
+        if (game.flags.stadium_played || (in_play != kNoCard && game.def(in_play).name == game.def(stadium).name) ||
+            lasting_applies(game, LastingKind::NoStadiums, player, kNoCard)) {
             return false;
         }
         return !game.def(stadium).two_halves || other_half(game, player, stadium) != kNoCard;
@@ -748,17 +784,26 @@ namespace pokebot::rules {
 
     bool evolves_into(const GameState& game, const PokemonInPlay& pokemon, CardIndex evolution) {
         const CardDef& def = game.def(evolution);
-        return def.kind == CardKind::Pokemon && def.stage != Stage::Basic && !def.evolves_from.empty() &&
-               def.evolves_from == game.def(pokemon.top()).name;
+        if (def.kind != CardKind::Pokemon || def.stage == Stage::Basic || def.evolves_from.empty()) {
+            return false;
+        }
+        if (def.evolves_from == game.def(pokemon.top()).name) {
+            return true;
+        }
+        return def.stage == Stage::Stage1 && pokemon.stack.size() == 1 && game.cards->has_modifier(Modifies::EvolveAny) &&
+               any_modifier(game, Modifies::EvolveAny, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+                   return holder != nullptr && holder->id() == pokemon.id() && applies(game, m, owner, holder, pokemon) && matches(m.evolution, def);
+               });
     }
 
     bool damage_prevented(const GameState& game, const PokemonInPlay&, const PokemonInPlay& defender) {
         return game.def(defender.top()).rules.tera && !is_active(game, defender);
     }
 
-    bool effects_prevented(const GameState& game, const PokemonInPlay& pokemon, bool by_ability) {
+    bool effects_prevented(const GameState& game, const PokemonInPlay& pokemon, EffectSource source, const PokemonInPlay* attacker) {
         for (const LastingEffect& effect : game.lasting) {
-            if (!by_ability && lasting_on(game, effect, LastingKind::PreventDamage, pokemon) && effect.prevent_effects) {
+            if (source == EffectSource::Attack && lasting_on(game, effect, LastingKind::PreventDamage, pokemon) && effect.prevent_effects &&
+                (!effect.only_ex || (attacker != nullptr && game.def(attacker->top()).rules.ex))) {
                 return true;
             }
         }
@@ -767,11 +812,60 @@ namespace pokebot::rules {
         }
         bool prevented = false;
         each_modifier(game, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
-            if (m.what == Modifies::PreventEffects && (!by_ability || m.abilities) && applies(game, m, owner, holder, pokemon)) {
-                prevented = true;
+            if (m.what != Modifies::PreventEffects || !applies(game, m, owner, holder, pokemon)) {
+                return;
             }
+            bool covers = false;
+            switch (source) {
+                case EffectSource::Attack:
+                    covers = !m.only_abilities && m.trainers == 0 && (m.from == CardFilter{} || (attacker != nullptr && detail::matches_pokemon(game, m.from, *attacker)));
+                    break;
+                case EffectSource::Ability:
+                    covers = m.abilities || m.only_abilities;
+                    break;
+                case EffectSource::Item:
+                    covers = m.trainers == 1;
+                    break;
+                case EffectSource::Supporter:
+                    covers = m.trainers != 0;
+                    break;
+                case EffectSource::Other:
+                    break;
+            }
+            prevented = prevented || covers;
         });
         return prevented;
+    }
+
+    bool counter_moves_blocked(const GameState& game) {
+        return game.cards->has_modifier(Modifies::NoCounterMoves) &&
+               any_modifier(game, Modifies::NoCounterMoves, [](const Modifier&, int, const PokemonInPlay*) { return true; });
+    }
+
+    bool ignores_defender_effects(const GameState& game, const PokemonInPlay& attacker) {
+        return game.cards->has_modifier(Modifies::IgnoreDefenderEffects) &&
+               any_modifier(game, Modifies::IgnoreDefenderEffects,
+                            [&](const Modifier& m, int owner, const PokemonInPlay* holder) { return applies(game, m, owner, holder, attacker); });
+    }
+
+    bool attacks_first_turn(const GameState& game, const PokemonInPlay& pokemon) {
+        return game.cards->has_modifier(Modifies::AttackFirstTurn) &&
+               any_modifier(game, Modifies::AttackFirstTurn,
+                            [&](const Modifier& m, int owner, const PokemonInPlay* holder) { return applies(game, m, owner, holder, pokemon); });
+    }
+
+    bool tools_work(const GameState& game) {
+        const CardIndex stadium = stadium_in_play(game);
+        if (stadium == kNoCard) {
+            return true;
+        }
+        const auto& modifiers = game.def(stadium).modifiers;
+        return std::none_of(modifiers.begin(), modifiers.end(), [](const Modifier& m) { return m.what == Modifies::NoTools; });
+    }
+
+    bool keeps_confusion(const GameState& game) {
+        return game.cards->has_modifier(Modifies::KeepConfusion) &&
+               any_modifier(game, Modifies::KeepConfusion, [](const Modifier&, int, const PokemonInPlay*) { return true; });
     }
 
     bool damage_prevented_on_heads(const GameState& game, const PokemonInPlay& pokemon) {
@@ -826,7 +920,7 @@ namespace pokebot::rules {
                 return 0;
             }
             const bool active = is_active(game, defender);
-            const bool defender_effects = !options.ignore_defender_effects || !active;
+            const bool defender_effects = !options.ignore_defender_effects || (!active && !options.on_every_target);
             const bool damage_passives = game.cards->has_damage_passives();
             const bool dealt = active && game.cards->has_modifier(Modifies::DamageDealt);
             const ModifierTotals totals =
@@ -842,6 +936,9 @@ namespace pokebot::rules {
             }
             if (defender_effects) {
                 damage = defender_side(game, attacker, defender, damage + totals.taken, totals.prevented);
+                if (totals.prevent_at_least > 0 && damage >= totals.prevent_at_least) {
+                    damage = 0;
+                }
             }
             return std::max(damage, 0);
         }

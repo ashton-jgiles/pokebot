@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Frigid Fangs": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "cant_attack",
+          "until": "opponents_next_turn",
+          "on": "player",
+          "player": "opponent",
+          "target": {
+            "energy_at_most": 2
+          }
+        }
+      ]
+    },
+    "Megaton Fall": {
+      "effects": [
+        {
+          "amount": 50,
+          "op": "damage_self"
+        }
+      ]
+    }
+  }
+}
