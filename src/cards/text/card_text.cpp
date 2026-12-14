@@ -876,6 +876,18 @@ namespace pokebot {
             if (effect == "attack_flip") {
                 return turn + "if " + who + " tries to use an attack, your opponent flips a coin. If tails, that attack doesn't happen";
             }
+            if (effect == "retaliate") {
+                const std::string counters = block.value("amount", 0) > 0 ? text_of(block.value("amount", 0) / 10) + " damage counters on the Attacking Pokémon"
+                                                                          : "damage counters on the Attacking Pokémon equal to the damage done to " + who;
+                return turn + "if " + who + " is damaged by an attack (even if " + who + " is Knocked Out), put " + counters;
+            }
+            if (effect == "weakness" && until == "end_of_your_next_turn") {
+                return who + "'s Weakness is now " + symbol(block.value("type", json())) + " until the end of your next turn";
+            }
+            if (effect == "extra_prizes") {
+                const int more = block.value("amount", 0);
+                return turn + "if " + who + " is Knocked Out, take " + text_of(more) + (more == 1 ? " more Prize card" : " more Prize cards");
+            }
             return unwritten("the lasting effect " + effect);
         }
 
@@ -1570,6 +1582,15 @@ namespace pokebot {
                     }
                     return {"put " + energy + " attached to " + whose + " into their hand"};
                 }
+                if (op == "discard_this_card") {
+                    return {"discard this card"};
+                }
+                if (op == "extra_prizes") {
+                    return {"if your opponent's Pokémon is Knocked Out by damage from this attack, take " + text_of(count) + (count == 1 ? " more Prize card" : " more Prize cards")};
+                }
+                if (op == "lock_attack") {
+                    return {"choose 1 of your opponent's Active Pokémon's attacks", "during your opponent's next turn, that Pokémon can't use that attack"};
+                }
                 if (op == "end_turn") {
                     return {"your turn ends"};
                 }
@@ -2256,6 +2277,11 @@ namespace pokebot {
                     conditions[0].contains("self_has_energy") && only_keys(modifier, {"modify", "set", "applies_to", "if"})) {
                     return "all of your Pokémon that have " + energy_noun(conditions[0].at("self_has_energy"), false, false) + " attached have no Retreat Cost";
                 }
+                if (modifier.value("modify", "") == "prevent_damage" && modifier.value("flip", false) && holder == Holder::Ability && conditions.size() == 1 &&
+                    conditions[0].contains("self_has_energy") && only_keys(modifier, {"modify", "flip", "if"})) {
+                    return "if this Pokémon has any " + energy_noun(conditions[0].at("self_has_energy"), false, false) +
+                           " attached and is damaged by an attack, flip a coin. If heads, prevent that damage";
+                }
                 json rest = modifier;
                 rest.erase("if");
                 std::string prefix = cost_conditions(conditions);
@@ -2347,11 +2373,40 @@ namespace pokebot {
                 }
                 return prefix + "the owner of " + subject + " can have " + text_of(set) + " Pokémon on their Bench";
             }
+            const json from = modifier.value("from", json::object());
+            std::string attackers = "Pokémon";
+            if (from.size() == 1 && from.contains("any_of")) {
+                const json& options = from.at("any_of");
+                attackers.clear();
+                for (std::size_t i = 0; i < options.size(); ++i) {
+                    attackers += (i == 0 ? "" : (i + 1 == options.size() ? ", or " : ", ")) + symbol(options[i].value("type", json()));
+                }
+                attackers += " Pokémon";
+            } else if (!from.empty()) {
+                attackers = pokemon_noun(from, true);
+            }
+            if (what == "damage_taken" && modifier.value("discard", false)) {
+                return prefix + "if " + subject + " is damaged by an attack from your opponent's " + attackers + ", it takes " + more_or_less(add, " more", " less") +
+                       " damage (after applying Weakness and Resistance), and discard this card";
+            }
+            if (what == "damage_taken" && modifier.value("from_opponent", false) && modifier.value("applies_to", "holder") == "all") {
+                return prefix + pokemon_noun(modifier.value("filter", json::object()), true) + " (both yours and your opponent's) take " + more_or_less(add, " more", " less") +
+                       " damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance)";
+            }
+            if (what == "damage_taken" && !from.empty()) {
+                return prefix + subject + " takes " + more_or_less(add, " more", " less") + " damage from attacks from your opponent's " + attackers +
+                       " (after applying Weakness and Resistance)";
+            }
             if (what == "damage_taken") {
                 return prefix + subject + " takes " + more_or_less(add, " more", " less") + " damage from attacks (after applying Weakness and Resistance)";
             }
+            if (what == "prevent_damage" && modifier.value("flip", false)) {
+                return prefix + "if any damage is done to " + subject + " by attacks, flip a coin. If heads, prevent that damage";
+            }
+            if (what == "prevent_effects" && modifier.value("abilities", false)) {
+                return prefix + "prevent all effects of your opponent's Pokémon's attacks and Abilities done to " + subject + ". (Damage is not an effect.)";
+            }
             if (what == "prevent_damage") {
-                const json from = modifier.value("from", json::object());
                 return prefix + "prevent all damage done to " + subject + " by attacks from your opponent's " + (from.empty() ? std::string("Pokémon") : pokemon_noun(from, true));
             }
             if (what == "prevent_effects") {
@@ -2704,6 +2759,11 @@ namespace pokebot {
                 }
             }
             if (card.trigger != Trigger::None) {
+                std::string holder_kind = "Pokémon ";
+                if (card.trigger == Trigger::DamagedByAttack && requirements.size() == 1 && requirements[0].contains("self_is")) {
+                    holder_kind = pokemon_noun(requirements[0].at("self_is"), false) + " ";
+                    requirements = json::array();
+                }
                 for (const json& requirement : requirements) {
                     sentences.push_back("this card's effect happens only if " + condition_text(requirement));
                 }
@@ -2715,6 +2775,12 @@ namespace pokebot {
                     const int n = then[0].value("count", 1);
                     sentences.push_back("whenever any player puts " + article(pokemon_noun(condition.at("self_is"), false)) + " onto their Bench during their turn, place " +
                                         text_of(n) + (n == 1 ? " damage counter on that Pokémon" : " damage counters on that Pokémon"));
+                } else if (card.trigger == Trigger::DamagedByAttack) {
+                    std::vector<std::string> steps = attacking_pokemon(Writer(Context{}).sentences(effects));
+                    if (!steps.empty()) {
+                        sentences.push_back("if the " + holder_kind + "this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), " + steps.front());
+                        sentences.insert(sentences.end(), steps.begin() + 1, steps.end());
+                    }
                 } else if (card.trigger == Trigger::KnockedOutByAttack) {
                     std::vector<std::string> steps = attacking_pokemon(Writer(Context{}).sentences(effects));
                     if (!steps.empty()) {

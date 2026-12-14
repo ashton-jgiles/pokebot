@@ -52,7 +52,7 @@ namespace pokebot {
         TurnPhase phase = TurnPhase::Setup;
         TurnFlags flags;
         GameHistory history;
-        FixedVector<LastingEffect, 8> lasting;
+        FixedVector<LastingEffect, 12> lasting;
         Decision decision;
         FixedVector<Decision, 8> pending;
         std::uint8_t choice_owner = 0;

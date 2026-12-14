@@ -13,6 +13,7 @@ namespace pokebot {
                     case Until::OpponentsNextTurn:
                         return static_cast<std::uint16_t>(game.turn + 1);
                     case Until::YourNextTurn:
+                    case Until::EndOfYourNextTurn:
                         return static_cast<std::uint16_t>(game.turn + 2);
                 }
                 return game.turn;
@@ -49,10 +50,18 @@ namespace pokebot {
                     break;
             }
             if (effect.kind == LastingKind::CantUseAttack) {
-                effect.attack = AttackRef{run.program.card, run.program.index};
+                effect.attack = step.lasting.on == LastingOn::Defending ? run.chosen_attack : AttackRef{run.program.card, run.program.index};
+                if (effect.attack.text_from == kNoCard) {
+                    return;
+                }
             }
             if (effect.pokemon == kNoCard && step.lasting.on != LastingOn::Player) {
                 return;
+            }
+            if (step.lasting.until == Until::EndOfYourNextTurn) {
+                LastingEffect first = effect;
+                first.turn = static_cast<std::uint16_t>(game.turn + 1);
+                game.lasting.push_back(first);
             }
             game.lasting.push_back(effect);
         }

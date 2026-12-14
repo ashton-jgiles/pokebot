@@ -76,8 +76,10 @@ namespace pokebot {
         MoveCounters,
         CountersOnSelf,
         DiscardStadium,
-        EndTurn, // "your turn ends": the turn ends once this effect is finished
-        Recover, // this Pokemon (from Self) or the chosen targets recover from all Special Conditions
+        EndTurn,         // "your turn ends": the turn ends once this effect is finished
+        Recover,         // this Pokemon (from Self) or the chosen targets recover from all Special Conditions
+        DiscardThisCard, // the Tool whose effect this is goes to the discard pile
+        ExtraPrizes,     // this turn's Knock Outs of the opponent's Pokemon by attacks give `amount` more Prize cards
         SwitchToActive,
         EachTarget,        // the start of a loop over the targets: done, carry on at `jump`
         NextTarget,        // the end of the loop: go back to `jump` for the next target
@@ -253,12 +255,16 @@ namespace pokebot {
         DealsLess,
         TakesMore,
         AttackFlip,
+        Retaliate,   // damage counters on the Attacking Pokemon when the opponent's attack damages this one
+        Weakness,    // the Pokemon's Weakness type is `attacker_type`
+        ExtraPrizes, // a Knock Out of the Pokemon gives `amount` more Prize cards
     };
 
     enum class Until : std::uint8_t {
         ThisTurn,
         OpponentsNextTurn,
         YourNextTurn,
+        EndOfYourNextTurn,
     };
 
     enum class LastingOn : std::uint8_t {
@@ -377,6 +383,7 @@ namespace pokebot {
         bool from_opponent = false;
         bool discard = false;
         std::optional<SpecialCondition> condition;
+        bool abilities = false;
 
         bool operator==(const Modifier&) const = default;
     };

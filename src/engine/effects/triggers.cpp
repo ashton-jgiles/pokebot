@@ -55,18 +55,29 @@ namespace pokebot {
             void damaged_by_attack(GameState& game, const Event& event) {
                 const PokemonInPlay* pokemon = find_pokemon(game, event.pokemon);
                 const PlayerState& owner = game.player(event.player);
-                if (pokemon == nullptr || !owner.active || owner.active->id() != pokemon->id() || event.card == kNoCard ||
-                    owner_of(event.card) == event.player || !rules::has_abilities(game, *pokemon)) {
+                if (pokemon == nullptr || !owner.active || owner.active->id() != pokemon->id() || event.card == kNoCard || owner_of(event.card) == event.player) {
                     return;
                 }
                 const CardIndex top = pokemon->top();
                 const auto& abilities = game.def(top).abilities;
-                for (std::size_t i = 0; i < abilities.size(); ++i) {
+                for (std::size_t i = 0; i < abilities.size() && rules::has_abilities(game, *pokemon); ++i) {
                     if (abilities[i].trigger == Trigger::DamagedByAttack && !abilities[i].program.empty()) {
                         queue_effect(game, EffectContext{event.player, pokemon->id(), top}, ProgramRef{top, ProgramKind::Ability, static_cast<std::uint8_t>(i)},
                                      AfterEffect::Nothing);
                     }
                 }
+                const CardIndex tool = pokemon->tool;
+                if (tool == kNoCard || game.def(tool).trigger != Trigger::DamagedByAttack || game.def(tool).program.empty()) {
+                    return;
+                }
+                EffectRun context;
+                context.who = EffectContext{event.player, pokemon->id(), tool};
+                for (const Condition& condition : game.def(tool).conditions) {
+                    if (!condition_holds(game, event.player, condition, kNoCard, &context)) {
+                        return;
+                    }
+                }
+                queue_effect(game, EffectContext{event.player, pokemon->id(), tool}, ProgramRef{tool, ProgramKind::Trainer, 0}, AfterEffect::Nothing);
             }
 
             void attached_from_hand(GameState& game, const Event& event) {

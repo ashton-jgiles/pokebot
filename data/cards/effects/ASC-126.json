@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Deceit": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 1,
+          "reveal": true,
+          "shuffle": false,
+          "filter": {
+            "trainer": "supporter"
+          }
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    },
+    "Torment": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lock_attack"
+        }
+      ]
+    }
+  }
+}

@@ -106,6 +106,7 @@ returns `nullptr` once it has left play.
 once-per-turn limits. `attacks_used` counts attacks this turn (Festival Lead allows two), and
 `abilities_used` lists the [Abilities used](../actions/abilities.md) as `AbilityUse{pokemon, card, index}`.
 `supporter` is the Supporter played from the hand this turn (`kNoCard` for none), for `supporter_played`.
+`extra_prizes` is how many more Prize cards this turn's Knock Outs of the opponent's Pokémon by attacks give (Unown).
 They're reset at the start of every turn.
 
 ## `AttackRef` and `EffectContext`
@@ -131,7 +132,7 @@ the choices made so far (`chosen`, `chosen_pokemon`), and two working numbers: t
 
 An effect that lasts for a turn: `kind`, the `player` it affects, the `pokemon` it's on (or
 `kNoCard` for the whole player), an `attack` (for "can't use this attack"), `amount` and `only_ex`
-(for a damage bonus), and the `turn` it applies during. `GameState::lasting` holds up to 8. See
+(for a damage bonus), and the `turn` it applies during. `GameState::lasting` holds up to 12. See
 [lasting effects](../actions/lasting.md).
 
 ## `GameHistory`
@@ -190,7 +191,7 @@ same number of win conditions. The rulebook's tiebreaker game isn't modeled.
 | `history` | `GameHistory`: this turn and the two before |
 | `pending` | Stack of up to 8 open decisions; `back()` is decided first |
 | `effects` | Stack of up to 12 running effects ([`EffectRun`](#effectrun)) |
-| `lasting` | Up to 8 [lasting effects](#lastingeffect) |
+| `lasting` | Up to 12 [lasting effects](#lastingeffect) |
 | `knowledge` | What each player knows ([`Knowledge`](#knowledge)) |
 | `rng` | The game's random number generator |
 | `result` | `GameResult` |

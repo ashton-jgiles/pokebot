@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Repulsor Axe": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "retaliate",
+          "until": "opponents_next_turn",
+          "amount": 80
+        }
+      ]
+    },
+    "Power Stomp": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "move_attached_energy",
+          "to": "discard",
+          "count": 2
+        }
+      ]
+    }
+  }
+}

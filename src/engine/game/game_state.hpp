@@ -116,6 +116,7 @@ namespace pokebot {
         bool stadium_used = false;
         bool retreated = false;
         bool turn_ends = false;
+        std::uint8_t extra_prizes = 0;
         std::uint8_t attacks_used = 0;
         FixedVector<AbilityUse, 12> abilities_used;
 
@@ -298,7 +299,7 @@ namespace pokebot {
         GameHistory history;
         FixedVector<Decision, 8> pending;
         FixedVector<EffectRun, kMaxBenchSize + 4> effects;
-        FixedVector<LastingEffect, 8> lasting;
+        FixedVector<LastingEffect, 12> lasting;
         Knowledge knowledge;
         Rng rng;
         GameResult result = GameResult::Ongoing;

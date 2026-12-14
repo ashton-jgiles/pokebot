@@ -1,0 +1,11 @@
+{
+  "passive": [
+    {
+      "modify": "damage_taken",
+      "add": -30,
+      "from": {
+        "has_any_ability": true
+      }
+    }
+  ]
+}

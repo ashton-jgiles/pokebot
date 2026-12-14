@@ -77,6 +77,7 @@ namespace pokebot {
                     add(flags.stadium_used);
                     add(flags.retreated);
                     add(flags.turn_ends);
+                    add(flags.extra_prizes);
                     add(flags.attacks_used);
                     add(flags.abilities_used);
                 }

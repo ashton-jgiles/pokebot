@@ -2917,7 +2917,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Maractus (BLK-8), Weezing (JTG-92), Falinks (SCR-88), Koraidon (SSP-116), Raticate (POR-61), Cynthia's
     Spiritomb (ASC-133), Gigalith (WHT-48), Kyogre (DLR-26) and Groudon (DLR-53), where their other parts are
     already in the engine; any that aren't stay listed.
-  - **Done, built and tested (all tests pass):** the six conditions and the Stadium filter, `damaged`,
+  - **Signed off. Done, built and tested (all tests pass):** the six conditions and the Stadium filter, `damaged`,
     `benched_damage_counters`, `recover`, `opponent_energy_to_hand`, the new options on `discard_random`,
     `look_at_top`, `discard_from_hand`, `search_deck` and `damage_to`, one-condition immunity (a Pokémon's
     `healed_turn` records healing), C1's wordings. Tests: 5 in `[damage_effects]`, 2 in `[custom]`, 5 wording checks
@@ -2930,6 +2930,37 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Supporters "that have "Team Rocket" in their name"; "Basic {L} Energy", not "Energy card", for the searches by
     heads. The rest are joining words ("and" or a new sentence), "place" for "put", and the HTML around reminders.
     Re-run: all tests pass; facts 69/69, words 59; no failed sim game saved.
+- **C3.17, the twelfth engine slice: protection and Tools (2026-12-13).** The rules, before any code:
+  - **Tools that answer damage:** a Tool's card-level `"trigger": "damaged_by_attack"` runs as the Ability trigger
+    does: its Pokémon is Active and was damaged by the opponent's attack, even if Knocked Out; its `requires` are
+    checked on that Pokémon. `discard_this_card` discards the Tool afterwards (Deluxe Bomb).
+  - **Damage passives:** `damage_taken` takes `from` (only attackers matching it, as `prevent_damage` does) and
+    `from_opponent` (only the opponent's attacks, for Stadiums on both sides). With `discard` (a Berry), when it
+    applies to an attack that does damage, the Tool is discarded after the damage. `prevent_damage` with `flip` flips
+    a coin each time an attack would damage the Pokémon, and heads prevents it. `prevent_effects` with
+    `abilities` also stops the effects of the opponent's Abilities on it.
+  - **Lasting effects:** `retaliate` on this Pokémon for the opponent's next turn: when the opponent's attack damages
+    it (even if Knocked Out), put `amount` damage counters on the Attacking Pokémon, or as many as the damage done with
+    no amount. `weakness` on the Defending Pokémon changes its Weakness type to `type` (multiplier kept), and lasts
+    `"until": "end_of_your_next_turn"` (through the opponent's turn and yours). `extra_prizes` on the Defending
+    Pokémon: if it's Knocked Out during your next turn, its Prize cards are `amount` more.
+  - **Ops:** `extra_prizes` (this attack's Knock Outs of the opponent's Pokémon give `amount` more Prize cards);
+    `lock_attack` (choose 1 of the opponent's Active Pokémon's attacks; it can't use it during their next turn).
+  - **The cards it unblocks (32):** Lucky Helmet (TWM-158), Punk Helmet (PFL-92), Team Rocket's Hypnotizer (ASC-206),
+    Handheld Fan (TWM-150), Deluxe Bomb (SCR-134), Haban, Babiri, Colbur, Passho, Occa and Payapa Berry (PRE-111,
+    SSP-163, SSP-168, SSP-184, SCR-140, SCR-141), Thick Scale (ASC-211), Sacred Charm (PFL-93), Granite Cave
+    (DRI-166), Full Metal Lab (TEF-148), Iron Boulder ex (SVP-147), Mega Slowbro ex (PBL-31), Bouffalant (SSP-151),
+    Zamazenta (DRI-146), Pikachu (30C-40), Oranguru (SSP-156), Poltchageist (PBL-5), Shuppet (PBL-33), Banette
+    (PBL-34), Sinistcha (PBL-6), Kecleon (SSP-150), Fezandipiti (PRE-45), Unown (30C-72), Ribombee (TEF-76), Klefki
+    (POR-59), Team Rocket's Murkrow (ASC-126) and Miraidon (PBL-28). Staying listed: Tremendous Bomb, Adversity
+    Policy, Powerglass, Heavy Baton, Togekiss, Hydreigon ex, Gengar, Pecharunt, Huntail, the Trainer-prevention
+    Pokémon, and the two Knock Out history cards.
+  - **Results.** First run: the build stopped on the old trigger tests' `take_attack_damage` calls (`base` now defaults to
+    0) and a shadowed `from` in the writer; then two failures: Ribombee's extra Prize cards were lost because a Knock Out
+    ended the Pokémon's effects before counting Prize cards (it counts first now), and Team Rocket's Murkrow's Deceit
+    and Fezandipiti's Energy Feather were set to the translator's reading. Re-run: all 668 tests pass; review 026: 32
+    cards, 0 that don't load, facts 41/41, words 30 (place/put, "it" for "this Pokémon", Oranguru's sentence order,
+    Handheld Fan's "their", Deluxe Bomb's "if you placed any"); no failed sim game saved.
 
 ### D: The client and the deck lab
 

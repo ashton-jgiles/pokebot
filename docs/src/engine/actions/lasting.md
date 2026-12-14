@@ -8,15 +8,16 @@ your attacks do 40 more damage".
 
 ## Where they're stored
 
-`GameState::lasting` holds up to 8 `LastingEffect`s (see [game_state](../game/game_state.md#lastingeffect)):
+`GameState::lasting` holds up to 12 `LastingEffect`s (see [game_state](../game/game_state.md#lastingeffect)):
 
 | Field | Meaning |
 |---|---|
-| `kind` | `CantAttack`, `CantUseAttack`, `CantRetreat`, `NoItems`, `DamageBonus`, `TakesLess`, `PreventDamage`, `DealsLess`, `TakesMore` or `AttackFlip` |
+| `kind` | `CantAttack`, `CantUseAttack`, `CantRetreat`, `NoItems`, `DamageBonus`, `TakesLess`, `PreventDamage`, `DealsLess`, `TakesMore`, `AttackFlip`, `Retaliate`, `Weakness` or `ExtraPrizes` |
 | `player` | The player it affects |
 | `pokemon` | The Pokémon it's on (an `id()`), or `kNoCard` for the whole player |
-| `attack` | For `CantUseAttack`: the attack that can't be used |
-| `amount`, `only_ex` | For `DamageBonus`: how much more, and whether only against Pokémon ex. For `TakesLess`, `DealsLess` and `TakesMore`: how much. For `PreventDamage`: the most damage it prevents, or 0 for all |
+| `attack` | For `CantUseAttack`: the attack that can't be used (on the Defending Pokémon, the one `lock_attack` chose) |
+| `amount`, `only_ex` | For `DamageBonus`: how much more, and whether only against Pokémon ex. For `TakesLess`, `DealsLess` and `TakesMore`: how much. For `PreventDamage`: the most damage it prevents, or 0 for all. For `Retaliate`: the damage counters' worth (80 is 8), or 0 for as much as the damage done. For `ExtraPrizes`: how many more Prize cards |
+| `attacker_type` | For `Weakness`: the new Weakness type |
 | `prevent_effects`, `from_basic` | For `PreventDamage`: it also prevents the effects of attacks; it prevents only damage from Basic Pokémon |
 | `turn` | The only turn it applies during |
 
@@ -29,6 +30,7 @@ your attacks do 40 more damage".
 | `this_turn` | This turn |
 | `opponents_next_turn` | This turn + 1 |
 | `your_next_turn` | This turn + 2 |
+| `end_of_your_next_turn` | This turn + 1 and this turn + 2 (two entries) |
 
 Turns alternate, so "your next turn" is two turns ahead. An effect does nothing until its turn
 comes, and `begin_turn` removes it once that turn has passed (`expire_lasting`).
@@ -36,6 +38,7 @@ comes, and `begin_turn` removes it once that turn has passed (`expire_lasting`).
 **Effects on a Pokémon end early** when it moves to the Bench, evolves or leaves play (Knocked Out,
 or Tuck Tail): `end_effects_on` is called in the same places that clear
 [Special Conditions](conditions.md).
+A Knock Out works out its Prize cards before its effects end, so `ExtraPrizes` still counts.
 
 ## What reads them
 
@@ -52,6 +55,9 @@ Each is a [rules](../rules/rules.md) question, so the rest of the engine just as
 | `TakesLess`, `TakesMore` | The defender-side stage, for damage to that Pokémon |
 | `PreventDamage` | The defender-side stage (damage from the opponent's attacks becomes 0), and `rules::effects_prevented` with `prevent_effects` |
 | `AttackFlip` | `rules::attack_needs_flip`: before that Pokémon's attack, a coin; on tails the attack doesn't happen |
+| `Retaliate` | `take_attack_damage`: when the opponent's attack damages that Pokémon, even if it's Knocked Out, damage counters go on the Attacking Pokémon |
+| `Weakness` | `rules::weakness`: that Pokémon's Weakness type, the multiplier kept |
+| `ExtraPrizes` | `rules::prize_value`: a Knock Out of that Pokémon gives `amount` more Prize cards |
 
 A lasting effect put on the Defending Pokémon is itself an effect of an attack, so it isn't added when that Pokémon's
 effects are prevented.

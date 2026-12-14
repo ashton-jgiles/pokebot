@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Memory Lock": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lock_attack"
+        }
+      ]
+    }
+  }
+}

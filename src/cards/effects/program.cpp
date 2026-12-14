@@ -106,6 +106,13 @@ namespace pokebot {
                 spec.kind = LastingKind::TakesMore;
             } else if (effect == "attack_flip") {
                 spec.kind = LastingKind::AttackFlip;
+            } else if (effect == "retaliate") {
+                spec.kind = LastingKind::Retaliate;
+            } else if (effect == "weakness") {
+                spec.kind = LastingKind::Weakness;
+                spec.attacker_type = energy_type_from_string(block.at("type").get<std::string>());
+            } else if (effect == "extra_prizes") {
+                spec.kind = LastingKind::ExtraPrizes;
             } else {
                 throw CardDataError("unknown lasting effect '" + effect + "'");
             }
@@ -117,6 +124,8 @@ namespace pokebot {
                 spec.until = Until::OpponentsNextTurn;
             } else if (until == "your_next_turn") {
                 spec.until = Until::YourNextTurn;
+            } else if (until == "end_of_your_next_turn") {
+                spec.until = Until::EndOfYourNextTurn;
             } else {
                 throw CardDataError("unknown \"until\" '" + until + "'");
             }
@@ -134,15 +143,16 @@ namespace pokebot {
 
             const bool only_player = spec.kind == LastingKind::NoItems;
             const bool may_be_player = only_player || spec.kind == LastingKind::DamageBonus;
-            const bool only_self = spec.kind == LastingKind::TakesLess || spec.kind == LastingKind::PreventDamage ||
+            const bool only_self = spec.kind == LastingKind::TakesLess || spec.kind == LastingKind::PreventDamage || spec.kind == LastingKind::Retaliate ||
                                    (spec.kind == LastingKind::DamageBonus && spec.on != LastingOn::Player);
-            const bool only_defending = spec.kind == LastingKind::DealsLess || spec.kind == LastingKind::TakesMore || spec.kind == LastingKind::AttackFlip;
+            const bool only_defending = spec.kind == LastingKind::DealsLess || spec.kind == LastingKind::TakesMore || spec.kind == LastingKind::AttackFlip ||
+                                        spec.kind == LastingKind::Weakness || spec.kind == LastingKind::ExtraPrizes;
             if ((spec.on == LastingOn::Player ? !may_be_player : only_player) || (only_self && spec.on != LastingOn::Self) ||
                 (only_defending && spec.on != LastingOn::Defending)) {
                 throw CardDataError("'" + effect + "' doesn't go \"on\" \"" + on + "\"");
             }
             const bool needs_amount = spec.kind == LastingKind::TakesLess || spec.kind == LastingKind::DealsLess || spec.kind == LastingKind::TakesMore ||
-                                      spec.kind == LastingKind::DamageBonus;
+                                      spec.kind == LastingKind::DamageBonus || spec.kind == LastingKind::ExtraPrizes;
             if (needs_amount && block.value("amount", 0) <= 0) {
                 throw CardDataError("'" + effect + "' needs a positive \"amount\"");
             }
@@ -1101,6 +1111,26 @@ namespace pokebot {
                     choose_targets(block, true);
                     const std::uint8_t count = count_of(block, 1);
                     choose_and_move(Zone::TargetEnergy, Zone::Hand, count, count, parse_filter(block));
+                } else if (op == "discard_this_card") {
+                    add(Op::DiscardThisCard);
+                } else if (op == "extra_prizes") {
+                    attack_only(op);
+                    Step extra;
+                    extra.op = Op::ExtraPrizes;
+                    extra.amount = static_cast<std::int16_t>(count_of(block, 1));
+                    add(extra);
+                } else if (op == "lock_attack") {
+                    attack_only(op);
+                    Step choose;
+                    choose.op = Op::ChooseAttack;
+                    choose.from = Zone::Active;
+                    add(choose);
+                    Step lock;
+                    lock.op = Op::AddLasting;
+                    lock.lasting.kind = LastingKind::CantUseAttack;
+                    lock.lasting.on = LastingOn::Defending;
+                    lock.lasting.until = Until::OpponentsNextTurn;
+                    add(lock);
                 } else if (op == "end_turn") {
                     if (attack_) {
                         throw CardDataError("an attack ends the turn already; \"end_turn\" is for Trainers and Abilities");
@@ -1546,14 +1576,20 @@ namespace pokebot {
                 } else if (item.contains("attack") || item.contains("per") || item.contains("less_any") || item.contains("ignore") || item.contains("cost")) {
                     throw CardDataError("only attack_cost takes \"attack\", \"per\", \"less_any\", \"ignore\" or \"cost\"");
                 }
-                if (m.what == Modifies::SurviveKnockOut) {
-                    m.if_full_hp = item.value("if_full_hp", false);
-                    m.flip = item.value("flip", false);
-                    m.from_opponent = item.value("from_opponent", false);
-                    m.discard = item.value("discard", false);
-                } else if (item.contains("if_full_hp") || item.contains("flip") || item.contains("from_opponent") || item.contains("discard")) {
-                    throw CardDataError("only survive_knock_out takes \"if_full_hp\", \"flip\", \"from_opponent\" or \"discard\"");
+                const bool survive = m.what == Modifies::SurviveKnockOut;
+                const bool taken = m.what == Modifies::DamageTaken;
+                if ((item.contains("if_full_hp") && !survive) || (item.contains("flip") && !survive && m.what != Modifies::PreventDamage) ||
+                    (item.contains("from_opponent") && !survive && !taken) || (item.contains("discard") && !survive && !taken) ||
+                    (item.contains("abilities") && m.what != Modifies::PreventEffects)) {
+                    throw CardDataError(
+                        "\"if_full_hp\" is for survive_knock_out, \"flip\" for it and prevent_damage, \"from_opponent\" and \"discard\" for it and "
+                        "damage_taken, \"abilities\" for prevent_effects");
                 }
+                m.if_full_hp = item.value("if_full_hp", false);
+                m.flip = item.value("flip", false);
+                m.from_opponent = item.value("from_opponent", false);
+                m.discard = item.value("discard", false);
+                m.abilities = item.value("abilities", false);
                 if (item.contains("condition")) {
                     if (m.what != Modifies::SpecialConditionImmune) {
                         throw CardDataError("only special_condition_immune takes \"condition\"");
@@ -1655,6 +1691,9 @@ namespace pokebot {
               "discard_stadium",
               "end_turn",
               "recover",
+              "discard_this_card",
+              "extra_prizes",
+              "lock_attack",
               "opponent_energy_to_hand",
               "switch_to_active",
               "counters_to",
@@ -1770,7 +1809,9 @@ namespace pokebot {
               "has_ability",
               "has_any_ability",
               "any_of"}},
-            {"lasting", {"cant_attack", "cant_use_attack", "cant_retreat", "no_items", "damage_bonus", "takes_less", "prevent_damage", "deals_less", "takes_more", "attack_flip"}},
+            {"lasting",
+             {"cant_attack", "cant_use_attack", "cant_retreat", "no_items", "damage_bonus", "takes_less", "prevent_damage", "deals_less", "takes_more", "attack_flip",
+              "retaliate", "weakness", "extra_prizes"}},
             {"modify",
              {"max_hp",
               "retreat_cost",
@@ -1894,6 +1935,10 @@ namespace pokebot {
                 return "end the turn";
             case Op::Recover:
                 return "recover from Special Conditions";
+            case Op::DiscardThisCard:
+                return "discard this card";
+            case Op::ExtraPrizes:
+                return "take more Prize cards";
             case Op::SwitchToActive:
                 return "switch into the Active Spot";
             case Op::EachTarget:

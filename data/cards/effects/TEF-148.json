@@ -1,0 +1,13 @@
+{
+  "passive": [
+    {
+      "modify": "damage_taken",
+      "add": -30,
+      "applies_to": "all",
+      "filter": {
+        "type": "metal"
+      },
+      "from_opponent": true
+    }
+  ]
+}

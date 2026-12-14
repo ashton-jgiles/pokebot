@@ -74,8 +74,8 @@ namespace pokebot {
                 if (by_attack) {
                     ++game.history.this_turn().knocked_out_by_attack[static_cast<std::size_t>(owner)];
                 }
-                end_effects_on(game, pokemon.id());
                 const int prizes = rules::prize_value(game, pokemon, by_attack);
+                end_effects_on(game, pokemon.id());
                 discard_pokemon(game, pokemon);
                 take_prizes(game, opponent_of(owner), prizes);
             }
@@ -198,17 +198,31 @@ namespace pokebot {
             }
             PokemonInPlay& defender = *opponent.active;
             const int damage = rules::attack_damage(game, *attacker, defender, base, options);
-            take_attack_damage(game, defender, who.self, damage);
+            take_attack_damage(game, defender, who.self, damage, base);
             return std::max(damage, 0);
         }
 
-        void take_attack_damage(GameState& game, PokemonInPlay& target, CardIndex attacker, int damage) {
-            if (damage <= 0) {
-                return;
-            }
+        void take_attack_damage(GameState& game, PokemonInPlay& target, CardIndex attacker, int damage, int base) {
             const CardIndex id = target.id();
             const std::uint8_t owner = static_cast<std::uint8_t>(owner_of(id));
             const bool from_opponent = owner_of(attacker) != owner;
+            if (damage > 0 && rules::damage_prevented_on_heads(game, target) && game.rng.coin_flip()) {
+                return;
+            }
+            if (base > 0 && from_opponent && target.tool != kNoCard) {
+                const PokemonInPlay* attacking = find_pokemon(game, attacker);
+                const CardDef& tool = game.def(target.tool);
+                const bool berry = attacking != nullptr && std::any_of(tool.modifiers.begin(), tool.modifiers.end(), [&](const Modifier& m) {
+                                       return m.what == Modifies::DamageTaken && m.discard && matches(m.from, game.def(attacking->top()));
+                                   });
+                if (berry) {
+                    game.player(owner).discard.push_back(target.tool);
+                    target.tool = kNoCard;
+                }
+            }
+            if (damage <= 0) {
+                return;
+            }
             const bool was_out = rules::is_knocked_out(game, target);
             const bool had_full_hp = target.damage_counters == 0;
             target.damage_counters = static_cast<std::uint16_t>(target.damage_counters + damage / 10);
@@ -221,6 +235,16 @@ namespace pokebot {
                         target.tool = kNoCard;
                     }
                     knocked_out = false;
+                }
+            }
+            if (from_opponent) {
+                for (const LastingEffect& effect : game.lasting) {
+                    if (effect.kind == LastingKind::Retaliate && effect.turn == game.turn && effect.pokemon == id) {
+                        if (PokemonInPlay* attacking = find_pokemon(game, attacker)) {
+                            const int counters = effect.amount > 0 ? effect.amount / 10 : damage / 10;
+                            attacking->damage_counters = static_cast<std::uint16_t>(attacking->damage_counters + counters);
+                        }
+                    }
                 }
             }
             raise(game, Event{EventKind::DamagedByAttack, owner, id, attacker});

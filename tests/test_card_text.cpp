@@ -598,6 +598,18 @@ TEST_CASE("batch 008's Pokemon are written in their printed words: each Pokemon 
           "Shuffle all Energy attached to this Pokémon into your deck, and this attack does 220 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)");
     CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"trigger": "damaged_by_attack", "once_per_turn": false, "effects": [{"op": "discard_target_energy", "on": "active"}]})"))))[0]
               .text.ends_with("discard an Energy from the Attacking Pokémon."));
+    CHECK(attack_text(json::parse(R"([{"op": "lasting", "effect": "retaliate", "amount": 80, "until": "opponents_next_turn"}])"), "none", 0) ==
+          "During your opponent's next turn, if this Pokémon is damaged by an attack (even if this Pokémon is Knocked Out), put 8 damage counters on the Attacking Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "lasting", "effect": "weakness", "on": "defending", "type": "lightning", "until": "end_of_your_next_turn"}])"), "none", 0) ==
+          "The Defending Pokémon's Weakness is now {L} until the end of your next turn.");
+    CHECK(attack_text(json::parse(R"([{"op": "lock_attack"}])"), "none", 0) ==
+          "Choose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack.");
+    CHECK(attack_text(json::parse(R"([{"op": "damage"}, {"op": "extra_prizes"}])"), "none", 0) ==
+          "If your opponent's Pokémon is Knocked Out by damage from this attack, take 1 more Prize card.");
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"passive": [{"modify": "prevent_effects", "abilities": true}]})"))))[0]
+              .text.starts_with("Prevent all effects of your opponent's Pokémon's attacks and Abilities done to this Pokémon."));
+    CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"passive": [{"modify": "prevent_damage", "flip": true}]})"))))[0]
+              .text == "If any damage is done to this Pokémon by attacks, flip a coin. If heads, prevent that damage.");
 }
 
 TEST_CASE("a part the writer can't say says so", "[card_text]") {
@@ -679,6 +691,11 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"end_turn", item(R"([{"op": "draw", "count": 1}, {"op": "end_turn"}])")},
           {"recover", attack(R"([{"op": "recover"}])")},
           {"opponent_energy_to_hand", attack(R"([{"op": "opponent_energy_to_hand", "on": "active"}])")},
+          {"discard_this_card",
+           with(trainer("tool", json::parse(R"([{"op": "counters_to", "count": 12, "on": "active"}, {"op": "discard_this_card"}])"), json::array()),
+                json{{"trigger", "damaged_by_attack"}})},
+          {"extra_prizes", attack(R"([{"op": "damage"}, {"op": "extra_prizes"}])")},
+          {"lock_attack", attack(R"([{"op": "damage"}, {"op": "lock_attack"}])")},
           {"switch_to_active", powered(R"({"trigger": "played_to_bench", "effects": [{"op": "may", "effects": [{"op": "switch_to_active"}]}]})")},
           {"counters_to", attack(R"([{"op": "counters_to", "count": 2, "targets": 2}])")},
           {"target_energy_to_hand",
@@ -808,7 +825,10 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"prevent_damage", lasting(R"({"effect": "prevent_damage", "until": "opponents_next_turn"})")},
           {"deals_less", lasting(R"({"effect": "deals_less", "on": "defending", "amount": 30, "until": "opponents_next_turn"})")},
           {"takes_more", lasting(R"({"effect": "takes_more", "on": "defending", "amount": 30, "until": "your_next_turn"})")},
-          {"attack_flip", lasting(R"({"effect": "attack_flip", "on": "defending", "until": "opponents_next_turn"})")}}},
+          {"attack_flip", lasting(R"({"effect": "attack_flip", "on": "defending", "until": "opponents_next_turn"})")},
+          {"retaliate", lasting(R"({"effect": "retaliate", "amount": 60, "until": "opponents_next_turn"})")},
+          {"weakness", lasting(R"({"effect": "weakness", "on": "defending", "type": "fire", "until": "end_of_your_next_turn"})")},
+          {"extra_prizes", lasting(R"({"effect": "extra_prizes", "on": "defending", "amount": 2, "until": "your_next_turn"})")}}},
         {"modify",
          {{"max_hp", tool(R"([{"modify": "max_hp", "add": 50}])")},
           {"retreat_cost", tool(R"([{"modify": "retreat_cost", "set": 0}])")},

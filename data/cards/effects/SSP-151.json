@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Ready to Ram": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "retaliate",
+          "until": "opponents_next_turn",
+          "amount": 60
+        }
+      ]
+    },
+    "Smashing Headbutt": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "move_attached_energy",
+          "to": "discard",
+          "count": 2
+        }
+      ]
+    }
+  }
+}

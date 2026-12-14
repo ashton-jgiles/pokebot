@@ -63,7 +63,8 @@ namespace pokebot::rules {
 
     // base damage -> attacker effects -> Weakness -> Resistance -> defender effects
     bool damage_prevented(const GameState& game, const PokemonInPlay& attacker, const PokemonInPlay& defender);
-    bool effects_prevented(const GameState& game, const PokemonInPlay& pokemon);
+    bool effects_prevented(const GameState& game, const PokemonInPlay& pokemon, bool by_ability = false);
+    bool damage_prevented_on_heads(const GameState& game, const PokemonInPlay& pokemon);
     bool effects_prevention_in_play(const GameState& game);
     bool bench_counters_prevented(const GameState& game);
     bool special_conditions_immune(const GameState& game, const PokemonInPlay& pokemon);

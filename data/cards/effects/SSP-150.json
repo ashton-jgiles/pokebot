@@ -1,0 +1,22 @@
+{
+  "abilities": {
+    "Expert Hider": {
+      "passive": [
+        {
+          "modify": "prevent_damage",
+          "flip": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Lick Whip": {
+      "effects": [
+        {
+          "op": "damage_to",
+          "amount": 30
+        }
+      ]
+    }
+  }
+}

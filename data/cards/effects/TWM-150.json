@@ -1,0 +1,11 @@
+{
+  "trigger": "damaged_by_attack",
+  "effects": [
+    {
+      "op": "move_energy",
+      "player": "opponent",
+      "on": "active",
+      "to": "bench"
+    }
+  ]
+}

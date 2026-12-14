@@ -287,7 +287,8 @@ namespace pokebot {
 
             // The slots of that side's Pokemon this step may choose: on the Bench, or anywhere in play.
             bool shielded(const GameState& game, const EffectRun& run, const PokemonInPlay& pokemon) {
-                return run.program.kind == ProgramKind::Attack && owner_of(pokemon.id()) != run.who.player && rules::effects_prevented(game, pokemon);
+                const bool ability = run.program.kind == ProgramKind::Ability;
+                return (run.program.kind == ProgramKind::Attack || ability) && owner_of(pokemon.id()) != run.who.player && rules::effects_prevented(game, pokemon, ability);
             }
 
             FixedVector<Slot, kMaxBenchSize + 1> targetable(const GameState& game, const EffectRun& run, const Step& step) {
@@ -295,8 +296,8 @@ namespace pokebot {
                 const PlayerState& p = game.player(player_on(step.side, run.who.player));
                 const Program& program = program_of(game, run.program);
                 const bool damage_next = step.op == Op::ChooseTargets && run.pc + 1U < program.size() && program[run.pc + 1U].op == Op::DamageTargets;
-                const bool may_shield = !damage_next && run.program.kind == ProgramKind::Attack && player_on(step.side, run.who.player) != run.who.player &&
-                                        rules::effects_prevention_in_play(game);
+                const bool may_shield = !damage_next && (run.program.kind == ProgramKind::Attack || run.program.kind == ProgramKind::Ability) &&
+                                        player_on(step.side, run.who.player) != run.who.player && rules::effects_prevention_in_play(game);
                 const Op next = run.pc + 1U < program.size() ? program[run.pc + 1U].op : Op::Custom;
                 const bool counters = step.op == Op::PlaceCounters || (step.op == Op::ChooseTargets && (next == Op::CountersOnTargets || next == Op::MoveCounters));
                 const bool bench_shield = counters && run.program.kind != ProgramKind::Trainer && player_on(step.side, run.who.player) != run.who.player &&
@@ -308,7 +309,8 @@ namespace pokebot {
                         continue;
                     }
                     if (run.targets.contains(pokemon.id()) || (step.needs_energy && pokemon.energy.empty()) || (step.needs_damage && pokemon.damage_counters == 0) ||
-                        !matches_pokemon(game, step.filter, pokemon) || (may_shield && rules::effects_prevented(game, pokemon))) {
+                        !matches_pokemon(game, step.filter, pokemon) ||
+                        (may_shield && rules::effects_prevented(game, pokemon, run.program.kind == ProgramKind::Ability))) {
                         continue;
                     }
                     slots.push_back(slot);
@@ -325,6 +327,16 @@ namespace pokebot {
             // The attacks a copy attack may use: each attack of each matching Benched Pokemon, except other copy attacks.
             std::vector<Action> copy_options(const GameState& game, const EffectRun& run, const Step& step) {
                 std::vector<Action> options;
+                if (step.from == Zone::Active) {
+                    const PlayerState& opponent = game.player(opponent_of(run.who.player));
+                    if (opponent.active) {
+                        const CardIndex top = opponent.active->top();
+                        for (std::size_t a = 0; a < game.def(top).attacks.size(); ++a) {
+                            options.push_back(Action{ActionKind::ChooseAttack, top, kActiveSlot, static_cast<std::uint8_t>(a)});
+                        }
+                    }
+                    return options;
+                }
                 std::vector<std::pair<const CardDef*, std::uint8_t>> seen;
                 const PlayerState& p = game.player(run.who.player);
                 for (std::size_t i = 0; i < p.bench.size(); ++i) {
@@ -397,7 +409,7 @@ namespace pokebot {
                     }
                     const int base = step.amount + step.per * count_value(game, run, step.count, target);
                     const int damage = rules::attack_damage(game, *attacker, *target, base, damage_options(run));
-                    take_attack_damage(game, *target, run.who.self, damage);
+                    take_attack_damage(game, *target, run.who.self, damage, base);
                 }
             }
 
@@ -866,6 +878,15 @@ namespace pokebot {
                                 }
                             }
                         }
+                        break;
+                    case Op::DiscardThisCard:
+                        if (PokemonInPlay* holder = find_pokemon(game, run.who.self); holder != nullptr && holder->tool == run.who.source) {
+                            game.player(owner_of(run.who.source)).discard.push_back(holder->tool);
+                            holder->tool = kNoCard;
+                        }
+                        break;
+                    case Op::ExtraPrizes:
+                        game.flags.extra_prizes = static_cast<std::uint8_t>(game.flags.extra_prizes + step.amount);
                         break;
                     case Op::EndTurn:
                         game.flags.turn_ends = game.current_player == run.who.player;

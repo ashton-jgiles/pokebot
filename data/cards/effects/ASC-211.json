@@ -1,0 +1,27 @@
+{
+  "passive": [
+    {
+      "modify": "damage_taken",
+      "add": -50,
+      "filter": {
+        "type": "dragon"
+      },
+      "from": {
+        "any_of": [
+          {
+            "type": "grass"
+          },
+          {
+            "type": "fire"
+          },
+          {
+            "type": "water"
+          },
+          {
+            "type": "lightning"
+          }
+        ]
+      }
+    }
+  ]
+}
