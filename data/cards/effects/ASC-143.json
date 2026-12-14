@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Final Chain": {
+      "trigger": "knocked_out_by_attack",
+      "once_per_turn": false,
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Mochi Rush": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "damage_bonus",
+          "amount": 50,
+          "this_attack": true,
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

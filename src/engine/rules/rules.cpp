@@ -213,6 +213,20 @@ namespace pokebot::rules {
             return effect.kind == kind && effect.turn == game.turn && effect.pokemon == pokemon.id();
         }
 
+        bool lasting_matches(const GameState& game, const LastingEffect& effect, const PokemonInPlay& pokemon) {
+            if (!effect.filtered) {
+                return true;
+            }
+            const CardDef& def = game.def(effect.source.card);
+            const Program* program = &def.program;
+            if (effect.source.kind == ProgramKind::Attack) {
+                program = &def.attacks[effect.source.index].program;
+            } else if (effect.source.kind == ProgramKind::Ability) {
+                program = &def.abilities[effect.source.index].program;
+            }
+            return effect.step >= program->size() || detail::matches_pokemon(game, (*program)[effect.step].filter, pokemon);
+        }
+
         struct ModifierTotals {
             int dealt = 0;
             int taken = 0;
@@ -249,6 +263,7 @@ namespace pokebot::rules {
             const CardDef& attacking = game.def(attacker.top());
             for (const LastingEffect& effect : game.lasting) {
                 if (effect.kind == LastingKind::DamageBonus && effect.turn == game.turn && effect.player == player &&
+                    (effect.attack.text_from == kNoCard || effect.attack == game.history.this_turn().attack) &&
                     (effect.pokemon == kNoCard || effect.pokemon == attacker.id()) && is_active(game, defender) && (!effect.only_ex || defender_ex) &&
                     (!effect.attacker_no_rule_box || !attacking.rules.ex) &&
                     (!effect.attacker_type || std::find(attacking.types.begin(), attacking.types.end(), *effect.attacker_type) != attacking.types.end())) {
@@ -278,6 +293,11 @@ namespace pokebot::rules {
         template <class Walk>
         std::optional<Weakness> weakness_from(const GameState& game, const Walk& walk, const PokemonInPlay& pokemon) {
             std::optional<Weakness> w = game.def(pokemon.top()).weakness;
+            for (const LastingEffect& effect : game.lasting) {
+                if (lasting_on(game, effect, LastingKind::NoWeakness, pokemon)) {
+                    return std::nullopt;
+                }
+            }
             for (const LastingEffect& effect : game.lasting) {
                 if (lasting_on(game, effect, LastingKind::Weakness, pokemon) && effect.attacker_type) {
                     return Weakness{*effect.attacker_type, w ? w->multiplier : 2};
@@ -315,7 +335,9 @@ namespace pokebot::rules {
             const bool opponents = owner_of(attacker.id()) != owner_of(defender.id());
             const CardDef& attacking = game.def(attacker.top());
             for (const LastingEffect& effect : game.lasting) {
-                if (lasting_on(game, effect, LastingKind::TakesLess, defender)) {
+                const bool everyone = effect.kind == LastingKind::TakesLess && effect.turn == game.turn && effect.pokemon == kNoCard &&
+                                      effect.player == owner_of(defender.id()) && opponents && lasting_matches(game, effect, defender);
+                if (everyone || (lasting_on(game, effect, LastingKind::TakesLess, defender) && lasting_matches(game, effect, attacker))) {
                     damage -= effect.amount;
                 } else if (lasting_on(game, effect, LastingKind::TakesMore, defender)) {
                     damage += effect.amount;
@@ -323,6 +345,7 @@ namespace pokebot::rules {
             }
             for (const LastingEffect& effect : game.lasting) {
                 if (opponents && lasting_on(game, effect, LastingKind::PreventDamage, defender) && (!effect.from_basic || attacking.stage == Stage::Basic) &&
+                    lasting_matches(game, effect, attacker) &&
                     (effect.amount == 0 || std::max(damage, 0) <= effect.amount)) {
                     prevented = true;
                 }
@@ -710,9 +733,26 @@ namespace pokebot::rules {
     }
 
     bool attack_needs_flip(const GameState& game, const PokemonInPlay& attacker) {
-        return std::any_of(game.lasting.begin(), game.lasting.end(), [&](const LastingEffect& effect) {
-            return lasting_on(game, effect, LastingKind::AttackFlip, attacker);
-        });
+        return attack_flip_coins(game, attacker) > 0;
+    }
+
+    int attack_flip_coins(const GameState& game, const PokemonInPlay& attacker) {
+        int coins = 0;
+        for (const LastingEffect& effect : game.lasting) {
+            if (lasting_on(game, effect, LastingKind::AttackFlip, attacker)) {
+                coins = std::max(coins, std::max<int>(effect.amount, 1));
+            }
+        }
+        return coins;
+    }
+
+    bool can_attach_from_hand(const GameState& game, const PokemonInPlay& pokemon) {
+        return std::none_of(game.lasting.begin(), game.lasting.end(),
+                            [&](const LastingEffect& effect) { return lasting_on(game, effect, LastingKind::NoEnergyFromHand, pokemon); });
+    }
+
+    bool can_evolve_from_hand(const GameState& game, int player) {
+        return !lasting_applies(game, LastingKind::NoEvolving, player, kNoCard);
     }
 
     namespace {

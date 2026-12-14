@@ -134,7 +134,7 @@ namespace pokebot {
         } // namespace
 
         bool custom_condition(const GameState& game, int player, CustomEffect effect) {
-            if (effect == CustomEffect::RareCandy && rules::is_first_turn(game)) {
+            if (effect == CustomEffect::RareCandy && (rules::is_first_turn(game) || !rules::can_evolve_from_hand(game, player))) {
                 return false;
             }
             return !pairs_for(game, player, effect, true).empty();

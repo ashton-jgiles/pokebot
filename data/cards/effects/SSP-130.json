@@ -1,0 +1,56 @@
+{
+  "attacks": {
+    "Metal Defender": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "no_weakness",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  },
+  "abilities": {
+    "Assemble Alloy": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "count": 2,
+              "filter": {
+                "basic": true,
+                "kind": "energy",
+                "type": "metal"
+              },
+              "from": "discard",
+              "op": "attach_spread",
+              "target": {
+                "type": "metal"
+              },
+              "up_to": true
+            }
+          ],
+          "op": "may"
+        }
+      ],
+      "requires": [
+        {
+          "discard_has": {
+            "basic": true,
+            "kind": "energy",
+            "type": "metal"
+          }
+        },
+        {
+          "in_play_has": {
+            "type": "metal"
+          }
+        }
+      ],
+      "trigger": "evolved"
+    }
+  }
+}

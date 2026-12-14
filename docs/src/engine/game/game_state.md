@@ -132,7 +132,7 @@ the choices made so far (`chosen`, `chosen_pokemon`), and two working numbers: t
 
 An effect that lasts for a turn: `kind`, the `player` it affects, the `pokemon` it's on (or
 `kNoCard` for the whole player), an `attack` (for "can't use this attack"), `amount` and `only_ex`
-(for a damage bonus), and the `turn` it applies during. `GameState::lasting` holds up to 12. See
+(for a damage bonus), where its filter is (`filtered`, `source`, `step`), and the `turn` it applies during. `GameState::lasting` holds up to 12. See
 [lasting effects](../actions/lasting.md).
 
 ## `GameHistory`

@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Flashing Barrier": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "prevent_damage",
+          "until": "opponents_next_turn",
+          "from": {
+            "stage": "evolution"
+          }
+        }
+      ]
+    },
+    "Sonic Edge": {
+      "effects": [
+        {
+          "op": "ignore_defender_effects"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

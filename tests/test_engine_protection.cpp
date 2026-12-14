@@ -3,6 +3,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "engine/engine.hpp"
+#include "engine/internal.hpp"
 #include "engine/invariants/invariants.hpp"
 #include "engine/rules/rules.hpp"
 #include "support/test_cards.hpp"
@@ -18,6 +19,7 @@ using pokebot::DecisionKind;
 using pokebot::EnergyType;
 using pokebot::GameState;
 using pokebot::kActiveSlot;
+namespace rules = pokebot::rules;
 
 namespace {
 
@@ -156,6 +158,17 @@ namespace {
             with("Signal", 50, R"([{"op": "damage"}, {"op": "extra_prizes"}])"),
             with("Lock", 10, R"([{"op": "damage"}, {"op": "lock_attack"}])"),
             with("Pollen", 10, R"([{"op": "damage"}, {"op": "lasting", "effect": "extra_prizes", "on": "defending", "amount": 2, "until": "your_next_turn"}])"),
+            with("Lava", 10, R"([{"op": "damage"}, {"op": "lasting", "effect": "prevent_damage", "from": {"burned": true}, "until": "opponents_next_turn"}])"),
+            with("Guard", 10,
+                 R"([{"op": "damage"}, {"op": "lasting", "effect": "takes_less", "on": "player", "amount": 30, "target": {"type": "fire"}, "until": "opponents_next_turn"}])"),
+            with("Rush", 10, R"([{"op": "damage"}, {"op": "lasting", "effect": "damage_bonus", "amount": 50, "this_attack": true, "until": "your_next_turn"}])"),
+            with("Steel", 10, R"([{"op": "damage"}, {"op": "lasting", "effect": "no_weakness", "until": "opponents_next_turn"}])"),
+            with("Ink", 10, R"([{"op": "damage"}, {"op": "lasting", "effect": "attack_flip", "on": "defending", "coins": 2, "until": "opponents_next_turn"}])"),
+            with("Jam", 10, R"([{"op": "damage"}, {"op": "lasting", "effect": "no_evolving", "on": "player", "player": "opponent", "until": "opponents_next_turn"}])"),
+            with("Shards", 10, R"([{"op": "damage"}, {"op": "lasting", "effect": "no_energy_from_hand", "on": "defending", "until": "opponents_next_turn"}])"),
+            with("Chill", 10, R"([{"op": "damage"}, {"op": "lasting", "effect": "end_of_turn_counters", "on": "defending", "amount": 90, "until": "opponents_next_turn"}])"),
+            with("Crunch", 0, R"([{"op": "lasting", "effect": "end_of_turn_knock_out", "on": "defending", "until": "opponents_next_turn"}])"),
+            with("Unleash", 10, R"([{"op": "damage"}, {"op": "lasting", "effect": "cant_attack", "on": "player", "until": "your_next_turn"}])"),
         };
         CardDB db;
         for (const auto& card :
@@ -435,7 +448,7 @@ TEST_CASE("the Defending Pokemon can't use a chosen attack during the opponent's
     pokebot::apply(f.game, attack(5));
     REQUIRE(f.game.decision().kind == DecisionKind::ChooseAttack);
     const auto options = pokebot::legal_actions(f.game);
-    CHECK(options.size() == 7);
+    CHECK(options.size() == 17);
     pokebot::apply(f.game, options[0]);
     REQUIRE(f.game.current_player == f.them);
     const auto actions = pokebot::legal_actions(f.game);
@@ -467,4 +480,112 @@ TEST_CASE("damage prevented on heads, and effects of Abilities prevented", "[pro
     test::set_active(f.game, f.them, "TST-12");
     CHECK(pokebot::rules::effects_prevented(f.game, *f.theirs().active, true));
     CHECK_FALSE(pokebot::rules::effects_prevented(f.game, *f.mine().active, true));
+}
+
+TEST_CASE("lasting protection with a filter on the attacker or on your Pokemon, and a bonus for this attack only", "[protection]") {
+    {
+        ToolFixture f;
+        pokebot::apply(f.game, attack(7));
+        f.game.player(f.them).active->special.burned = true;
+        pokebot::apply(f.game, attack(0));
+        CHECK(f.mine().active->damage_counters == 0);
+        f.check_cards();
+    }
+    {
+        ToolFixture f;
+        f.both_attack(7, 0);
+        CHECK(f.mine().active->damage_counters == 5);
+    }
+    {
+        ToolFixture f;
+        f.both_attack(8, 0);
+        CHECK(f.mine().active->damage_counters == 2);
+        f.check_cards();
+    }
+    {
+        ToolFixture f;
+        f.both_attack(9, 0);
+        pokebot::apply(f.game, attack(9));
+        CHECK(f.theirs().active->damage_counters == 1 + 6);
+    }
+    {
+        ToolFixture f;
+        f.both_attack(9, 0);
+        pokebot::apply(f.game, attack(0));
+        CHECK(f.theirs().active->damage_counters == 1 + 5);
+        f.check_cards();
+    }
+}
+
+TEST_CASE("no Weakness, and an attack that needs 2 heads", "[protection]") {
+    {
+        ToolFixture f;
+        f.both_attack(3, 10);
+        pokebot::apply(f.game, attack(0));
+        CHECK(f.theirs().active->damage_counters == 1 + 5);
+        f.check_cards();
+    }
+    int happened = 0;
+    for (int seed = 0; seed < 16; ++seed) {
+        ToolFixture f;
+        for (int i = 0; i < seed; ++i) {
+            f.game.rng.coin_flip();
+        }
+        f.both_attack(11, 0);
+        happened += f.mine().active->damage_counters == 5 ? 1 : 0;
+        CHECK((f.mine().active->damage_counters == 0 || f.mine().active->damage_counters == 5));
+    }
+    CHECK(happened > 0);
+    CHECK(happened < 8);
+}
+
+TEST_CASE("locks: no evolving from the hand, no Energy from the hand on the Defending Pokemon, none of your Pokemon attacking", "[protection]") {
+    {
+        ToolFixture f;
+        pokebot::apply(f.game, attack(12));
+        CHECK_FALSE(rules::can_evolve_from_hand(f.game, f.them));
+        CHECK(rules::can_evolve_from_hand(f.game, f.me));
+    }
+    {
+        ToolFixture f;
+        test::put_in_hand(f.game, f.them, "TST-19");
+        pokebot::apply(f.game, attack(13));
+        const auto actions = pokebot::legal_actions(f.game);
+        const auto attach_to = [&](pokebot::Slot slot) {
+            return std::any_of(actions.begin(), actions.end(), [&](const Action& a) { return a.kind == ActionKind::AttachEnergy && a.target == slot; });
+        };
+        CHECK_FALSE(attach_to(kActiveSlot));
+        CHECK(attach_to(pokebot::bench_slot(0)));
+        f.check_cards();
+    }
+    {
+        ToolFixture f;
+        f.both_attack(16, 0);
+        CHECK_FALSE(rules::can_attack(f.game, f.me, false));
+        f.check_cards();
+    }
+}
+
+TEST_CASE("at the end of the opponent's next turn, damage counters or a Knock Out", "[protection]") {
+    {
+        ToolFixture f;
+        f.both_attack(14, 0);
+        CHECK(f.theirs().active->damage_counters == 1 + 9);
+        f.check_cards();
+    }
+    {
+        ToolFixture f;
+        const auto prizes = f.mine().prizes.size();
+        f.both_attack(15, 0);
+        CHECK(f.mine().prizes.size() == prizes - 1);
+        f.check_cards();
+    }
+}
+
+TEST_CASE("the opponent's Active Pokemon is Knocked Out once its damage reaches its HP", "[protection]") {
+    ToolFixture f;
+    const auto conditions = pokebot::compile_conditions(json::parse(R"([{"opponent_active_knocked_out": true}])"));
+    CHECK_FALSE(pokebot::detail::holds_for(f.game, f.me, f.mine().active->id(), conditions));
+    f.theirs().active->damage_counters = 30;
+    CHECK(pokebot::detail::holds_for(f.game, f.me, f.mine().active->id(), conditions));
 }

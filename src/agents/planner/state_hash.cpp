@@ -134,7 +134,11 @@ namespace pokebot {
                     add(static_cast<std::uint64_t>(static_cast<std::uint16_t>(effect.amount)));
                     add(static_cast<std::uint64_t>(effect.only_ex) | (static_cast<std::uint64_t>(effect.prevent_effects) << 1U) |
                         (static_cast<std::uint64_t>(effect.from_basic) << 2U) | (static_cast<std::uint64_t>(effect.attacker_no_rule_box) << 3U) |
-                        (effect.attacker_type ? (static_cast<std::uint64_t>(*effect.attacker_type) + 1U) << 4U : 0U));
+                        (effect.attacker_type ? (static_cast<std::uint64_t>(*effect.attacker_type) + 1U) << 4U : 0U) |
+                        (static_cast<std::uint64_t>(effect.filtered) << 9U));
+                    add(effect.source.card);
+                    add(static_cast<std::uint64_t>(effect.source.kind) | (static_cast<std::uint64_t>(effect.source.index) << 8U) |
+                        (static_cast<std::uint64_t>(effect.step) << 16U));
                     add(effect.turn);
                 }
 

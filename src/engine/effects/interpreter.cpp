@@ -1197,6 +1197,8 @@ namespace pokebot {
                     return run != nullptr && last.player == player && last.attacker == run->who.self && last.attack.text_from != kNoCard &&
                            game.def(last.attack.text_from).attacks[last.attack.index].name == condition.filter.has_attack;
                 }
+                case ConditionKind::OpponentActiveKnockedOut:
+                    return opponent.active && rules::is_knocked_out(game, *opponent.active);
                 case ConditionKind::OtherUsedLastTurn: {
                     const TurnRecord& last = game.history.your_last_turn();
                     if (run == nullptr || last.player != player || last.attacker == kNoCard || last.attacker == run->who.self) {

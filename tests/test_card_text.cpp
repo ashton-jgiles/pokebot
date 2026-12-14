@@ -608,6 +608,21 @@ TEST_CASE("batch 008's Pokemon are written in their printed words: each Pokemon 
           "If your opponent's Pokémon is Knocked Out by damage from this attack, take 1 more Prize card.");
     CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"passive": [{"modify": "prevent_effects", "abilities": true}]})"))))[0]
               .text.starts_with("Prevent all effects of your opponent's Pokémon's attacks and Abilities done to this Pokémon."));
+    CHECK(attack_text(json::parse(R"([{"op": "lasting", "effect": "prevent_damage", "from": {"stage": "evolution"}, "until": "opponents_next_turn"}])"), "none", 0) ==
+          "During your opponent's next turn, prevent all damage done to this Pokémon by attacks from Evolution Pokémon.");
+    CHECK(attack_text(json::parse(R"([{"op": "lasting", "effect": "takes_less", "amount": 100, "from": {"stage": "evolution"}, "until": "opponents_next_turn"}])"), "none", 0) ==
+          "During your opponent's next turn, this Pokémon takes 100 less damage from attacks from Evolution Pokémon (after applying Weakness and Resistance).");
+    CHECK(attack_text(json::parse(R"([{"op": "lasting", "effect": "end_of_turn_knock_out", "on": "defending", "until": "opponents_next_turn"}])"), "none", 0) ==
+          "At the end of your opponent's next turn, the Defending Pokémon will be Knocked Out.");
+    CHECK(attack_text(json::parse(R"([{"op": "lasting", "effect": "no_weakness", "until": "opponents_next_turn"}])"), "none", 0) ==
+          "During your opponent's next turn, this Pokémon has no Weakness.");
+    CHECK(attack_text(json::parse(R"([{"op": "lasting", "effect": "attack_flip", "on": "defending", "coins": 2, "until": "opponents_next_turn"}])"), "none", 0) ==
+          "During your opponent's next turn, if the Defending Pokémon tries to use an attack, your opponent flips 2 coins. If either of them is tails, that attack doesn't "
+          "happen.");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"opponent_active_is": {"stage": "basic"}}, "then": [{"op": "lasting", "effect": "cant_attack", "on": "defending", "until": "opponents_next_turn"}]}])"), "none", 0) ==
+          "If the Defending Pokémon is a Basic Pokémon, it can't attack during your opponent's next turn.");
+    CHECK(attack_text(json::parse(R"([{"op": "damage"}, {"op": "if", "condition": {"opponent_active_knocked_out": true}, "then": [{"op": "lasting", "effect": "prevent_damage", "prevent_effects": true, "until": "opponents_next_turn"}]}])"), "none", 0) ==
+          "If your opponent's Pokémon is Knocked Out by damage from this attack, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon.");
     CHECK(pokebot::write_card_text(compiled(ability(json::parse(R"({"passive": [{"modify": "prevent_damage", "flip": true}]})"))))[0]
               .text == "If any damage is done to this Pokémon by attacks, flip a coin. If heads, prevent that damage.");
 }
@@ -771,7 +786,8 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"opponent_active_affected", condition(R"({"opponent_active_affected": true})")},
           {"self_healed", condition(R"({"self_healed": true})")},
           {"self_used_last_turn", condition(R"({"self_used_last_turn": "Form Ranks"})")},
-          {"other_used_last_turn", condition(R"({"other_used_last_turn": {"ancient": true}})")}}},
+          {"other_used_last_turn", condition(R"({"other_used_last_turn": {"ancient": true}})")},
+          {"opponent_active_knocked_out", condition(R"({"opponent_active_knocked_out": true})")}}},
         {"count",
          {{"heads", count(R"({"of": "heads"})")},
           {"moved", count(R"({"of": "moved"})")},
@@ -806,6 +822,7 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"damage_counters", found(R"({"kind": "pokemon", "damage_counters": 6})")},
           {"damaged", attack(R"([{"op": "damage"}, {"op": "damage_to", "amount": 60, "on": "bench", "target": {"damaged": true}}])")},
           {"has_special_energy", condition(R"({"opponent_active_is": {"has_special_energy": true}})")},
+          {"burned", lasting(R"({"effect": "prevent_damage", "from": {"burned": true}, "until": "opponents_next_turn"})")},
           {"not_name", found(R"({"kind": "pokemon", "not_name": "Pecharunt ex"})")},
           {"not_type", found(R"({"kind": "pokemon", "not_type": "darkness"})")},
           {"tera", found(R"({"kind": "pokemon", "tera": true})")},
@@ -828,7 +845,12 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"attack_flip", lasting(R"({"effect": "attack_flip", "on": "defending", "until": "opponents_next_turn"})")},
           {"retaliate", lasting(R"({"effect": "retaliate", "amount": 60, "until": "opponents_next_turn"})")},
           {"weakness", lasting(R"({"effect": "weakness", "on": "defending", "type": "fire", "until": "end_of_your_next_turn"})")},
-          {"extra_prizes", lasting(R"({"effect": "extra_prizes", "on": "defending", "amount": 2, "until": "your_next_turn"})")}}},
+          {"extra_prizes", lasting(R"({"effect": "extra_prizes", "on": "defending", "amount": 2, "until": "your_next_turn"})")},
+          {"no_weakness", lasting(R"({"effect": "no_weakness", "until": "opponents_next_turn"})")},
+          {"no_evolving", lasting(R"({"effect": "no_evolving", "on": "player", "player": "opponent", "until": "opponents_next_turn"})")},
+          {"no_energy_from_hand", lasting(R"({"effect": "no_energy_from_hand", "on": "defending", "until": "opponents_next_turn"})")},
+          {"end_of_turn_counters", lasting(R"({"effect": "end_of_turn_counters", "on": "defending", "amount": 90, "until": "opponents_next_turn"})")},
+          {"end_of_turn_knock_out", lasting(R"({"effect": "end_of_turn_knock_out", "on": "defending", "until": "opponents_next_turn"})")}}},
         {"modify",
          {{"max_hp", tool(R"([{"modify": "max_hp", "add": 50}])")},
           {"retreat_cost", tool(R"([{"modify": "retreat_cost", "set": 0}])")},

@@ -60,6 +60,7 @@ namespace pokebot {
                 switch (game.phase) {
                     case TurnPhase::AfterMain:
                         discard_end_of_turn_energy(game);
+                        end_of_turn_effects(game);
                         raise(game, Event{EventKind::TurnEnding, game.current_player, kNoCard, kNoCard});
                         game.phase = TurnPhase::Checkup;
                         pokemon_checkup(game);

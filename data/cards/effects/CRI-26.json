@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Critical Slash": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_knocked_out": true
+          },
+          "then": [
+            {
+              "op": "lasting",
+              "effect": "prevent_damage",
+              "prevent_effects": true,
+              "until": "opponents_next_turn"
+            }
+          ]
+        }
+      ]
+    },
+    "Boundless Power": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

@@ -64,6 +64,9 @@ namespace pokebot {
             if (filter.damaged && (pokemon.damage_counters > 0) != *filter.damaged) {
                 return false;
             }
+            if (filter.burned && pokemon.special.burned != *filter.burned) {
+                return false;
+            }
             if (filter.has_special_energy) {
                 const bool special = std::any_of(pokemon.energy.begin(), pokemon.energy.end(),
                                                  [&](CardIndex card) { return game.def(card).energy_kind == EnergyKind::Special; });

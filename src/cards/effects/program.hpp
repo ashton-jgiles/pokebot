@@ -129,6 +129,7 @@ namespace pokebot {
         std::optional<bool> damaged;
         std::optional<int> damage_counters;
         std::optional<bool> has_special_energy;
+        std::optional<bool> burned;
         std::vector<CardFilter> any_of;
 
         bool operator==(const CardFilter&) const = default;
@@ -187,6 +188,7 @@ namespace pokebot {
         SelfHealed,
         SelfUsedLastTurn,
         OtherUsedLastTurn,
+        OpponentActiveKnockedOut,
     };
 
     // The one-of-a-kind cards with their own C++.
@@ -258,6 +260,11 @@ namespace pokebot {
         Retaliate,   // damage counters on the Attacking Pokemon when the opponent's attack damages this one
         Weakness,    // the Pokemon's Weakness type is `attacker_type`
         ExtraPrizes, // a Knock Out of the Pokemon gives `amount` more Prize cards
+        NoWeakness,
+        NoEvolving,        // the player can't play Pokemon from their hand to evolve
+        NoEnergyFromHand,  // no Energy can be attached to the Pokemon from the hand
+        EndOfTurnCounters, // at the end of the turn, `amount` worth of damage counters on the Pokemon
+        EndOfTurnKnockOut, // at the end of the turn, the Pokemon is Knocked Out
     };
 
     enum class Until : std::uint8_t {
@@ -282,6 +289,8 @@ namespace pokebot {
         bool from_basic = false;
         bool attacker_no_rule_box = false;
         std::optional<EnergyType> attacker_type;
+        bool filtered = false;
+        bool this_attack = false;
 
         bool operator==(const LastingSpec&) const = default;
     };

@@ -41,6 +41,9 @@ bend; this file is where they live.
 | `can_play_supporter(game, player)` | Not yet this turn, and not on turn 1 | |
 | `can_play_stadium(game, player, card)` | Not yet this turn, and not the same name as the one in play | Copperajah |
 | `can_attach_tool(game, pokemon)` | It has no Tool | Rotom ex's Multi Adapter |
+| `can_attach_from_hand(game, pokemon)` | Yes, unless a lasting `NoEnergyFromHand` is on it (the turn's attachment from the hand can't go there) | Glimmora |
+| `can_evolve_from_hand(game, player)` | Yes, unless a lasting `NoEvolving` is on the player: no evolving from the hand, Rare Candy included | Bronzong (Evolution Jammer) |
+| `attack_flip_coins(game, attacker)`, `attack_needs_flip` | How many coins a lasting `attack_flip` makes the attack flip (0 for none); any tails and it doesn't happen | Octillery, Daze |
 | `stadium_in_play(game)` | Whichever player's Stadium is in play, or `kNoCard` | |
 | `attacks_per_turn(game, pokemon)` | 1, or an `attacks_per_turn` passive's `set` | Dipplin, Goldeen, Seaking (Festival Lead with Festival Grounds) |
 | `can_evolve(game, pokemon)` | Not on either player's first turn, not on the turn it was played, stack not full | |

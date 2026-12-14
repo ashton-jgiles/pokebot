@@ -2930,7 +2930,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Supporters "that have "Team Rocket" in their name"; "Basic {L} Energy", not "Energy card", for the searches by
     heads. The rest are joining words ("and" or a new sentence), "place" for "put", and the HTML around reminders.
     Re-run: all tests pass; facts 69/69, words 59; no failed sim game saved.
-- **C3.17, the twelfth engine slice: protection and Tools (2026-12-13).** The rules, before any code:
+- **C3.17, the twelfth engine slice: protection and Tools (2026-12-13). Signed off. Done, built and tested (668 tests, batch 026: facts 41/41).** The rules, before any code:
   - **Tools that answer damage:** a Tool's card-level `"trigger": "damaged_by_attack"` runs as the Ability trigger
     does: its Pokémon is Active and was damaged by the opponent's attack, even if Knocked Out; its `requires` are
     checked on that Pokémon. `discard_this_card` discards the Tool afterwards (Deluxe Bomb).
@@ -2961,6 +2961,32 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     and Fezandipiti's Energy Feather were set to the translator's reading. Re-run: all 668 tests pass; review 026: 32
     cards, 0 that don't load, facts 41/41, words 30 (place/put, "it" for "this Pokémon", Oranguru's sentence order,
     Handheld Fan's "their", Deluxe Bomb's "if you placed any"); no failed sim game saved.
+- **C3.18, the thirteenth engine slice: lasting effects (2026-12-13).** The rules, before any code:
+  - **Filters:** `prevent_damage` and `takes_less` on this Pokémon take `from`, a filter on the Attacking Pokémon as it is
+    in play (Burned counts: the filter `burned`). `takes_less` on the player (`"on": "player"`, a Trainer's "all of your
+    Pokémon") takes `target`, a filter on your Pokémon it covers; it covers Pokémon that come into play later too, and
+    only damage from the opponent's attacks. The effect keeps where it came from (`LastingEffect::source` and `step`) and
+    reads its filter there.
+  - **Where effects go:** `takes_more` may be on this Pokémon; `cant_attack` may be on the player (your next turn: none of
+    your Pokémon can attack, new ones included); `damage_bonus` on this Pokémon with `this_attack` counts only for the
+    attack that made it ("this Pokémon's Tornado Rush attack does 100 more").
+  - **New lasting effects:** `no_weakness` on this Pokémon; `no_evolving` on the opponent (they can't play Pokémon from
+    their hand to evolve, Rare Candy included); `no_energy_from_hand` on the Defending Pokémon (no Energy attached to it
+    from the hand); `attack_flip` takes `coins` (2: either tails stops the attack); `end_of_turn_counters` and
+    `end_of_turn_knock_out` on the Defending Pokémon, for the opponent's next turn: at the end of that turn, before
+    Pokémon Checkup, put `amount` worth of damage counters on it, or Knock it Out (not by an attack). Like every effect
+    on the Defending Pokémon, these end if it leaves the Active Spot.
+  - **Condition:** `opponent_active_knocked_out`: the opponent's Active Pokémon has damage equal to or more than its HP
+    (an attack's "if your opponent's Pokémon is Knocked Out by damage from this attack", read after its damage).
+  - **The cards it unblocks (22):** Heatran (PBL-7), Manectric (PBL-24), Bronzong (PBL-64), Deoxys (CRI-33), Iron Moth
+    (SFA-9), Mabosstiff (PBL-58), Pecharunt (ASC-143), Lucario ex (PRE-51), Metagross (TEF-115), Golisopod (CRI-26),
+    Marshadow (MEG-80), Glaceon (SVP-171), Pinsir (TWM-3), Jasmine's Gaze (SSP-178), Iron Defender (PBL-110),
+    Electivire (SCR-47), Bronzong (TEF-69), Glimmora (SSP-115), Paldean Tauros (SSP-101), Pangoro (JTG-99), Archaludon
+    ex (SSP-130) and Octillery (CRI-17).
+  - **Results.** First run: one test counted 18 attacks on its test Pokémon where it has 17. Review 027: 22 cards, 0
+    that don't load, facts 29/31: Octillery's 2 coins weren't written (the attack-flip clause now says them) and Paldean
+    Tauros read "your opponent's Active Pokémon" (it now has its own wording); words 27/31 (Boundless Power's "can't use
+    attacks", Glimmora's "Energy cards" and "that Pokémon").
 
 ### D: The client and the deck lab
 

@@ -165,7 +165,11 @@ namespace pokebot {
             ++game.flags.attacks_used;
             game.history.this_turn().attacker = who.self;
             game.history.this_turn().attack = attack;
-            if (confusion_stops_attack(game, attacker) || (rules::attack_needs_flip(game, attacker) && !game.rng.coin_flip())) {
+            bool tails = false;
+            for (int coin = rules::attack_flip_coins(game, attacker); coin > 0; --coin) {
+                tails = !game.rng.coin_flip() || tails;
+            }
+            if (confusion_stops_attack(game, attacker) || tails) {
                 finish_attack(game, who);
                 return;
             }

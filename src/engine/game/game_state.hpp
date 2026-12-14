@@ -226,6 +226,9 @@ namespace pokebot {
         bool from_basic = false;
         bool attacker_no_rule_box = false;
         std::optional<EnergyType> attacker_type;
+        bool filtered = false; // the filter is `step` of the program `source`
+        ProgramRef source;
+        std::uint8_t step = 0;
 
         bool operator==(const LastingEffect&) const = default;
     };

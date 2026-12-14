@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Blocking Stomp": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_is": {
+              "stage": "basic"
+            }
+          },
+          "then": [
+            {
+              "op": "lasting",
+              "effect": "cant_attack",
+              "on": "defending",
+              "until": "opponents_next_turn"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

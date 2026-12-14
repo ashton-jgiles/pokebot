@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Corrosive Shards": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "special_condition",
+          "condition": "poisoned"
+        },
+        {
+          "op": "lasting",
+          "effect": "no_energy_from_hand",
+          "on": "defending",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

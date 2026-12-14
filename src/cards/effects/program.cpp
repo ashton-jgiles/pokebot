@@ -113,6 +113,16 @@ namespace pokebot {
                 spec.attacker_type = energy_type_from_string(block.at("type").get<std::string>());
             } else if (effect == "extra_prizes") {
                 spec.kind = LastingKind::ExtraPrizes;
+            } else if (effect == "no_weakness") {
+                spec.kind = LastingKind::NoWeakness;
+            } else if (effect == "no_evolving") {
+                spec.kind = LastingKind::NoEvolving;
+            } else if (effect == "no_energy_from_hand") {
+                spec.kind = LastingKind::NoEnergyFromHand;
+            } else if (effect == "end_of_turn_counters") {
+                spec.kind = LastingKind::EndOfTurnCounters;
+            } else if (effect == "end_of_turn_knock_out") {
+                spec.kind = LastingKind::EndOfTurnKnockOut;
             } else {
                 throw CardDataError("unknown lasting effect '" + effect + "'");
             }
@@ -141,18 +151,46 @@ namespace pokebot {
                 throw CardDataError("lasting effects are \"on\" \"self\", \"defending\" or \"player\", not '" + on + "'");
             }
 
-            const bool only_player = spec.kind == LastingKind::NoItems;
-            const bool may_be_player = only_player || spec.kind == LastingKind::DamageBonus;
-            const bool only_self = spec.kind == LastingKind::TakesLess || spec.kind == LastingKind::PreventDamage || spec.kind == LastingKind::Retaliate ||
-                                   (spec.kind == LastingKind::DamageBonus && spec.on != LastingOn::Player);
-            const bool only_defending = spec.kind == LastingKind::DealsLess || spec.kind == LastingKind::TakesMore || spec.kind == LastingKind::AttackFlip ||
-                                        spec.kind == LastingKind::Weakness || spec.kind == LastingKind::ExtraPrizes;
-            if ((spec.on == LastingOn::Player ? !may_be_player : only_player) || (only_self && spec.on != LastingOn::Self) ||
-                (only_defending && spec.on != LastingOn::Defending)) {
+            const auto kind_is = [&](std::initializer_list<LastingKind> kinds) {
+                return std::find(kinds.begin(), kinds.end(), spec.kind) != kinds.end();
+            };
+            bool allowed = false;
+            switch (spec.on) {
+                case LastingOn::Self:
+                    allowed = kind_is({LastingKind::CantAttack, LastingKind::CantUseAttack, LastingKind::CantRetreat, LastingKind::DamageBonus, LastingKind::TakesLess,
+                                       LastingKind::PreventDamage, LastingKind::TakesMore, LastingKind::Retaliate, LastingKind::NoWeakness});
+                    break;
+                case LastingOn::Defending:
+                    allowed = kind_is({LastingKind::CantAttack, LastingKind::CantUseAttack, LastingKind::CantRetreat, LastingKind::DealsLess, LastingKind::TakesMore,
+                                       LastingKind::AttackFlip, LastingKind::Weakness, LastingKind::ExtraPrizes, LastingKind::NoEnergyFromHand,
+                                       LastingKind::EndOfTurnCounters, LastingKind::EndOfTurnKnockOut});
+                    break;
+                case LastingOn::Player:
+                    allowed = kind_is({LastingKind::NoItems, LastingKind::DamageBonus, LastingKind::TakesLess, LastingKind::CantAttack, LastingKind::NoEvolving});
+                    break;
+            }
+            if (!allowed) {
                 throw CardDataError("'" + effect + "' doesn't go \"on\" \"" + on + "\"");
             }
-            const bool needs_amount = spec.kind == LastingKind::TakesLess || spec.kind == LastingKind::DealsLess || spec.kind == LastingKind::TakesMore ||
-                                      spec.kind == LastingKind::DamageBonus || spec.kind == LastingKind::ExtraPrizes;
+            const bool needs_amount = kind_is({LastingKind::TakesLess, LastingKind::DealsLess, LastingKind::TakesMore, LastingKind::DamageBonus, LastingKind::ExtraPrizes,
+                                               LastingKind::EndOfTurnCounters});
+            if (kind_is({LastingKind::EndOfTurnCounters, LastingKind::EndOfTurnKnockOut}) && spec.until != Until::OpponentsNextTurn) {
+                throw CardDataError("'" + effect + "' is for \"until\": \"opponents_next_turn\"");
+            }
+            if (block.contains("coins") && spec.kind != LastingKind::AttackFlip) {
+                throw CardDataError("\"coins\" is for 'attack_flip'");
+            }
+            if (block.contains("from") && !(spec.on == LastingOn::Self && kind_is({LastingKind::PreventDamage, LastingKind::TakesLess}))) {
+                throw CardDataError("\"from\" is for 'prevent_damage' and 'takes_less' on \"self\"");
+            }
+            if (block.contains("target") && !(spec.on == LastingOn::Player && spec.kind == LastingKind::TakesLess)) {
+                throw CardDataError("\"target\" is for 'takes_less' on \"player\"");
+            }
+            spec.filtered = block.contains("from") || block.contains("target");
+            spec.this_attack = block.value("this_attack", false);
+            if (spec.this_attack && !(spec.on == LastingOn::Self && spec.kind == LastingKind::DamageBonus)) {
+                throw CardDataError("\"this_attack\" is for 'damage_bonus' on \"self\"");
+            }
             if (needs_amount && block.value("amount", 0) <= 0) {
                 throw CardDataError("'" + effect + "' needs a positive \"amount\"");
             }
@@ -275,6 +313,8 @@ namespace pokebot {
                     filter.damage_counters = value.get<int>();
                 } else if (key == "has_special_energy") {
                     filter.has_special_energy = value.get<bool>();
+                } else if (key == "burned") {
+                    filter.burned = value.get<bool>();
                 } else if (key == "damaged") {
                     filter.damaged = value.get<bool>();
                 } else if (key == "not_name") {
@@ -508,6 +548,8 @@ namespace pokebot {
             } else if (key == "other_used_last_turn") {
                 condition.kind = ConditionKind::OtherUsedLastTurn;
                 condition.filter = parse_filter_fields(value);
+            } else if (key == "opponent_active_knocked_out") {
+                condition.kind = ConditionKind::OpponentActiveKnockedOut;
             } else {
                 throw CardDataError("unknown condition '" + key + "'");
             }
@@ -1264,8 +1306,13 @@ namespace pokebot {
                     step.op = Op::AddLasting;
                     step.lasting = lasting_of(block);
                     step.side = side_of(block);
-                    step.amount = static_cast<std::int16_t>(block.value("amount", 0));
-                    if (step.lasting.on != LastingOn::Player) {
+                    step.amount = static_cast<std::int16_t>(block.value("amount", block.value("coins", 0)));
+                    if (block.contains("from")) {
+                        step.filter = parse_filter_fields(block.at("from"));
+                    } else if (block.contains("target")) {
+                        step.filter = parse_filter_fields(block.at("target"));
+                    }
+                    if (step.lasting.on != LastingOn::Player || step.lasting.kind == LastingKind::CantAttack) {
                         attack_only(op);
                     }
                     if (step.side == Side::Each) {
@@ -1765,7 +1812,8 @@ namespace pokebot {
               "opponent_active_affected",
               "self_healed",
               "self_used_last_turn",
-              "other_used_last_turn"}},
+              "other_used_last_turn",
+              "opponent_active_knocked_out"}},
             {"count",
              {"heads",
               "moved",
@@ -1799,6 +1847,7 @@ namespace pokebot {
               "hp_left_at_most",
               "damage_counters",
               "has_special_energy",
+              "burned",
               "damaged",
               "not_name",
               "not_type",
@@ -1811,7 +1860,7 @@ namespace pokebot {
               "any_of"}},
             {"lasting",
              {"cant_attack", "cant_use_attack", "cant_retreat", "no_items", "damage_bonus", "takes_less", "prevent_damage", "deals_less", "takes_more", "attack_flip",
-              "retaliate", "weakness", "extra_prizes"}},
+              "retaliate", "weakness", "extra_prizes", "no_weakness", "no_evolving", "no_energy_from_hand", "end_of_turn_counters", "end_of_turn_knock_out"}},
             {"modify",
              {"max_hp",
               "retreat_cost",

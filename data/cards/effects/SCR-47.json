@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Unleash Lightning": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "cant_attack",
+          "on": "player",
+          "player": "you",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

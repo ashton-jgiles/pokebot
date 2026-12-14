@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Lava Wall": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "prevent_damage",
+          "until": "opponents_next_turn",
+          "from": {
+            "burned": true
+          }
+        }
+      ]
+    },
+    "Singe": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

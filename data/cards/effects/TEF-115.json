@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Meteor Mash": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "damage_bonus",
+          "amount": 60,
+          "this_attack": true,
+          "until": "your_next_turn"
+        }
+      ]
+    },
+    "Luster Blast": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

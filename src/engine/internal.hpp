@@ -75,6 +75,7 @@ namespace pokebot::detail {
 
     // lasting.cpp
     void add_lasting(GameState& game, const EffectRun& run, const Step& step);
+    void end_of_turn_effects(GameState& game);
     void end_effects_on(GameState& game, CardIndex pokemon); // it moved to the Bench, evolved or left play
     void expire_lasting(GameState& game);
 

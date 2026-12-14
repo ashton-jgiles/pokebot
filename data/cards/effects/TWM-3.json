@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Slow Crunch": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        },
+        {
+          "op": "lasting",
+          "effect": "end_of_turn_knock_out",
+          "on": "defending",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

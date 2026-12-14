@@ -202,7 +202,7 @@ namespace pokebot {
             }
             for (const auto& [key, value] : filter.items()) {
                 const bool known = key == "name_prefix" || key == "name_has" || key == "ancient" || key == "future" || key == "hp_left_at_most" || key == "damage_counters" || key == "damaged" || key == "stage" || key == "not_type" || key == "type" || key == "rule_box" || key == "max_hp" || key == "tera" ||
-                                   key == "name" || key == "not_name" || key == "has_attack" || key == "has_ability" || key == "has_any_ability" || key == "mega" ||
+                                   key == "name" || key == "not_name" || key == "has_attack" || key == "has_ability" || key == "has_any_ability" || key == "mega" || key == "burned" ||
                                    (key == "basic" && value == true);
                 if (!known) {
                     return unwritten("the filter " + key);
@@ -211,6 +211,9 @@ namespace pokebot {
             std::string words;
             if (filter.contains("name_prefix")) {
                 words += filter.at("name_prefix").get<std::string>() + " ";
+            }
+            if (filter.value("burned", false)) {
+                words += "Burned ";
             }
             if (filter.contains("mega")) {
                 words += filter.at("mega") == true ? "Mega Evolution " : "non-Mega Evolution ";
@@ -671,6 +674,9 @@ namespace pokebot {
             if (key == "self_used_last_turn") {
                 return "this Pokémon used " + value.get<std::string>() + " during your last turn";
             }
+            if (key == "opponent_active_knocked_out") {
+                return "your opponent's Pokémon is Knocked Out by damage from this attack";
+            }
             if (key == "other_used_last_turn") {
                 return "1 of your other " + pokemon_noun(value, false) + " used an attack during your last turn";
             }
@@ -800,6 +806,47 @@ namespace pokebot {
             const std::string amount = text_of(block.value("amount", 0));
             if (effect == "cant_attack" && until == "your_next_turn" && on == "self") {
                 return "during your next turn, this Pokémon can't attack";
+            }
+            if (effect == "cant_attack" && until == "your_next_turn" && on == "player" && block.value("player", "you") == "you") {
+                return "during your next turn, your Pokémon can't attack. (This includes new Pokémon that come into play.)";
+            }
+            if (effect == "takes_less" && on == "player" && until == "opponents_next_turn") {
+                return "during your opponent's next turn, all of your " + pokemon_noun(block.value("target", json::object()), true) + " take " + amount +
+                       " less damage from attacks from your opponent's Pokémon (after applying Weakness and Resistance). (This includes new Pokémon that come into play.)";
+            }
+            if (effect == "takes_less" && block.contains("from") && until == "opponents_next_turn") {
+                return "during your opponent's next turn, this Pokémon takes " + amount + " less damage from attacks from " + pokemon_noun(block.at("from"), true) +
+                       " (after applying Weakness and Resistance)";
+            }
+            if (effect == "prevent_damage" && block.contains("from") && until == "opponents_next_turn") {
+                return "during your opponent's next turn, prevent all damage done to this Pokémon by attacks from " + pokemon_noun(block.at("from"), true);
+            }
+            if (effect == "takes_more" && on == "self" && until == "opponents_next_turn") {
+                return "during your opponent's next turn, this Pokémon takes " + amount + " more damage from attacks (after applying Weakness and Resistance)";
+            }
+            if (effect == "damage_bonus" && block.value("this_attack", false) && until == "your_next_turn") {
+                return "during your next turn, this Pokémon's " + context.attack_name + " attack does " + amount + " more damage (before applying Weakness and Resistance)";
+            }
+            if (effect == "no_weakness" && until == "opponents_next_turn") {
+                return "during your opponent's next turn, this Pokémon has no Weakness";
+            }
+            if (effect == "no_evolving" && until == "opponents_next_turn" && block.value("player", "") == "opponent") {
+                return "during your opponent's next turn, they can't play any Pokémon from their hand to evolve their Pokémon";
+            }
+            if (effect == "no_energy_from_hand" && until == "opponents_next_turn") {
+                return "during your opponent's next turn, Energy can't be attached from your opponent's hand to the Defending Pokémon";
+            }
+            if (effect == "attack_flip" && block.value("coins", 1) == 2 && until == "opponents_next_turn") {
+                return "during your opponent's next turn, if the Defending Pokémon tries to use an attack, your opponent flips 2 coins. If either of them is tails, that attack "
+                       "doesn't happen";
+            }
+            if (effect == "end_of_turn_counters") {
+                const int counters = block.value("amount", 0) / 10;
+                return "at the end of your opponent's next turn, put " + text_of(counters) + (counters == 1 ? " damage counter" : " damage counters") +
+                       " on the Defending Pokémon";
+            }
+            if (effect == "end_of_turn_knock_out") {
+                return "at the end of your opponent's next turn, the Defending Pokémon will be Knocked Out";
             }
             if (effect == "cant_use_attack" && until == "your_next_turn") {
                 return "during your next turn, this Pokémon can't use " + context.attack_name;
@@ -1449,6 +1496,10 @@ namespace pokebot {
                     return {out};
                 }
                 if (op == "lasting") {
+                    if (b.value("effect", "") == "attack_flip" && b.value("until", "") == "opponents_next_turn" && b.value("coins", 1) == 2) {
+                        return {"during your opponent's next turn, if the Defending Pokémon tries to use an attack, your opponent flips 2 coins",
+                                "if either of them is tails, that attack doesn't happen"};
+                    }
                     if (b.value("effect", "") == "attack_flip" && b.value("until", "") == "opponents_next_turn") {
                         return {"during your opponent's next turn, if the Defending Pokémon tries to use an attack, your opponent flips a coin", "if tails, that attack doesn't happen"};
                     }
@@ -1676,6 +1727,13 @@ namespace pokebot {
                     return may_clauses(effects);
                 }
                 if (op == "if") {
+                    const json condition = b.value("condition", json::object());
+                    const json then = b.value("then", json::array());
+                    if (condition.size() == 1 && condition.contains("opponent_active_is") && !b.contains("else") && then.size() == 1 &&
+                        then[0] == json{{"op", "lasting"}, {"effect", "cant_attack"}, {"on", "defending"}, {"until", "opponents_next_turn"}}) {
+                        return {"if the Defending Pokémon is " + article(pokemon_noun(condition.at("opponent_active_is"), false)) +
+                                ", it can't attack during your opponent's next turn"};
+                    }
                     return if_clauses(b);
                 }
                 return {unwritten("the op " + op)};

@@ -43,6 +43,9 @@ namespace pokebot {
             }
 
             void add_evolve_actions(const GameState& game, int player, std::vector<Action>& out) {
+                if (!rules::can_evolve_from_hand(game, player)) {
+                    return;
+                }
                 const PlayerState& p = game.player(player);
                 for (const Slot slot : in_play_slots(p)) {
                     const PokemonInPlay& pokemon = pokemon_at(p, slot);
@@ -64,7 +67,7 @@ namespace pokebot {
                         continue;
                     }
                     for (const Slot slot : in_play_slots(p)) {
-                        if (first_time(game, out, ActionKind::AttachEnergy, card, slot)) {
+                        if (rules::can_attach_from_hand(game, pokemon_at(p, slot)) && first_time(game, out, ActionKind::AttachEnergy, card, slot)) {
                             out.push_back(Action{ActionKind::AttachEnergy, card, slot, 0});
                         }
                     }
