@@ -1,0 +1,36 @@
+{
+  "attacks": {
+    "Form Ranks": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 2,
+          "to": "bench",
+          "filter": {
+            "kind": "pokemon",
+            "stage": "basic"
+          }
+        }
+      ]
+    },
+    "All-Out Attack": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_used_last_turn": "Form Ranks"
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 90
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

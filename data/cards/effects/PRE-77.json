@@ -1,0 +1,12 @@
+{
+  "abilities": {
+    "Insomnia": {
+      "passive": [
+        {
+          "modify": "special_condition_immune",
+          "condition": "asleep"
+        }
+      ]
+    }
+  }
+}

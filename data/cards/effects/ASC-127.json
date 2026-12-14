@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Rocket Feathers": {
+      "effects": [
+        {
+          "op": "discard_from_hand",
+          "count": 60,
+          "filter": {
+            "kind": "trainer",
+            "trainer": "supporter",
+            "name_has": "Team Rocket"
+          },
+          "up_to": true
+        },
+        {
+          "op": "set_damage",
+          "per": 60,
+          "for_each": {
+            "of": "moved"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

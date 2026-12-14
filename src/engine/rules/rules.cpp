@@ -491,12 +491,15 @@ namespace pokebot::rules {
     }
 
     bool special_conditions_immune(const GameState& game, const PokemonInPlay& pokemon) {
-        return any_modifier(game, Modifies::SpecialConditionImmune,
-                            [&](const Modifier& m, int owner, const PokemonInPlay* holder) { return applies(game, m, owner, holder, pokemon); });
+        return any_modifier(game, Modifies::SpecialConditionImmune, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+            return !m.condition && applies(game, m, owner, holder, pokemon);
+        });
     }
 
-    bool can_get_special_condition(const GameState& game, const PokemonInPlay& pokemon, SpecialCondition) {
-        return is_active(game, pokemon) && !special_conditions_immune(game, pokemon);
+    bool can_get_special_condition(const GameState& game, const PokemonInPlay& pokemon, SpecialCondition condition) {
+        return is_active(game, pokemon) && !any_modifier(game, Modifies::SpecialConditionImmune, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+                   return (!m.condition || *m.condition == condition) && applies(game, m, owner, holder, pokemon);
+               });
     }
 
     int poison_counters(const GameState&, const PokemonInPlay& pokemon) {

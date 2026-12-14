@@ -17,13 +17,13 @@ Each block is a JSON object with an `"op"`:
 | `damage` | — | The attack's damage, at this point in the list (attacks only) | `Damage` |
 | `draw` | `count` (1), `player`, or `until`, or `for_each` | Draw cards; with `until`, draw until the hand has that many (none if it has them already); with `for_each`, one per thing counted (Emma, Mr. Mime's Mimic) | `Draw`, or `DrawUntil` |
 | `discard_tools` | `player` (`"opponent"`) | Discard the Pokémon Tool attached to that player's Active Pokémon ("before doing damage" places it before a `damage` step). The number discarded is the working value | `DiscardTools` |
-| `discard_random` | `count` (1) or `for_each`, `player` (`"opponent"`) | Discard that many random cards from that player's hand | `DiscardRandom` |
+| `discard_random` | `count` (1) or `for_each`, `player` (`"opponent"`), `to` (`"discard"`) | Discard that many random cards from that player's hand. With `"to": "deck"`, they're revealed to you and shuffled into that player's deck (Astonish) | `DiscardRandom` |
 | `discard_deck_top` | `count` (1) or `for_each`, `player` (`"you"`) | Discard that many cards from the top of that player's deck | `DiscardDeckTop` |
 | `discard_hand` | — | Discard your hand | `DiscardHand` |
 | `shuffle_deck` | — | Shuffle your deck | `ShuffleDeck` |
 | `shuffle_hand_into_deck` | `player` | Shuffle your hand into your deck | `ShuffleHandIntoDeck` |
-| `search_deck` | `count` (1), `filter`, `to` (`"hand"`), `shuffle` (`true`), `reveal` (`false`) | Search your deck for **up to** `count` matching cards, then shuffle (unless `"shuffle": false`, for a card that searches several times and shuffles once). With `"reveal": true` ("reveal them") the opponent sees what was found | `ChooseCards`, `MoveChosen`, `ShuffleDeck` |
-| `discard_from_hand` | `count` (1), `filter` | Discard exactly `count` cards from your hand | `ChooseCards`, `MoveChosen` |
+| `search_deck` | `count` (1), `filter`, `to` (`"hand"`), `shuffle` (`true`), `reveal` (`false`), `for_each` | Search your deck for **up to** `count` matching cards, then shuffle (unless `"shuffle": false`, for a card that searches several times and shuffles once). With `"reveal": true` ("reveal them") the opponent sees what was found | `ChooseCards`, `MoveChosen`, `ShuffleDeck` |
+| `discard_from_hand` | `count` (1), `filter`, `up_to` | Discard exactly `count` cards from your hand, or up to `count` with `"up_to": true` (Steel Cutter, counted by `moved`) | `ChooseCards`, `MoveChosen` |
 | `from_discard` | `count` (1), `filter`, `to` (`"hand"`), `up_to` (`false`) | Take exactly `count` matching cards from your discard pile, or up to `count` with `"up_to": true` | `ChooseCards`, `MoveChosen` |
 | `evolve_from_deck` | `on` (`"any"`; `"self"` for the Pokémon using it), `each`, `targets` (1), `up_to`, `target`, `shuffle` (`true`) | Choose your Pokémon as `damage_to` does (or take this one), then for **each** one you may choose 1 card from your deck that it could evolve into from the hand and put it on it: it evolves (Special Conditions and effects on it end), but no "play from your hand to evolve" Ability answers. Then the deck is shuffled (the Ascension attacks, Vivillon's Evo-Powder, Team Rocket's Nidorina) | `ChooseTargets`, `EachTarget`, `ChooseCards`, `MoveChosen`, `NextTarget`, `ShuffleDeck` |
 | `reveal_hand` | — | Your opponent reveals their hand: you know where each of its cards is until one is shuffled away | `RevealHand` |
@@ -39,7 +39,7 @@ Each block is a JSON object with an `"op"`:
 | `flip_coins` | `count` (1) or `for_each` | Flip coins; the number of heads can be counted (`"heads"`) or tested (`heads_at_least`) | `FlipCoins` |
 | `flip_until_tails` | — | Flip until tails; the number of heads is kept the same way | `FlipUntilTails` |
 | `hand_to_deck_bottom` | `player` | Shuffle that player's hand and put it on the bottom of their deck (Special Red Card) | `HandToDeckBottom` |
-| `damage_to` | `targets` (1), `on` (`"any"`), `player` (`"opponent"`), `up_to`, `each`, `amount`, `per`, `for_each` | Choose that many different Pokémon (`"on": "bench"` for the Bench only), or with `"each": true` take every one with no choice, and do `amount` + `per` × the count to each. Weakness and Resistance apply only to an Active target; a Benched Tera Pokémon takes none. Attacks only | `ChooseTargets`, `DamageTargets` |
+| `damage_to` | `targets` (1), `on` (`"any"`), `player` (`"opponent"`, or `"each"` with `each`: both Benches, the opponent's first), `up_to`, `each`, `amount`, `per`, `for_each` | Choose that many different Pokémon (`"on": "bench"` for the Bench only), or with `"each": true` take every one with no choice, and do `amount` + `per` × the count to each. Weakness and Resistance apply only to an Active target; a Benched Tera Pokémon takes none. Attacks only | `ChooseTargets`, `DamageTargets` |
 | `place_counters` | `count` (1), `on` (`"any"`), `player` (`"opponent"`) | Put damage counters on that player's Pokémon "in any way you like", one choice per counter. Counters aren't damage, so Tera doesn't stop them | `PlaceCounters` |
 | `discard_all_attached_energy` | — | Discard every Energy attached to this Pokémon | `DiscardAllEnergy` |
 | `return_self_to_hand` | — | Put this Pokémon and everything attached to it into your hand (Tuck Tail). If it was Active, you choose a new one after the attack | `ReturnSelfToHand` |
@@ -59,6 +59,8 @@ Each block is a JSON object with an `"op"`:
 | `counters_on_self` | `count` (1) | Put damage counters on "this Pokémon" (Risky Ruins, where "this Pokémon" is the one put on the Bench) | `CountersOnSelf` |
 | `discard_stadium` | — | Discard the Stadium in play, to its owner's discard pile (Snow Sink) | `DiscardStadium` |
 | `end_turn` | — | "Your turn ends": once the card or Ability has finished (the Trainer discarded), the turn goes to its end as after an attack, with no attack. Only on that player's own turn; not for attacks (Boxed Order, Lumiose City) | `EndTurn` |
+| `recover` | `on` (`"self"`) | This Pokémon recovers from all Special Conditions, or with `"on": "targets"` the Pokémon the effect chose before (Pokémon Center Lady) | `Recover` |
+| `opponent_energy_to_hand` | `count` (1), `on`, `targets`, `target`, `filter` | Choose the opponent's Pokémon (their Active with `"on": "active"`, matching `target`), then that many of its Energy, and put them into their hand (Aqua Wash) | `ChooseTargets`, `ChooseCards`, `MoveChosen` |
 | `switch_to_active` | — | This Benched Pokémon switches with your Active Pokémon (Rapid Vernier) | `SwitchToActive` |
 | `may` | `effects` (a list) | "You may …": ask first, and skip the list on no | `AskYesNo`, then the list |
 | `ignore_weakness`, `ignore_resistance` | — | "This attack's damage isn't affected by Weakness" (or Resistance): that stage of the [damage pipeline](../../engine/rules/rules.md#the-damage-pipeline) is skipped, for the `damage` step and `damage_to`. Must come before a placed `damage` step. Attacks only | `IgnoreWeakness`, `IgnoreResistance` |
@@ -108,6 +110,7 @@ applied afterwards, in the [damage pipeline](../../engine/rules/rules.md#the-dam
 | `"energy_in_play"` | Energy cards attached to that player's Pokémon, matching `filter` |
 | `"self_energy"` | Energy cards attached to this Pokémon, matching `filter` |
 | `"retreat_cost"` | That player's Active Pokémon's Retreat Cost as the rules give it (`"player": "opponent"` for theirs) |
+| `"benched_damage_counters"` | The damage counters on that player's Benched Pokémon matching `filter` (Retaliatory Incisors) |
 | `"heads"`, `"moved"` | The heads from the last flip, or the cards moved by the last choice (both read the same working number) |
 
 ```json
@@ -129,7 +132,7 @@ applied afterwards, in the [damage pipeline](../../engine/rules/rules.md#the-dam
 | `name_prefix` | A name starting with this ("N's") |
 | `name_has` | A name with this anywhere in it ("Pokémon that have "Rotom" in their name") |
 | `ancient`, `future` | The card prints the Ancient or Future label (from the corrections file's `tags`) |
-| `hp_left_at_most`, `damage_counters`, `has_special_energy` | A Pokémon in play with N HP or less remaining, exactly N damage counters, or a Special Energy attached. They're its state, not its card's, so they match only Pokémon in play (`detail::matches_pokemon`) |
+| `hp_left_at_most`, `damage_counters`, `has_special_energy`, `damaged` | A Pokémon in play with N HP or less remaining, exactly N damage counters, any damage counters (`damaged`), or a Special Energy attached. They're its state, not its card's, so they match only Pokémon in play (`detail::matches_pokemon`) |
 | `not_name` | Any name except this one ("except any Pecharunt ex") |
 | `not_type` | Not of this type ("non-{D}") |
 | `tera` | `true` / `false`: a Tera Pokémon or not |
@@ -167,7 +170,7 @@ Each is an object with one key, from the point of view of the player the card be
 | `{"has_damaged": true}` | One of your Pokémon in play has damage counters; with a filter instead of `true` (`{"has_damaged": {"type": "psychic"}}`), one matching it |
 | `{"active_damaged": true}` | Your Active Pokémon has damage counters |
 | `{"self_is": filter}` | "This Pokémon" matches |
-| `{"stadium_in_play": true}` | A Stadium is in play |
+| `{"stadium_in_play": true}` | A Stadium is in play; with a filter instead of `true`, one that matches it (`{"name_has": "Legendary"}`) |
 | `{"more_prizes_than_opponent": true}` | You have more Prize cards left than your opponent |
 | `{"in_play_has": filter}` | One of your Pokémon in play matches |
 | `{"your_energy_has": filter}` | An Energy attached to one of your Pokémon matches |
@@ -190,6 +193,12 @@ Each is an object with one key, from the point of view of the player the card be
 | `{"self_no_energy": true}` | This Pokémon has no Energy attached |
 | `{"self_hp_at_most": N}` | This Pokémon has N HP or less left |
 | `{"self_evolved_from": "Name"}` | This Pokémon evolved this turn from a Pokémon of that name, the card just under it (Rare Candy from a Basic is not from the Stage 1) |
+| `{"count_at_least": {"of": …, "at_least": N}}` | A [count](#counting) is at least N (`energy_in_play` with a type: Flare Fall; `discard` with a filter: Incendiary Pillar) |
+| `{"energy_vs_opponent_active": "same"}` | This Pokémon has the same amount of Energy attached as the opponent's Active (`"more"`: more) |
+| `{"opponent_active_affected": true}` | The opponent's Active has any Special Condition |
+| `{"self_healed": true}` | This Pokémon was healed this turn (any effect took damage counters off it) |
+| `{"self_used_last_turn": "Attack"}` | This Pokémon used that attack during your last turn |
+| `{"other_used_last_turn": filter}` | Another of your Pokémon matching the filter attacked during your last turn |
 | `{"extra_energy_at_least": N}` | This Pokémon has at least N Energy beyond this attack's cost (only inside an attack) |
 | `{"custom": name}` | A [one-of-a-kind card](../../engine/effects/custom.md)'s own check (`rare_candy`, `transformation_tome`) |
 
@@ -208,7 +217,7 @@ for as long as the card is in play:
 
 | Field | Meaning |
 |---|---|
-| `modify` | `"max_hp"`, `"retreat_cost"`, `"weakness_type"` (needs `type`) `"damage_dealt"` (attacks by the Pokémon do `add` more to the opponent's Active, before Weakness), `"bench_size"` (needs `set`: the owner of each Pokémon it applies to gets that many Bench spaces), `"damage_taken"` (the Pokémon takes `add` more from attacks, after Weakness and Resistance; negative for less), `"prevent_damage"` (no damage from the opponent's attacks, from attackers matching `from`) `"prevent_effects"` (no effects of the opponent's attacks), `"prevent_bench_counters"` (no damage counters on Benched Pokémon from the opponent's attacks and Abilities), `"no_abilities"`, `"no_ace_spec"` (the opponent can't play ACE SPEC cards), `"prizes_given"` (`add` to the Prize cards a Knock Out by an attack gives), `"attacks_per_turn"` (needs `set`), `"special_condition_immune"`, `"evolve_same_turn"` (Pokémon matching `filter` can evolve into ones matching `evolution` the turn they're played, except on the first turns) `"energy_provides"` (each Energy matching `energy` attached to a Pokémon it applies to provides `set` of `type`; the first one in play wins, so it doesn't stack) or `"attack_cost"` (the fields below change what `rules::attack_cost` gives), `"survive_knock_out"` (if the Pokémon would be Knocked Out by an attack's damage, its remaining HP becomes 10 instead) |
+| `modify` | `"max_hp"`, `"retreat_cost"`, `"weakness_type"` (needs `type`) `"damage_dealt"` (attacks by the Pokémon do `add` more to the opponent's Active, before Weakness), `"bench_size"` (needs `set`: the owner of each Pokémon it applies to gets that many Bench spaces), `"damage_taken"` (the Pokémon takes `add` more from attacks, after Weakness and Resistance; negative for less), `"prevent_damage"` (no damage from the opponent's attacks, from attackers matching `from`) `"prevent_effects"` (no effects of the opponent's attacks), `"prevent_bench_counters"` (no damage counters on Benched Pokémon from the opponent's attacks and Abilities), `"no_abilities"`, `"no_ace_spec"` (the opponent can't play ACE SPEC cards), `"prizes_given"` (`add` to the Prize cards a Knock Out by an attack gives), `"attacks_per_turn"` (needs `set`), `"special_condition_immune"` (with `condition`, only that one: "can't be Confused"), `"evolve_same_turn"` (Pokémon matching `filter` can evolve into ones matching `evolution` the turn they're played, except on the first turns) `"energy_provides"` (each Energy matching `energy` attached to a Pokémon it applies to provides `set` of `type`; the first one in play wins, so it doesn't stack) or `"attack_cost"` (the fields below change what `rules::attack_cost` gives), `"survive_knock_out"` (if the Pokémon would be Knocked Out by an attack's damage, its remaining HP becomes 10 instead) |
 | `add` / `set` | A change, or a new value. A `set` wins over `add`s ("has no Retreat Cost") |
 | `type` | For `weakness_type`: the new Weakness type. A Pokémon with no printed Weakness gets one, ×2 |
 | `applies_to` | `"holder"` (the default: the Pokémon the Tool is attached to, or the Pokémon with the Ability), `"yours"`, `"opponents"` or `"all"` (everyone's Pokémon in play) |

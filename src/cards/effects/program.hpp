@@ -77,6 +77,7 @@ namespace pokebot {
         CountersOnSelf,
         DiscardStadium,
         EndTurn, // "your turn ends": the turn ends once this effect is finished
+        Recover, // this Pokemon (from Self) or the chosen targets recover from all Special Conditions
         SwitchToActive,
         EachTarget,        // the start of a loop over the targets: done, carry on at `jump`
         NextTarget,        // the end of the loop: go back to `jump` for the next target
@@ -123,6 +124,7 @@ namespace pokebot {
         std::optional<bool> ancient;
         std::optional<bool> future;
         int hp_left_at_most = 0;
+        std::optional<bool> damaged;
         std::optional<int> damage_counters;
         std::optional<bool> has_special_energy;
         std::vector<CardFilter> any_of;
@@ -176,6 +178,13 @@ namespace pokebot {
         SelfNoEnergy,
         SelfHpAtMost,
         SelfEvolvedFrom,
+        CountAtLeast,
+        EnergySameAsOpponentActive,
+        EnergyMoreThanOpponentActive,
+        OpponentActiveAffected,
+        SelfHealed,
+        SelfUsedLastTurn,
+        OtherUsedLastTurn,
     };
 
     // The one-of-a-kind cards with their own C++.
@@ -195,16 +204,6 @@ namespace pokebot {
         KnockedOutByAttack, // an Ability or a Tool: "if this Pokemon is Knocked Out by damage from an attack from your opponent's Pokemon"
     };
 
-    struct Condition {
-        ConditionKind kind = ConditionKind::HandBesides;
-        int value = 0;
-        CardFilter filter;
-        CustomEffect custom = CustomEffect::RareCandy;
-        SpecialCondition special = SpecialCondition::Poisoned;
-
-        bool operator==(const Condition&) const = default;
-    };
-
     enum class CountKind : std::uint8_t {
         None,
         Value,
@@ -221,6 +220,7 @@ namespace pokebot {
         EnergyInPlay,
         SelfEnergy,
         RetreatCost,
+        BenchedDamageCounters,
     };
 
     struct Count {
@@ -229,6 +229,17 @@ namespace pokebot {
         CardFilter filter;
 
         bool operator==(const Count&) const = default;
+    };
+
+    struct Condition {
+        ConditionKind kind = ConditionKind::HandBesides;
+        int value = 0;
+        CardFilter filter;
+        CustomEffect custom = CustomEffect::RareCandy;
+        SpecialCondition special = SpecialCondition::Poisoned;
+        Count count;
+
+        bool operator==(const Condition&) const = default;
     };
 
     enum class LastingKind : std::uint8_t {
@@ -365,6 +376,7 @@ namespace pokebot {
         bool flip = false;
         bool from_opponent = false;
         bool discard = false;
+        std::optional<SpecialCondition> condition;
 
         bool operator==(const Modifier&) const = default;
     };

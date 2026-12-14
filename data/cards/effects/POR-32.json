@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Double Eater": {
+      "effects": [
+        {
+          "op": "discard_from_hand",
+          "count": 2,
+          "filter": {
+            "kind": "energy"
+          },
+          "up_to": true
+        },
+        {
+          "op": "set_damage",
+          "per": 60,
+          "for_each": {
+            "of": "moved"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

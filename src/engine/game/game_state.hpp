@@ -74,6 +74,7 @@ namespace pokebot {
         CardIndex tool = kNoCard;
         std::uint16_t damage_counters = 0;
         std::uint16_t turn_played = 0;
+        std::uint16_t healed_turn = 0;
         SpecialConditions special;
         bool knocked_out = false;
 

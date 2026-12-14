@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "All-You-Can-Grab": {
+      "effects": [
+        {
+          "op": "flip_until_tails"
+        },
+        {
+          "op": "search_deck",
+          "to": "hand",
+          "for_each": {
+            "of": "heads"
+          }
+        }
+      ]
+    }
+  }
+}

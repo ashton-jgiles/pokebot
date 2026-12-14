@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Charge-Up Dash": {
+      "effects": [
+        {
+          "op": "flip_until_tails"
+        },
+        {
+          "op": "search_deck",
+          "to": "self",
+          "for_each": {
+            "of": "heads"
+          },
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "lightning"
+          }
+        }
+      ]
+    }
+  }
+}

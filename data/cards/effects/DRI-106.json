@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Super Sandstorm": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "damage_to",
+          "each": true,
+          "on": "bench",
+          "player": "each",
+          "amount": 40,
+          "target": {
+            "damaged": true
+          }
+        }
+      ]
+    }
+  }
+}

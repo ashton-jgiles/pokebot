@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Brutal Whirlpool": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "stadium_in_play": {
+              "name_has": "Legendary"
+            }
+          },
+          "then": [
+            {
+              "op": "damage_to",
+              "each": true,
+              "on": "bench",
+              "amount": 50
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

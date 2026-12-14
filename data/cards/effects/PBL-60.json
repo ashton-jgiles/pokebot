@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Steel Cutter": {
+      "effects": [
+        {
+          "op": "discard_from_hand",
+          "count": 2,
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "metal"
+          },
+          "up_to": true
+        },
+        {
+          "op": "set_damage",
+          "per": 40,
+          "for_each": {
+            "of": "moved"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

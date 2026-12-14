@@ -43,6 +43,11 @@ namespace {
             with("Steps", 0, R"([{"op": "move_energy", "player": "opponent", "on": "active", "to": "bench"}])"),
             with("Tighten", 0, R"([{"op": "opponent_discards", "count": 2}])"),
             with("Dig", 0, R"([{"op": "look_at_top", "count": 2, "bottom": true, "take": 1, "rest": "shuffle"}])"),
+            with("Wash", 0, R"([{"op": "opponent_energy_to_hand", "on": "active"}])"),
+            with("Wave", 0, R"([{"op": "damage_to", "each": true, "on": "bench", "player": "each", "amount": 20}])"),
+            with("Air", 0, R"([{"op": "recover"}])"),
+            with("Peek", 0, R"([{"op": "look_at_top", "to": "discard", "up_to": true, "rest": "top"}])"),
+            with("Fetch", 0, R"([{"op": "search_deck", "for_each": {"of": "benched", "player": "opponent"}, "filter": {"kind": "energy"}}])"),
         };
         CardDef resist = test::basic_pokemon("TST-2", "Resistmon", 200);
         resist.types = {E::Grass};
@@ -295,5 +300,70 @@ TEST_CASE("looking at the bottom cards of the deck", "[damage_effects]") {
     const auto taken = test::find_action(f.game, ActionKind::ChooseCard).card;
     pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChooseCard));
     CHECK(f.mine().hand.contains(taken));
+    f.check_cards();
+}
+
+TEST_CASE("an Energy from the opponent's Active goes to their hand", "[damage_effects]") {
+    Fixture f;
+    test::attach_from_deck(f.game, f.them, kActiveSlot, "TST-4");
+    const auto energy = f.theirs().active->energy[0];
+    pokebot::apply(f.game, attack(15));
+    REQUIRE(f.game.decision().kind == DecisionKind::ChooseCards);
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChooseCard, "TST-4"));
+    CHECK(f.theirs().active->energy.empty());
+    CHECK(f.theirs().hand.contains(energy));
+    f.check_cards();
+}
+
+TEST_CASE("damage to each Benched Pokemon, both yours and your opponent's", "[damage_effects]") {
+    Fixture f;
+    pokebot::apply(f.game, attack(16));
+    CHECK(f.theirs().bench[0].damage_counters == 2);
+    CHECK(f.theirs().bench[1].damage_counters == 2);
+    CHECK(f.mine().bench[0].damage_counters == 2);
+    CHECK(f.mine().active->damage_counters == 0);
+    f.check_cards();
+}
+
+TEST_CASE("this Pokemon recovers from all Special Conditions", "[damage_effects]") {
+    Fixture f;
+    f.mine().active->special.burned = true;
+    f.mine().active->special.poison = 1;
+    pokebot::apply(f.game, attack(17));
+    CHECK_FALSE(f.mine().active->special.any());
+    CHECK(f.mine().active->damage_counters == 0); // nothing left for Pokemon Checkup
+    f.check_cards();
+}
+
+TEST_CASE("looking at the top card, and discarding it or leaving it there", "[damage_effects]") {
+    {
+        Fixture f;
+        const auto top = f.mine().deck.back();
+        pokebot::apply(f.game, attack(18));
+        REQUIRE(f.game.decision().kind == DecisionKind::ChooseCards);
+        const auto choices = pokebot::legal_actions(f.game);
+        CHECK(test::offers(choices, ActionKind::ChooseDone));
+        pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChooseCard));
+        CHECK(f.mine().discard.contains(top));
+        f.check_cards();
+    }
+    {
+        Fixture f;
+        const auto top = f.mine().deck.back();
+        const auto deck = f.mine().deck.size();
+        pokebot::apply(f.game, attack(18));
+        pokebot::apply(f.game, test::find_action(f.game, ActionKind::ChooseDone));
+        CHECK(f.mine().deck.back() == top);
+        CHECK(f.mine().deck.size() == deck);
+        f.check_cards();
+    }
+}
+
+TEST_CASE("a search for up to as many cards as a count", "[damage_effects]") {
+    Fixture f;
+    pokebot::apply(f.game, attack(19));
+    REQUIRE(f.game.decision().kind == DecisionKind::ChooseCards);
+    CHECK(f.game.decision().amount == 2); // the opponent has 2 Benched Pokemon
+    CHECK(test::offers(pokebot::legal_actions(f.game), ActionKind::ChooseDone));
     f.check_cards();
 }

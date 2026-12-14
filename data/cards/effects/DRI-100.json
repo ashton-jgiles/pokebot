@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Harmonious Spirit Palm": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "energy_vs_opponent_active": "same"
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

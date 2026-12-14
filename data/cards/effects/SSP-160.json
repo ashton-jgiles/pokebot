@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Precise Beak": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "energy_vs_opponent_active": "same"
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 100
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Brave Bird": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "damage_self",
+          "amount": 30
+        }
+      ]
+    }
+  }
+}

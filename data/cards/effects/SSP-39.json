@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Upthrusting Horns": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "opponent_energy_to_hand",
+              "on": "active",
+              "count": 2,
+              "target": {
+                "stage": "stage2"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

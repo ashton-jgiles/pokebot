@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Astonish": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "discard_random",
+          "to": "deck"
+        }
+      ]
+    },
+    "Gadget Show": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 30,
+          "for_each": {
+            "of": "tools_in_play"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

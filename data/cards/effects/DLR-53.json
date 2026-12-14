@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Brutal Lands": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "stadium_in_play": {
+              "name_has": "Legendary"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 170
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

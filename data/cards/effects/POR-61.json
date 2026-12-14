@@ -1,0 +1,31 @@
+{
+  "attacks": {
+    "Scrape Off": {
+      "effects": [
+        {
+          "op": "discard_tools"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Retaliatory Incisors": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 40,
+          "for_each": {
+            "of": "benched_damage_counters",
+            "filter": {
+              "name": "Rattata"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

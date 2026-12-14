@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Unrelenting Onslaught": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "other_used_last_turn": {
+              "ancient": true
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 150
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Dangerous Reaction": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_affected": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

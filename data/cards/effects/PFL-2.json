@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Disperse Drool": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "damage_to",
+          "each": true,
+          "on": "bench",
+          "player": "each",
+          "amount": 20
+        }
+      ]
+    }
+  }
+}

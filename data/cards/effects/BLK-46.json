@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Piercing Drill": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "damage_to",
+          "amount": 60,
+          "on": "bench",
+          "target": {
+            "damaged": true
+          }
+        }
+      ]
+    },
+    "Rock Tumble": {
+      "effects": [
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

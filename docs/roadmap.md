@@ -2878,7 +2878,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Trevenant (TWM-13), Sandile (BLK-57), Krokorok (BLK-58), Krookodile (BLK-59), Team Rocket's Porygon (DRI-153),
     Salazzle (ASC-35), Meowstic (CRI-37), Elgyem (BLK-40) and Team Rocket's Zapdos (DRI-70). Bug Out (4 cards),
     Jellicent, Iron Moth (damage from Ancient Pokémon) and Gengar ex (its trigger) stay listed.
-  - **Done, built and tested (all tests pass):** `deal_attack_damage` returns what it did, kept as the run's
+  - **Signed off. Done, built and tested (all tests pass):** `deal_attack_damage` returns what it did, kept as the run's
     `dealt`; `heal_self`'s `same_as_damage`; `opponent_discards` (a card choice the opponent makes);
     `look_at_top`'s `bottom`; `move_energy` for the opponent's Pokémon (the destination step follows the
     `player`); `opponent_hand_at_most`; C1's wordings. Tests: 4 in `[damage_effects]`, 3 wording checks, the
@@ -2890,6 +2890,46 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     cards from their hand", a place the printing doesn't have; a discard of the opponent's after one is now "N more
     cards", with a wording check. Virizion's "can't use attacks" is the printing's own words for `cant_attack`.
     Re-run: all tests pass; facts 18/18, words 17 (Virizion); no failed sim game saved.
+- **C3.16, the eleventh engine slice: a larger batch of small pieces (2026-12-13).** From here slices take many small
+  groups at once, to get through the 517 cards left faster. The rules, before any code:
+  - **Conditions:** `count_at_least` (any count, at least N: Energy in play, Energy cards in the discard pile);
+    `energy_vs_opponent_active` (`"same"` or `"more"` Energy attached than the opponent's Active);
+    `opponent_active_affected` (it has any Special Condition); `self_healed` (this Pokémon was healed this turn: any
+    effect that took damage counters off it); `self_used_last_turn` (this Pokémon used the named attack during your
+    last turn); `other_used_last_turn` (another of your Pokémon matching a filter attacked during your last turn);
+    `stadium_in_play` can name a filter for the Stadium.
+  - **A filter and a count:** `damaged` (has any damage counters); `benched_damage_counters` (the counters on your
+    Benched Pokémon matching a filter).
+  - **Ops:** `recover` (this Pokémon, or the Pokémon the effect chose, recovers from all Special Conditions);
+    `opponent_energy_to_hand` (Energy attached to the opponent's chosen Pokémon goes to their hand);
+    `discard_random` `"to": "deck"` (the random cards are revealed and shuffled into their deck); `look_at_top`
+    `"rest": "top"` (the cards not taken stay where they were); `discard_from_hand` `up_to`; `search_deck`
+    `for_each` (up to that many); `damage_to` `"player": "each"` (both Benches, the opponent's first).
+  - **A passive:** `special_condition_immune` can name one `condition` ("This Pokémon can't be Confused").
+  - **The cards it unblocks (51):** Tornadus (SVP-210), Keldeo (CRI-19), Frosmoth (ASC-53), Entei (ASC-25), Suicune
+    (PFL-26), Raikou (MEG-48), Chandelure (WHT-18), Medicham (DRI-100), Flamigo ex (SSP-160), Swalot (SCR-92),
+    Skarmory (PBL-60), Mawile (POR-32), Team Rocket's Honchkrow (ASC-127), Pikachu (30C-42), Snorlax (POR-63),
+    Gholdengo (MEG-99), Meowscarada ex (DLR-14), Excadrill ex (BLK-46), Hippowdon (DRI-106), Gloom (PFL-2), Emolga
+    (TWM-69), Amoonguss (BLK-11), Mismagius (ASC-86), Pikachu (30C-46), Pokémon Center Lady (MEG-123), Slowpoke
+    (MEP-86), Hoothoot (PRE-77), Octillery (JTG-34), Slowking (PRE-19), Paldean Tauros (SSP-39), Unfezant (TEF-135),
+    Team Rocket's Meowth (ASC-161), Aipom (PFL-78), Rotom (DRI-77), Snorunt (TWM-51), Houndstone (MEG-66), Ambipom
+    (TWM-138), Litwick (WHT-16), Rockruff (JTG-84), Morpeko (TWM-72), Lurantis ex (PBL-4), Vileplume (PFL-3),
+    Maractus (BLK-8), Weezing (JTG-92), Falinks (SCR-88), Koraidon (SSP-116), Raticate (POR-61), Cynthia's
+    Spiritomb (ASC-133), Gigalith (WHT-48), Kyogre (DLR-26) and Groudon (DLR-53), where their other parts are
+    already in the engine; any that aren't stay listed.
+  - **Done, built and tested (all tests pass):** the six conditions and the Stadium filter, `damaged`,
+    `benched_damage_counters`, `recover`, `opponent_energy_to_hand`, the new options on `discard_random`,
+    `look_at_top`, `discard_from_hand`, `search_deck` and `damage_to`, one-condition immunity (a Pokémon's
+    `healed_turn` records healing), C1's wordings. Tests: 5 in `[damage_effects]`, 2 in `[custom]`, 5 wording checks
+    and the language examples. All 51 cards are batch 025, off the engine list, which now has 466 entries.
+  - **First run:** 99 tests failed, from one load error: `look_at_top`'s `"rest": "top"` was refused by the check
+    for the other two values. Fixed; and a wording check now expects the Bench reminder the writer adds.
+  - **Second run:** all tests pass. Review sheet: facts 66/68, words 56. Fixed: Frosmoth's "each player draws a
+    card" (it had a number the printing doesn't, and the Ability now reads "you may use this Ability"); Cynthia's
+    Spiritomb's sentences in printed order (its Weakness step after the damage formula); Team Rocket's Honchkrow's
+    Supporters "that have "Team Rocket" in their name"; "Basic {L} Energy", not "Energy card", for the searches by
+    heads. The rest are joining words ("and" or a new sentence), "place" for "put", and the HTML around reminders.
+    Re-run: all tests pass; facts 69/69, words 59; no failed sim game saved.
 
 ### D: The client and the deck lab
 

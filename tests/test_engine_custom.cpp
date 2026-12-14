@@ -262,6 +262,7 @@ namespace {
         db.add(trainer("TST-23", "Jab", TrainerKind::Item, R"({"effects": [{"op": "counters_to", "until_hp": 30, "on": "active"}]})"));
         db.add(trainer("TST-24", "Doom", TrainerKind::Item, R"({"effects": [{"op": "knock_out", "each": true, "target": {"hp_left_at_most": 30}}]})"));
         db.add(trainer("TST-25", "Rest", TrainerKind::Item, R"({"effects": [{"op": "draw", "count": 1}, {"op": "end_turn"}]})"));
+        db.add(trainer("TST-26", "Shake", TrainerKind::Item, R"({"effects": [{"op": "discard_random", "count": 2, "to": "deck"}]})"));
         db.add(trainer("TST-21", "Helper", TrainerKind::Supporter, R"({"effects": [{"op": "draw", "count": 1}]})"));
         CardDef slider = test::basic_pokemon("TST-22", "Slider", 80, 2);
         pokebot::Ability agile;
@@ -272,7 +273,7 @@ namespace {
         return db;
     }
 
-    const pokebot::Decklist kEffectDeck = test::deck({{4, 1}, {4, 2}, {4, 3}, {4, 4}, {4, 6}, {4, 11}, {3, 12}, {3, 13}, {3, 14}, {3, 15}, {3, 16}, {3, 17}, {3, 18}, {3, 19}, {2, 20}, {2, 21}, {2, 22}, {2, 23}, {2, 24}, {2, 25}});
+    const pokebot::Decklist kEffectDeck = test::deck({{4, 1}, {3, 2}, {4, 3}, {4, 4}, {4, 6}, {3, 11}, {3, 12}, {3, 13}, {3, 14}, {3, 15}, {3, 16}, {3, 17}, {3, 18}, {3, 19}, {2, 20}, {2, 21}, {2, 22}, {2, 23}, {2, 24}, {2, 25}, {2, 26}});
 
     struct EffectFixture {
         CardDB db = effects_db();
@@ -597,4 +598,64 @@ TEST_CASE("evolved from a Pokemon of that name this turn", "[custom]") {
     active.stack.pop_back();
     f.mine().deck.push_back(evolution);
     f.check_cards();
+}
+
+TEST_CASE("random cards from the opponent's hand are shuffled into their deck", "[custom]") {
+    EffectFixture f;
+    const int them = pokebot::opponent_of(f.me);
+    test::put_in_hand(f.game, f.me, "TST-26");
+    const auto hand = f.game.player(them).hand.size();
+    const auto deck = f.game.player(them).deck.size();
+    const auto discard = f.game.player(them).discard.size();
+    REQUIRE(hand >= 2);
+
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-26"));
+
+    CHECK(f.game.player(them).hand.size() == hand - 2);
+    CHECK(f.game.player(them).deck.size() == deck + 2);
+    CHECK(f.game.player(them).discard.size() == discard);
+    f.check_cards();
+}
+
+TEST_CASE("conditions on counts, Energy, Special Conditions, healing and last turn's attack", "[custom]") {
+    EffectFixture f;
+    const int them = pokebot::opponent_of(f.me);
+    auto& active = *f.mine().active;
+    const auto holds = [&](const char* requirement) {
+        return pokebot::detail::holds_for(f.game, f.me, active.id(), pokebot::compile_conditions(json::parse(requirement)));
+    };
+    CHECK_FALSE(holds(R"([{"count_at_least": {"of": "discard", "filter": {"kind": "trainer"}, "at_least": 1}}])"));
+    f.mine().discard.push_back(test::take_from_deck(f.game, f.me, "TST-14"));
+    CHECK(holds(R"([{"count_at_least": {"of": "discard", "filter": {"kind": "trainer"}, "at_least": 1}}])"));
+
+    f.game.player(them).active->energy.clear();
+    active.energy.clear();
+    CHECK(holds(R"([{"energy_vs_opponent_active": "same"}])"));
+    CHECK_FALSE(holds(R"([{"energy_vs_opponent_active": "more"}])"));
+    active.energy.push_back(test::take_from_deck(f.game, f.me, "TST-6"));
+    CHECK(holds(R"([{"energy_vs_opponent_active": "more"}])"));
+
+    CHECK_FALSE(holds(R"([{"opponent_active_affected": true}])"));
+    f.game.player(them).active->special.asleep = true;
+    CHECK(holds(R"([{"opponent_active_affected": true}])"));
+
+    CHECK_FALSE(holds(R"([{"self_healed": true}])"));
+    active.healed_turn = f.game.turn;
+    CHECK(holds(R"([{"self_healed": true}])"));
+
+    const auto costmon = test::take_from_deck(f.game, f.me, "TST-17");
+    auto& last = f.game.history.turns[2];
+    last.player = static_cast<std::uint8_t>(f.me);
+    last.attacker = active.id();
+    last.attack = pokebot::AttackRef{costmon, 0};
+    CHECK(holds(R"([{"self_used_last_turn": "Big"}])"));
+    CHECK_FALSE(holds(R"([{"self_used_last_turn": "Riposte"}])"));
+    CHECK_FALSE(holds(R"([{"other_used_last_turn": {"name": "Basicmon"}}])")); // it was this Pokemon
+    f.mine().deck.push_back(costmon);
+
+    pokebot::CardFilter damaged;
+    damaged.damaged = true;
+    CHECK_FALSE(pokebot::detail::matches_pokemon(f.game, damaged, active));
+    active.damage_counters = 1;
+    CHECK(pokebot::detail::matches_pokemon(f.game, damaged, active));
 }

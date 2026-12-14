@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Lively Needles": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_healed": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 100
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

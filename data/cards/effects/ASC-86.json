@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Assassin's Magic": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_affected": true
+          },
+          "then": [
+            {
+              "op": "counters_to",
+              "count": 6,
+              "on": "bench"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

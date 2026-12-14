@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Gormandizer": {
+      "effects": [
+        {
+          "op": "flip_until_tails"
+        },
+        {
+          "op": "search_deck",
+          "to": "self",
+          "for_each": {
+            "of": "heads"
+          },
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          }
+        }
+      ]
+    },
+    "Collapse": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "special_condition",
+          "condition": "asleep",
+          "player": "you"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Pervasive Gas": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "special_condition",
+          "condition": "confused"
+        }
+      ]
+    },
+    "Crazy Blast": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_used_last_turn": "Pervasive Gas"
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

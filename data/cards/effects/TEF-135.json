@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Opposing Winds": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "opponent_energy_to_hand",
+              "on": "active",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    "Boundless Power": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "cant_attack",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

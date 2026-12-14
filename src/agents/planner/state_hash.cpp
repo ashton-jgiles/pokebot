@@ -37,6 +37,7 @@ namespace pokebot {
                     add(pokemon.tool);
                     add(pokemon.damage_counters);
                     add(pokemon.turn_played);
+                    add(pokemon.healed_turn);
                     add(pokemon.special);
                     add(pokemon.knocked_out);
                 }

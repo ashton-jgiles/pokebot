@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Astonish": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "discard_random",
+          "to": "deck"
+        }
+      ]
+    }
+  }
+}

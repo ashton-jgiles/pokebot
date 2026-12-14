@@ -304,6 +304,14 @@ TEST_CASE("Knock Out reactions are written in their printed words", "[card_text]
     CHECK(attack_text(json::parse(R"([{"op": "damage"}, {"op": "may", "effects": [{"op": "move_energy", "player": "opponent", "on": "active", "to": "bench"}]}])"), "none", 30) ==
           "You may move an Energy from your opponent's Active Pokémon to 1 of their Benched Pokémon.");
     CHECK(attack_text(json::parse(R"([{"op": "opponent_discards", "count": 2}])"), "none", 0) == "Your opponent discards 2 cards from their hand.");
+    CHECK(attack_text(json::parse(R"([{"op": "damage"}, {"op": "damage_to", "each": true, "on": "bench", "player": "each", "amount": 20}])"), "none", 20) ==
+          "This attack also does 20 damage to each Benched Pokémon (both yours and your opponent's). (Don't apply Weakness and Resistance for Benched Pokémon.)");
+    CHECK(attack_text(json::parse(R"([{"op": "discard_random", "to": "deck"}])"), "none", 0) ==
+          "Choose a random card from your opponent's hand. Your opponent reveals that card and shuffles it into their deck.");
+    CHECK(attack_text(json::parse(R"([{"op": "look_at_top", "to": "discard", "up_to": true, "rest": "top"}])"), "none", 0) ==
+          "Look at the top card of your deck. You may discard that card.");
+    CHECK(attack_text(json::parse(R"([{"op": "if", "condition": {"count_at_least": {"of": "energy_in_play", "filter": {"type": "fire"}, "at_least": 4}}, "then": [{"op": "add_damage", "amount": 90}]}, {"op": "damage"}])"),
+                      "plus", 30) == "If you have at least 4 {R} Energy in play, this attack does 90 more damage.");
     CHECK(attack_text(json::parse(R"([{"op": "opponent_discards"}, {"op": "if", "condition": {"self_evolved_from": "Salandit"}, "then": [{"op": "opponent_discards", "count": 2}]}])"),
                       "none", 0) == "Your opponent discards a card from their hand. If this Pokémon evolved from Salandit during this turn, your opponent discards 2 more cards.");
     CHECK(attack_text(json::parse(R"([{"op": "move_attached_energy", "to": "bench"}])"), "none", 0) ==
@@ -669,6 +677,8 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"discard_stadium", attack(R"([{"op": "discard_stadium"}])")},
           {"opponent_discards", attack(R"([{"op": "opponent_discards"}])")},
           {"end_turn", item(R"([{"op": "draw", "count": 1}, {"op": "end_turn"}])")},
+          {"recover", attack(R"([{"op": "recover"}])")},
+          {"opponent_energy_to_hand", attack(R"([{"op": "opponent_energy_to_hand", "on": "active"}])")},
           {"switch_to_active", powered(R"({"trigger": "played_to_bench", "effects": [{"op": "may", "effects": [{"op": "switch_to_active"}]}]})")},
           {"counters_to", attack(R"([{"op": "counters_to", "count": 2, "targets": 2}])")},
           {"target_energy_to_hand",
@@ -738,7 +748,13 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"opponent_in_play_has", condition(R"({"opponent_in_play_has": {"rule_box": true}})")},
           {"self_no_energy", condition(R"({"self_no_energy": true})")},
           {"self_hp_at_most", condition(R"({"self_hp_at_most": 30})")},
-          {"self_evolved_from", condition(R"({"self_evolved_from": "Wattrel"})")}}},
+          {"self_evolved_from", condition(R"({"self_evolved_from": "Wattrel"})")},
+          {"count_at_least", condition(R"({"count_at_least": {"of": "energy_in_play", "filter": {"type": "fire"}, "at_least": 4}})")},
+          {"energy_vs_opponent_active", condition(R"({"energy_vs_opponent_active": "same"})")},
+          {"opponent_active_affected", condition(R"({"opponent_active_affected": true})")},
+          {"self_healed", condition(R"({"self_healed": true})")},
+          {"self_used_last_turn", condition(R"({"self_used_last_turn": "Form Ranks"})")},
+          {"other_used_last_turn", condition(R"({"other_used_last_turn": {"ancient": true}})")}}},
         {"count",
          {{"heads", count(R"({"of": "heads"})")},
           {"moved", count(R"({"of": "moved"})")},
@@ -754,7 +770,8 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"tools_in_play", count(R"({"of": "tools_in_play"})")},
           {"energy_in_play", count(R"({"of": "energy_in_play", "player": "opponent"})")},
           {"self_energy", count(R"({"of": "self_energy", "filter": {"type": "fire"}})")},
-          {"retreat_cost", count(R"({"of": "retreat_cost", "player": "opponent"})")}}},
+          {"retreat_cost", count(R"({"of": "retreat_cost", "player": "opponent"})")},
+          {"benched_damage_counters", count(R"({"of": "benched_damage_counters", "filter": {"type": "fighting"}})")}}},
         {"filter",
          {{"kind", found(R"({"kind": "trainer"})")},
           {"trainer", found(R"({"trainer": "supporter"})")},
@@ -770,6 +787,7 @@ TEST_CASE("every name the effect language has is written, with an example of eac
           {"future", found(R"({"kind": "pokemon", "future": true})")},
           {"hp_left_at_most", found(R"({"kind": "pokemon", "hp_left_at_most": 30})")},
           {"damage_counters", found(R"({"kind": "pokemon", "damage_counters": 6})")},
+          {"damaged", attack(R"([{"op": "damage"}, {"op": "damage_to", "amount": 60, "on": "bench", "target": {"damaged": true}}])")},
           {"has_special_energy", condition(R"({"opponent_active_is": {"has_special_energy": true}})")},
           {"not_name", found(R"({"kind": "pokemon", "not_name": "Pecharunt ex"})")},
           {"not_type", found(R"({"kind": "pokemon", "not_type": "darkness"})")},
