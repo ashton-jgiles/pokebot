@@ -95,6 +95,12 @@ Two private helpers in `rules.cpp` connect them to the questions:
 - `applies(game, modifier, owner, holder, target)` decides whether a modifier reaches a Pokémon,
   from `applies_to`, the filter, `if_poisoned`, and `if_active` / `if_benched` (where the holder is).
 
+A modifier's `from` filter (damage taken and prevented) is matched against the Attacking Pokémon as it
+is in play, so it can ask about attached Energy and Tools; `against` on `damage_dealt` is matched against
+the Defending Pokémon. `can_play_from_hand(game, player, card)` answers `no_play` (Item, Tool and
+Stadium locks); `can_use_attack` answers `cant_attack`; `can_evolve_into` lets an `evolve_early`
+Pokémon evolve on the first turn or the turn it was played.
+
 Nothing is cached: each question looks through what's in play when it's asked, so a Tool or Stadium
 works the moment it's played and stops the moment it leaves.
 

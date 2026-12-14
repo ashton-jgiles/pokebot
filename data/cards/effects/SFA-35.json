@@ -1,0 +1,35 @@
+{
+  "attacks": {
+    "Corrosive Winds": {
+      "effects": [
+        {
+          "op": "counters_to",
+          "each": true,
+          "target": {
+            "damaged": true
+          },
+          "count": 2
+        }
+      ]
+    },
+    "Destructive Beam": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "on": "active",
+              "op": "discard_target_energy"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

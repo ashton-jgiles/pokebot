@@ -1,0 +1,37 @@
+{
+  "attacks": {
+    "Hydra Breath": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "hand",
+              "filter": {
+                "kind": "energy",
+                "basic": true,
+                "type": "grass"
+              },
+              "at_least": 6
+            }
+          },
+          "then": [
+            {
+              "op": "discard_from_hand",
+              "count": 6,
+              "filter": {
+                "kind": "energy",
+                "basic": true,
+                "type": "grass"
+              }
+            },
+            {
+              "op": "knock_out",
+              "on": "active"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

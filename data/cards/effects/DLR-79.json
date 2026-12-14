@@ -1,0 +1,24 @@
+{
+  "abilities": {
+    "Energizing Present": {
+      "active_only": true,
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "look_at_top",
+              "count": 6,
+              "take": 1,
+              "filter": {
+                "kind": "energy"
+              },
+              "reveal": true,
+              "rest": "shuffle_bottom"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

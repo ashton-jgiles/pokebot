@@ -1,0 +1,29 @@
+{
+  "abilities": {
+    "Restricted Activation": {
+      "passive": [
+        {
+          "modify": "cant_attack",
+          "if": [
+            {
+              "count_in": {
+                "of": "hand",
+                "at_most": 9
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Goliath's Punch": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "damage_self"
+        }
+      ]
+    }
+  }
+}

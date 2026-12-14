@@ -1,0 +1,44 @@
+{
+  "attacks": {
+    "Power Shot": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "hand",
+              "filter": {
+                "kind": "energy",
+                "basic": true,
+                "type": "grass"
+              },
+              "at_least": 1
+            }
+          },
+          "then": [
+            {
+              "op": "discard_from_hand",
+              "count": 1,
+              "filter": {
+                "kind": "energy",
+                "basic": true,
+                "type": "grass"
+              }
+            },
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    },
+    "Stock Up on Feathers": {
+      "effects": [
+        {
+          "op": "draw",
+          "until": 7
+        }
+      ]
+    }
+  }
+}

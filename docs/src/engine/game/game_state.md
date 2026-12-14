@@ -81,6 +81,8 @@ the table must outlive every `GameState` that uses it.
 | `turn_played` | Turn it came into play or last evolved (0 = setup); used by the evolution rules |
 | `special` | Its [Special Conditions](../actions/conditions.md): `asleep`, `confused`, `paralyzed`, `burned`, `poison` (counters per Checkup, 0 = not Poisoned), `paralyzed_turn`; `any()` |
 | `knocked_out` | Set by a `knock_out` effect; the next Knock Out check Knocks it Out whatever its HP |
+| `promoted_turn` | The turn it last moved from the Bench to the Active Spot (a retreat, a switch or a promotion) |
+| `damaged_turn`, `damage_taken` | The turn it last took damage from an attack, and how much that turn |
 
 `id()` returns the **bottom** card. It never changes while the Pokémon stays in play, even when it
 evolves, retreats or changes slot, so effects, events and history use it to name a Pokémon. Slots
@@ -148,7 +150,9 @@ last turn"). `history.turns` keeps three `TurnRecord`s:
 
 A `TurnRecord` holds whose turn it was, how many of each player's Pokémon were Knocked Out
 (`knocked_out`) and how many of those were by an attack (`knocked_out_by_attack`, not counting
-Pokémon Checkup), and the attack used (`attacker` id and `AttackRef`; `kNoCard` if none).
+Pokémon Checkup), and the attack used (`attacker` id and `AttackRef`; `kNoCard` if none), the
+Prize cards each player took (`prizes_taken`) and each Knock Out (`knock_outs`: the Pokémon's top
+card, its owner, and whether an attack did it; up to 8).
 `begin_turn` shifts them along.
 More facts (cards played, once-per-game effects) join as the cards that need them arrive.
 

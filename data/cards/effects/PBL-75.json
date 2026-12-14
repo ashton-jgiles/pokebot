@@ -1,0 +1,12 @@
+{
+  "effects": [
+    {
+      "op": "special_condition",
+      "condition": "confused",
+      "player": "each",
+      "target": {
+        "not_type": "darkness"
+      }
+    }
+  ]
+}

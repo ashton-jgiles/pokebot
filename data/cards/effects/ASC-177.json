@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Fickle Spitting": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_in": {
+              "of": "prizes_left",
+              "player": "opponent",
+              "at_least": 3,
+              "at_most": 4
+            }
+          },
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

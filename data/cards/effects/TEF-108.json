@@ -1,0 +1,26 @@
+{
+  "abilities": {
+    "Armor Tail": {
+      "passive": [
+        {
+          "modify": "prevent_damage",
+          "from": {
+            "basic": true,
+            "rule_box": true
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Dirty Beam": {
+      "effects": [
+        {
+          "amount": 30,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  }
+}

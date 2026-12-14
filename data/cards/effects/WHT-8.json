@@ -1,0 +1,18 @@
+{
+  "abilities": {
+    "Stimulated Evolution": {
+      "passive": [
+        {
+          "modify": "evolve_early",
+          "if": [
+            {
+              "in_play_has": {
+                "name": "Karrablast"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

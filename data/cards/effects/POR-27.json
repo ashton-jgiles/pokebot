@@ -1,0 +1,18 @@
+{
+  "abilities": {
+    "Fighting Roar": {
+      "passive": [
+        {
+          "modify": "evolve_early",
+          "if": [
+            {
+              "opponent_active_is": {
+                "rule_box": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

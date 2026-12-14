@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Breezy Gift": {
+      "effects": [
+        {
+          "op": "shuffle_self_into_deck"
+        },
+        {
+          "op": "search_deck",
+          "count": 3,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  }
+}

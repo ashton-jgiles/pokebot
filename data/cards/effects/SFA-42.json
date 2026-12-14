@@ -1,0 +1,39 @@
+{
+  "abilities": {
+    "Massive Body": {
+      "passive": [
+        {
+          "modify": "no_play",
+          "if_active": true,
+          "cards": {
+            "kind": "trainer",
+            "trainer": "stadium"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Nasal Lariat": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "amount": 100,
+              "op": "add_damage"
+            },
+            {
+              "effect": "cant_attack",
+              "op": "lasting",
+              "until": "your_next_turn"
+            }
+          ],
+          "op": "may"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

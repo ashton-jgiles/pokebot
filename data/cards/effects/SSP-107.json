@@ -1,0 +1,17 @@
+{
+  "abilities": {
+    "Sticky Bind": {
+      "passive": [
+        {
+          "modify": "no_abilities",
+          "applies_to": "all",
+          "if_benched": true,
+          "target_benched": true,
+          "filter": {
+            "stage": "stage2"
+          }
+        }
+      ]
+    }
+  }
+}

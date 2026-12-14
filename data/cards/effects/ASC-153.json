@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Breakthrough Assault": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "promoted_this_turn": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 90
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

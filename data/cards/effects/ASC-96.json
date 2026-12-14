@@ -1,0 +1,35 @@
+{
+  "attacks": {
+    "Horrifying Revenge": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "knocked_out_by_attack_last_turn": {
+              "name_prefix": "Hop's"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 100
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Corner": {
+      "effects": [
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

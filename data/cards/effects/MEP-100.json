@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Colorful Harmony": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 50,
+          "for_each": {
+            "of": "energy_types",
+            "filter": {
+              "basic": true
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

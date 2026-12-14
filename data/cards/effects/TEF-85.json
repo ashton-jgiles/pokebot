@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Dig Dig Dig": {
+      "trigger": "played_to_bench",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "search_deck",
+              "count": 3,
+              "to": "discard",
+              "filter": {
+                "kind": "energy",
+                "basic": true,
+                "type": "fighting"
+              },
+              "shuffle": false
+            },
+            {
+              "op": "shuffle_deck"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

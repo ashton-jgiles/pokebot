@@ -1,0 +1,21 @@
+{
+  "abilities": {
+    "Ancient Wing": {
+      "once_per_turn": true,
+      "active_only": true,
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "devolve",
+              "target": {
+                "stage": "evolution"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

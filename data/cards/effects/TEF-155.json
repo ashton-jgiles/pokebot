@@ -1,0 +1,20 @@
+{
+  "requires": [
+    {
+      "hand_besides": 1
+    }
+  ],
+  "effects": [
+    {
+      "op": "discard_from_hand",
+      "count": 1
+    },
+    {
+      "op": "draw",
+      "for_each": {
+        "of": "benched",
+        "player": "opponent"
+      }
+    }
+  ]
+}

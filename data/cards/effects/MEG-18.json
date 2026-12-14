@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Earthen Power": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "own_stadium_in_play": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 50
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

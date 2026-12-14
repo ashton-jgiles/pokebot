@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Iceberg Breaker": {
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "count": 6
+        },
+        {
+          "op": "set_damage",
+          "per": 60,
+          "for_each": {
+            "of": "discarded",
+            "filter": {
+              "kind": "energy",
+              "basic": true,
+              "type": "water"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

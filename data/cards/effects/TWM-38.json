@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Alluring Light": {
+      "effects": [
+        {
+          "op": "draw",
+          "player": "each",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Mind Ruler": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "hand",
+            "player": "opponent"
+          },
+          "op": "set_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

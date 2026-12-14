@@ -1,0 +1,9 @@
+{
+  "effects": [
+    {
+      "op": "opponent_discards",
+      "player": "each",
+      "until": 5
+    }
+  ]
+}

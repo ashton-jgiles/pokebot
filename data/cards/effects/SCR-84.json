@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Gale Roundhouse": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_hand_at_most": 5
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 60
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

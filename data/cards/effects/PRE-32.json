@@ -1,0 +1,31 @@
+{
+  "abilities": {
+    "Initialization": {
+      "passive": [
+        {
+          "modify": "no_abilities",
+          "applies_to": "all",
+          "if_active": true,
+          "filter": {
+            "rule_box": true,
+            "future": false
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Volt Cyclone": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "move_attached_energy",
+          "count": 1,
+          "to": "bench"
+        }
+      ]
+    }
+  }
+}

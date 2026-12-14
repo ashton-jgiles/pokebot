@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Deleting Slash": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "benched",
+              "player": "opponent",
+              "at_least": 3
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 80
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

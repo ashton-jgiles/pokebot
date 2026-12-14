@@ -1,0 +1,12 @@
+{
+  "attacks": {
+    "Moomoo Rolling": {
+      "requires": [
+        {
+          "self_used_last_turn": "Rollout"
+        }
+      ],
+      "effects": []
+    }
+  }
+}

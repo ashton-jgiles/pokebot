@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Splashing Panic": {
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "count": 7
+        },
+        {
+          "op": "set_damage",
+          "per": 70,
+          "for_each": {
+            "of": "discarded",
+            "filter": {
+              "kind": "pokemon",
+              "name_prefix": "Misty's"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "abilities": {
+    "Rock Armor": {
+      "passive": [
+        {
+          "modify": "damage_taken",
+          "add": -30,
+          "if": [
+            {
+              "self_has_energy": {}
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Breaching Lariat": {
+      "effects": [
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

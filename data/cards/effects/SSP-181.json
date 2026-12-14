@@ -1,0 +1,15 @@
+{
+  "effects": [
+    {
+      "op": "hand_to_deck_bottom",
+      "player": "opponent"
+    },
+    {
+      "op": "draw",
+      "player": "opponent",
+      "for_each": {
+        "of": "moved"
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "op": "look_at_top",
+      "count": 6,
+      "take": 2,
+      "rest": "discard"
+    }
+  ]
+}

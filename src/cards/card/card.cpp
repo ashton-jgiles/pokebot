@@ -171,6 +171,9 @@ namespace pokebot {
                 if (!a.cost_change.empty()) {
                     attacks.back()["cost_change"] = a.cost_change;
                 }
+                if (!a.requirements.empty()) {
+                    attacks.back()["requires"] = a.requirements;
+                }
             }
             j["attacks"] = attacks;
 
@@ -279,6 +282,7 @@ namespace pokebot {
                     atk.effects = effects_or_empty(a);
                     atk.first_turn = a.value("first_turn", false);
                     atk.cost_change = a.value("cost_change", json::array());
+                    atk.requirements = a.value("requires", json::array());
                     c.attacks.push_back(std::move(atk));
                 }
 

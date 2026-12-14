@@ -1,0 +1,24 @@
+{
+  "effects": [
+    {
+      "op": "if",
+      "condition": {
+        "all_in_play": {
+          "name_prefix": "Team Rocket's"
+        }
+      },
+      "then": [
+        {
+          "op": "draw",
+          "until": 8
+        }
+      ],
+      "else": [
+        {
+          "op": "draw",
+          "until": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "abilities": {
+    "Ruler's Roar": {
+      "trigger": "played_to_bench",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "look_at_top",
+              "count": 4,
+              "take": 1,
+              "to": "self",
+              "filter": {
+                "kind": "energy",
+                "basic": true
+              },
+              "rest": "shuffle_bottom"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Storm Emerald": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 50,
+          "for_each": {
+            "of": "energy_in_play",
+            "filter": {
+              "any_of": [
+                {
+                  "type": "fire"
+                },
+                {
+                  "type": "lightning"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

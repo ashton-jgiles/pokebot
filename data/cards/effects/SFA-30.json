@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Darkfall": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "energy_in_play",
+              "filter": {
+                "type": "darkness"
+              },
+              "at_least": 3
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 50
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

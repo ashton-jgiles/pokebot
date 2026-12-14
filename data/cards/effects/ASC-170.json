@@ -1,0 +1,40 @@
+{
+  "attacks": {
+    "Facade": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_affected_by": [
+              "burned",
+              "poisoned"
+            ]
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 100
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Feathery Strike": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        },
+        {
+          "amount": 50,
+          "on": "bench",
+          "op": "damage_to"
+        }
+      ]
+    }
+  }
+}

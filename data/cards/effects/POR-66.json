@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Chirp": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 2,
+          "filter": {
+            "kind": "pokemon",
+            "resistance": "fighting"
+          },
+          "reveal": true,
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  }
+}

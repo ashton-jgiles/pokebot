@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Severe Squall": {
+      "effects": [
+        {
+          "op": "ignore_weakness"
+        },
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "damage"
+        },
+        {
+          "op": "damage_to",
+          "each": true,
+          "target": {
+            "rule_box": true
+          },
+          "amount": 60
+        }
+      ]
+    },
+    "Aquamarine": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "attacks": {
+    "Purging Strike": {
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "discard_hand"
+            },
+            {
+              "op": "if",
+              "condition": {
+                "moved_at_least": 1
+              },
+              "then": [
+                {
+                  "op": "add_damage",
+                  "amount": 120
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

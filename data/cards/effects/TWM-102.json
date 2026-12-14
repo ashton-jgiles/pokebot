@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Assault Laser": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_is": {
+              "has_tool": true
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 80
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

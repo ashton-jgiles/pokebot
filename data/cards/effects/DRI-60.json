@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Frozen Wood": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "self_energy",
+              "filter": {
+                "type": "grass"
+              },
+              "at_least": 2
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

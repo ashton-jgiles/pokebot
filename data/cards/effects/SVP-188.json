@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Nab 'n' Dash": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "for_each": {
+            "of": "benched"
+          },
+          "shuffle": false
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  }
+}

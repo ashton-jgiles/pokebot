@@ -72,6 +72,7 @@ namespace pokebot::rules {
     bool bench_counters_prevented(const GameState& game);
     bool special_conditions_immune(const GameState& game, const PokemonInPlay& pokemon);
     bool can_play_ace_spec(const GameState& game, int player);
+    bool can_play_from_hand(const GameState& game, int player, CardIndex card);
     bool can_evolve_into(const GameState& game, const PokemonInPlay& pokemon, CardIndex evolution);
     bool attack_needs_flip(const GameState& game, const PokemonInPlay& attacker);
     // ignore_defender_effects: "this attack's damage isn't affected by any effects on your opponent's Active Pokemon"

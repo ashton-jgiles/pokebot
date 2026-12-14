@@ -1,0 +1,31 @@
+{
+  "abilities": {
+    "Lose Cool": {
+      "passive": [
+        {
+          "modify": "damage_dealt",
+          "add": 120,
+          "if": [
+            {
+              "count_at_least": {
+                "of": "damage_counters",
+                "at_least": 2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Impact Blow": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

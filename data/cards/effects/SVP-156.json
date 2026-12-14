@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Drenched Headbutt": {
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "count": 3
+        },
+        {
+          "op": "set_damage",
+          "per": 80,
+          "for_each": {
+            "of": "discarded",
+            "filter": {
+              "kind": "energy"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

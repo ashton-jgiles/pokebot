@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "United Wings": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 20,
+          "for_each": {
+            "of": "discard",
+            "filter": {
+              "kind": "pokemon",
+              "has_attack": "United Wings"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

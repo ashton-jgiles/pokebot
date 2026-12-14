@@ -1,0 +1,33 @@
+{
+  "abilities": {
+    "Scale Up": {
+      "passive": [
+        {
+          "modify": "max_hp",
+          "add": 250,
+          "if": [
+            {
+              "count_at_least": {
+                "of": "self_energy",
+                "filter": {
+                  "type": "grass"
+                },
+                "at_least": 6
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Mega Drain": {
+      "effects": [
+        {
+          "amount": 50,
+          "op": "heal_self"
+        }
+      ]
+    }
+  }
+}

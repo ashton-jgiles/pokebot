@@ -67,6 +67,27 @@ namespace pokebot {
             if (filter.burned && pokemon.special.burned != *filter.burned) {
                 return false;
             }
+            if (filter.has_tool && (pokemon.tool != kNoCard) != *filter.has_tool) {
+                return false;
+            }
+            if (filter.energy_at_least > 0 && static_cast<int>(pokemon.energy.size()) < filter.energy_at_least) {
+                return false;
+            }
+            if (filter.energy_at_most >= 0 && static_cast<int>(pokemon.energy.size()) > filter.energy_at_most) {
+                return false;
+            }
+            if (!filter.has_energy.empty()) {
+                const CardFilter& wanted = filter.has_energy.front();
+                CardFilter untyped = wanted;
+                untyped.type.reset();
+                const bool found = std::any_of(pokemon.energy.begin(), pokemon.energy.end(), [&](CardIndex card) {
+                    const CardDef& energy = game.def(card);
+                    return matches(untyped, energy) && (!wanted.type || std::find(energy.provides.begin(), energy.provides.end(), *wanted.type) != energy.provides.end());
+                });
+                if (!found) {
+                    return false;
+                }
+            }
             if (filter.has_special_energy) {
                 const bool special = std::any_of(pokemon.energy.begin(), pokemon.energy.end(),
                                                  [&](CardIndex card) { return game.def(card).energy_kind == EnergyKind::Special; });

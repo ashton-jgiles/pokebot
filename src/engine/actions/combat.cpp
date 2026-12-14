@@ -32,13 +32,6 @@ namespace pokebot {
                 }
             }
 
-            void take_prizes(GameState& game, int player, int count) {
-                PlayerState& p = game.player(player);
-                for (int i = 0; i < count && !p.prizes.empty(); ++i) {
-                    p.hand.push_back(p.prizes.pop_back());
-                }
-            }
-
             int wins_for(const GameState& game, int player) {
                 int wins = 0;
                 if (game.player(player).prizes.empty()) {
@@ -73,6 +66,9 @@ namespace pokebot {
                 ++game.history.this_turn().knocked_out[static_cast<std::size_t>(owner)];
                 if (by_attack) {
                     ++game.history.this_turn().knocked_out_by_attack[static_cast<std::size_t>(owner)];
+                }
+                if (!game.history.this_turn().knock_outs.full()) {
+                    game.history.this_turn().knock_outs.push_back(KnockOutRecord{pokemon.top(), static_cast<std::uint8_t>(owner), by_attack});
                 }
                 const int prizes = rules::prize_value(game, pokemon, by_attack);
                 end_effects_on(game, pokemon.id());
@@ -149,7 +145,8 @@ namespace pokebot {
             const PlayerState& p = game.player(game.current_player);
             const auto& attacks = game.def(p.active->top()).attacks;
             for (std::size_t i = 0; i < attacks.size(); ++i) {
-                if ((game.turn != 1 || attacks[i].first_turn) && rules::can_use_attack(game, *p.active, i) && can_pay_cost(game, *p.active, rules::attack_cost(game, *p.active, i))) {
+                if ((game.turn != 1 || attacks[i].first_turn) && rules::can_use_attack(game, *p.active, i) && can_pay_cost(game, *p.active, rules::attack_cost(game, *p.active, i)) &&
+                    (attacks[i].conditions.empty() || holds_for(game, game.current_player, p.active->id(), attacks[i].conditions))) {
                     out.push_back(Action{ActionKind::Attack, kNoCard, kActiveSlot, static_cast<std::uint8_t>(i)});
                 }
             }
@@ -206,6 +203,14 @@ namespace pokebot {
             return std::max(damage, 0);
         }
 
+        void take_prizes(GameState& game, int player, int count) {
+            PlayerState& p = game.player(player);
+            for (int i = 0; i < count && !p.prizes.empty(); ++i) {
+                p.hand.push_back(p.prizes.pop_back());
+                ++game.history.this_turn().prizes_taken[static_cast<std::size_t>(player)];
+            }
+        }
+
         void take_attack_damage(GameState& game, PokemonInPlay& target, CardIndex attacker, int damage, int base) {
             const CardIndex id = target.id();
             const std::uint8_t owner = static_cast<std::uint8_t>(owner_of(id));
@@ -229,6 +234,11 @@ namespace pokebot {
             }
             const bool was_out = rules::is_knocked_out(game, target);
             const bool had_full_hp = target.damage_counters == 0;
+            if (target.damaged_turn != game.turn) {
+                target.damaged_turn = game.turn;
+                target.damage_taken = 0;
+            }
+            target.damage_taken = static_cast<std::uint16_t>(target.damage_taken + damage);
             target.damage_counters = static_cast<std::uint16_t>(target.damage_counters + damage / 10);
             bool knocked_out = !was_out && rules::is_knocked_out(game, target);
             if (knocked_out && !target.knocked_out) {
@@ -310,6 +320,7 @@ namespace pokebot {
             PlayerState& p = game.player(player);
             const std::size_t index = static_cast<std::size_t>(action.target) - 1;
             p.active = p.bench[index];
+            p.active->promoted_turn = game.turn;
             p.bench.erase_at(index);
             continue_game(game);
         }

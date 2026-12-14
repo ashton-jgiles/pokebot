@@ -1,0 +1,12 @@
+{
+  "effects": [
+    {
+      "op": "heal_to",
+      "on": "active",
+      "target": {
+        "energy_at_least": 3
+      },
+      "amount": 80
+    }
+  ]
+}

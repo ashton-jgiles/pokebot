@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Miraculous Shine": {
+      "effects": [
+        {
+          "op": "devolve",
+          "each": true,
+          "target": {
+            "stage": "evolution"
+          }
+        }
+      ]
+    }
+  }
+}

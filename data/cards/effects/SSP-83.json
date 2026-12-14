@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Law of the Underworld": {
+      "effects": [
+        {
+          "op": "counters_to",
+          "player": "each",
+          "each": true,
+          "target": {
+            "has_any_ability": true
+          },
+          "count": 6
+        }
+      ]
+    }
+  }
+}

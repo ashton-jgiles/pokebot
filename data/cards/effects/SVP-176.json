@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Onyx": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        },
+        {
+          "op": "take_prizes"
+        }
+      ]
+    },
+    "Moon Mirage": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

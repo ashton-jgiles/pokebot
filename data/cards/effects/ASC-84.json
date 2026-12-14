@@ -1,0 +1,32 @@
+{
+  "abilities": {
+    "Bubble Gathering": {
+      "once_per_turn": false,
+      "effects": [
+        {
+          "op": "move_energy",
+          "to": "self"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Energized Balloon": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "psychic"
+            },
+            "of": "self_energy"
+          },
+          "op": "add_damage",
+          "per": 40
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

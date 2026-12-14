@@ -2961,7 +2961,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     and Fezandipiti's Energy Feather were set to the translator's reading. Re-run: all 668 tests pass; review 026: 32
     cards, 0 that don't load, facts 41/41, words 30 (place/put, "it" for "this Pokémon", Oranguru's sentence order,
     Handheld Fan's "their", Deluxe Bomb's "if you placed any"); no failed sim game saved.
-- **C3.18, the thirteenth engine slice: lasting effects (2026-12-13).** The rules, before any code:
+- **C3.18, the thirteenth engine slice: lasting effects (2026-12-13). Signed off. Done, built and tested (673 tests, batch 027: facts 31/31).** The rules, before any code:
   - **Filters:** `prevent_damage` and `takes_less` on this Pokémon take `from`, a filter on the Attacking Pokémon as it is
     in play (Burned counts: the filter `burned`). `takes_less` on the player (`"on": "player"`, a Trainer's "all of your
     Pokémon") takes `target`, a filter on your Pokémon it covers; it covers Pokémon that come into play later too, and
@@ -2987,6 +2987,56 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     that don't load, facts 29/31: Octillery's 2 coins weren't written (the attack-flip clause now says them) and Paldean
     Tauros read "your opponent's Active Pokémon" (it now has its own wording); words 27/31 (Boundless Power's "can't use
     attacks", Glimmora's "Energy cards" and "that Pokémon").
+    Re-run: all 673 tests pass; facts 31/31, words 29; no failed sim game saved.
+- **C3.19, the final engine slice: the rest of the engine list (2026-12-13).** Every card left on the engine list, in one
+  batch (028), group by group; a card is drafted only if it does exactly what it says, and the ones that need something
+  large and one-off stay on the list with their reasons. The rules, before any code:
+  - **Requirements on attacks:** an attack takes `requires`, like a Trainer: it is offered only while every condition
+    holds ("You can use this attack only if…"). An attack with only `requires` counts as written.
+  - **New counts:** `deck`, `prizes_left`, `special_conditions` (on the opponent's Active Pokémon), `damage_counters_in_play`,
+    `discarded` (the cards that matched among those `discard_deck_top` just discarded), `energy_types` (different types
+    of the matching Energy on all your Pokémon), `prizes_taken_last_turn`, `damage_taken_last_turn` (the damage this
+    Pokémon took from attacks during the opponent's last turn) and `hand_above` (cards in a hand above `size`).
+  - **New conditions:** `count_in` (a count between `at_least` and `at_most`), `self_affected_by` (any of the named
+    Special Conditions), `own_stadium_in_play`, `all_benched` and `all_in_play` (every one matches a filter),
+    `promoted_this_turn` (this Pokémon moved from the Bench to the Active Spot this turn, by a retreat, a switch or a
+    promotion), `knocked_out_last_turn` and `knocked_out_by_attack_last_turn` with a filter (one of yours that matched),
+    `not_used_last_turn` (none of your Pokémon used the named attack during your last turn), `second_players_first_turn`
+    and `not_first_turn`.
+  - **New filters:** `has_tool`, `has_energy` (an attached Energy matching a filter; a type is what it provides),
+    `resistance`, `energy_at_least` and `energy_at_most` (attached Energy cards).
+  - **What turns remember:** each turn keeps the Prize cards each player took and every Knock Out (the Pokémon's card,
+    whose it was, by an attack or not); each Pokémon keeps the turn it was promoted and the damage it took from attacks
+    and when.
+  - **Damage and counters:** `damage_to` for `each` player hits every matching Pokémon on both sides, and takes
+    `except_self`; `flip_each` flips a coin for each target and damages only the heads. `counters_to` works for each
+    player too. `move_counters` takes `all`, `source` (a filter) and `source_bench`.
+  - **New ops:** `shuffle_into_deck` (chosen Pokémon and their cards into their owners' decks; an Active that leaves
+    is replaced as after a Knock Out), `return_to_hand` (chosen Pokémon of yours and their cards into your hand),
+    `devolve` (the highest Stage card on each chosen evolved Pokémon goes to the owner's hand, or shuffled into their
+    deck: Special Conditions and effects on it end, and it can't evolve again that turn), `take_prizes`.
+  - **Changes to ops:** `use_attack` from `opponent_active` or `opponent_in_play` (attacks that copy attacks aren't
+    offered); `opponent_discards` and `discard_from_hand` take `until` (a hand size); `look_at_top` sends the rest to the
+    `discard` or `shuffle_bottom` (shuffled, then on the bottom), and may attach to this Pokémon (`to`: `self`);
+    `move_energy` goes `to` the `active` or `self` (from your other Pokémon); `switch_self` takes a filter;
+    `special_condition` takes a `target` filter and `each` player; `discard_hand` counts what it discarded.
+  - **New passives:** `evolve_early` (it can evolve during your first turn or the turn it was played), `no_play` (the
+    opponent can't play matching `cards` from their hand) and `cant_attack`. `damage_dealt` takes `against`, a filter
+    on the Defending Pokémon; the `from` filter on damage taken and prevented now sees the attacker as it is in play.
+  - **The cards it unblocks so far (156):** listed in `data/cards/batches/028.txt`.
+  - **Results, first part.** First run: no real card data loaded (81 tests), because Severe Squall and Sonic
+    Peridot ignored Weakness without a `damage` step; both now have one. Re-run: all 685 tests pass; no failed sim
+    game saved. Review 028: 156 cards, 0 that don't load, facts 190/203, 16 parts not written. The writer now says
+    "that many cards", "that much more damage", "if N or fewer…, this attack does nothing", "can't use attacks
+    unless…", "1 of them / at least N of them / all of them are heads" for 3 coins or more, a last-turn attack bar
+    and "can't use this card during your first turn" at the end, and the opponent's side on `damage_taken`;
+    `opponent_discards` takes `"player": "each"` (Hand Trimmer).
+    Second run: all tests pass; facts 202/205 (the 3 left are sentence order only), 14 parts not written: the writer
+    now words `count_at_least` of the hand, the Bench, this Pokémon's Energy and its damage counters, "if you can't
+    discard N cards in this way, this attack does nothing", a Special Condition on both Active Pokémon, the new Active
+    Pokémon after a gust, and an Energy count over two types.
+    Third run: all tests pass; every part written; facts 216/219 (sentence order only: Vaporeon ex's and Flygon ex's
+    "isn't affected by Weakness" comes first, and Sylveon ex's "their deck"), words 144; no failed sim game saved.
 
 ### D: The client and the deck lab
 

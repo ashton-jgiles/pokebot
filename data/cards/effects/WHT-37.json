@@ -1,0 +1,12 @@
+{
+  "attacks": {
+    "Happy Return": {
+      "effects": [
+        {
+          "op": "return_to_hand",
+          "on": "bench"
+        }
+      ]
+    }
+  }
+}

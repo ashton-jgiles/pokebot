@@ -181,6 +181,11 @@ namespace pokebot {
             for (std::size_t p = 0; p < kPlayers; ++p) {
                 h.add(record.knocked_out[p]);
                 h.add(record.knocked_out_by_attack[p]);
+                h.add(record.prizes_taken[p]);
+            }
+            for (const KnockOutRecord& out : record.knock_outs) {
+                h.card(out.top);
+                h.add(static_cast<std::uint64_t>(out.owner) | (static_cast<std::uint64_t>(out.by_attack) << 8U));
             }
             h.card(record.attacker);
             h.attack(record.attack);

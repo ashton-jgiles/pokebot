@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Fossil Beatdown": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 30,
+          "for_each": {
+            "of": "benched",
+            "filter": {
+              "name_has": "Antique"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

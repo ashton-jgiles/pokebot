@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Amazez": {
+      "effects": [
+        {
+          "op": "devolve",
+          "each": true,
+          "target": {
+            "stage": "evolution"
+          },
+          "to": "deck"
+        }
+      ]
+    },
+    "Psych Out": {
+      "effects": [
+        {
+          "op": "discard_random"
+        }
+      ]
+    }
+  }
+}

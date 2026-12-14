@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Bone Sniper": {
+      "effects": [
+        {
+          "op": "damage_to",
+          "target": {
+            "has_special_energy": true
+          },
+          "amount": 70
+        }
+      ]
+    }
+  }
+}

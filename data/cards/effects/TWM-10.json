@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Slowing Perfume": {
+      "requires": [
+        {
+          "second_players_first_turn": true
+        }
+      ],
+      "effects": [
+        {
+          "op": "shuffle_into_deck",
+          "on": "bench"
+        }
+      ]
+    }
+  }
+}

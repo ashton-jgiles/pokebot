@@ -72,14 +72,19 @@ namespace pokebot {
         CountersOnTargets,
         ShuffleSelfIntoDeck,
         RestToBottom,
+        RestToDiscard,
+        ReturnTargetsToHand,
         ChooseCounterSource,
         MoveCounters,
         CountersOnSelf,
         DiscardStadium,
-        EndTurn,         // "your turn ends": the turn ends once this effect is finished
-        Recover,         // this Pokemon (from Self) or the chosen targets recover from all Special Conditions
-        DiscardThisCard, // the Tool whose effect this is goes to the discard pile
-        ExtraPrizes,     // this turn's Knock Outs of the opponent's Pokemon by attacks give `amount` more Prize cards
+        EndTurn,                // "your turn ends": the turn ends once this effect is finished
+        Recover,                // this Pokemon (from Self) or the chosen targets recover from all Special Conditions
+        DiscardThisCard,        // the Tool whose effect this is goes to the discard pile
+        ShuffleTargetsIntoDeck, // the chosen Pokemon and their cards go into their owners' decks
+        DevolveTargets,         // the highest Stage Evolution card on each chosen Pokemon goes to `to`
+        TakePrizes,             // take `max` of your Prize cards
+        ExtraPrizes,            // this turn's Knock Outs of the opponent's Pokemon by attacks give `amount` more Prize cards
         SwitchToActive,
         EachTarget,        // the start of a loop over the targets: done, carry on at `jump`
         NextTarget,        // the end of the loop: go back to `jump` for the next target
@@ -130,6 +135,11 @@ namespace pokebot {
         std::optional<int> damage_counters;
         std::optional<bool> has_special_energy;
         std::optional<bool> burned;
+        std::optional<bool> has_tool;
+        int energy_at_least = 0;
+        int energy_at_most = -1;
+        std::optional<EnergyType> resistance;
+        std::vector<CardFilter> has_energy;
         std::vector<CardFilter> any_of;
 
         bool operator==(const CardFilter&) const = default;
@@ -189,6 +199,16 @@ namespace pokebot {
         SelfUsedLastTurn,
         OtherUsedLastTurn,
         OpponentActiveKnockedOut,
+        CountBetween,
+        SelfAffectedBy,
+        OwnStadiumInPlay,
+        AllBenched,
+        PromotedThisTurn,
+        KnockedOutLastTurnMatching,
+        AllInPlay,
+        NotFirstTurn,
+        NotUsedLastTurn,
+        SecondPlayersFirstTurn,
     };
 
     // The one-of-a-kind cards with their own C++.
@@ -225,12 +245,22 @@ namespace pokebot {
         SelfEnergy,
         RetreatCost,
         BenchedDamageCounters,
+        Deck,
+        PrizesLeft,
+        SpecialConditions,
+        DamageCountersInPlay,
+        Discarded, // of the last `value` cards put in the discard pile
+        EnergyTypes,
+        PrizesTakenLastTurn,
+        DamageTakenLastTurn,
+        HandAbove,
     };
 
     struct Count {
         CountKind kind = CountKind::None;
         Side side = Side::You;
         CardFilter filter;
+        int above = 0;
 
         bool operator==(const Count&) const = default;
     };
@@ -242,6 +272,8 @@ namespace pokebot {
         CustomEffect custom = CustomEffect::RareCandy;
         SpecialCondition special = SpecialCondition::Poisoned;
         Count count;
+        int at_most = -1;
+        std::vector<SpecialCondition> affected;
 
         bool operator==(const Condition&) const = default;
     };
@@ -317,7 +349,10 @@ namespace pokebot {
         LastingSpec lasting;
         CustomEffect custom = CustomEffect::RareCandy;
         std::uint8_t jump = 0;
-        bool reveal = false; // MoveChosen: the opponent sees the cards ("reveal them")
+        bool reveal = false;         // MoveChosen: the opponent sees the cards ("reveal them")
+        bool exclude_self = false;   // ChooseTargets: never the Pokemon using the effect
+        bool flip_each = false;      // DamageTargets: a coin for each target; only heads are damaged
+        bool include_copies = false; // ChooseAttack: attacks that copy attacks too
 
         bool operator==(const Step&) const = default;
     };
@@ -337,10 +372,13 @@ namespace pokebot {
         PreventBenchCounters,
         NoAbilities,
         NoAceSpec,
+        NoPlay,     // the opponent can't play matching cards from their hand
+        CantAttack, // the Pokemon can't attack
         PrizesGiven,
         AttacksPerTurn,
         SpecialConditionImmune,
         EvolveSameTurn,
+        EvolveEarly, // the Pokemon can evolve during your first turn or the turn it was played
         EnergyProvides,
         AttackCost,      // attacks cost `add` (or `per` for each of `count`) Colorless more, or as `ignore`, `less_any` and `cost` say
         SurviveKnockOut, // "if this Pokemon would be Knocked Out by damage from an attack, it is not Knocked Out, and its remaining HP becomes 10"
@@ -369,6 +407,8 @@ namespace pokebot {
         bool only_if_poisoned = false;
         bool only_with_tera = false; // only for a player with a Tera Pokemon in play
         CardFilter from;
+        CardFilter against;
+        CardFilter cards;
         bool only_if_active = false;
         bool only_if_benched = false;
         bool only_target_active = false;

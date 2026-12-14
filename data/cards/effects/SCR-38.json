@@ -1,0 +1,16 @@
+{
+  "abilities": {
+    "Primal Knowledge": {
+      "passive": [
+        {
+          "modify": "damage_dealt",
+          "add": 30,
+          "applies_to": "yours",
+          "against": {
+            "stage": "evolution"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -209,6 +209,30 @@ Each is an object with one key, from the point of view of the player the card be
 Anything the compiler doesn't recognise (an unknown op, filter field or destination, a bad count,
 a value of the wrong JSON type) throws `CardDataError`.
 
+### Added in the final engine slice (C3.19)
+
+- **Ops:** `shuffle_into_deck` (chosen Pokémon and their cards into their owners' decks), `return_to_hand`
+  (chosen Pokémon of yours into your hand), `devolve` (`to`: `"hand"` or `"deck"`; the top Stage card
+  of each chosen evolved Pokémon goes to its owner; Special Conditions and effects end, and it can't
+  evolve again that turn), `take_prizes` (`count`).
+- **Changed ops:** `use_attack` `from` `"opponent_active"` or `"opponent_in_play"` (copy attacks aren't
+  offered); `opponent_discards` and `discard_from_hand` take `until` (`opponent_discards` with `"player": "each"`:
+  the opponent, then you); `look_at_top`'s `rest` may be
+  `"discard"` or `"shuffle_bottom"`, and `to` may be `"self"`; `move_energy` `to` `"active"` or `"self"`;
+  `switch_self` takes `filter`; `special_condition` takes `target` and `"player": "each"`;
+  `damage_to` takes `except_self` and `flip_each`, and works for `"player": "each"` on any Pokémon;
+  `counters_to` works for `"player": "each"`; `move_counters` takes `all`, `source` and `source_bench`;
+  `discard_hand` sets the working value to the cards discarded.
+- **Attacks** take `requires`, conditions checked before the attack is offered.
+- **Counts:** `deck`, `prizes_left`, `special_conditions`, `damage_counters_in_play`, `discarded`,
+  `energy_types`, `prizes_taken_last_turn`, `damage_taken_last_turn`, `hand_above` (`size`).
+- **Conditions:** `count_in` (`of`, `player`, `filter`, `at_least`, `at_most`), `self_affected_by`,
+  `own_stadium_in_play`, `all_benched`, `all_in_play`, `promoted_this_turn`, `not_used_last_turn`,
+  `second_players_first_turn`, `not_first_turn`; `knocked_out_last_turn` and
+  `knocked_out_by_attack_last_turn` also take a filter.
+- **Filters:** `has_tool`, `has_energy`, `resistance`, `energy_at_least`, `energy_at_most`.
+- **Passives:** `evolve_early`, `no_play` (with `cards`), `cant_attack`; `damage_dealt` takes `against`.
+
 ## Always-on effects (`"passive"`)
 
 A Tool, a Stadium or a passive Ability has a `"passive"` list instead of `effects`. Each entry is

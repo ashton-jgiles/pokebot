@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Counterturn": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_in": {
+              "of": "deck",
+              "at_most": 3
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 200
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Triple Draw": {
+      "effects": [
+        {
+          "count": 3,
+          "op": "draw"
+        }
+      ]
+    }
+  }
+}

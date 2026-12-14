@@ -96,6 +96,7 @@ namespace pokebot {
                 PlayerState& p = game.player(player);
                 const CardIndex retreated = p.active->id();
                 std::swap(*p.active, pokemon_at(p, target));
+                p.active->promoted_turn = game.turn;
                 clear_special_conditions(pokemon_at(p, target));
                 end_effects_on(game, pokemon_at(p, target).id());
                 const auto owner = static_cast<std::uint8_t>(player);
@@ -162,6 +163,9 @@ namespace pokebot {
                         continue;
                     }
                     checked.push_back(&def);
+                    if (!rules::can_play_from_hand(game, player, card)) {
+                        continue;
+                    }
                     if (def.trainer_kind == TrainerKind::Tool) {
                         if (def.rules.ace_spec && !rules::can_play_ace_spec(game, player)) {
                             continue;

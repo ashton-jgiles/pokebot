@@ -1,0 +1,15 @@
+{
+  "abilities": {
+    "Secret Forest Path": {
+      "passive": [
+        {
+          "modify": "retreat_cost",
+          "add": -2,
+          "applies_to": "yours",
+          "target_active": true,
+          "if_benched": true
+        }
+      ]
+    }
+  }
+}

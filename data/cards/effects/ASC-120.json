@@ -1,0 +1,37 @@
+{
+  "attacks": {
+    "Tar Cannon": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "discard",
+              "filter": {
+                "kind": "energy",
+                "basic": true,
+                "type": "fighting"
+              },
+              "at_least": 10
+            }
+          },
+          "then": [
+            {
+              "op": "damage_to",
+              "amount": 140
+            }
+          ]
+        }
+      ]
+    },
+    "Bulky Bump": {
+      "effects": [
+        {
+          "count": 3,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

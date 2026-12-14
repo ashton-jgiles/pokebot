@@ -1,0 +1,37 @@
+{
+  "attacks": {
+    "Hammer-lanche": {
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "count": 6
+        },
+        {
+          "op": "set_damage",
+          "per": 100,
+          "for_each": {
+            "of": "discarded",
+            "filter": {
+              "kind": "energy",
+              "basic": true,
+              "type": "water"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Frost Barrier": {
+      "effects": [
+        {
+          "amount": 30,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

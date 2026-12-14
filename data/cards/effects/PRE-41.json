@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Angelite": {
+      "requires": [
+        {
+          "not_used_last_turn": "Angelite"
+        }
+      ],
+      "effects": [
+        {
+          "op": "shuffle_into_deck",
+          "on": "bench",
+          "targets": 2
+        }
+      ]
+    },
+    "Magical Charm": {
+      "effects": [
+        {
+          "amount": 100,
+          "effect": "deals_less",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

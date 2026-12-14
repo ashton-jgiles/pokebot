@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Devolution Ray": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_is": {
+              "stage": "evolution"
+            }
+          },
+          "then": [
+            {
+              "op": "devolve",
+              "on": "active"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

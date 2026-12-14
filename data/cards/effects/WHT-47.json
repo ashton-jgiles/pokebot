@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Smack Down": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_is": {
+              "resistance": "fighting"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 50
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

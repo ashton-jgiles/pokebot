@@ -50,6 +50,8 @@ namespace pokebot {
         bool first_turn = false;
         nlohmann::json cost_change = nlohmann::json::array();
         std::vector<Modifier> cost_changes;
+        nlohmann::json requirements = nlohmann::json::array();
+        std::vector<Condition> conditions;
     };
 
     struct CardRules {

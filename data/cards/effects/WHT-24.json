@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Bared Fangs": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_damaged": true
+          },
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

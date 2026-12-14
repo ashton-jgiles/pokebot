@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Extended Damagriiigus": {
+      "effects": [
+        {
+          "op": "move_counters",
+          "all": true,
+          "source_bench": true
+        }
+      ]
+    },
+    "Perplex": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

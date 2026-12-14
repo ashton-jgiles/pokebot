@@ -1,0 +1,35 @@
+{
+  "attacks": {
+    "Wreck": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "stadium_in_play": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        },
+        {
+          "op": "discard_stadium"
+        }
+      ]
+    },
+    "Blizzard Edge": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

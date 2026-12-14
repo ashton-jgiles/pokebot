@@ -38,6 +38,9 @@ namespace pokebot {
                     add(pokemon.damage_counters);
                     add(pokemon.turn_played);
                     add(pokemon.healed_turn);
+                    add(pokemon.promoted_turn);
+                    add(pokemon.damaged_turn);
+                    add(pokemon.damage_taken);
                     add(pokemon.special);
                     add(pokemon.knocked_out);
                 }
@@ -92,6 +95,11 @@ namespace pokebot {
                     for (int p = 0; p < kPlayers; ++p) {
                         add(record.knocked_out[static_cast<std::size_t>(p)]);
                         add(record.knocked_out_by_attack[static_cast<std::size_t>(p)]);
+                        add(record.prizes_taken[static_cast<std::size_t>(p)]);
+                    }
+                    for (const KnockOutRecord& out : record.knock_outs) {
+                        add(out.top);
+                        add(static_cast<std::uint64_t>(out.owner) | (static_cast<std::uint64_t>(out.by_attack) << 8U));
                     }
                     add(record.attacker);
                     add(record.attack);

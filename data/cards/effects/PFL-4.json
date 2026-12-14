@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Juggernaut Horn": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 1,
+          "for_each": {
+            "of": "damage_taken_last_turn"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Mountain Ramming": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    }
+  }
+}

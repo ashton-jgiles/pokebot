@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Mystical Eyes": {
+      "effects": [
+        {
+          "op": "devolve",
+          "target": {
+            "stage": "evolution"
+          }
+        }
+      ]
+    },
+    "Spiral Drain": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_self"
+        }
+      ]
+    }
+  }
+}

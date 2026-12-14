@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Foul Play": {
+      "effects": [
+        {
+          "op": "use_attack",
+          "from": "opponent_active"
+        }
+      ]
+    },
+    "Mind Jack": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "benched",
+            "player": "opponent"
+          },
+          "op": "set_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

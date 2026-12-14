@@ -1,0 +1,21 @@
+{
+  "abilities": {
+    "Gear Coating": {
+      "passive": [
+        {
+          "modify": "damage_taken",
+          "add": -20,
+          "applies_to": "yours",
+          "from_opponent": true,
+          "if": [
+            {
+              "self_has_energy": {
+                "type": "metal"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

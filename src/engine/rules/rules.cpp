@@ -238,18 +238,18 @@ namespace pokebot::rules {
                                        bool defender_effects) {
             ModifierTotals totals;
             const bool opponents = owner_of(attacker.id()) != owner_of(defender.id());
-            const CardDef& attacking = game.def(attacker.top());
             walk([&](const Modifier& m, int owner, const PokemonInPlay* holder) {
                 if (m.what == Modifies::DamageDealt) {
-                    if (defender_active && applies(game, m, owner, holder, attacker) && (!m.only_vs_ex || game.def(defender.top()).rules.ex)) {
+                    if (defender_active && applies(game, m, owner, holder, attacker) && (!m.only_vs_ex || game.def(defender.top()).rules.ex) &&
+                        detail::matches_pokemon(game, m.against, defender)) {
                         totals.dealt += m.add;
                     }
                 } else if (m.what == Modifies::DamageTaken) {
-                    if (defender_effects && (!m.from_opponent || opponents) && applies(game, m, owner, holder, defender) && matches(m.from, attacking)) {
+                    if (defender_effects && (!m.from_opponent || opponents) && applies(game, m, owner, holder, defender) && detail::matches_pokemon(game, m.from, attacker)) {
                         totals.taken += m.add;
                     }
                 } else if (m.what == Modifies::PreventDamage) {
-                    if (!m.flip && defender_effects && opponents && applies(game, m, owner, holder, defender) && matches(m.from, attacking)) {
+                    if (!m.flip && defender_effects && opponents && applies(game, m, owner, holder, defender) && detail::matches_pokemon(game, m.from, attacker)) {
                         totals.prevented = true;
                     }
                 }
@@ -598,7 +598,7 @@ namespace pokebot::rules {
                 return false;
             }
         }
-        return true;
+        return !any_modifier(game, Modifies::CantAttack, [&](const Modifier& m, int owner, const PokemonInPlay* holder) { return applies(game, m, owner, holder, pokemon); });
     }
 
     bool can_play_item(const GameState& game, int player) {
@@ -664,6 +664,12 @@ namespace pokebot::rules {
         if (can_evolve(game, pokemon)) {
             return true;
         }
+        const bool early = !pokemon.stack.full() && any_modifier(game, Modifies::EvolveEarly, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+            return holder != nullptr && holder->id() == pokemon.id() && applies(game, m, owner, holder, pokemon);
+        });
+        if (early) {
+            return true;
+        }
         if (is_first_turn(game) || pokemon.turn_played != game.turn || pokemon.stack.full()) {
             return false;
         }
@@ -680,6 +686,13 @@ namespace pokebot::rules {
     bool can_play_ace_spec(const GameState& game, int player) {
         return !any_modifier(game, Modifies::NoAceSpec, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
             return owner != player && (!m.only_if_holder_tool || (holder != nullptr && holder->tool != kNoCard));
+        });
+    }
+
+    bool can_play_from_hand(const GameState& game, int player, CardIndex card) {
+        const CardDef& def = game.def(card);
+        return !any_modifier(game, Modifies::NoPlay, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+            return owner != player && (!m.only_if_active || (holder != nullptr && is_active(game, *holder))) && matches(m.cards, def);
         });
     }
 

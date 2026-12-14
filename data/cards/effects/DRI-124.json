@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Hazardous Venom": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 100,
+          "for_each": {
+            "of": "special_conditions",
+            "player": "opponent"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Gooped Up": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        },
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

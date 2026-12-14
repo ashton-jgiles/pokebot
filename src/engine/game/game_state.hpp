@@ -75,6 +75,9 @@ namespace pokebot {
         std::uint16_t damage_counters = 0;
         std::uint16_t turn_played = 0;
         std::uint16_t healed_turn = 0;
+        std::uint16_t promoted_turn = 0;
+        std::uint16_t damaged_turn = 0;
+        std::uint16_t damage_taken = 0; // by attacks during `damaged_turn`
         SpecialConditions special;
         bool knocked_out = false;
 
@@ -233,12 +236,22 @@ namespace pokebot {
         bool operator==(const LastingEffect&) const = default;
     };
 
+    struct KnockOutRecord {
+        CardIndex top = kNoCard;
+        std::uint8_t owner = 0;
+        bool by_attack = false;
+
+        bool operator==(const KnockOutRecord&) const = default;
+    };
+
     struct TurnRecord {
         std::uint8_t player = 0;
         std::array<std::uint8_t, kPlayers> knocked_out{};
         std::array<std::uint8_t, kPlayers> knocked_out_by_attack{};
         CardIndex attacker = kNoCard;
         AttackRef attack;
+        std::array<std::uint8_t, kPlayers> prizes_taken{};
+        FixedVector<KnockOutRecord, 8> knock_outs;
 
         bool operator==(const TurnRecord&) const = default;
     };

@@ -1,0 +1,37 @@
+{
+  "attacks": {
+    "Sonic Peridot": {
+      "effects": [
+        {
+          "op": "ignore_weakness"
+        },
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "damage"
+        },
+        {
+          "op": "damage_to",
+          "each": true,
+          "target": {
+            "rule_box": true
+          },
+          "amount": 100
+        }
+      ]
+    },
+    "Reversing Storm": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "switch_self"
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  }
+}
