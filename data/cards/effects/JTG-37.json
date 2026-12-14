@@ -1,0 +1,14 @@
+{
+  "abilities": {
+    "Vibrant Dance": {
+      "passive": [
+        {
+          "modify": "max_hp",
+          "add": 40,
+          "applies_to": "yours",
+          "no_stack": true
+        }
+      ]
+    }
+  }
+}

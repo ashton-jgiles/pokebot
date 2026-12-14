@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Toxic Subjugation": {
+      "passive": [
+        {
+          "modify": "poison_counters",
+          "add": 5,
+          "applies_to": "opponents",
+          "if_active": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Poison Chain": {
+      "effects": [
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        },
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Bench Manipulation": {
+      "effects": [
+        {
+          "op": "flip_coins",
+          "for_each": {
+            "of": "benched",
+            "player": "opponent"
+          },
+          "tails": true,
+          "player": "opponent"
+        },
+        {
+          "op": "set_damage",
+          "per": 80,
+          "for_each": {
+            "of": "tails"
+          }
+        },
+        {
+          "op": "ignore_weakness"
+        },
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

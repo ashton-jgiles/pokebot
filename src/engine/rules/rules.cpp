@@ -209,6 +209,39 @@ namespace pokebot::rules {
             return found;
         }
 
+        struct Stacks {
+            std::vector<const Modifier*> seen;
+
+            bool counts(const Modifier& m) {
+                if (!m.no_stack) {
+                    return true;
+                }
+                if (std::any_of(seen.begin(), seen.end(), [&](const Modifier* other) { return *other == m; })) {
+                    return false;
+                }
+                seen.push_back(&m);
+                return true;
+            }
+        };
+
+        int modifier_amount(const GameState& game, const Modifier& m, int owner, CardIndex self) {
+            return m.add + (m.per != 0 ? m.per * std::max(detail::count_for(game, owner, self, m.count), 0) : 0);
+        }
+
+        int stacked_total(const GameState& game, Modifies what, const PokemonInPlay& pokemon) {
+            if (!game.cards->has_modifier(what)) {
+                return 0;
+            }
+            int total = 0;
+            Stacks stacks;
+            each_modifier(game, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+                if (m.what == what && applies(game, m, owner, holder, pokemon) && stacks.counts(m)) {
+                    total += m.add;
+                }
+            });
+            return total;
+        }
+
         bool lasting_on(const GameState& game, const LastingEffect& effect, LastingKind kind, const PokemonInPlay& pokemon) {
             return effect.kind == kind && effect.turn == game.turn && effect.pokemon == pokemon.id();
         }
@@ -237,15 +270,17 @@ namespace pokebot::rules {
         ModifierTotals modifier_totals(const GameState& game, const Walk& walk, const PokemonInPlay& attacker, const PokemonInPlay& defender, bool defender_active,
                                        bool defender_effects) {
             ModifierTotals totals;
+            Stacks stacks;
             const bool opponents = owner_of(attacker.id()) != owner_of(defender.id());
             walk([&](const Modifier& m, int owner, const PokemonInPlay* holder) {
                 if (m.what == Modifies::DamageDealt) {
                     if (defender_active && applies(game, m, owner, holder, attacker) && (!m.only_vs_ex || game.def(defender.top()).rules.ex) &&
-                        detail::matches_pokemon(game, m.against, defender)) {
-                        totals.dealt += m.add;
+                        detail::matches_pokemon(game, m.against, defender) && stacks.counts(m)) {
+                        totals.dealt += modifier_amount(game, m, owner, attacker.id());
                     }
                 } else if (m.what == Modifies::DamageTaken) {
-                    if (defender_effects && (!m.from_opponent || opponents) && applies(game, m, owner, holder, defender) && detail::matches_pokemon(game, m.from, attacker)) {
+                    if (defender_effects && (!m.from_opponent || opponents) && applies(game, m, owner, holder, defender) && detail::matches_pokemon(game, m.from, attacker) &&
+                        stacks.counts(m)) {
                         totals.taken += m.add;
                     }
                 } else if (m.what == Modifies::PreventDamage) {
@@ -282,9 +317,10 @@ namespace pokebot::rules {
             if (!game.cards->has_modifier(Modifies::MaxHp)) {
                 return hp;
             }
+            Stacks stacks;
             walk([&](const Modifier& m, int owner, const PokemonInPlay* holder) {
-                if (m.what == Modifies::MaxHp && applies(game, m, owner, holder, pokemon)) {
-                    hp += m.add;
+                if (m.what == Modifies::MaxHp && applies(game, m, owner, holder, pokemon) && stacks.counts(m)) {
+                    hp += modifier_amount(game, m, owner, pokemon.id());
                 }
             });
             return hp;
@@ -512,11 +548,21 @@ namespace pokebot::rules {
             prizes += game.flags.extra_prizes;
         }
         if (by_attack && game.cards->has_modifier(Modifies::PrizesGiven)) {
+            const PlayerState& attacking = game.player(game.current_player);
+            Stacks stacks;
+            std::optional<int> fixed;
             each_modifier(game, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
-                if (m.what == Modifies::PrizesGiven && applies(game, m, owner, holder, pokemon)) {
+                if (m.what == Modifies::PrizesGiven && applies(game, m, owner, holder, pokemon) &&
+                    (m.from == CardFilter{} || (attacking.active && detail::matches_pokemon(game, m.from, *attacking.active))) && stacks.counts(m)) {
                     prizes += m.add;
+                    if (m.set) {
+                        fixed = std::min(fixed.value_or(*m.set), *m.set);
+                    }
                 }
             });
+            if (fixed) {
+                prizes = *fixed;
+            }
         }
         return std::max(prizes, 0);
     }
@@ -538,12 +584,16 @@ namespace pokebot::rules {
                });
     }
 
-    int poison_counters(const GameState&, const PokemonInPlay& pokemon) {
-        return pokemon.special.poison;
+    int poison_counters(const GameState& game, const PokemonInPlay& pokemon) {
+        return pokemon.special.poison + stacked_total(game, Modifies::PoisonCounters, pokemon);
     }
 
-    int burn_counters(const GameState&, const PokemonInPlay&) {
-        return 2;
+    int burn_counters(const GameState& game, const PokemonInPlay& pokemon) {
+        return 2 + stacked_total(game, Modifies::BurnCounters, pokemon);
+    }
+
+    bool can_heal(const GameState& game, const PokemonInPlay& pokemon) {
+        return !any_modifier(game, Modifies::NoHeal, [&](const Modifier& m, int owner, const PokemonInPlay* holder) { return applies(game, m, owner, holder, pokemon); });
     }
 
     bool is_first_turn(const GameState& game) {
@@ -605,8 +655,8 @@ namespace pokebot::rules {
         return !lasting_applies(game, LastingKind::NoItems, player, kNoCard);
     }
 
-    bool can_play_supporter(const GameState& game, int, bool first_turn_allowed) {
-        return !game.flags.supporter_played && (game.turn != 1 || first_turn_allowed);
+    bool can_play_supporter(const GameState& game, int player, bool first_turn_allowed) {
+        return !game.flags.supporter_played && (game.turn != 1 || first_turn_allowed) && !lasting_applies(game, LastingKind::NoSupporters, player, kNoCard);
     }
 
     bool can_play_stadium(const GameState& game, int player, CardIndex stadium) {

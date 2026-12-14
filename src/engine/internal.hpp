@@ -72,6 +72,7 @@ namespace pokebot::detail {
     void apply_special_condition(GameState& game, PokemonInPlay& pokemon, SpecialCondition condition, int poison_counters);
     void clear_special_conditions(PokemonInPlay& pokemon);
     void special_conditions_checkup(GameState& game);
+    void checkup_triggers(GameState& game);
     bool confusion_stops_attack(GameState& game, PokemonInPlay& attacker);
 
     // lasting.cpp
@@ -86,9 +87,10 @@ namespace pokebot::detail {
     bool requirements_met(const GameState& game, int player, CardIndex card);
     bool holds_for(const GameState& game, int player, CardIndex self, const std::vector<Condition>& conditions);
     int count_for(const GameState& game, int player, CardIndex self, const Count& count);
-    void start_effect(GameState& game, const EffectContext& who, ProgramRef program, AfterEffect then);
+    void start_effect(GameState& game, const EffectContext& who, ProgramRef program, AfterEffect then, CardIndex subject = kNoCard);
     // Runs the effect now, or, if one is already running, right after its current step.
-    void queue_effect(GameState& game, const EffectContext& who, ProgramRef program, AfterEffect then);
+    void queue_effect(GameState& game, const EffectContext& who, ProgramRef program, AfterEffect then, CardIndex subject = kNoCard);
+    void discard_from_play(GameState& game, CardIndex id);
 
     // effects/custom.cpp
     bool custom_condition(const GameState& game, int player, CustomEffect effect);

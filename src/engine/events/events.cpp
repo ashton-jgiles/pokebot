@@ -36,6 +36,8 @@ namespace pokebot {
                 return "played to Bench";
             case EventKind::TrainerPlayed:
                 return "trainer played";
+            case EventKind::Promoted:
+                return "promoted";
         }
         return "unknown event";
     }

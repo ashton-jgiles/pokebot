@@ -1,0 +1,34 @@
+{
+  "abilities": {
+    "Magma Surge": {
+      "passive": [
+        {
+          "modify": "burn_counters",
+          "add": 3,
+          "applies_to": "opponents"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Searing Flame": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "condition": "burned",
+              "op": "special_condition"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

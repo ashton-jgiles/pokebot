@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Reaping Dash": {
+      "effects": [
+        {
+          "op": "discard_attached",
+          "on": "active",
+          "filter": {
+            "any_of": [
+              {
+                "kind": "trainer",
+                "trainer": "tool"
+              },
+              {
+                "kind": "energy",
+                "special": true
+              }
+            ]
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

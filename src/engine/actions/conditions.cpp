@@ -53,6 +53,7 @@ namespace pokebot {
                     if (special.paralyzed) {
                         special.paralyzed_turn = game.turn;
                     }
+                    special.confusion = static_cast<std::uint8_t>(special.confused && poison_counters > 1 ? poison_counters : 0);
                     break;
                 case SpecialCondition::Burned:
                     special.burned = true;
@@ -81,7 +82,7 @@ namespace pokebot {
             if (!attacker.special.confused || game.rng.coin_flip()) {
                 return false;
             }
-            add_damage_counters(attacker, 3);
+            add_damage_counters(attacker, attacker.special.confusion > 0 ? attacker.special.confusion : 3);
             return true;
         }
 

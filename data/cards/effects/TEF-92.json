@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Mud Stock": {
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "discard",
+          "on": "bench",
+          "each": true,
+          "filter": {
+            "kind": "energy",
+            "type": "fighting",
+            "basic": true
+          }
+        }
+      ]
+    },
+    "High Horsepower": {
+      "effects": [
+        {
+          "amount": 40,
+          "op": "damage_self"
+        }
+      ]
+    }
+  }
+}

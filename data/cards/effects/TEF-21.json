@@ -1,0 +1,38 @@
+{
+  "abilities": {
+    "Resilient Soul": {
+      "passive": [
+        {
+          "modify": "max_hp",
+          "per": 50,
+          "for_each": {
+            "of": "prizes_taken",
+            "player": "opponent"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Powerful Needles": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy"
+          },
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 80
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

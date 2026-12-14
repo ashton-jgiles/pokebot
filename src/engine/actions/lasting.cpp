@@ -1,3 +1,5 @@
+#include <vector>
+
 #include "engine/internal.hpp"
 
 namespace pokebot {
@@ -75,6 +77,15 @@ namespace pokebot {
         }
 
         void end_of_turn_effects(GameState& game) {
+            std::vector<CardIndex> discarded;
+            for (const LastingEffect& effect : game.lasting) {
+                if (effect.turn == game.turn && effect.kind == LastingKind::EndOfTurnDiscard) {
+                    discarded.push_back(effect.pokemon);
+                }
+            }
+            for (const CardIndex id : discarded) {
+                discard_from_play(game, id);
+            }
             for (const LastingEffect& effect : game.lasting) {
                 if (effect.turn != game.turn || (effect.kind != LastingKind::EndOfTurnCounters && effect.kind != LastingKind::EndOfTurnKnockOut)) {
                     continue;

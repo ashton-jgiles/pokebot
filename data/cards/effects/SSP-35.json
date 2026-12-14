@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Cursed Edge": {
+      "effects": [
+        {
+          "op": "discard_attached",
+          "each": true,
+          "filter": {
+            "kind": "energy",
+            "special": true
+          }
+        }
+      ]
+    },
+    "Black Blaze Slash": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "attacks": {
+    "Bug Out": {
+      "effects": [
+        {
+          "op": "reveal_deck",
+          "count": 7,
+          "bottom": true,
+          "filter": {
+            "kind": "pokemon",
+            "has_attack": "Bug Out"
+          },
+          "found_to": "deck",
+          "rest_to": "discard"
+        },
+        {
+          "op": "set_damage",
+          "per": 50,
+          "for_each": {
+            "of": "found"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Poison Sting": {
+      "effects": [
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

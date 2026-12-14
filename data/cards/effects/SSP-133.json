@@ -1,0 +1,51 @@
+{
+  "attacks": {
+    "Tropical Frenzy": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "attach_spread",
+          "from": "hand",
+          "any": true,
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          }
+        }
+      ]
+    },
+    "Swinging Sphene": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "heads_at_least": 1
+          },
+          "then": [
+            {
+              "op": "knock_out",
+              "on": "active",
+              "target": {
+                "stage": "basic"
+              }
+            }
+          ],
+          "else": [
+            {
+              "op": "knock_out",
+              "on": "bench",
+              "target": {
+                "stage": "basic"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

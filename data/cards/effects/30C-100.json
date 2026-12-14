@@ -1,0 +1,13 @@
+{
+  "abilities": {
+    "Life-Locked": {
+      "passive": [
+        {
+          "modify": "no_heal",
+          "applies_to": "opponents",
+          "target_active": true
+        }
+      ]
+    }
+  }
+}

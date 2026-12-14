@@ -1,0 +1,39 @@
+{
+  "abilities": {
+    "X-Boot": {
+      "effects": [
+        {
+          "op": "attach_spread",
+          "from": "deck",
+          "count": 2,
+          "up_to": true,
+          "different_types": true,
+          "filter": {
+            "any_of": [
+              {
+                "kind": "energy",
+                "type": "psychic",
+                "basic": true
+              },
+              {
+                "kind": "energy",
+                "type": "metal",
+                "basic": true
+              }
+            ]
+          },
+          "target": {
+            "any_of": [
+              {
+                "type": "psychic"
+              },
+              {
+                "type": "metal"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

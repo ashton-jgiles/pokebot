@@ -1,0 +1,32 @@
+{
+  "abilities": {
+    "Good Sleep": {
+      "trigger": "checkup",
+      "once_per_turn": false,
+      "requires": [
+        {
+          "self_affected_by": [
+            "asleep"
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "op": "heal_self",
+          "all": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Collapse": {
+      "effects": [
+        {
+          "condition": "asleep",
+          "op": "special_condition",
+          "player": "you"
+        }
+      ]
+    }
+  }
+}

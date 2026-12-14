@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Swirling Prose": {
+      "trigger": "opponent_to_bench",
+      "once_per_turn": false,
+      "active_only": true,
+      "effects": [
+        {
+          "op": "special_condition",
+          "condition": "confused"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Hexa-Magic": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "draw",
+              "until": 6
+            }
+          ],
+          "op": "may"
+        }
+      ]
+    }
+  }
+}

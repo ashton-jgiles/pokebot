@@ -1,0 +1,20 @@
+{
+  "abilities": {
+    "Freezing Shroud": {
+      "trigger": "checkup",
+      "once_per_turn": false,
+      "effects": [
+        {
+          "op": "counters_to",
+          "player": "each",
+          "each": true,
+          "count": 1,
+          "target": {
+            "has_any_ability": true,
+            "not_name": "Froslass"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -2988,7 +2988,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Tauros read "your opponent's Active Pokémon" (it now has its own wording); words 27/31 (Boundless Power's "can't use
     attacks", Glimmora's "Energy cards" and "that Pokémon").
     Re-run: all 673 tests pass; facts 31/31, words 29; no failed sim game saved.
-- **C3.19, the final engine slice: the rest of the engine list (2026-12-13).** Every card left on the engine list, in one
+- **C3.19, the final engine slice: the rest of the engine list (2026-12-13). First part (156 cards) signed off. Second part (79 cards) built and tested (695 tests, batch 028: facts 338/341).** Every card left on the engine list, in one
   batch (028), group by group; a card is drafted only if it does exactly what it says, and the ones that need something
   large and one-off stay on the list with their reasons. The rules, before any code:
   - **Requirements on attacks:** an attack takes `requires`, like a Trainer: it is offered only while every condition
@@ -3037,6 +3037,43 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Pokémon after a gust, and an Energy count over two types.
     Third run: all tests pass; every part written; facts 216/219 (sentence order only: Vaporeon ex's and Flygon ex's
     "isn't affected by Weakness" comes first, and Sylveon ex's "their deck"), words 144; no failed sim game saved.
+  - **Second part, the rules, before any code.** The same batch (028) takes the cards these unblock:
+    - **Pokémon Checkup:** passives `poison_counters` and `burn_counters` add damage counters to what Poison and Burn
+      put on (with the usual reach and filters); `special_condition` takes `counters` (Poisoned: that many instead of 1;
+      Confused: that many instead of 3 when the coin stops the attack), kept on the Pokémon until the condition ends.
+      A new trigger `checkup` runs an Ability once each Pokémon Checkup, after the Special Conditions (so "remains
+      Asleep" sees the flip), for the Pokémon in play that has it (`active_only` where the card says so).
+    - **Different types:** `search_deck`, `attach_spread` and `attach_from_hand` take `different_types`: no two cards
+      taken are the same type of Energy (so "a {R}, a {F}, or 1 of each" is up to 2 of either, different types).
+    - **Spreads that count:** `attach_spread` takes `from`: `deck_top` (look at the top `look` cards; the rest go
+      where `rest` says), `for_each` with `per` instead of `count` (heads, a count in play), and `any` (as many as you
+      like, stopping when you take none). `discard_deck_top`, `from_discard` and `discard_target_energy` count with
+      `for_each` and `per`; a new count `tails`; `flip_coins` takes `"player": "opponent"` (they flip, for the words).
+    - **Tools and Special Energy:** a new op `discard_attached` discards the Tools and Energy matching a filter from
+      its targets: `each` of the opponent's Pokémon, the `active`, chosen `targets` (with `up_to`), or `self`.
+    - **Passives:** `no_stack` (the same passive from several Pokémon counts once); `max_hp` and `damage_dealt` take
+      `per` and `for_each`; `no_heal` (the Pokémon can't be healed); `prizes_given` takes `from` (the attacker).
+    - **Moves:** new triggers `promoted` (this Pokémon moved from the Bench to the Active Spot during your turn),
+      `to_bench` (it moved from the Active Spot to the Bench during your turn), `opponent_to_bench` (the opponent's
+      Active moved to their Bench during their turn: by a retreat or a switch) and `other_promoted` (one of yours
+      matching a filter moved to the Active Spot); `attached` (an Energy card attached from a player's hand to a
+      Pokémon: `player` says whose, and the effect works on "that Pokémon"), and lasting `on_attach` effects.
+    - **Revealing the deck:** `reveal_deck` (`count` from the top or `bottom`): the matching cards are counted (a new
+      count `found`) and go `found_to` the discard pile or back into the deck; the rest go `rest_to` likewise.
+    - **Leaving play:** a lasting `end_of_turn_discard` (at the end of the turn the Pokémon and its cards are
+      discarded, with no Knock Out and no Prizes), `discard_from_play` (chosen Pokémon, or `self`, to the discard pile
+      with their cards), `win_game`, and `heal_to` / `counters_to` on `that` (the Pokémon a trigger names, or the one
+      the effect just attached Energy to).
+    - **The cards it unblocks in the second part (79):** the last 79 lines of `data/cards/batches/028.txt`.
+    - **Results.** First run: 3 tests failed, all in the tests. Two older event tests didn't expect the new `Promoted`
+      after a Knock Out's promotion and after a retreat. The attach test built its action from a card in the hand, but
+      the legal actions keep one of each identical card. The fixed tests check the new Active Pokémon. Second run: all
+      695 tests pass. Review 028: 235 cards, all load; round trip 100 same, 3 different (Archer's, Hop's Trevenant's and
+      Ethan's Pinsir's owner names, from the first part), 238 not read; facts 336/341, words 234. Of the 5, the first
+      part's 3 sentence-order ones stay; the 2 new ones are fixed in the writer: Gorebyss's "Before doing damage, you
+      may attach" now comes after the damage, and Team Rocket's Hypno's damage names "your opponent's Active Pokémon"
+      before its Weakness sentence (its steps now set the damage before ignoring Weakness and Resistance).
+      Rerun: both now word for word; facts 338/341 (only the first part's 3), words 236.
 
 ### D: The client and the deck lab
 

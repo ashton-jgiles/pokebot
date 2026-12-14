@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Daydream": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "attach_ends_turn",
+          "on": "defending",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

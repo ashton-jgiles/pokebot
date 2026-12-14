@@ -1,0 +1,15 @@
+{
+  "abilities": {
+    "Holes": {
+      "trigger": "opponent_to_bench",
+      "once_per_turn": false,
+      "effects": [
+        {
+          "op": "counters_to",
+          "on": "that",
+          "count": 2
+        }
+      ]
+    }
+  }
+}

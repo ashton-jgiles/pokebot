@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Scream": {
+      "requires": [
+        {
+          "second_players_first_turn": true
+        }
+      ],
+      "effects": [
+        {
+          "op": "lasting",
+          "effect": "no_supporters",
+          "on": "player",
+          "player": "opponent",
+          "until": "opponents_next_turn"
+        }
+      ]
+    },
+    "Crunch": {
+      "effects": [
+        {
+          "on": "active",
+          "op": "discard_target_energy"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Leaflet Blessings": {
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "hand",
+          "on": "bench",
+          "filter": {
+            "kind": "energy",
+            "type": "grass",
+            "basic": true
+          }
+        },
+        {
+          "op": "heal_to",
+          "on": "that",
+          "all": true
+        }
+      ]
+    }
+  }
+}

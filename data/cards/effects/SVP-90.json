@@ -1,0 +1,20 @@
+{
+  "abilities": {
+    "Metal Maker": {
+      "effects": [
+        {
+          "op": "attach_spread",
+          "from": "deck_top",
+          "look": 4,
+          "any": true,
+          "filter": {
+            "kind": "energy",
+            "type": "metal",
+            "basic": true
+          },
+          "rest": "shuffle_bottom"
+        }
+      ]
+    }
+  }
+}

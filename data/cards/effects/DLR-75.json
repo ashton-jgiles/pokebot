@@ -1,0 +1,21 @@
+{
+  "abilities": {
+    "Beat Scales": {
+      "effects": [
+        {
+          "op": "attach_spread",
+          "from": "deck_top",
+          "look": 6,
+          "any": true,
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          },
+          "target": {
+            "type": "dragon"
+          }
+        }
+      ]
+    }
+  }
+}

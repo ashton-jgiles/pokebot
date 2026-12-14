@@ -1,0 +1,32 @@
+{
+  "abilities": {
+    "Fragile Husk": {
+      "passive": [
+        {
+          "modify": "prizes_given",
+          "set": 0,
+          "from": {
+            "rule_box": true
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Damage Beat": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_damage_counters",
+            "player": "opponent"
+          },
+          "op": "set_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

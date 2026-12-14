@@ -61,6 +61,7 @@ namespace pokebot {
         bool burned = false;
         bool confused = false;
         std::uint8_t poison = 0;
+        std::uint8_t confusion = 0; // damage counters when Confusion stops an attack, if not 3
         std::uint16_t paralyzed_turn = 0;
 
         bool any() const { return asleep || paralyzed || burned || confused || poison > 0; }
@@ -212,6 +213,7 @@ namespace pokebot {
         bool ignore_defender = false;    // the attack isn't affected by effects on the Defending Pokemon
         bool ignore_weakness = false;
         bool ignore_resistance = false;
+        CardIndex subject = kNoCard; // "that Pokemon": the one the trigger names, or the one last attached to
 
         bool operator==(const EffectRun&) const = default;
     };

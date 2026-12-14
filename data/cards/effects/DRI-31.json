@@ -1,0 +1,37 @@
+{
+  "attacks": {
+    "Evil Incineration": {
+      "effects": [
+        {
+          "op": "move_attached_energy",
+          "to": "discard",
+          "filter": {
+            "name": "Team Rocket's Energy"
+          }
+        },
+        {
+          "op": "if",
+          "condition": {
+            "moved_at_least": 1
+          },
+          "then": [
+            {
+              "op": "discard_from_play",
+              "on": "active"
+            }
+          ]
+        }
+      ]
+    },
+    "Flame Screen": {
+      "effects": [
+        {
+          "amount": 50,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

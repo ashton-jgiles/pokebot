@@ -1,3 +1,5 @@
+#include <vector>
+
 #include "engine/internal.hpp"
 
 namespace pokebot {
@@ -99,6 +101,83 @@ namespace pokebot {
                 queue_effect(game, EffectContext{event.player, pokemon->id(), event.card}, ProgramRef{event.card, ProgramKind::Trainer, 0}, AfterEffect::FinishAbility);
             }
 
+            void fire(GameState& game, int owner, CardIndex id, Trigger trigger, CardIndex subject) {
+                const PokemonInPlay* pokemon = find_pokemon(game, id);
+                if (pokemon == nullptr) {
+                    return;
+                }
+                const CardIndex top = pokemon->top();
+                const bool active = rules::is_active(game, *pokemon);
+                const auto& abilities = game.def(top).abilities;
+                for (std::size_t i = 0; i < abilities.size(); ++i) {
+                    if (abilities[i].trigger != trigger || abilities[i].program.empty() || (abilities[i].active_only && !active) ||
+                        !ability_allowed(game, owner, *pokemon, i)) {
+                        continue;
+                    }
+                    if (abilities[i].once_per_turn || abilities[i].one_per_name) {
+                        game.flags.abilities_used.push_back(AbilityUse{id, top, static_cast<std::uint8_t>(i)});
+                    }
+                    queue_effect(game, EffectContext{static_cast<std::uint8_t>(owner), id, top}, ProgramRef{top, ProgramKind::Ability, static_cast<std::uint8_t>(i)},
+                                 AfterEffect::FinishAbility, subject);
+                }
+            }
+
+            void fire_all(GameState& game, int owner, Trigger trigger, CardIndex subject) {
+                std::vector<CardIndex> ids;
+                const PlayerState& p = game.player(owner);
+                for (const Slot slot : in_play_slots(p)) {
+                    ids.push_back(pokemon_at(p, slot).id());
+                }
+                for (const CardIndex id : ids) {
+                    fire(game, owner, id, trigger, subject);
+                }
+            }
+
+            void promoted(GameState& game, const Event& event) {
+                if (event.player != game.current_player) {
+                    return;
+                }
+                fire(game, event.player, event.pokemon, Trigger::Promoted, event.pokemon);
+                fire_all(game, event.player, Trigger::OtherPromoted, event.pokemon);
+            }
+
+            void moved_to_bench(GameState& game, const Event& event) {
+                if (event.player != game.current_player) {
+                    return;
+                }
+                fire(game, event.player, event.pokemon, Trigger::ToBench, event.pokemon);
+                fire_all(game, opponent_of(event.player), Trigger::OpponentToBench, event.pokemon);
+            }
+
+            void energy_attached(GameState& game, const Event& event) {
+                fire_all(game, event.player, Trigger::Attached, event.pokemon);
+                fire_all(game, opponent_of(event.player), Trigger::OpponentAttached, event.pokemon);
+                PokemonInPlay* pokemon = find_pokemon(game, event.pokemon);
+                if (pokemon == nullptr) {
+                    return;
+                }
+                bool ends = false;
+                bool countered = false;
+                for (const LastingEffect& effect : game.lasting) {
+                    if (effect.turn != game.turn || effect.pokemon != pokemon->id()) {
+                        continue;
+                    }
+                    if (effect.kind == LastingKind::AttachCounters) {
+                        pokemon->damage_counters = static_cast<std::uint16_t>(pokemon->damage_counters + effect.amount);
+                        countered = true;
+                    } else if (effect.kind == LastingKind::AttachEndsTurn) {
+                        ends = true;
+                    }
+                }
+                if (countered) {
+                    handle_knockouts(game);
+                }
+                if (ends && !game.is_over() && game.effects.empty() && !game.pending.empty() && game.pending.back().kind == DecisionKind::MainPhase &&
+                    game.pending.back().player == game.current_player) {
+                    end_turn(game);
+                }
+            }
+
             // "Whenever any player puts a Pokemon onto their Bench during their turn": the Stadium in play.
             void put_on_bench(GameState& game, const Event& event) {
                 const CardIndex stadium = rules::stadium_in_play(game);
@@ -138,6 +217,13 @@ namespace pokebot {
             queue_effect(game, EffectContext{owner, id, tool}, ProgramRef{tool, ProgramKind::Trainer, 0}, AfterEffect::Nothing);
         }
 
+        void checkup_triggers(GameState& game) {
+            const int current = game.current_player;
+            for (const int player : {current, opponent_of(current)}) {
+                fire_all(game, player, Trigger::Checkup, kNoCard);
+            }
+        }
+
         void run_triggers(GameState& game, const Event& event) {
             switch (event.kind) {
                 case EventKind::PlayedToBench:
@@ -154,6 +240,13 @@ namespace pokebot {
                     break;
                 case EventKind::EnergyAttached:
                     attached_from_hand(game, event);
+                    energy_attached(game, event);
+                    break;
+                case EventKind::Promoted:
+                    promoted(game, event);
+                    break;
+                case EventKind::MovedToBench:
+                    moved_to_bench(game, event);
                     break;
                 default:
                     break;

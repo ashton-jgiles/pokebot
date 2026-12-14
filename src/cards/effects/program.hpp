@@ -31,6 +31,7 @@ namespace pokebot {
         TargetEvolution, // evolving the target being worked on
         OpponentHand,    // the opponent's hand, revealed to you
         DeckBottom,      // the bottom of the owner's deck
+        Subject,         // "that Pokemon": the one a trigger names, or the one the effect last attached Energy to
     };
 
     enum class Side : std::uint8_t {
@@ -99,6 +100,11 @@ namespace pokebot {
         DiscardRandom,
         DiscardDeckTop,
         TargetEnergyToHand,
+        RevealDeck,      // reveal `amount` cards from the deck's top (or `from_bottom`); count those matching `filter` in `value`
+        DiscardFromPlay, // the chosen Pokemon and their cards go to their owners' discard piles, with no Knock Out
+        WinGame,         // the player wins the game
+        SpreadChosen,    // each chosen card (from `to`) goes onto a Pokemon the player chooses (`from`, `filter`), one at a time
+        DiscardAttached, // the Tools and Energy matching `filter` on each target go to the discard pile
     };
 
     enum class StageFilter : std::uint8_t {
@@ -226,6 +232,13 @@ namespace pokebot {
         DamagedByAttack,
         AttachedFromHand,
         KnockedOutByAttack, // an Ability or a Tool: "if this Pokemon is Knocked Out by damage from an attack from your opponent's Pokemon"
+        Checkup,            // once each Pokemon Checkup, after the Special Conditions
+        Promoted,           // this Pokemon moved from the Bench to the Active Spot during your turn
+        OtherPromoted,      // one of your Pokemon moved from the Bench to the Active Spot during your turn
+        ToBench,            // this Pokemon moved from the Active Spot to the Bench during your turn
+        OpponentToBench,    // the opponent's Active Pokemon moved to their Bench during their turn
+        Attached,           // you attached an Energy card from your hand to 1 of your Pokemon
+        OpponentAttached,   // the opponent attached an Energy card from their hand to 1 of their Pokemon
     };
 
     enum class CountKind : std::uint8_t {
@@ -297,6 +310,10 @@ namespace pokebot {
         NoEnergyFromHand,  // no Energy can be attached to the Pokemon from the hand
         EndOfTurnCounters, // at the end of the turn, `amount` worth of damage counters on the Pokemon
         EndOfTurnKnockOut, // at the end of the turn, the Pokemon is Knocked Out
+        EndOfTurnDiscard,  // at the end of the turn, the Pokemon and its cards go to the discard pile
+        AttachCounters,    // when an Energy card is attached from the hand to the Pokemon, `amount` damage counters on it
+        AttachEndsTurn,    // when an Energy card is attached from the hand to the Pokemon, the turn ends
+        NoSupporters,      // the player can't play Supporter cards from their hand
     };
 
     enum class Until : std::uint8_t {
@@ -349,10 +366,13 @@ namespace pokebot {
         LastingSpec lasting;
         CustomEffect custom = CustomEffect::RareCandy;
         std::uint8_t jump = 0;
-        bool reveal = false;         // MoveChosen: the opponent sees the cards ("reveal them")
-        bool exclude_self = false;   // ChooseTargets: never the Pokemon using the effect
-        bool flip_each = false;      // DamageTargets: a coin for each target; only heads are damaged
-        bool include_copies = false; // ChooseAttack: attacks that copy attacks too
+        bool reveal = false;           // MoveChosen: the opponent sees the cards ("reveal them")
+        bool exclude_self = false;     // ChooseTargets: never the Pokemon using the effect
+        bool flip_each = false;        // DamageTargets: a coin for each target; only heads are damaged
+        bool include_copies = false;   // ChooseAttack: attacks that copy attacks too
+        bool different_types = false;  // ChooseCards: no two chosen cards are the same type
+        Zone found_to = Zone::Discard; // RevealDeck: where the matching cards go
+        Zone rest_to = Zone::Discard;  // RevealDeck: where the others go
 
         bool operator==(const Step&) const = default;
     };
@@ -382,6 +402,9 @@ namespace pokebot {
         EnergyProvides,
         AttackCost,      // attacks cost `add` (or `per` for each of `count`) Colorless more, or as `ignore`, `less_any` and `cost` say
         SurviveKnockOut, // "if this Pokemon would be Knocked Out by damage from an attack, it is not Knocked Out, and its remaining HP becomes 10"
+        PoisonCounters,  // Poison puts `add` more damage counters on the Pokemon during Pokemon Checkup
+        BurnCounters,    // Burn puts `add` more damage counters on the Pokemon during Pokemon Checkup
+        NoHeal,          // the Pokemon can't be healed
     };
 
     enum class CostIgnore : std::uint8_t {
@@ -433,6 +456,7 @@ namespace pokebot {
         bool discard = false;
         std::optional<SpecialCondition> condition;
         bool abilities = false;
+        bool no_stack = false; // "the effect of X doesn't stack": copies of this passive count once
 
         bool operator==(const Modifier&) const = default;
     };

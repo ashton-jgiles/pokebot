@@ -1,0 +1,29 @@
+{
+  "abilities": {
+    "Sand Stream": {
+      "trigger": "checkup",
+      "once_per_turn": false,
+      "active_only": true,
+      "effects": [
+        {
+          "op": "counters_to",
+          "each": true,
+          "count": 2,
+          "target": {
+            "stage": "basic"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Demolition Tackle": {
+      "effects": [
+        {
+          "on": "active",
+          "op": "discard_target_energy"
+        }
+      ]
+    }
+  }
+}

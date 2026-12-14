@@ -67,6 +67,7 @@ namespace pokebot {
                 add(p.special.burned);
                 add(p.special.confused);
                 add(p.special.poison);
+                add(p.special.confusion);
                 add(p.special.paralyzed_turn);
                 add(static_cast<std::uint64_t>(static_cast<std::uint16_t>(seen.max_hp)));
             }

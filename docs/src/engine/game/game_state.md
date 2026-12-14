@@ -79,7 +79,7 @@ the table must outlive every `GameState` that uses it.
 | `tool` | Attached Tool, or `kNoCard` |
 | `damage_counters` | Each is 10 damage |
 | `turn_played` | Turn it came into play or last evolved (0 = setup); used by the evolution rules |
-| `special` | Its [Special Conditions](../actions/conditions.md): `asleep`, `confused`, `paralyzed`, `burned`, `poison` (counters per Checkup, 0 = not Poisoned), `paralyzed_turn`; `any()` |
+| `special` | Its [Special Conditions](../actions/conditions.md): `asleep`, `confused`, `paralyzed`, `burned`, `poison` (counters per Checkup, 0 = not Poisoned), `confusion` (counters when Confusion stops an attack, 0 = the usual 3), `paralyzed_turn`; `any()` |
 | `knocked_out` | Set by a `knock_out` effect; the next Knock Out check Knocks it Out whatever its HP |
 | `promoted_turn` | The turn it last moved from the Bench to the Active Spot (a retreat, a switch or a promotion) |
 | `damaged_turn`, `damage_taken` | The turn it last took damage from an attack, and how much that turn |
@@ -127,7 +127,8 @@ An effect part way through: who it's for (`EffectContext`), which compiled progr
 card, `ProgramKind` (`Attack` or `Trainer`), index), what to do when it finishes (`AfterEffect`), the next step (`pc`), and
 the choices made so far (`chosen`, `chosen_pokemon`), and two working numbers: the attack's
 `damage` so far and the latest `value` (heads, or cards moved), plus the chosen `targets` and
-`chosen_attack`. `GameState::effects` stacks up to `kMaxBenchSize + 4` (12). See the
+`chosen_attack`, and the `subject` ("that Pokémon": the one a trigger names, or the one the effect last
+attached Energy to). `GameState::effects` stacks up to `kMaxBenchSize + 4` (12). See the
 [interpreter](../effects/interpreter.md).
 
 ## `LastingEffect`

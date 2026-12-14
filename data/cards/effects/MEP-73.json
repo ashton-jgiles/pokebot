@@ -1,0 +1,34 @@
+{
+  "abilities": {
+    "Shadowy Concealment": {
+      "passive": [
+        {
+          "modify": "prizes_given",
+          "add": -1,
+          "applies_to": "yours",
+          "filter": {
+            "type": "darkness"
+          },
+          "from": {
+            "rule_box": true
+          },
+          "no_stack": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Void Gale": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "move_attached_energy",
+          "to": "bench",
+          "count": 1
+        }
+      ]
+    }
+  }
+}

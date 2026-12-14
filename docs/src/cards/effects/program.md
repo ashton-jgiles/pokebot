@@ -233,6 +233,30 @@ a value of the wrong JSON type) throws `CardDataError`.
 - **Filters:** `has_tool`, `has_energy`, `resistance`, `energy_at_least`, `energy_at_most`.
 - **Passives:** `evolve_early`, `no_play` (with `cards`), `cant_attack`; `damage_dealt` takes `against`.
 
+## Added in the final engine slice, second part (C3.19)
+
+- **Ops:** `reveal_deck` (`count` from the top, or the `bottom`; the cards matching `filter` go `found_to`,
+  the rest `rest_to`, the discard pile or back into the deck shuffled; the count `found` is how many matched),
+  `discard_attached` (Tools and Energy matching `filter` from the targets, `each`, the `active`, chosen
+  `targets`, or `self`), `discard_from_play` (the targets, or `self`, and their cards to the discard pile,
+  with no Knock Out), `win_game`.
+- **Spreads:** `attach_spread` with `look` (from `deck_top`, the rest `shuffle` or `shuffle_bottom`),
+  `for_each` and `per`, `any` or `different_types` chooses the cards first, then the Pokémon for each one
+  (`SpreadChosen`). `search_deck` takes `different_types`; `attach_from_hand` takes `up_to`; `attach_to`
+  takes `each` (every matching Pokémon gets one); `from_discard`, `move_attached_energy` and
+  `discard_deck_top` count with `for_each` and `per`.
+- **Coins:** `flip_coins` takes `tails` (the count is the tails) and `"player": "opponent"` (for the words);
+  the counts `tails` and `found`.
+- **"That Pokémon":** `"on": "that"` targets the Pokémon a trigger names (the one that moved, or was
+  attached to) or the one the effect last attached Energy to.
+- **Lasting:** `end_of_turn_discard`, `attach_counters` (`amount` damage counters), `attach_ends_turn` on
+  the Defending Pokémon; `no_supporters` on a player.
+- **Passives:** `poison_counters`, `burn_counters`, `no_heal`; `no_stack`; `per` and `for_each` on
+  `max_hp` and `damage_dealt`; `from` and `set` on `prizes_given`. `special_condition` Confused takes
+  `count` (damage counters instead of 3).
+- **Triggers:** `checkup`, `promoted`, `other_promoted`, `to_bench`, `opponent_to_bench`, `attached`,
+  `opponent_attached`.
+
 ## Always-on effects (`"passive"`)
 
 A Tool, a Stadium or a passive Ability has a `"passive"` list instead of `effects`. Each entry is

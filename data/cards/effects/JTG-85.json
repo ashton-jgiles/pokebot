@@ -1,0 +1,41 @@
+{
+  "abilities": {
+    "Spike-Clad": {
+      "trigger": "evolved",
+      "once_per_turn": false,
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "from_discard",
+              "count": 2,
+              "up_to": true,
+              "filter": {
+                "name": "Spiky Energy"
+              },
+              "to": "self"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Clamping Fangs": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_damage_counters",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 40
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

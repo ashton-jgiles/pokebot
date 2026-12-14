@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Victory Symbol": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "prizes_exactly": 1
+          },
+          "then": [
+            {
+              "op": "win_game"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "abilities": {
+    "Buddy Boost": {
+      "effects": [
+        {
+          "op": "attach_spread",
+          "from": "hand",
+          "count": 2,
+          "up_to": true,
+          "different_types": true,
+          "filter": {
+            "any_of": [
+              {
+                "kind": "energy",
+                "type": "fire",
+                "basic": true
+              },
+              {
+                "kind": "energy",
+                "type": "lightning",
+                "basic": true
+              }
+            ]
+          },
+          "target": {
+            "any_of": [
+              {
+                "name": "Electivire"
+              },
+              {
+                "name": "Magmortar"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

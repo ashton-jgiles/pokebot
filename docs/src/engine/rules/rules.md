@@ -101,6 +101,12 @@ the Defending Pokémon. `can_play_from_hand(game, player, card)` answers `no_pla
 Stadium locks); `can_use_attack` answers `cant_attack`; `can_evolve_into` lets an `evolve_early`
 Pokémon evolve on the first turn or the turn it was played.
 
+`poison_counters` and `burn_counters` add the `poison_counters` and `burn_counters` passives to what a
+Pokémon takes at Checkup; `can_heal` answers `no_heal`; `can_play_supporter` answers a lasting
+`no_supporters`. A passive with `no_stack` counts once however many Pokémon have it (copies are the same
+modifier); `max_hp` and `damage_dealt` add `per` for each of their `for_each`; `prizes_given` takes a `from`
+filter on the Attacking Pokémon and a `set` (0: no Prize cards for it).
+
 Nothing is cached: each question looks through what's in play when it's asked, so a Tool or Stadium
 works the moment it's played and stops the moment it leaves.
 

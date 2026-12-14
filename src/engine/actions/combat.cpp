@@ -322,6 +322,7 @@ namespace pokebot {
             p.active = p.bench[index];
             p.active->promoted_turn = game.turn;
             p.bench.erase_at(index);
+            raise(game, Event{EventKind::Promoted, static_cast<std::uint8_t>(player), p.active->id(), kNoCard});
             continue_game(game);
         }
 

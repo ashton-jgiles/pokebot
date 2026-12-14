@@ -102,6 +102,7 @@ namespace pokebot {
                 const auto owner = static_cast<std::uint8_t>(player);
                 raise(game, Event{EventKind::Retreated, owner, retreated, kNoCard});
                 raise(game, Event{EventKind::MovedToBench, owner, retreated, kNoCard});
+                raise(game, Event{EventKind::Promoted, owner, p.active->id(), kNoCard});
             }
 
             bool discard_choice_matters(const GameState& game, const PokemonInPlay& pokemon, std::size_t cost) {

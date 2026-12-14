@@ -1,0 +1,35 @@
+{
+  "abilities": {
+    "Gnawing Curse": {
+      "trigger": "opponent_attached",
+      "once_per_turn": false,
+      "effects": [
+        {
+          "op": "counters_to",
+          "on": "that",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Tricky Steps": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "move_energy",
+              "player": "opponent",
+              "on": "active",
+              "to": "bench"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

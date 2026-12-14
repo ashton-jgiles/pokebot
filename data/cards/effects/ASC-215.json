@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "op": "attach_spread",
+      "from": "deck_top",
+      "look": 6,
+      "count": 1,
+      "filter": {
+        "kind": "energy",
+        "basic": true
+      }
+    }
+  ]
+}

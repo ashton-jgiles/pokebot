@@ -1,0 +1,41 @@
+{
+  "abilities": {
+    "Curly Wall": {
+      "passive": [
+        {
+          "modify": "damage_taken",
+          "add": -60,
+          "applies_to": "yours",
+          "filter": {
+            "stage": "basic",
+            "type": "colorless"
+          },
+          "from_opponent": true,
+          "no_stack": true,
+          "if": [
+            {
+              "count_at_least": {
+                "of": "in_play",
+                "filter": {
+                  "name": "Bouffalant"
+                },
+                "at_least": 2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Boundless Power": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

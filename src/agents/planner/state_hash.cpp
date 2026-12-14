@@ -28,6 +28,7 @@ namespace pokebot {
                     add(s.burned);
                     add(s.confused);
                     add(s.poison);
+                    add(s.confusion);
                     add(s.paralyzed_turn);
                 }
 
@@ -132,6 +133,7 @@ namespace pokebot {
                     add(run.attached_to_active);
                     add(static_cast<std::uint64_t>(run.ignore_defender) | (static_cast<std::uint64_t>(run.ignore_weakness) << 1U) |
                         (static_cast<std::uint64_t>(run.ignore_resistance) << 2U));
+                    add(run.subject);
                 }
 
                 void add(const LastingEffect& effect) {

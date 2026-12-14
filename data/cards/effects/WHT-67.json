@@ -1,0 +1,29 @@
+{
+  "abilities": {
+    "Greedy Eater": {
+      "passive": [
+        {
+          "modify": "prizes_given",
+          "add": 1,
+          "applies_to": "opponents",
+          "filter": {
+            "stage": "basic"
+          },
+          "if_active": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Dark Bite": {
+      "effects": [
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

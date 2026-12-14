@@ -1,0 +1,31 @@
+{
+  "attacks": {
+    "Crescendo Wave": {
+      "effects": [
+        {
+          "op": "attach_from_hand",
+          "count": 60,
+          "up_to": true,
+          "filter": {
+            "kind": "energy",
+            "type": "water",
+            "basic": true
+          }
+        },
+        {
+          "op": "set_damage",
+          "per": 30,
+          "for_each": {
+            "of": "self_energy",
+            "filter": {
+              "type": "water"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

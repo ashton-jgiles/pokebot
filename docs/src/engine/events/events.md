@@ -22,6 +22,7 @@ lists the events Standard cards use.
 | `Checkup` | Pokémon Checkup | — | — |
 | `TrainerPlayed` | Playing a Trainer from hand, before its effect | The Pokémon a Tool went on | The Trainer |
 | `PlayedToBench` | Playing a Basic from hand onto the Bench, right after `PutOnBench`. Not raised for Pokémon put on the Bench any other way | The new Pokémon | — |
+| `Promoted` | A Pokémon moving from the Bench to the Active Spot: a retreat, a switch or a promotion | The new Active Pokémon | — |
 
 `player` is whose Pokémon or card the event happened to. Pokémon are named by their
 [`id()`](../game/game_state.md#pokemoninplay), so an event still points at the right Pokémon after it moves.
@@ -33,7 +34,10 @@ Ability or Tera Pokémon leaving play (Area Zero).
 
 `raise` tells the **event hook**, if one is set, then calls `run_triggers`, which starts any
 [triggered effects](../actions/abilities.md#triggered-effects) for the event. Today those are
-`PlayedToBench` (Abilities) and `PutOnBench` (Stadiums).
+`PlayedToBench` (Abilities) and `PutOnBench` (Stadiums); `Evolved`, `DamagedByAttack` and Knock Outs; `Promoted`
+and `MovedToBench` (Abilities that watch a Pokémon move, their own or the opponent's during their turn);
+`EnergyAttached` (Special Energy, Abilities that watch attaching from the hand, and lasting effects on the
+Defending Pokémon); and Pokémon Checkup, after the Special Conditions.
 
 ## The event hook
 
