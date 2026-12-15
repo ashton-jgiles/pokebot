@@ -40,6 +40,7 @@ add_executable(pokebot_tests
   test_engine_final.cpp
   test_engine_final_more.cpp
   test_engine_final_third.cpp
+  test_engine_final_fourth.cpp
   test_engine_disruption.cpp
   test_engine_card_rules.cpp
   test_engine_lasting.cpp

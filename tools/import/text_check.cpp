@@ -241,6 +241,7 @@ namespace pokebot::import {
                     copy.trigger = Trigger::None;
                     copy.first_turn = false;
                     copy.discard_at_end_of_turn = false;
+                    copy.stays_in_discard = false;
                     if (copy.kind == CardKind::Energy) {
                         copy.provides.clear();
                     }

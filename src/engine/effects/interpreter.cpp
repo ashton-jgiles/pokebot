@@ -82,6 +82,7 @@ namespace pokebot {
                     case Zone::TargetEvolution:
                     case Zone::DeckBottom:
                     case Zone::Subject:
+                    case Zone::ToolsInPlay:
                         return nullptr;
                 }
                 return nullptr;
@@ -185,6 +186,18 @@ namespace pokebot {
                     }
                     return cards;
                 }
+                if (step.from == Zone::ToolsInPlay) {
+                    for (int player : {static_cast<int>(run.who.player), opponent_of(run.who.player)}) {
+                        const PlayerState& p = game.player(player);
+                        for (const Slot slot : in_play_slots(p)) {
+                            const CardIndex tool = pokemon_at(p, slot).tool;
+                            if (tool != kNoCard && !run.chosen.contains(tool) && fits(step, game.def(tool))) {
+                                cards.push_back(tool);
+                            }
+                        }
+                    }
+                    return cards;
+                }
                 if (step.from == Zone::YourAttachedEnergy) {
                     const PlayerState& p = game.player(run.who.player);
                     for (const Slot slot : in_play_slots(p)) {
@@ -210,8 +223,13 @@ namespace pokebot {
                         return cards;
                     }
                 }
+                const PokemonInPlay* self = find_pokemon(game, run.who.self);
+                const bool tool_taken = step.to == Zone::AttachedEnergy && (self == nullptr || self->tool != kNoCard);
+                const bool leaves_discard = step.from == Zone::Discard &&
+                                            (step.to == Zone::Hand || step.to == Zone::Deck || step.to == Zone::DeckTop || step.to == Zone::DeckBottom);
                 for (const CardIndex card : *zone) {
-                    if (!run.chosen.contains(card) && fits(step, game.def(card)) && (evolving == nullptr || evolves_now(game, *evolving, card, step.early))) {
+                    if (!run.chosen.contains(card) && fits(step, game.def(card)) && (evolving == nullptr || evolves_now(game, *evolving, card, step.early)) &&
+                        !(leaves_discard && game.def(card).stays_in_discard) && !(tool_taken && game.def(card).trainer_kind == TrainerKind::Tool)) {
                         cards.push_back(card);
                     }
                 }
@@ -655,6 +673,18 @@ namespace pokebot {
                     }
                     return false;
                 }
+                if (from == Zone::ToolsInPlay) {
+                    for (int player = 0; player < kPlayers; ++player) {
+                        PlayerState& p = game.player(player);
+                        for (const Slot slot : in_play_slots(p)) {
+                            if (pokemon_at(p, slot).tool == card) {
+                                pokemon_at(p, slot).tool = kNoCard;
+                                return true;
+                            }
+                        }
+                    }
+                    return false;
+                }
                 CardZone* zone = zone_of(game, run, from);
                 return zone != nullptr && zone->remove(card);
             }
@@ -673,6 +703,15 @@ namespace pokebot {
                         clear_on_evolve(game, *evolving);
                         end_effects_on(game, evolving->id());
                         run.subject = evolving->id();
+                        continue;
+                    }
+                    if (step.to == Zone::AttachedEnergy && game.def(card).trainer_kind == TrainerKind::Tool) {
+                        PokemonInPlay* self = find_pokemon(game, run.who.self);
+                        if (self == nullptr || self->tool != kNoCard || !take_card(game, run, step.from, card)) {
+                            continue;
+                        }
+                        ++moved;
+                        self->tool = card;
                         continue;
                     }
                     if ((step.to != Zone::Bench && owner_zone(game, run, step.to, card) == nullptr) || !take_card(game, run, step.from, card)) {
@@ -1857,6 +1896,8 @@ namespace pokebot {
                     return run != nullptr && run->value >= condition.value;
                 case ConditionKind::OpponentPrizesAtMost:
                     return static_cast<int>(opponent.prizes.size()) <= condition.value;
+                case ConditionKind::OpponentPrizesExactly:
+                    return static_cast<int>(opponent.prizes.size()) == condition.value;
                 case ConditionKind::SharesType:
                     return shares_type(game, player);
                 case ConditionKind::SelfEnergyAtLeast: {

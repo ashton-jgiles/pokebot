@@ -875,6 +875,9 @@ namespace pokebot {
             if (key == "opponent_prizes_at_most") {
                 return "your opponent has " + n + " or fewer Prize cards remaining";
             }
+            if (key == "opponent_prizes_exactly") {
+                return "your opponent has exactly " + n + (value == 1 ? " Prize card remaining" : " Prize cards remaining");
+            }
             if (key == "prizes_exactly") {
                 return "you have exactly " + n + (value == 1 ? " Prize card remaining" : " Prize cards remaining");
             }
@@ -1094,7 +1097,7 @@ namespace pokebot {
             if (effect == "takes_less" && until == "opponents_next_turn") {
                 return "during your opponent's next turn, this Pokémon takes " + amount + " less damage from attacks (after applying Weakness and Resistance)";
             }
-            if (effect == "prevent_damage" && until == "opponents_next_turn") {
+            if (effect == "prevent_damage" && until == "opponents_next_turn" && on != "player") {
                 if (block.value("prevent_effects", false)) {
                     return "during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon";
                 }
@@ -1124,6 +1127,23 @@ namespace pokebot {
                 }
                 return "during this turn, attacks used by " + attackers + " do " + amount + " more damage to your opponent's Active Pokémon" +
                        (block.value("only_ex", false) ? " ex" : "") + " (before applying Weakness and Resistance)";
+            }
+            if (effect == "extra_prizes" && on == "player" && block.contains("target") && until == "this_turn") {
+                const int more = block.value("amount", 0);
+                return "during this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your " +
+                       pokemon_noun(block.at("target"), true) + ", take " + text_of(more) + (more == 1 ? " more Prize card" : " more Prize cards");
+            }
+            if (effect == "trainer_flip" && on == "player" && block.value("player", "you") == "opponent" && until == "opponents_next_turn") {
+                return "during your opponent's next turn, whenever they try to use a Trainer card from their hand, they flip a coin. If tails, your opponent "
+                       "discards that Trainer card instead of using it";
+            }
+            if (effect == "prevent_damage" && on == "player" && block.contains("target") && until == "opponents_next_turn") {
+                std::string out = "during your opponent's next turn, prevent all damage done to each of your " + pokemon_noun(block.at("target"), true) + " by attacks" +
+                                  (block.value("only_ex", false) ? " from Pokémon ex" : "");
+                if (block.value("while_active", false)) {
+                    out += ". If this Pokémon is no longer your Active Pokémon, this effect ends";
+                }
+                return out;
             }
             const std::string turn = lasting_turn(until);
             const std::string who = lasting_who(block, on);
@@ -1778,6 +1798,20 @@ namespace pokebot {
                     json shown = b.value("target", json::object());
                     const std::string which = shown.empty() ? "each Benched Pokémon" : "each Benched " + pokemon_noun(shown, false);
                     return {also_does() + text_of(b.value("amount", 0)) + " damage to " + which + " (both yours and your opponent's)"};
+                }
+                if (op == "damage_to" && b.contains("flip_for_each")) {
+                    const json flips = b.at("flip_for_each");
+                    const json filter_of = flips.value("filter", json::object());
+                    std::string each = "for each " + count_text(flips);
+                    if (flips.value("of", "") == "in_play" && flips.value("player", "you") == "you" && filter_of.size() == 1 && filter_of.contains("name_has")) {
+                        each = "for each of your Pokémon in play that has \"" + filter_of.at("name_has").get<std::string>() + "\" in its name";
+                    }
+                    return {"choose " + targets_text(b, "opponent") + " and flip a coin " + each,
+                            "this attack does " + text_of(b.value("per", 0)) + " damage to the chosen Pokémon for each heads"};
+                }
+                if (op == "discard_chosen_tools") {
+                    return {"choose " + (count == 1 ? std::string("a Pokémon Tool") : "up to " + text_of(count) + " Pokémon Tools") +
+                            " attached to Pokémon (yours or your opponent's) and discard " + (count == 1 ? "it" : "them")};
                 }
                 if (op == "damage_to") {
                     std::string target = targets_text(b, "opponent");
@@ -3415,6 +3449,27 @@ namespace pokebot {
             if (what == "no_counter_moves") {
                 return prefix + "damage counters on each Pokémon (both yours and your opponent's) can't be moved to other Pokémon";
             }
+            if (what == "extra_type" && holder == Holder::Ability && modifier.value("applies_to", "holder") == "holder") {
+                const json types = modifier.value("types", json::array());
+                std::string listed;
+                for (std::size_t i = 0; i < types.size(); ++i) {
+                    listed += (i == 0 ? "" : (i + 1 == types.size() ? " and " : ", ")) + symbol(types[i]);
+                }
+                return prefix + "as long as this Pokémon is in play, it is " + listed + " type";
+            }
+            if (what == "knock_out_flip_prize") {
+                return prefix + "when your opponent's Active Pokémon is Knocked Out, flip a coin. If heads, take 1 more Prize card";
+            }
+            if (what == "to_hand_on_knock_out" && holder == Holder::Ability && modifier.value("applies_to", "holder") == "holder") {
+                return prefix +
+                       "if this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, put it into your hand instead of the discard pile. "
+                       "(Discard all attached cards.)";
+            }
+            if (what == "retreat_flip" && modifier.value("applies_to", "holder") == "opponents" && !modifier.contains("if_active")) {
+                return prefix +
+                       "when your opponent's Active Pokémon retreats, your opponent flips a coin. If tails, Energy for its Retreat Cost is not discarded, and "
+                       "they don't switch Pokémon";
+            }
             if (what == "evolve_any") {
                 const json evolution = modifier.value("evolution", json::object());
                 json kind = evolution;
@@ -4061,6 +4116,21 @@ namespace pokebot {
                     }
                 }
             }
+            std::vector<std::string> named;
+            for (const json& requirement : requirements) {
+                const json value = requirement.value("in_play_has", json::object());
+                if (requirement.size() == 1 && value.size() == 1 && value.contains("name")) {
+                    named.push_back(value.at("name").get<std::string>());
+                }
+            }
+            if (named.size() > 1) {
+                std::string listed;
+                for (std::size_t i = 0; i < named.size(); ++i) {
+                    listed += (i == 0 ? "" : (i + 1 == named.size() ? (named.size() > 2 ? ", and " : " and ") : ", ")) + named[i];
+                    take(requirements, json{{"in_play_has", json{{"name", named[i]}}}});
+                }
+                sentences.push_back("you can use this card only if you have " + listed + " in play");
+            }
             bool not_first_turn = false;
             for (const json& requirement : requirements) {
                 if (requirement == json{{"not_first_turn", true}}) {
@@ -4100,6 +4170,9 @@ namespace pokebot {
             }
             if (not_first_turn) {
                 sentences.emplace_back("you can't use this card during your first turn");
+            }
+            if (card.stays_in_discard) {
+                sentences.emplace_back("this card can't be put into your hand or deck from the discard pile");
             }
             return sentences_text(sentences);
         }
@@ -4168,6 +4241,22 @@ namespace pokebot {
                     }
                     done = true;
                 }
+            }
+        }
+        if (!done && list.size() == 5 && list[4] == json{{"op", "damage"}}) {
+            const auto discards = [](const json& b, const char* side) {
+                return b.value("op", "") == "discard_deck_top" && b.value("player", "you") == side && b.value("count", 1) == 1 && b.size() == (b.contains("player") ? 2U : 1U);
+            };
+            const auto adds = [](const json& b, const char* side) {
+                const json each = b.value("for_each", json::object());
+                return b.value("op", "") == "add_damage" && b.size() == 3 && b.contains("per") && each.value("of", "") == "discarded" && each.value("player", "you") == side;
+            };
+            if (discards(list[0], "you") && adds(list[1], "you") && discards(list[2], "opponent") && adds(list[3], "opponent") && list[1].at("per") == list[3].at("per") &&
+                list[1].at("for_each").value("filter", json::object()) == list[3].at("for_each").value("filter", json::object())) {
+                sentences.emplace_back("discard the top card of each player's deck");
+                sentences.push_back("this attack does " + text_of(list[1].at("per").get<int>()) + " more damage for each " +
+                                    noun(list[1].at("for_each").value("filter", json::object()), false) + " discarded in this way");
+                done = true;
             }
         }
         if (!done) {

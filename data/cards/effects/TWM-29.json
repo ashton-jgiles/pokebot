@@ -1,0 +1,47 @@
+{
+  "attacks": {
+    "Ground Burn": {
+      "effects": [
+        {
+          "op": "discard_deck_top"
+        },
+        {
+          "op": "add_damage",
+          "per": 140,
+          "for_each": {
+            "of": "discarded",
+            "filter": {
+              "kind": "energy"
+            }
+          }
+        },
+        {
+          "op": "discard_deck_top",
+          "player": "opponent"
+        },
+        {
+          "op": "add_damage",
+          "per": 140,
+          "for_each": {
+            "of": "discarded",
+            "player": "opponent",
+            "filter": {
+              "kind": "energy"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Hot Magma": {
+      "effects": [
+        {
+          "condition": "burned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

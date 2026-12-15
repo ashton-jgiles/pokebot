@@ -2988,7 +2988,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Tauros read "your opponent's Active Pokémon" (it now has its own wording); words 27/31 (Boundless Power's "can't use
     attacks", Glimmora's "Energy cards" and "that Pokémon").
     Re-run: all 673 tests pass; facts 31/31, words 29; no failed sim game saved.
-- **C3.19, the final engine slice: the rest of the engine list (2026-12-13). First part (156 cards) signed off. Second part (79 cards) signed off. Third part (113 cards) built and tested (703 tests, batch 028: facts 495/501).** Every card left on the engine list, in one
+- **C3.19, the final engine slice: the rest of the engine list (2026-12-13). First part (156 cards) signed off. Second part (79 cards) signed off. Third part (113 cards) signed off. Fourth part (14 cards) signed off. Built and tested (714 tests, batch 028: facts 514/521).** Every card left on the engine list, in one
   batch (028), group by group; a card is drafted only if it does exactly what it says, and the ones that need something
   large and one-off stay on the list with their reasons. The rules, before any code:
   - **Requirements on attacks:** an attack takes `requires`, like a Trainer: it is offered only while every condition
@@ -3144,6 +3144,52 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
       3 sentence-order cases, Meowstic's "You must discard" cost order and Fan Rotom's "during your turn".
       Rerun: all 703 tests pass; review 028: 348 cards, all load, facts 495/501, words 333. AZ's Tranquility's
       "If you moved a Pokémon ex to your Bench in this way" is now written too; the other 5 are the ones left above.
+  - **Fourth part, the rules, before any code.** The last 64 cards, read one at a time. 14 can be done exactly with
+    the pieces below and go in the same batch (028). The other 50 stay on the engine list with their reasons.
+    - **Prize cards:** `extra_prizes` is a lasting effect `on` the `player` too, with a `target` filter on the
+      attacking Pokémon: this turn, when the opponent's Active Pokémon is Knocked Out by damage from an attack by
+      one of your Pokémon matching the filter, you take `amount` more Prize cards (Anthea & Concordia, Briar). A new
+      condition `opponent_prizes_exactly`. A passive `knock_out_flip_prize`: when the opponent's Active Pokémon is
+      Knocked Out (by anything), flip a coin, and on heads take 1 more Prize card; it doesn't stack (Togekiss).
+    - **Types:** a passive `extra_type` makes the Pokémon also of `type` while the passive works. Every check of a
+      Pokémon in play's type uses it: Weakness, Resistance, type filters and shared types (Carbink, Scovillain ex).
+    - **Knock Outs:** a passive `to_hand_on_knock_out`: Knocked Out by damage from the opponent's attack, the
+      Pokémon goes into its owner's hand instead of the discard pile and its attached cards are discarded; the
+      opponent still takes Prize cards (Gengar).
+    - **Coin flips:** a passive `retreat_flip` (with `applies_to`): when such a Pokémon retreats, its owner flips a
+      coin, and on tails no Energy is discarded and nothing moves; the retreat is still used for the turn (Goodra).
+      A lasting effect `trainer_flip` `on` a `player`: each time that player plays a Trainer card from their hand
+      (an Item, a Supporter, a Tool or a Stadium), they flip a coin, and on tails the card goes to the discard pile
+      unused; a Supporter or Stadium still counts as the one for the turn (Seismitoad). `damage_to` takes
+      `flip_for_each`: after choosing, flip a coin for each of a count, and the damage is `per` for each heads (Tauros).
+    - **Protection:** `prevent_damage` is a lasting effect `on` the `player` too, for their Pokémon matching a
+      `target` filter (with `only_ex`); `while_active` ends it once the Pokémon that made it is no longer its
+      owner's Active Pokémon (Miraidon).
+    - **The discard pile:** a Trainer's `stays_in_discard`: no effect can choose the card from the discard pile to
+      put it into a hand or deck (Poké Vital A).
+    - **Tools:** a new op `discard_chosen_tools` chooses up to `count` Tools attached to any Pokémon in play (both
+      players') and discards them (Tool Scrapper). `search_deck` with `"to": "self"` and a Tool filter attaches 1 Tool
+      to this Pokémon if it has none (Farfetch'd). Magcargo ex discards each deck's top card in turn, each followed by
+      its own count of Energy discarded.
+    - **The cards it unblocks in the fourth part (14):** ASC-182, PRE-100, ASC-82, ASC-117, SSP-37, POR-50, MEP-77,
+      30C-84, CRI-69, SSP-69, SFA-62, CRI-115, TWM-29 and TWM-132.
+    - **Staying on the engine list (50), with their reasons:** the 7 Antique Fossils and Fossil Quarry (Items played
+      as Pokémon); Tyme (guessing a hidden card's HP); face-up Prize cards (Team Rocket's Bother-Bot, Cresselia,
+      Team Rocket's Blipbug); copying attacks or Supporters (Team Rocket's Persian ex, Mew ex, Ninetales, Slowking,
+      Mr. Mime, Relicanth, Core Memory, Technical Machine: Fluorite); swapping a Pokémon in play while keeping its
+      state (Ogre's Mask, Ditto, Palafin and Palafin ex); Abilities from the hand or during setup (Talonflame ex,
+      Klinklang, Cinderace); Knock Out Abilities that choose or need Damp (Flygon, Huntail); choices across both
+      players' Pokémon (Inteleon's least HP left, Ruffian, Blowtorch); and one-offs: Strange Timepiece (devolve any
+      number), Backtrack Badge (re-flipping), Powerglass (an end-of-turn Tool trigger), Ange Floette (replacing one
+      named Stadium), Neutralization Zone (names Pokémon V), the 4 Special Energy (attach limits, answering their own
+      discard, once a game), Delibird (both players attach), Ferrothorn (discarded from the deck), Arboliva ex
+      (repeated picks), Grafaiai (the opponent's Energy onto their Pokémon), Milotic (blocking returns to the hand),
+      Rotom ex (2 Tools), Walking Wake (choosing how many counters), Swirlix (a second attack) and Iron Treads (a
+      type tied to one Tool).
+    - **Results.** All 714 tests pass. Review 028: 362 cards, all load; facts 514/521, words 352. Of the 14 new
+      cards, 12 are written word for word. Fixed in the writer: Miraidon's protection on a player had been taken by
+      the older "this Pokémon" wording, and Magcargo ex's two discards are now written as "the top card of each
+      player's deck". The other 5 disagreements are the ones left from the earlier parts.
 
 ### D: The client and the deck lab
 

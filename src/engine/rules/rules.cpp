@@ -410,7 +410,13 @@ namespace pokebot::rules {
                     damage += effect.amount;
                 }
             }
+            const PlayerState& defending = game.player(owner_of(defender.id()));
             for (const LastingEffect& effect : game.lasting) {
+                if (opponents && effect.kind == LastingKind::PreventDamage && effect.turn == game.turn && effect.pokemon == kNoCard &&
+                    effect.player == owner_of(defender.id()) && (!effect.only_ex || attacking.rules.ex) && lasting_matches(game, effect, defender) &&
+                    (effect.holder == kNoCard || (defending.active && defending.active->id() == effect.holder))) {
+                    prevented = true;
+                }
                 if (opponents && lasting_on(game, effect, LastingKind::PreventDamage, defender) && (!effect.from_basic || attacking.stage == Stage::Basic) &&
                     (!effect.only_ex || attacking.rules.ex) &&
                     lasting_matches(game, effect, attacker) &&
@@ -444,7 +450,29 @@ namespace pokebot::rules {
     }
 
     EnergyList types(const GameState& game, const PokemonInPlay& pokemon) {
-        return to_list(game.def(pokemon.top()).types);
+        EnergyList list = to_list(game.def(pokemon.top()).types);
+        if (game.cards->has_modifier(Modifies::ExtraType)) {
+            each_modifier(game, [&](const Modifier& m, int owner, const PokemonInPlay* holder) {
+                if (m.what == Modifies::ExtraType && applies(game, m, owner, holder, pokemon)) {
+                    for (const EnergyType type : m.types) {
+                        if (!list.contains(type) && !list.full()) {
+                            list.push_back(type);
+                        }
+                    }
+                }
+            });
+        }
+        return list;
+    }
+
+    bool has_modifier_on(const GameState& game, Modifies what, const PokemonInPlay& pokemon) {
+        return game.cards->has_modifier(what) &&
+               any_modifier(game, what, [&](const Modifier& m, int owner, const PokemonInPlay* holder) { return applies(game, m, owner, holder, pokemon); });
+    }
+
+    bool flips_for_prize(const GameState& game, int player) {
+        return game.cards->has_modifier(Modifies::KnockOutFlipPrize) &&
+               any_modifier(game, Modifies::KnockOutFlipPrize, [&](const Modifier&, int owner, const PokemonInPlay*) { return owner == player; });
     }
 
     std::optional<Weakness> weakness(const GameState& game, const PokemonInPlay& pokemon) {
@@ -580,6 +608,15 @@ namespace pokebot::rules {
         }
         if (by_attack && owner_of(pokemon.id()) != game.current_player) {
             prizes += game.flags.extra_prizes;
+            const PlayerState& attacking = game.player(game.current_player);
+            const PlayerState& owner = game.player(owner_of(pokemon.id()));
+            const bool active = owner.active && owner.active->id() == pokemon.id();
+            for (const LastingEffect& effect : game.lasting) {
+                if (active && attacking.active && effect.kind == LastingKind::ExtraPrizes && effect.pokemon == kNoCard && effect.player == game.current_player &&
+                    effect.turn == game.turn && lasting_matches(game, effect, *attacking.active)) {
+                    prizes += effect.amount;
+                }
+            }
         }
         if (by_attack && game.cards->has_modifier(Modifies::PrizesGiven)) {
             const PlayerState& attacking = game.player(game.current_player);
@@ -692,6 +729,10 @@ namespace pokebot::rules {
 
     bool can_play_supporter(const GameState& game, int player, bool first_turn_allowed) {
         return !game.flags.supporter_played && (game.turn != 1 || first_turn_allowed) && !lasting_applies(game, LastingKind::NoSupporters, player, kNoCard);
+    }
+
+    bool trainer_flips(const GameState& game, int player) {
+        return lasting_applies(game, LastingKind::TrainerFlip, player, kNoCard);
     }
 
     bool can_play_stadium(const GameState& game, int player, CardIndex stadium) {

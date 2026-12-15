@@ -288,6 +288,22 @@ a value of the wrong JSON type) throws `CardDataError`.
 - **Triggers:** `opponent_evolved`, `any_damaged_by_attack`; an Ability's `no_stack` answers each event
   once. Special Energy can trigger on `damaged_by_attack`.
 
+## Added in the final engine slice, fourth part (C3.19)
+
+- **Ops:** `discard_chosen_tools` (up to `count` Tools attached to any Pokémon in play, both players',
+  chosen and discarded).
+- **New fields:** `damage_to` `flip_for_each` (after choosing, flip a coin for each of a count; the damage
+  is `per` for each heads); `search_deck` `"to": "self"` with a Tool filter attaches 1 Tool to this
+  Pokémon if it has none; a Trainer's `stays_in_discard` (no effect can choose it from the discard pile
+  for a hand or deck).
+- **Conditions:** `opponent_prizes_exactly`.
+- **Lasting:** `trainer_flip` on a player (a coin for each Trainer they play from their hand; tails
+  discards it unused); `extra_prizes` on a player with a `target` filter on the attacking Pokémon (only
+  the opponent's Active Pokémon Knocked Out by its attack); `prevent_damage` on a player with a `target`
+  filter (with `only_ex`, and `while_active`: it ends once the Pokémon that made it leaves the Active Spot).
+- **Passives:** `extra_type` (with `types`: the Pokémon is each of them), `knock_out_flip_prize`,
+  `to_hand_on_knock_out`, `retreat_flip` (with `applies_to`).
+
 ## Always-on effects (`"passive"`)
 
 A Tool, a Stadium or a passive Ability has a `"passive"` list instead of `effects`. Each entry is

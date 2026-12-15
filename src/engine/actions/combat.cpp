@@ -70,9 +70,27 @@ namespace pokebot {
                 if (!game.history.this_turn().knock_outs.full()) {
                     game.history.this_turn().knock_outs.push_back(KnockOutRecord{pokemon.top(), static_cast<std::uint8_t>(owner), by_attack});
                 }
-                const int prizes = rules::prize_value(game, pokemon, by_attack);
+                int prizes = rules::prize_value(game, pokemon, by_attack);
+                const PlayerState& own = game.player(owner);
+                if (own.active && own.active->id() == pokemon.id() && rules::flips_for_prize(game, opponent_of(owner)) && game.rng.coin_flip()) {
+                    ++prizes;
+                }
+                const bool to_hand = by_attack && owner != game.current_player && rules::has_modifier_on(game, Modifies::ToHandOnKnockOut, pokemon);
                 end_effects_on(game, pokemon.id());
-                discard_pokemon(game, pokemon);
+                if (to_hand) {
+                    PlayerState& p = game.player(owner);
+                    for (const CardIndex card : pokemon.stack) {
+                        p.hand.push_back(card);
+                    }
+                    for (const CardIndex card : pokemon.energy) {
+                        p.discard.push_back(card);
+                    }
+                    if (pokemon.tool != kNoCard) {
+                        p.discard.push_back(pokemon.tool);
+                    }
+                } else {
+                    discard_pokemon(game, pokemon);
+                }
                 take_prizes(game, opponent_of(owner), prizes);
             }
 

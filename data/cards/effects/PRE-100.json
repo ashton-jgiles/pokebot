@@ -1,0 +1,19 @@
+{
+  "requires": [
+    {
+      "opponent_prizes_exactly": 2
+    }
+  ],
+  "effects": [
+    {
+      "op": "lasting",
+      "effect": "extra_prizes",
+      "on": "player",
+      "until": "this_turn",
+      "amount": 1,
+      "target": {
+        "tera": true
+      }
+    }
+  ]
+}

@@ -39,7 +39,7 @@ namespace pokebot {
         const CardDef& def(CardIndex card) const { return *defs_[card]; }
         explicit CardTable(const std::array<const CardDef*, kMaxCards>& defs) : defs_(defs) { find_damage_passives(); }
         bool has_damage_passives() const { return damage_passives_; }
-        bool has_modifier(Modifies what) const { return ((modifier_kinds_ >> static_cast<unsigned>(what)) & 1U) != 0; }
+        bool has_modifier(Modifies what) const { return ((modifier_kinds_ >> static_cast<unsigned>(what)) & std::uint64_t{1}) != 0; }
         bool has_energy_modifiers() const { return energy_modifiers_; }
 
         // A copy with each player's cards numbered in a random order (each player keeps their range).
@@ -51,7 +51,7 @@ namespace pokebot {
 
         std::array<const CardDef*, kMaxCards> defs_{};
         bool damage_passives_ = false;
-        std::uint32_t modifier_kinds_ = 0;
+        std::uint64_t modifier_kinds_ = 0;
         bool energy_modifiers_ = false;
     };
 
@@ -231,7 +231,8 @@ namespace pokebot {
         bool from_basic = false;
         bool attacker_no_rule_box = false;
         std::optional<EnergyType> attacker_type;
-        bool filtered = false; // the filter is `step` of the program `source`
+        bool filtered = false;      // the filter is `step` of the program `source`
+        CardIndex holder = kNoCard; // the effect lasts only while this Pokemon is its owner's Active Pokemon
         ProgramRef source;
         std::uint8_t step = 0;
 

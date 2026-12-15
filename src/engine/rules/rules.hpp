@@ -28,6 +28,9 @@ namespace pokebot::rules {
     int remaining_hp(const GameState& game, const PokemonInPlay& pokemon);
     bool is_knocked_out(const GameState& game, const PokemonInPlay& pokemon);
     EnergyList types(const GameState& game, const PokemonInPlay& pokemon);
+    bool has_modifier_on(const GameState& game, Modifies what, const PokemonInPlay& pokemon); // a passive of that kind reaches the Pokemon
+    bool flips_for_prize(const GameState& game, int player);
+    bool trainer_flips(const GameState& game, int player); // a lasting TrainerFlip is on the player this turn                                 // the player has a working KnockOutFlipPrize passive
     std::optional<Weakness> weakness(const GameState& game, const PokemonInPlay& pokemon);
     std::optional<Resistance> resistance(const GameState& game, const PokemonInPlay& pokemon);
     int retreat_cost(const GameState& game, const PokemonInPlay& pokemon);

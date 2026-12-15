@@ -150,6 +150,7 @@ namespace pokebot {
                     add(static_cast<std::uint64_t>(effect.source.kind) | (static_cast<std::uint64_t>(effect.source.index) << 8U) |
                         (static_cast<std::uint64_t>(effect.step) << 16U));
                     add(effect.turn);
+                    add(effect.holder);
                 }
 
                 void add(const CardSet& cards) {

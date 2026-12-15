@@ -120,6 +120,9 @@ namespace pokebot {
             void start_retreat(GameState& game, int player, Slot target) {
                 PlayerState& p = game.player(player);
                 game.flags.retreated = true;
+                if (rules::has_modifier_on(game, Modifies::RetreatFlip, *p.active) && !game.rng.coin_flip()) {
+                    return;
+                }
                 const std::size_t cost = retreat_cost(game, *p.active);
                 if (discard_choice_matters(game, *p.active, cost)) {
                     game.pending.push_back(Decision{DecisionKind::RetreatDiscard, static_cast<std::uint8_t>(player), static_cast<std::uint8_t>(cost), target});
@@ -264,8 +267,27 @@ namespace pokebot {
                 }
             }
 
+            bool flipped_away(GameState& game, std::uint8_t player, CardIndex card) {
+                if (!rules::trainer_flips(game, player) || game.rng.coin_flip()) {
+                    return false;
+                }
+                PlayerState& p = game.player(player);
+                p.hand.remove(card);
+                p.discard.push_back(card);
+                const TrainerKind kind = game.def(card).trainer_kind;
+                if (kind == TrainerKind::Supporter) {
+                    game.flags.supporter_played = true;
+                } else if (kind == TrainerKind::Stadium) {
+                    game.flags.stadium_played = true;
+                }
+                return true;
+            }
+
             void play_trainer(GameState& game, std::uint8_t player, CardIndex card) {
                 PlayerState& p = game.player(player);
+                if (flipped_away(game, player, card)) {
+                    return;
+                }
                 p.hand.remove(card);
                 raise(game, Event{EventKind::TrainerPlayed, player, kNoCard, card});
                 if (game.def(card).trainer_kind == TrainerKind::Stadium) {
@@ -340,6 +362,9 @@ namespace pokebot {
                                  AfterEffect::FinishAbility);
                     break;
                 case ActionKind::AttachTool: {
+                    if (flipped_away(game, player, action.card)) {
+                        break;
+                    }
                     p.hand.remove(action.card);
                     PokemonInPlay& pokemon = pokemon_at(p, action.target);
                     pokemon.tool = action.card;

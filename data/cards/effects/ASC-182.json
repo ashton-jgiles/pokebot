@@ -1,0 +1,46 @@
+{
+  "requires": [
+    {
+      "in_play_has": {
+        "name": "N's Darmanitan"
+      }
+    },
+    {
+      "in_play_has": {
+        "name": "N's Zoroark ex"
+      }
+    },
+    {
+      "in_play_has": {
+        "name": "N's Vanilluxe"
+      }
+    },
+    {
+      "in_play_has": {
+        "name": "N's Klinklang"
+      }
+    },
+    {
+      "in_play_has": {
+        "name": "N's Reshiram"
+      }
+    },
+    {
+      "in_play_has": {
+        "name": "N's Zekrom"
+      }
+    }
+  ],
+  "effects": [
+    {
+      "op": "lasting",
+      "effect": "extra_prizes",
+      "on": "player",
+      "until": "this_turn",
+      "amount": 3,
+      "target": {
+        "name_prefix": "N's"
+      }
+    }
+  ]
+}

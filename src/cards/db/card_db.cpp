@@ -143,7 +143,7 @@ namespace pokebot {
         card.modifier_kinds = 0;
         const auto note = [&card](const std::vector<Modifier>& modifiers) {
             for (const Modifier& m : modifiers) {
-                card.modifier_kinds |= 1U << static_cast<unsigned>(m.what);
+                card.modifier_kinds |= std::uint64_t{1} << static_cast<unsigned>(m.what);
             }
         };
         note(card.modifiers);

@@ -68,10 +68,14 @@ Each is a [rules](../rules/rules.md) question, so the rest of the engine just as
 | `BaseDamage` | `make_run`: that Pokémon's named attack starts from `amount` damage |
 | `EndOfTurnDiscardHand` | `end_of_turn_effects`: the player's hand is discarded if it has `amount` or more cards |
 | `NoStadiums` | `rules::can_play_stadium` |
+| `TrainerFlip` | `rules::trainer_flips`: playing a Trainer from the hand flips a coin; tails discards it unused |
 
 A lasting effect on a player can have a `target` filter (`cant_attack`, `cant_retreat`, `takes_less`): only that
 player's Pokémon matching it are affected, checked when the question is asked. `"on": "target"` puts the effect on
 the Pokémon the step chose, here a Pokémon of yours for `prevent_damage` (with `only_ex`: only against Pokémon ex).
+`extra_prizes` and `prevent_damage` also go on a player with a `target` filter: the first on the attacking Pokémon,
+the second on the player's Pokémon being damaged. `while_active` stores the Pokémon that made the effect as its
+`holder`; `end_effects_on` removes the effect once that Pokémon is no longer its owner's Active Pokémon.
 
 A lasting effect put on the Defending Pokémon is itself an effect of an attack, so it isn't added when that Pokémon's
 effects are prevented.
@@ -81,7 +85,7 @@ effects are prevented.
 | Function | Behavior |
 |---|---|
 | `add_lasting(game, run, step)` | Makes the effect from the step (the `AddLasting` op) |
-| `end_effects_on(game, pokemon)` | Removes the effects on that Pokémon |
+| `end_effects_on(game, pokemon)` | Removes the effects on that Pokémon, and those it holds if it's no longer Active |
 | `expire_lasting(game)` | Removes effects whose turn has passed |
 
 ## In effects files

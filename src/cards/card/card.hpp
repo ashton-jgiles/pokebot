@@ -93,7 +93,7 @@ namespace pokebot {
         std::vector<Condition> conditions;
         nlohmann::json passive = nlohmann::json::array();
         std::vector<Modifier> modifiers;
-        std::uint32_t modifier_kinds = 0;
+        std::uint64_t modifier_kinds = 0;
         Trigger trigger = Trigger::None; // a Stadium's effect that happens on its own
         bool first_turn = false;
         bool two_halves = false;
@@ -101,6 +101,7 @@ namespace pokebot {
         // Special Energy
         nlohmann::json provides_when = nlohmann::json::array();
         std::vector<ConditionalProvides> conditional_provides;
+        bool stays_in_discard = false;       // "This card can't be put into your hand or deck from the discard pile"
         bool discard_at_end_of_turn = false; // "If this card is attached to 1 of your Pokemon, discard it at the end of your turn"
 
         int prize_value() const;

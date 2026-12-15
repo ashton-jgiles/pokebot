@@ -1,0 +1,9 @@
+{
+  "stays_in_discard": true,
+  "effects": [
+    {
+      "op": "heal_to",
+      "amount": 150
+    }
+  ]
+}

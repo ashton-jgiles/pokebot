@@ -32,6 +32,7 @@ namespace pokebot {
         OpponentHand,    // the opponent's hand, revealed to you
         DeckBottom,      // the bottom of the owner's deck
         Subject,         // "that Pokemon": the one a trigger names, or the one the effect last attached Energy to
+        ToolsInPlay,     // the Tools attached to every Pokemon in play, both players'
     };
 
     enum class Side : std::uint8_t {
@@ -232,6 +233,7 @@ namespace pokebot {
         SelfActive,            // this Pokemon is in the Active Spot
         SelfRetreatExactly,    // this Pokemon's Retreat Cost is exactly `value`
         YourFirstTurn,         // it's your first turn
+        OpponentPrizesExactly, // your opponent has exactly `value` Prize cards left
     };
 
     // The one-of-a-kind cards with their own C++.
@@ -339,6 +341,7 @@ namespace pokebot {
         BaseDamage,           // the base damage of the Pokemon's attack named in the step's `has_attack` filter is `amount`
         EndOfTurnDiscardHand, // at the end of the turn, the player discards their hand if it has `amount` cards or more
         NoStadiums,           // the player can't play Stadium cards from their hand
+        TrainerFlip,          // the player flips a coin for each Trainer they play from their hand: on tails it's discarded unused
     };
 
     enum class Until : std::uint8_t {
@@ -367,6 +370,7 @@ namespace pokebot {
         std::optional<EnergyType> attacker_type;
         bool filtered = false;
         bool this_attack = false;
+        bool while_active = false; // the effect ends once the Pokemon that made it isn't its owner's Active Pokemon
 
         bool operator==(const LastingSpec&) const = default;
     };
@@ -451,6 +455,10 @@ namespace pokebot {
         KeepConfusion,         // Confused Pokemon stay Confused when they evolve or devolve
         NoCounterMoves,        // damage counters can't be moved from one Pokemon to another
         EvolveAny,             // the Pokemon can evolve into cards matching `evolution` from the hand
+        ExtraType,             // the Pokemon is also of `type`
+        KnockOutFlipPrize,     // when the opponent's Active Pokemon is Knocked Out, its owner's opponent flips a coin: heads, 1 more Prize card
+        ToHandOnKnockOut,      // Knocked Out by the opponent's attack, the Pokemon goes into its owner's hand and its attached cards are discarded
+        RetreatFlip,           // the Pokemon flips a coin to retreat: on tails it doesn't retreat and nothing is discarded
     };
 
     enum class CostIgnore : std::uint8_t {
@@ -472,6 +480,7 @@ namespace pokebot {
         int add = 0;
         std::optional<int> set;
         std::optional<EnergyType> type;
+        std::vector<EnergyType> types; // ExtraType: the Pokemon is each of these types
         CardFilter filter;
         bool only_if_poisoned = false;
         bool only_with_tera = false; // only for a player with a Tera Pokemon in play

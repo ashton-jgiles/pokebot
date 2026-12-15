@@ -52,6 +52,9 @@ namespace pokebot {
                 }
                 case LastingOn::Player:
                     effect.player = static_cast<std::uint8_t>(step.side == Side::Opponent ? opponent_of(run.who.player) : run.who.player);
+                    if (step.lasting.while_active) {
+                        effect.holder = run.who.self;
+                    }
                     break;
                 case LastingOn::Target:
                     if (run.targets.empty()) {
@@ -133,8 +136,10 @@ namespace pokebot {
         }
 
         void end_effects_on(GameState& game, CardIndex pokemon) {
+            const PlayerState& owner = game.player(owner_of(pokemon));
+            const bool active = owner.active && owner.active->id() == pokemon;
             for (std::size_t i = game.lasting.size(); i-- > 0;) {
-                if (game.lasting[i].pokemon == pokemon) {
+                if (game.lasting[i].pokemon == pokemon || (game.lasting[i].holder == pokemon && !active)) {
                     game.lasting.erase_at(i);
                 }
             }

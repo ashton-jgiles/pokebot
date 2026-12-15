@@ -1,0 +1,9 @@
+{
+  "effects": [
+    {
+      "op": "discard_chosen_tools",
+      "count": 2,
+      "up_to": true
+    }
+  ]
+}

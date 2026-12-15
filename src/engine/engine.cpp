@@ -53,7 +53,14 @@ namespace pokebot {
 
         bool matches_pokemon(const GameState& game, const CardFilter& filter, const PokemonInPlay& pokemon) {
             if (!matches(filter, game.def(pokemon.top()))) {
-                return false;
+                if (!filter.type) {
+                    return false;
+                }
+                CardFilter untyped = filter;
+                untyped.type.reset();
+                if (!matches(untyped, game.def(pokemon.top())) || !rules::types(game, pokemon).contains(*filter.type)) {
+                    return false;
+                }
             }
             if (filter.hp_left_at_most > 0 && rules::remaining_hp(game, pokemon) > filter.hp_left_at_most) {
                 return false;

@@ -1,0 +1,36 @@
+{
+  "abilities": {
+    "Impromptu Carrier": {
+      "trigger": "played_to_bench",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "search_deck",
+              "count": 1,
+              "filter": {
+                "kind": "trainer",
+                "trainer": "tool"
+              },
+              "to": "self"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Mach Cut": {
+      "effects": [
+        {
+          "filter": {
+            "special": true
+          },
+          "on": "active",
+          "op": "discard_target_energy"
+        }
+      ]
+    }
+  }
+}

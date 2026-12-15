@@ -116,7 +116,12 @@ attacks and Abilities, `only_abilities` Abilities, and `trainers` the opponent's
 triggers then do nothing) and `keeps_confusion` `keep_confusion`. `apply_weakness` uses
 `weakness_times`; `retreat_cost` and `attack_cost` add the lasting `retreat_cost_more` and
 `attack_cost_more`; `can_play_stadium` answers `no_stadiums`; `evolves_into` lets an `evolve_any` Pokémon
-take a Stage 1 matching its `evolution`.
+take a Stage 1 matching its `evolution`. `types` adds an `extra_type` passive's types, and every type check of
+a Pokémon in play (Weakness, Resistance, type filters, shared types) goes through it. `has_modifier_on`
+answers whether a passive of a kind reaches a Pokémon (`to_hand_on_knock_out`, `retreat_flip`);
+`flips_for_prize` answers `knock_out_flip_prize` for a player; `trainer_flips` answers a lasting
+`trainer_flip`. `prize_value` adds a player-wide `extra_prizes` whose `target` matches the attacker, for the
+opponent's Active Pokémon only.
 
 Nothing is cached: each question looks through what's in play when it's asked, so a Tool or Stadium
 works the moment it's played and stops the moment it leaves.

@@ -206,6 +206,9 @@ namespace pokebot {
             if (c.discard_at_end_of_turn) {
                 j["discard_at_end_of_turn"] = true;
             }
+            if (c.stays_in_discard) {
+                j["stays_in_discard"] = true;
+            }
             if (c.first_turn) {
                 j["first_turn"] = true;
             }
@@ -304,6 +307,7 @@ namespace pokebot {
                 c.trigger = trigger_from_string(j.value("trigger", "none"));
                 c.provides_when = j.value("provides_when", json::array());
                 c.discard_at_end_of_turn = j.value("discard_at_end_of_turn", false);
+                c.stays_in_discard = j.value("stays_in_discard", false);
                 c.first_turn = j.value("first_turn", false);
                 c.two_halves = j.value("two_halves", false);
             }
