@@ -227,6 +227,10 @@ namespace pokebot::import {
                             ability.one_per_name = false;
                             ability.active_only = false;
                             ability.trigger = Trigger::None;
+                            ability.from_hand = false;
+                            ability.setup_active = false;
+                            ability.also_on_knock_out = false;
+                            ability.rule.clear();
                         }
                     }
                 }
@@ -242,6 +246,14 @@ namespace pokebot::import {
                     copy.first_turn = false;
                     copy.discard_at_end_of_turn = false;
                     copy.stays_in_discard = false;
+                    copy.replaces.clear();
+                    copy.prize_cut_once = false;
+                    copy.returns = json::object();
+                    copy.as_pokemon = json::object();
+                    copy.attack_holder = json();
+                    copy.reflip = json();
+                    copy.attach_only = json();
+                    copy.only_swapped_in.clear();
                     if (copy.kind == CardKind::Energy) {
                         copy.provides.clear();
                     }

@@ -1,0 +1,16 @@
+{
+  "as_pokemon": {
+    "hp": 60,
+    "type": "colorless"
+  },
+  "abilities": {
+    "Plume Protection": {
+      "passive": [
+        {
+          "modify": "prevent_damage",
+          "if_benched": true
+        }
+      ]
+    }
+  }
+}

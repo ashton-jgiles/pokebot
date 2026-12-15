@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Seek Inspiration": {
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "count": 1
+        },
+        {
+          "op": "use_attack",
+          "from": "discard_top",
+          "filter": {
+            "rule_box": false
+          }
+        }
+      ]
+    }
+  }
+}

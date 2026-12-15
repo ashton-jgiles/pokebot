@@ -37,7 +37,11 @@ namespace pokebot {
         bool bench_only = false;   // "if this Pokemon is on your Bench"
         bool no_stack = false;     // "the effect of X doesn't stack": one copy of this triggered Ability answers each time
         Trigger trigger = Trigger::None;
-        std::string no_effect; // why this Ability needs no effects with the cards we have (Damp)
+        std::string no_effect;          // why this Ability needs no effects with the cards we have (Damp)
+        bool from_hand = false;         // used while its card is in your hand (once a turn)
+        bool setup_active = false;      // its card may be put face down as your Active Pokemon during setup
+        bool also_on_knock_out = false; // it also starts when its Pokemon is Knocked Out in the Active Spot by the opponent's attack
+        std::string rule;               // a rule about the card, with no effects (only_swapped_in)
     };
 
     struct Attack {
@@ -101,8 +105,25 @@ namespace pokebot {
         // Special Energy
         nlohmann::json provides_when = nlohmann::json::array();
         std::vector<ConditionalProvides> conditional_provides;
+        std::string replaces;                              // a Stadium that can be played only over this Stadium, even after another Stadium this turn
+        bool prize_cut_once = false;                       // its holder Knocked Out by the opponent's attack gives 1 fewer Prize card, once a game
+        nlohmann::json returns = nlohmann::json::object(); // discarded by its holder's attack: {"to": "hand" or "self", "holder": filter}
+        Zone returns_to = Zone::Discard;                   // compiled from `returns`: Hand, Self, or Discard for none
+        CardFilter returns_holder;
         bool stays_in_discard = false;       // "This card can't be put into your hand or deck from the discard pile"
         bool discard_at_end_of_turn = false; // "If this card is attached to 1 of your Pokemon, discard it at the end of your turn"
+
+        nlohmann::json as_pokemon = nlohmann::json::object(); // an Item played as a Basic Pokemon (a Fossil): {"hp": 60, "type": "colorless"}
+        std::string only_swapped_in;                          // it can be put into play only by this Ability's swap_in ("Palafin's Zero to Hero")
+        nlohmann::json attack_holder;                         // a Tool's attacks: which Pokemon can use them (a filter)
+        std::optional<CardFilter> attack_holder_filter;
+        nlohmann::json reflip; // a Tool: the holder's attack coins may be flipped again (a filter)
+        std::optional<CardFilter> reflip_holder;
+        nlohmann::json attach_only; // a Special Energy that can be attached only to matching Pokemon
+        std::optional<CardFilter> attach_filter;
+
+        bool is_fossil() const { return kind == CardKind::Trainer && !as_pokemon.empty(); }
+        bool plays_as_pokemon() const { return kind == CardKind::Pokemon || is_fossil(); }
 
         int prize_value() const;
     };

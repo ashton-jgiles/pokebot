@@ -17,17 +17,17 @@ namespace pokebot::protocol {
             return index < N ? names[index] : std::string_view("unknown");
         }
 
-        constexpr std::array<std::string_view, 24> kActionKinds{
+        constexpr std::array<std::string_view, 25> kActionKinds{
             "choose_turn_order", "setup_place_active", "setup_place_bench", "setup_done", "draw_mulligan_cards", "play_basic",
             "evolve", "attach_energy", "retreat", "play_trainer", "attach_tool", "use_ability",
             "use_stadium", "attack", "end_turn", "discard_energy", "promote", "choose_card",
-            "choose_done", "choose_pokemon", "answer_yes", "answer_no", "choose_attack", "discard_benched"};
+            "choose_done", "choose_pokemon", "answer_yes", "answer_no", "choose_attack", "discard_benched", "discard_from_play"};
 
         constexpr std::array<std::string_view, 14> kDecisionKinds{
             "choose_turn_order", "setup_active", "setup_bench", "mulligan_draws", "main_phase", "retreat_discard", "promote_active",
             "extra_attack", "choose_cards", "choose_pokemon", "choose_yes_no", "choose_attack", "custom_choice", "discard_benched"};
 
-        constexpr std::array<std::string_view, 4> kPhases{"setup", "main", "after_main", "checkup"};
+        constexpr std::array<std::string_view, 5> kPhases{"setup", "main", "after_main", "checkup", "end_of_turn"};
         constexpr std::array<std::string_view, 4> kResults{"ongoing", "player0_wins", "player1_wins", "draw"};
 
         Json card_ref(const Observation& observation, CardIndex card) {
@@ -84,6 +84,7 @@ namespace pokebot::protocol {
                         {"damage_counters", pokemon.damage_counters},
                         {"energy", cards(observation, pokemon.energy)},
                         {"tool", pokemon.tool == kNoCard ? Json(nullptr) : card_ref(observation, pokemon.tool)},
+                        {"tool2", pokemon.tool2 == kNoCard ? Json(nullptr) : card_ref(observation, pokemon.tool2)},
                         {"conditions", conditions(pokemon.special)}};
         }
 

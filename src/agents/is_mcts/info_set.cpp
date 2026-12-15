@@ -60,6 +60,7 @@ namespace pokebot {
                 cards(p.stack);
                 cards(p.energy);
                 card(p.tool);
+                card(p.tool2);
                 add(p.damage_counters);
                 add(p.turn_played);
                 add(p.special.asleep);
@@ -77,6 +78,7 @@ namespace pokebot {
                 add(view.deck_size);
                 add(view.prize_count);
                 add(view.mulligans);
+                add(view.prize_cut_used);
                 add(view.face_down);
                 sorted_cards(view.hand);
                 add(view.deck.size());
@@ -170,12 +172,17 @@ namespace pokebot {
         h.add(o.flags.stadium_played);
         h.add(o.flags.stadium_used);
         h.add(o.flags.retreated);
+        h.add(o.flags.reflip_used);
         h.add(o.flags.attacks_used);
         h.add(o.flags.abilities_used.size());
         for (const AbilityUse& use : o.flags.abilities_used) {
             h.card(use.pokemon);
             h.card(use.card);
             h.add(use.index);
+        }
+        h.add(o.flags.returning.size());
+        for (const CardIndex card : o.flags.returning) {
+            h.card(card);
         }
         for (const TurnRecord& record : o.history.turns) {
             h.add(record.player);

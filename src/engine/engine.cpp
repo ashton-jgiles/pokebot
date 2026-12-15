@@ -11,7 +11,7 @@ namespace pokebot {
 
         bool is_basic_pokemon(const GameState& game, CardIndex card) {
             const CardDef& def = game.def(card);
-            return def.kind == CardKind::Pokemon && def.stage == Stage::Basic;
+            return (def.kind == CardKind::Pokemon && def.stage == Stage::Basic && def.only_swapped_in.empty()) || def.is_fossil();
         }
 
         int draw_cards(GameState& game, int player, int count) {
@@ -203,6 +203,9 @@ namespace pokebot {
             detail::apply_effect_choice(game, action);
         } else {
             throw std::logic_error("unknown decision");
+        }
+        if (game.cards->has_attach_rules() && !game.is_over()) {
+            detail::enforce_attach_rules(game);
         }
         detail::note_visible(game);
     }

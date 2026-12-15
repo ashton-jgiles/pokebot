@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "op": "devolve",
+      "player": "you",
+      "any_number": true,
+      "target": {
+        "type": "psychic",
+        "stage": "evolution"
+      }
+    }
+  ]
+}

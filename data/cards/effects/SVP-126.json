@@ -1,0 +1,19 @@
+{
+  "only_swapped_in": "Palafin's Zero to Hero",
+  "abilities": {
+    "Hero's Spirit": {
+      "rule": "only_swapped_in"
+    }
+  },
+  "attacks": {
+    "Giga Impact": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

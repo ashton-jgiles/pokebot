@@ -278,6 +278,9 @@ namespace pokebot {
             if (name == "transformation_tome") {
                 return CustomEffect::TransformationTome;
             }
+            if (name == "tyme") {
+                return CustomEffect::Tyme;
+            }
             throw CardDataError("unknown custom effect '" + name + "'");
         }
 
@@ -645,6 +648,9 @@ namespace pokebot {
                 condition.value = value.get<bool>() ? 1 : 0;
             } else if (key == "self_has_tool") {
                 condition.kind = ConditionKind::SelfHasTool;
+                if (value.is_object()) {
+                    condition.filter = parse_filter_fields(value);
+                }
             } else if (key == "bench_damaged") {
                 condition.kind = ConditionKind::BenchDamaged;
             } else if (key == "extra_energy_at_least") {
@@ -823,7 +829,11 @@ namespace pokebot {
             // "Attach them to your Pokemon in any way you like": choose the cards, then where each one goes.
             void spread(const json& block) {
                 const std::string from = block.value("from", "discard");
-                Zone zone = Zone::Discard;
+                const bool theirs = side_of(block) == Side::Opponent;
+                if (theirs && from != "discard") {
+                    throw CardDataError("attach_spread for the \"opponent\" is from their \"discard\" pile");
+                }
+                Zone zone = theirs ? Zone::OpponentDiscard : Zone::Discard;
                 if (from == "deck") {
                     zone = Zone::Deck;
                 } else if (from == "hand") {
@@ -876,7 +886,7 @@ namespace pokebot {
                 add(choose);
                 Step place;
                 place.op = Op::SpreadChosen;
-                place.side = Side::You;
+                place.side = theirs ? Side::Opponent : Side::You;
                 place.from = where_on(block);
                 place.to = zone;
                 place.filter = block.contains("target") ? parse_filter_fields(block.at("target")) : CardFilter{};
@@ -1288,6 +1298,12 @@ namespace pokebot {
                     const std::uint8_t min = block.value("up_to", false) ? 0 : count;
                     choose_and_move(Zone::Discard, destination(block), min, count, parse_filter(block));
                     counted(block, program[program.size() - 2]);
+                } else if (op == "move_attached_energy" && block.value("source", "") == "that") {
+                    if (block.value("from", "") != "your_pokemon" || block.value("to", "hand") != "hand" || !block.value("all", false)) {
+                        throw CardDataError("move_attached_energy with \"source\" \"that\" moves \"all\" matching Energy from \"your_pokemon\" to the \"hand\"");
+                    }
+                    choose_and_move(Zone::YourAttachedEnergy, Zone::Hand, static_cast<std::uint8_t>(kMaxCount), static_cast<std::uint8_t>(kMaxCount), parse_filter(block));
+                    program[program.size() - 2].holder = Zone::Subject;
                 } else if (op == "move_attached_energy") {
                     const std::uint8_t count = count_of(block, 1);
                     const std::uint8_t min = block.value("up_to", false) ? 0 : count;
@@ -1327,6 +1343,24 @@ namespace pokebot {
                         throw CardDataError("switch_active's \"chooser\" is \"you\", or \"opponent\" when it's the opponent's Pokemon");
                     }
                     switch_active(side, parse_filter(block), chooser == "opponent");
+                } else if (op == "discard_from_target") {
+                    choose_targets(block, false);
+                    const json cards = block.value("cards", json::array());
+                    if (!cards.is_array() || cards.empty()) {
+                        throw CardDataError("discard_from_target lists its \"cards\" filters");
+                    }
+                    for (const json& card : cards) {
+                        choose_and_move(Zone::TargetAttached, Zone::Discard, 1, 1, parse_filter_fields(card));
+                    }
+                } else if (op == "knock_out_least_hp") {
+                    Step choose;
+                    choose.op = Op::ChooseCards;
+                    choose.from = Zone::LeastHpInPlay;
+                    choose.min = 1;
+                    choose.max = 1;
+                    choose.exclude_self = block.value("except_self", false);
+                    add(choose);
+                    add(Op::KnockOutChosen);
                 } else if (op == "discard_chosen_tools") {
                     const std::uint8_t count = count_of(block, 1);
                     CardFilter tool;
@@ -1442,6 +1476,15 @@ namespace pokebot {
                     attack_only(op);
                     choose_targets(block, false);
                     program.back().exclude_self = block.value("except_self", false);
+                    const int repeat = block.value("repeat", 1);
+                    if (repeat < 1 || repeat > 9 || (repeat > 1 && (block.value("targets", 1) != 1 || block.value("each", false)))) {
+                        throw CardDataError("damage_to's \"repeat\" is up to 9 choices of 1 Pokemon");
+                    }
+                    for (int i = 1; i < repeat; ++i) {
+                        Step again = program.back();
+                        again.keep_targets = true;
+                        add(again);
+                    }
                     Step hit;
                     hit.op = Op::DamageTargets;
                     hit.flip_each = block.value("flip_each", false);
@@ -1504,7 +1547,8 @@ namespace pokebot {
                         choose.max = static_cast<std::uint8_t>(kMaxCount);
                     }
                 } else if (op == "attach_spread" && (block.contains("look") || block.contains("for_each") || block.contains("any") || block.contains("different_types") ||
-                                                     block.contains("per_type") || block.contains("all") || block.value("from", "") == "your_pokemon")) {
+                                                     block.contains("per_type") || block.contains("all") || block.value("from", "") == "your_pokemon" ||
+                                                     block.value("player", "you") == "opponent")) {
                     spread(block);
                 } else if (op == "attach_spread") {
                     const std::string from = block.value("from", "discard");
@@ -1538,15 +1582,114 @@ namespace pokebot {
                 } else if (op == "use_attack") {
                     attack_only(op);
                     const std::string from = block.value("from", "your_bench");
-                    if (from != "your_bench" && from != "opponent_active" && from != "opponent_in_play") {
-                        throw CardDataError("use_attack is from \"your_bench\", \"opponent_active\" or \"opponent_in_play\"");
+                    if (from != "your_bench" && from != "opponent_active" && from != "opponent_in_play" && from != "discard_top" && from != "opponent_deck_top") {
+                        throw CardDataError("use_attack is from \"your_bench\", \"opponent_active\", \"opponent_in_play\", \"discard_top\" or \"opponent_deck_top\"");
                     }
                     Step choose;
                     choose.op = Op::ChooseAttack;
                     choose.filter = parse_filter(block);
-                    choose.from = from == "opponent_active" ? Zone::Active : (from == "opponent_in_play" ? Zone::InPlay : Zone::Bench);
+                    choose.min = block.value("may", false) ? 0 : 1;
+                    if (from == "discard_top") {
+                        choose.from = Zone::DiscardTop;
+                    } else if (from == "opponent_deck_top") {
+                        choose.from = Zone::DeckTop;
+                        choose.side = Side::Opponent;
+                        choose.amount = static_cast<std::int16_t>(count_of(block, 1));
+                    } else {
+                        choose.from = from == "opponent_active" ? Zone::Active : (from == "opponent_in_play" ? Zone::InPlay : Zone::Bench);
+                    }
                     add(choose);
                     add(Op::UseChosenAttack);
+                    if (from == "opponent_deck_top") {
+                        Step shuffle;
+                        shuffle.op = Op::ShuffleDeck;
+                        shuffle.side = Side::Opponent;
+                        add(shuffle);
+                    }
+                } else if (op == "use_supporter") {
+                    attack_only(op);
+                    const std::string from = block.value("from", "discard_top");
+                    CardFilter supporter;
+                    supporter.kind = CardKind::Trainer;
+                    supporter.trainer = TrainerKind::Supporter;
+                    Step use;
+                    use.op = Op::UseSupporter;
+                    use.filter = supporter;
+                    if (from == "opponent_hand") {
+                        Step choose;
+                        choose.op = Op::ChooseCards;
+                        choose.from = Zone::OpponentHand;
+                        choose.to = Zone::OpponentHand;
+                        choose.min = 0;
+                        choose.max = 1;
+                        choose.filter = supporter;
+                        add(choose);
+                        use.from = Zone::OpponentHand;
+                    } else if (from == "discard_top") {
+                        use.from = Zone::DiscardTop;
+                    } else {
+                        throw CardDataError("use_supporter is from \"discard_top\" or \"opponent_hand\"");
+                    }
+                    add(use);
+                } else if (op == "swap_in") {
+                    const std::string from = block.value("from", "deck");
+                    const std::string old_to = block.value("old_to", from);
+                    const std::string on = block.value("on", "self");
+                    if ((from != "deck" && from != "discard") || (old_to != "deck" && old_to != "discard") || (on != "self" && on != "chosen")) {
+                        throw CardDataError("swap_in is \"from\" and \"old_to\" \"deck\" or \"discard\", \"on\" \"self\" or \"chosen\"");
+                    }
+                    const Zone source = from == "deck" ? Zone::Deck : Zone::Discard;
+                    if (on == "chosen") {
+                        Step target;
+                        target.op = Op::ChooseTargets;
+                        target.side = Side::You;
+                        target.from = Zone::InPlay;
+                        target.min = 1;
+                        target.max = 1;
+                        if (block.contains("target")) {
+                            target.filter = parse_filter_fields(block.at("target"));
+                        }
+                        add(target);
+                    }
+                    Step choose;
+                    choose.op = Op::ChooseCards;
+                    choose.from = source;
+                    choose.to = Zone::InPlay;
+                    choose.min = source == Zone::Deck ? 0 : 1;
+                    choose.max = 1;
+                    choose.filter = parse_filter(block);
+                    add(choose);
+                    Step swap;
+                    swap.op = Op::SwapIn;
+                    swap.from = source;
+                    swap.to = old_to == "deck" ? Zone::Deck : Zone::Discard;
+                    swap.holder = on == "self" ? Zone::Self : Zone::InPlay;
+                    add(swap);
+                    if (source == Zone::Deck || swap.to == Zone::Deck) {
+                        add(Op::ShuffleDeck);
+                    }
+                } else if (op == "bench_self") {
+                    add(Op::BenchSelf);
+                } else if (op == "each_attach_from_hand") {
+                    const std::uint8_t count = count_of(block, 1);
+                    for (const Side side : {Side::Opponent, Side::You}) {
+                        Step choose;
+                        choose.op = Op::ChooseCards;
+                        choose.from = side == Side::Opponent ? Zone::OpponentHand : Zone::Hand;
+                        choose.to = Zone::InPlay;
+                        choose.min = 0;
+                        choose.max = count;
+                        choose.filter = parse_filter(block);
+                        choose.opponent_chooses = side == Side::Opponent;
+                        add(choose);
+                        Step place;
+                        place.op = Op::SpreadChosen;
+                        place.side = side;
+                        place.from = Zone::InPlay;
+                        place.to = choose.from;
+                        place.opponent_chooses = side == Side::Opponent;
+                        add(place);
+                    }
                 } else if (op == "reveal_deck") {
                     Step reveal;
                     reveal.op = Op::RevealDeck;
@@ -1569,6 +1712,16 @@ namespace pokebot {
                     Step custom;
                     custom.op = Op::Custom;
                     custom.custom = custom_of(block.at("name").get<std::string>());
+                    if (custom.custom == CustomEffect::Tyme) {
+                        Step choose;
+                        choose.op = Op::ChooseCards;
+                        choose.from = Zone::Hand;
+                        choose.to = Zone::Hand;
+                        choose.min = 1;
+                        choose.max = 1;
+                        choose.filter.kind = CardKind::Pokemon;
+                        add(choose);
+                    }
                     add(custom);
                 } else if (op == "attach_to") {
                     attach_to(block);
@@ -1632,6 +1785,21 @@ namespace pokebot {
                         destination.from = Zone::Self;
                     }
                     program.insert(program.end() - 1, destination);
+                } else if (op == "counters_on_self" && block.value("up_to", false)) {
+                    add(Op::ZeroValue);
+                    std::vector<std::size_t> asks;
+                    for (int i = 0; i < count_of(block, 1); ++i) {
+                        asks.push_back(program.size());
+                        add(Op::AskYesNo);
+                        Step put;
+                        put.op = Op::CountersOnSelf;
+                        put.max = 1;
+                        put.each = true;
+                        add(put);
+                    }
+                    for (const std::size_t ask : asks) {
+                        program[ask].jump = here();
+                    }
                 } else if (op == "counters_on_self") {
                     Step put;
                     put.op = Op::CountersOnSelf;
@@ -1673,7 +1841,27 @@ namespace pokebot {
                         throw CardDataError("devolve puts the card in the \"hand\" or the \"deck\"");
                     }
                     devolve.to = to == "hand" ? Zone::Hand : Zone::Deck;
+                    const bool any_number = block.value("any_number", false);
+                    if (any_number && (block.value("each", false) || block.value("targets", 1) != 1)) {
+                        throw CardDataError("devolve's \"any_number\" works on 1 chosen Pokemon");
+                    }
+                    const std::size_t again = program.size();
                     add(devolve);
+                    if (any_number) {
+                        Step evolved;
+                        evolved.op = Op::JumpUnless;
+                        evolved.condition.kind = ConditionKind::TargetEvolved;
+                        const std::size_t test = program.size();
+                        add(evolved);
+                        const std::size_t ask = program.size();
+                        add(Op::AskYesNo);
+                        Step back;
+                        back.op = Op::Jump;
+                        back.jump = static_cast<std::uint8_t>(again);
+                        add(back);
+                        program[test].jump = here();
+                        program[ask].jump = here();
+                    }
                 } else if (op == "take_prizes") {
                     Step take;
                     take.op = Op::TakePrizes;
@@ -1694,6 +1882,7 @@ namespace pokebot {
                     choose.op = Op::ChooseAttack;
                     choose.from = Zone::Active;
                     choose.include_copies = true;
+                    choose.min = 1;
                     add(choose);
                     Step lock;
                     lock.op = Op::AddLasting;
@@ -1998,9 +2187,8 @@ namespace pokebot {
             try {
                 Compiler compiler(attack);
                 const bool placed = uses_op(effects, "damage");
-                if (attack && !placed &&
-                    (uses_op(effects, "set_damage") || uses_op(effects, "add_damage") || uses_op(effects, "ignore_defender_effects") ||
-                     uses_op(effects, "ignore_weakness") || uses_op(effects, "ignore_resistance"))) {
+                const bool ignores = uses_op(effects, "ignore_defender_effects") || uses_op(effects, "ignore_weakness") || uses_op(effects, "ignore_resistance");
+                if (attack && !placed && (uses_op(effects, "set_damage") || uses_op(effects, "add_damage") || (ignores && !uses_op(effects, "damage_to")))) {
                     throw CardDataError("an attack that changes its damage must place a \"damage\" step");
                 }
                 if (attack && !placed) {
@@ -2128,6 +2316,14 @@ namespace pokebot {
         return compile(effects, false);
     }
 
+    CardFilter compile_filter(const nlohmann::json& fields) {
+        try {
+            return parse_filter_fields(fields);
+        } catch (const nlohmann::json::exception& e) {
+            throw CardDataError(std::string("badly formed filter: ") + e.what());
+        }
+    }
+
     std::vector<Condition> compile_conditions(const nlohmann::json& requirements) {
         if (!requirements.is_array()) {
             throw CardDataError("requires must be a list");
@@ -2153,6 +2349,14 @@ namespace pokebot {
                 ConditionalProvides entry;
                 entry.holder = item.contains("holder") ? parse_filter_fields(item.at("holder")) : CardFilter{};
                 for (const auto& unit : item.at("provides")) {
+                    if (unit.is_array()) {
+                        EnergyMask mask = 0;
+                        for (const auto& type : unit) {
+                            mask = static_cast<EnergyMask>(mask | energy_mask(energy_type_from_string(type.get<std::string>())));
+                        }
+                        entry.provides.push_back(mask);
+                        continue;
+                    }
                     const std::string name = unit.get<std::string>();
                     entry.provides.push_back(name == "any" ? kAnyEnergy : energy_mask(energy_type_from_string(name)));
                 }
@@ -2244,6 +2448,16 @@ namespace pokebot {
                     m.what = Modifies::ToHandOnKnockOut;
                 } else if (what == "retreat_flip") {
                     m.what = Modifies::RetreatFlip;
+                } else if (what == "no_return_to_hand") {
+                    m.what = Modifies::NoReturnToHand;
+                } else if (what == "bench_attacks") {
+                    m.what = Modifies::BenchAttacks;
+                } else if (what == "earlier_attacks") {
+                    m.what = Modifies::EarlierAttacks;
+                } else if (what == "no_knock_out_abilities") {
+                    m.what = Modifies::NoKnockOutAbilities;
+                } else if (what == "extra_tool") {
+                    m.what = Modifies::ExtraTool;
                 } else {
                     throw CardDataError("unknown thing to modify '" + what + "'");
                 }
@@ -2371,7 +2585,9 @@ namespace pokebot {
                                       m.what == Modifies::NoPlay || m.what == Modifies::CantAttack || m.what == Modifies::NoHeal || m.what == Modifies::IgnoreDefenderEffects ||
                                       m.what == Modifies::AttackFirstTurn || m.what == Modifies::NoTools || m.what == Modifies::KeepConfusion ||
                                       m.what == Modifies::NoCounterMoves || m.what == Modifies::EvolveAny || m.what == Modifies::KnockOutFlipPrize ||
-                                      m.what == Modifies::ToHandOnKnockOut || m.what == Modifies::RetreatFlip;
+                                      m.what == Modifies::ToHandOnKnockOut || m.what == Modifies::RetreatFlip || m.what == Modifies::NoReturnToHand ||
+                                      m.what == Modifies::BenchAttacks || m.what == Modifies::EarlierAttacks || m.what == Modifies::NoKnockOutAbilities ||
+                                      m.what == Modifies::ExtraTool;
                 if ((m.what == Modifies::ExtraType) != !m.types.empty()) {
                     throw CardDataError("'extra_type' names its \"types\", and only it does");
                 }
@@ -2413,7 +2629,8 @@ namespace pokebot {
             return Trigger::KnockedOutByAttack;
         }
         for (const Trigger trigger : {Trigger::Checkup, Trigger::Promoted, Trigger::OtherPromoted, Trigger::ToBench, Trigger::OpponentToBench, Trigger::Attached,
-                                      Trigger::OpponentAttached, Trigger::OpponentEvolved, Trigger::AnyDamagedByAttack}) {
+                                      Trigger::OpponentAttached, Trigger::OpponentEvolved, Trigger::AnyDamagedByAttack, Trigger::AnyKnockedOutByAttack,
+                                      Trigger::DiscardedFromDeck, Trigger::EndOfTurn}) {
             if (name == to_string(trigger)) {
                 return trigger;
             }
@@ -2437,6 +2654,8 @@ namespace pokebot {
               "switch_active",
               "discard_tools",
               "discard_chosen_tools",
+              "discard_from_target",
+              "knock_out_least_hp",
               "discard_random",
               "discard_deck_top",
               "special_condition",
@@ -2501,7 +2720,11 @@ namespace pokebot {
               "shuffle_this_into_deck",
               "self_to_deck_top",
               "discard_from_your_pokemon",
-              "reveal_from_hand"}},
+              "reveal_from_hand",
+              "swap_in",
+              "use_supporter",
+              "bench_self",
+              "each_attach_from_hand"}},
             {"condition",
              {"hand_besides",
               "prizes_exactly",
@@ -2681,11 +2904,17 @@ namespace pokebot {
               "extra_type",
               "knock_out_flip_prize",
               "to_hand_on_knock_out",
-              "retreat_flip"}},
+              "retreat_flip",
+              "no_return_to_hand",
+              "bench_attacks",
+              "earlier_attacks",
+              "no_knock_out_abilities",
+              "extra_tool"}},
             {"trigger",
              {"played_to_bench", "put_on_bench", "evolved", "damaged_by_attack", "attached_from_hand", "knocked_out_by_attack", "checkup", "promoted", "other_promoted",
-              "to_bench", "opponent_to_bench", "attached", "opponent_attached", "opponent_evolved", "any_damaged_by_attack"}},
-            {"custom", {"rare_candy", "transformation_tome"}},
+              "to_bench", "opponent_to_bench", "attached", "opponent_attached", "opponent_evolved", "any_damaged_by_attack", "any_knocked_out_by_attack",
+              "discarded_from_deck", "end_of_turn"}},
+            {"custom", {"rare_candy", "transformation_tome", "tyme"}},
         };
         return names;
     }
@@ -2724,6 +2953,12 @@ namespace pokebot {
                 return "opponent_evolved";
             case Trigger::AnyDamagedByAttack:
                 return "any_damaged_by_attack";
+            case Trigger::AnyKnockedOutByAttack:
+                return "any_knocked_out_by_attack";
+            case Trigger::DiscardedFromDeck:
+                return "discarded_from_deck";
+            case Trigger::EndOfTurn:
+                return "end_of_turn";
         }
         return "none";
     }
@@ -2866,6 +3101,16 @@ namespace pokebot {
                 return "shuffle this card into the deck";
             case Op::SelfToDeckTop:
                 return "this Pokemon to the top of the deck";
+            case Op::KnockOutChosen:
+                return "Knock Out the chosen Pokemon";
+            case Op::ZeroValue:
+                return "start counting from 0";
+            case Op::SwapIn:
+                return "put a card in place of a Pokemon's top card";
+            case Op::UseSupporter:
+                return "use a Supporter's effect";
+            case Op::BenchSelf:
+                return "put this card from the hand onto the Bench";
         }
         return "unknown op";
     }

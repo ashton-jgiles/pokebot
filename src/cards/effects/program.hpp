@@ -33,6 +33,10 @@ namespace pokebot {
         DeckBottom,      // the bottom of the owner's deck
         Subject,         // "that Pokemon": the one a trigger names, or the one the effect last attached Energy to
         ToolsInPlay,     // the Tools attached to every Pokemon in play, both players'
+        TargetAttached,  // the Tool and Energy attached to the target being worked on
+        LeastHpInPlay,   // the Pokemon in play, both players', with the least HP left (as their card ids)
+        OpponentDiscard, // the opponent's discard pile
+        DiscardTop,      // the top card of your discard pile
     };
 
     enum class Side : std::uint8_t {
@@ -110,6 +114,11 @@ namespace pokebot {
         PrizesToDeck,        // your Prize cards go to the bottom of your deck, shuffled, and as many come off the top as new Prize cards
         ShuffleThisIntoDeck, // the Trainer being played goes into your deck, shuffled, instead of the discard pile
         SelfToDeckTop,       // this Pokemon's other cards go to the discard pile, and it goes on top of your deck
+        KnockOutChosen,      // the chosen Pokemon (by card id) are Knocked Out, unless effects on them are prevented
+        ZeroValue,           // the effect's counted value becomes 0
+        SwapIn,              // the first chosen card (from `from`) replaces the top card of this Pokemon (`holder` Self) or the first target; the old top card goes to `to`
+        UseSupporter,        // the effect of a Supporter (the top of your discard pile, or the first chosen card) runs as this attack's effect
+        BenchSelf,           // the card whose Ability this is goes from your hand onto your Bench
     };
 
     enum class StageFilter : std::uint8_t {
@@ -234,12 +243,14 @@ namespace pokebot {
         SelfRetreatExactly,    // this Pokemon's Retreat Cost is exactly `value`
         YourFirstTurn,         // it's your first turn
         OpponentPrizesExactly, // your opponent has exactly `value` Prize cards left
+        TargetEvolved,         // the target being worked on is an evolved Pokemon (no name in effects files)
     };
 
     // The one-of-a-kind cards with their own C++.
     enum class CustomEffect : std::uint8_t {
         RareCandy,
         TransformationTome,
+        Tyme, // the opponent guesses the HP of the chosen Pokemon in your hand
     };
 
     // When a triggered effect happens on its own, without being chosen.
@@ -250,16 +261,19 @@ namespace pokebot {
         Evolved,
         DamagedByAttack,
         AttachedFromHand,
-        KnockedOutByAttack, // an Ability or a Tool: "if this Pokemon is Knocked Out by damage from an attack from your opponent's Pokemon"
-        Checkup,            // once each Pokemon Checkup, after the Special Conditions
-        Promoted,           // this Pokemon moved from the Bench to the Active Spot during your turn
-        OtherPromoted,      // one of your Pokemon moved from the Bench to the Active Spot during your turn
-        ToBench,            // this Pokemon moved from the Active Spot to the Bench during your turn
-        OpponentToBench,    // the opponent's Active Pokemon moved to their Bench during their turn
-        Attached,           // you attached an Energy card from your hand to 1 of your Pokemon
-        OpponentAttached,   // the opponent attached an Energy card from their hand to 1 of their Pokemon
-        OpponentEvolved,    // the opponent played a Pokemon from their hand to evolve 1 of their Pokemon
-        AnyDamagedByAttack, // one of your Pokemon was damaged by an attack from the opponent's Pokemon
+        KnockedOutByAttack,    // an Ability or a Tool: "if this Pokemon is Knocked Out by damage from an attack from your opponent's Pokemon"
+        Checkup,               // once each Pokemon Checkup, after the Special Conditions
+        Promoted,              // this Pokemon moved from the Bench to the Active Spot during your turn
+        OtherPromoted,         // one of your Pokemon moved from the Bench to the Active Spot during your turn
+        ToBench,               // this Pokemon moved from the Active Spot to the Bench during your turn
+        OpponentToBench,       // the opponent's Active Pokemon moved to their Bench during their turn
+        Attached,              // you attached an Energy card from your hand to 1 of your Pokemon
+        OpponentAttached,      // the opponent attached an Energy card from their hand to 1 of their Pokemon
+        OpponentEvolved,       // the opponent played a Pokemon from their hand to evolve 1 of their Pokemon
+        AnyDamagedByAttack,    // one of your Pokemon was damaged by an attack from the opponent's Pokemon
+        AnyKnockedOutByAttack, // one of your Pokemon is Knocked Out by damage from an attack from the opponent's Pokemon
+        DiscardedFromDeck,     // during the opponent's turn, their attack, Ability, Item or Supporter discarded this card from your deck
+        EndOfTurn,             // a Tool: at the end of its owner's turn, before Pokemon Checkup
     };
 
     enum class CountKind : std::uint8_t {
@@ -399,6 +413,7 @@ namespace pokebot {
         std::uint8_t jump = 0;
         bool reveal = false;                // MoveChosen: the opponent sees the cards ("reveal them")
         bool exclude_self = false;          // ChooseTargets: never the Pokemon using the effect
+        bool keep_targets = false;          // ChooseTargets: add to the targets already chosen, which may be chosen again
         bool flip_each = false;             // DamageTargets: a coin for each target; only heads are damaged
         bool include_copies = false;        // ChooseAttack: attacks that copy attacks too
         bool different_types = false;       // ChooseCards: no two chosen cards are the same type
@@ -459,6 +474,11 @@ namespace pokebot {
         KnockOutFlipPrize,     // when the opponent's Active Pokemon is Knocked Out, its owner's opponent flips a coin: heads, 1 more Prize card
         ToHandOnKnockOut,      // Knocked Out by the opponent's attack, the Pokemon goes into its owner's hand and its attached cards are discarded
         RetreatFlip,           // the Pokemon flips a coin to retreat: on tails it doesn't retreat and nothing is discarded
+        NoReturnToHand,        // the Pokemon in play and its attached cards can't be put into a hand
+        BenchAttacks,          // the Pokemon can use the attacks of its owner's Benched Pokemon
+        EarlierAttacks,        // the evolved Pokemon can use the attacks of the cards under it
+        NoKnockOutAbilities,   // Abilities that need their own Pokemon to be Knocked Out don't work
+        ExtraTool,             // the Pokemon may have a second Tool attached
     };
 
     enum class CostIgnore : std::uint8_t {
@@ -524,6 +544,7 @@ namespace pokebot {
     Program compile_trainer(const nlohmann::json& effects);
     std::vector<Condition> compile_conditions(const nlohmann::json& requirements);
     std::vector<Modifier> compile_passive(const nlohmann::json& passive);
+    CardFilter compile_filter(const nlohmann::json& fields);
 
     // A Special Energy that provides something else when attached to a Pokemon that matches `holder`.
     struct ConditionalProvides {

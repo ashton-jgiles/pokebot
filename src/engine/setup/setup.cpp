@@ -30,10 +30,16 @@ namespace pokebot {
             detail::draw_cards(game, player, kOpeningHand);
         }
 
+        // "If this Pokemon is in your hand when you are setting up to play, you may put it face down in the Active Spot."
+        bool may_start_active(const GameState& game, CardIndex card) {
+            const auto& abilities = game.def(card).abilities;
+            return std::any_of(abilities.begin(), abilities.end(), [](const Ability& ability) { return ability.setup_active; });
+        }
+
         void add_basic_choices(const GameState& game, int player, ActionKind kind, std::vector<Action>& out) {
             std::vector<const CardDef*> offered;
             for (const CardIndex card : game.player(player).hand) {
-                if (!detail::is_basic_pokemon(game, card)) {
+                if (!detail::is_basic_pokemon(game, card) && !(kind == ActionKind::SetupPlaceActive && may_start_active(game, card))) {
                     continue;
                 }
                 const CardDef* def = &game.def(card);

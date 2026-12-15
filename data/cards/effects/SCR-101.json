@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Emergency Rotation": {
+      "from_hand": true,
+      "requires": [
+        {
+          "opponent_in_play_has": {
+            "stage": "stage2"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "bench_self"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Hyper Ray": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  }
+}

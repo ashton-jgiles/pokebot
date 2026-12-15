@@ -128,6 +128,26 @@ namespace pokebot {
             card.conditions = compile_conditions(card.requirements);
             card.modifiers = compile_passive(card.passive);
             card.conditional_provides = compile_provides_when(card.provides_when);
+            if (!card.returns.empty()) {
+                const std::string to = card.returns.value("to", "");
+                if (to != "hand" && to != "self") {
+                    throw CardDataError("\"returns\" goes \"to\" \"hand\" or \"self\"");
+                }
+                card.returns_to = to == "hand" ? Zone::Hand : Zone::Self;
+                card.returns_holder = compile_filter(card.returns.value("holder", json::object()));
+            }
+            if (!card.attack_holder.is_null()) {
+                card.attack_holder_filter = compile_filter(card.attack_holder);
+            }
+            if (!card.reflip.is_null()) {
+                card.reflip_holder = compile_filter(card.reflip);
+            }
+            if (!card.attach_only.is_null()) {
+                card.attach_filter = compile_filter(card.attach_only);
+            }
+            if (card.is_fossil() && (card.hp <= 0 || card.trainer_kind != TrainerKind::Item)) {
+                throw CardDataError("\"as_pokemon\" is for an Item, with an \"hp\"");
+            }
         } catch (const CardDataError& e) {
             throw CardDataError(card.id + ": " + e.what());
         }
@@ -169,11 +189,13 @@ namespace pokebot {
     std::vector<std::string> missing_effects(const CardDef& c) {
         std::vector<std::string> missing;
         const std::string label = c.id + " " + c.name;
-        if (!c.text.empty() && c.effects.empty() && c.passive.empty() && c.provides_when.empty()) {
+        const bool card_rules = !c.returns.empty() || c.prize_cut_once || !c.replaces.empty() || !c.as_pokemon.empty() || !c.attack_holder.is_null() ||
+                                !c.reflip.is_null() || !c.attach_only.is_null() || !c.only_swapped_in.empty();
+        if (!c.text.empty() && c.effects.empty() && c.passive.empty() && c.provides_when.empty() && !card_rules) {
             missing.push_back(label);
         }
         for (const auto& a : c.abilities) {
-            if (!a.text.empty() && a.effects.empty() && a.passive.empty() && a.no_effect.empty()) {
+            if (!a.text.empty() && a.effects.empty() && a.passive.empty() && a.no_effect.empty() && a.rule.empty() && !a.setup_active) {
                 missing.push_back(label + ": ability " + a.name);
             }
         }

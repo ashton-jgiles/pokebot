@@ -121,7 +121,15 @@ a Pokémon in play (Weakness, Resistance, type filters, shared types) goes throu
 answers whether a passive of a kind reaches a Pokémon (`to_hand_on_knock_out`, `retreat_flip`);
 `flips_for_prize` answers `knock_out_flip_prize` for a player; `trainer_flips` answers a lasting
 `trainer_flip`. `prize_value` adds a player-wide `extra_prizes` whose `target` matches the attacker, for the
-opponent's Active Pokémon only.
+opponent's Active Pokémon only. `can_play_stadium` lets a Stadium with `replaces` be played only over that
+Stadium, and then even after another Stadium this turn. `has_modifier_on` also answers `no_return_to_hand`, which
+the effects check before putting a Pokémon in play, or a card attached to it, into a hand.
+`borrowed_attacks` lists the attacks a Pokémon may use from other cards: a Tool's (its `attack_holder`
+matches, while Tools work), the Bench's (`bench_attacks`) and the cards below its top (`earlier_attacks`);
+`attack_cost` and `can_use_attack` take an `AttackRef`, the card the attack is written on and its index.
+`knock_out_abilities_lost` answers Damp; `can_have_second_tool` answers `extra_tool`, and
+`can_attach_tool` then allows a second Tool (`tool2`). `evolves_into` is false for a card that comes into play
+only by `swap_in`. A Fossil can't retreat and can't be affected by Special Conditions.
 
 Nothing is cached: each question looks through what's in play when it's asked, so a Tool or Stadium
 works the moment it's played and stops the moment it leaves.

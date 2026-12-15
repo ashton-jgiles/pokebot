@@ -1,0 +1,19 @@
+{
+  "as_pokemon": {
+    "hp": 60,
+    "type": "colorless"
+  },
+  "abilities": {
+    "Spiny Skull": {
+      "trigger": "damaged_by_attack",
+      "once_per_turn": false,
+      "effects": [
+        {
+          "count": 3,
+          "on": "active",
+          "op": "counters_to"
+        }
+      ]
+    }
+  }
+}

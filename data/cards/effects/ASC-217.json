@@ -1,0 +1,19 @@
+{
+  "attach_only": {
+    "name_prefix": "Team Rocket's"
+  },
+  "provides_when": [
+    {
+      "provides": [
+        [
+          "psychic",
+          "darkness"
+        ],
+        [
+          "psychic",
+          "darkness"
+        ]
+      ]
+    }
+  ]
+}

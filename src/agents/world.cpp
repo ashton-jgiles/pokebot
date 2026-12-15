@@ -73,6 +73,9 @@ namespace pokebot {
                     if (seen.pokemon.tool != kNoCard) {
                         visit(seen.pokemon.tool);
                     }
+                    if (seen.pokemon.tool2 != kNoCard) {
+                        visit(seen.pokemon.tool2);
+                    }
                 };
                 if (player.active) {
                     in_play(*player.active);
@@ -125,6 +128,7 @@ namespace pokebot {
             player.stadium = view.stadium;
             player.stadium_half = view.stadium_half;
             player.mulligans = view.mulligans;
+            player.prize_cut_used = view.prize_cut_used;
             return player;
         }
 

@@ -36,6 +36,7 @@ namespace pokebot {
                     add(pokemon.stack);
                     add(pokemon.energy);
                     add(pokemon.tool);
+                    add(pokemon.tool2);
                     add(pokemon.damage_counters);
                     add(pokemon.turn_played);
                     add(pokemon.healed_turn);
@@ -65,6 +66,7 @@ namespace pokebot {
                         add(player.stadium_half);
                     }
                     add(player.mulligans);
+                    add(player.prize_cut_used);
                 }
 
                 void add(const AbilityUse& use) {
@@ -81,9 +83,11 @@ namespace pokebot {
                     add(flags.stadium_used);
                     add(flags.retreated);
                     add(flags.turn_ends);
+                    add(flags.reflip_used);
                     add(flags.extra_prizes);
                     add(flags.attacks_used);
                     add(flags.abilities_used);
+                    add(flags.returning);
                 }
 
                 void add(const AttackRef& attack) {
@@ -132,7 +136,7 @@ namespace pokebot {
                     add(run.target_index);
                     add(run.attached_to_active);
                     add(static_cast<std::uint64_t>(run.ignore_defender) | (static_cast<std::uint64_t>(run.ignore_weakness) << 1U) |
-                        (static_cast<std::uint64_t>(run.ignore_resistance) << 2U));
+                        (static_cast<std::uint64_t>(run.ignore_resistance) << 2U) | (static_cast<std::uint64_t>(run.as_attack) << 3U));
                     add(run.subject);
                 }
 

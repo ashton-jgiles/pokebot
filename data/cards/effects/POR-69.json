@@ -1,0 +1,16 @@
+{
+  "as_pokemon": {
+    "hp": 60,
+    "type": "colorless"
+  },
+  "abilities": {
+    "Protective Sail": {
+      "passive": [
+        {
+          "modify": "prevent_effects",
+          "trainers": "supporters"
+        }
+      ]
+    }
+  }
+}

@@ -28,6 +28,7 @@ namespace pokebot {
             out.deck_size = count(player.deck.size());
             out.prize_count = count(player.prizes.size());
             out.mulligans = player.mulligans;
+            out.prize_cut_used = player.prize_cut_used;
             for (const CardIndex card : player.hand) {
                 if (knows(card)) {
                     out.hand.push_back(card);

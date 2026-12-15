@@ -70,6 +70,30 @@ namespace pokebot::import {
             attack.damage = parse_number(s, "damage");
         }
 
+        void convert_abilities_and_attacks(const json& t, CardDef& c) {
+            for (const auto& a : t.value("abilities", json::array())) {
+                if (a.value("type", "") != "Ability") {
+                    throw CardDataError("ability type '" + a.value("type", "") + "' isn't supported yet");
+                }
+                Ability ability;
+                ability.name = a.at("name").get<std::string>();
+                ability.text = a.value("effect", "");
+                c.abilities.push_back(std::move(ability));
+            }
+            for (const auto& a : t.value("attacks", json::array())) {
+                Attack attack;
+                attack.name = a.at("name").get<std::string>();
+                for (const auto& e : a.value("cost", json::array())) {
+                    attack.cost.push_back(energy_type(e));
+                }
+                if (a.contains("damage") && !a.at("damage").is_null()) {
+                    parse_damage(a.at("damage"), attack);
+                }
+                attack.text = a.value("effect", "");
+                c.attacks.push_back(std::move(attack));
+            }
+        }
+
         void convert_pokemon(const json& t, Conversion& out) {
             CardDef& c = out.card;
             const auto stage = t.at("stage").get<std::string>();
@@ -113,27 +137,7 @@ namespace pokebot::import {
                 c.resistance = Resistance{energy_type(rs[0].at("type")), parse_number(value, "resistance")};
             }
 
-            for (const auto& a : t.value("abilities", json::array())) {
-                if (a.value("type", "") != "Ability") {
-                    throw CardDataError("ability type '" + a.value("type", "") + "' isn't supported yet");
-                }
-                Ability ability;
-                ability.name = a.at("name").get<std::string>();
-                ability.text = a.value("effect", "");
-                c.abilities.push_back(std::move(ability));
-            }
-            for (const auto& a : t.value("attacks", json::array())) {
-                Attack attack;
-                attack.name = a.at("name").get<std::string>();
-                for (const auto& e : a.value("cost", json::array())) {
-                    attack.cost.push_back(energy_type(e));
-                }
-                if (a.contains("damage")) {
-                    parse_damage(a.at("damage"), attack);
-                }
-                attack.text = a.value("effect", "");
-                c.attacks.push_back(std::move(attack));
-            }
+            convert_abilities_and_attacks(t, c);
 
             c.rules.ex = lowercase(t.value("suffix", "")) == "ex";
             c.rules.mega = c.rules.ex && c.name.starts_with("Mega ");
@@ -160,6 +164,7 @@ namespace pokebot::import {
                 out.problems.push_back("Trainer with no rules text");
             }
             c.rules.ace_spec = t.value("rarity", "") == "ACE SPEC Rare";
+            convert_abilities_and_attacks(t, c);
         }
 
         void convert_energy(const json& t, Conversion& out) {

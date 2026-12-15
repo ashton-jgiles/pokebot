@@ -36,6 +36,9 @@ namespace pokebot {
                     return;
                 }
                 for (const CardIndex card : p.hand) {
+                    if (game.def(card).is_fossil() && (!rules::can_play_item(game, player) || !rules::can_play_from_hand(game, player, card))) {
+                        continue;
+                    }
                     if (is_basic_pokemon(game, card) && first_time(game, out, ActionKind::PlayBasic, card, kActiveSlot)) {
                         out.push_back(Action{ActionKind::PlayBasic, card, kActiveSlot, 0});
                     }
@@ -66,7 +69,11 @@ namespace pokebot {
                     if (!is_energy(game, card)) {
                         continue;
                     }
+                    const auto& only = game.def(card).attach_filter;
                     for (const Slot slot : in_play_slots(p)) {
+                        if (only && !matches_pokemon(game, *only, pokemon_at(p, slot))) {
+                            continue;
+                        }
                         if (rules::can_attach_from_hand(game, pokemon_at(p, slot)) && first_time(game, out, ActionKind::AttachEnergy, card, slot)) {
                             out.push_back(Action{ActionKind::AttachEnergy, card, slot, 0});
                         }
@@ -194,8 +201,30 @@ namespace pokebot {
                 return ability_allowed(game, player, pokemon, index);
             }
 
+            bool hand_ability_ready(const GameState& game, int player, CardIndex card, std::size_t index) {
+                const Ability& ability = game.def(card).abilities[index];
+                if (!ability.from_hand || ability.program.empty()) {
+                    return false;
+                }
+                for (const AbilityUse& use : game.flags.abilities_used) {
+                    if (use.pokemon == card && use.card == card && use.index == index) {
+                        return false;
+                    }
+                }
+                const PlayerState& p = game.player(player);
+                return p.bench.size() < rules::bench_size(game, player) && holds_for(game, player, kNoCard, ability.conditions);
+            }
+
             void add_ability_actions(const GameState& game, int player, std::vector<Action>& out) {
                 const PlayerState& p = game.player(player);
+                for (const CardIndex card : p.hand) {
+                    const CardDef& def = game.def(card);
+                    for (std::size_t i = 0; i < def.abilities.size(); ++i) {
+                        if (first_time(game, out, ActionKind::UseAbility, card, kHandSlot) && hand_ability_ready(game, player, card, i)) {
+                            out.push_back(Action{ActionKind::UseAbility, card, kHandSlot, static_cast<std::uint8_t>(i)});
+                        }
+                    }
+                }
                 for (const Slot slot : in_play_slots(p)) {
                     const PokemonInPlay& pokemon = pokemon_at(p, slot);
                     const auto& abilities = game.def(pokemon.top()).abilities;
@@ -213,6 +242,11 @@ namespace pokebot {
             }
 
             void use_ability(GameState& game, std::uint8_t player, const Action& action) {
+                if (action.target == kHandSlot) {
+                    game.flags.abilities_used.push_back(AbilityUse{action.card, action.card, action.amount});
+                    start_effect(game, EffectContext{player, kNoCard, action.card}, ProgramRef{action.card, ProgramKind::Ability, action.amount}, AfterEffect::FinishAbility);
+                    return;
+                }
                 const PokemonInPlay& pokemon = pokemon_at(game.player(player), action.target);
                 const EffectContext who{player, pokemon.id(), pokemon.top()};
                 const Ability& ability = game.def(pokemon.top()).abilities[action.amount];
@@ -312,6 +346,13 @@ namespace pokebot {
             add_retreat_actions(game, player, out);
             add_trainer_actions(game, player, out);
             add_ability_actions(game, player, out);
+            const PlayerState& p = game.player(player);
+            for (const Slot slot : in_play_slots(p)) {
+                const CardIndex top = pokemon_at(p, slot).top();
+                if (game.def(top).is_fossil()) {
+                    out.push_back(Action{ActionKind::DiscardFromPlay, top, slot, 0});
+                }
+            }
             add_attack_actions(game, out);
             out.push_back(Action{ActionKind::EndTurn, kNoCard, kActiveSlot, 0});
         }
@@ -321,6 +362,12 @@ namespace pokebot {
             PlayerState& p = game.player(player);
             switch (action.kind) {
                 case ActionKind::PlayBasic:
+                    if (game.def(action.card).is_fossil()) {
+                        if (flipped_away(game, player, action.card)) {
+                            break;
+                        }
+                        raise(game, Event{EventKind::TrainerPlayed, player, kNoCard, action.card});
+                    }
                     p.hand.remove(action.card);
                     p.bench.push_back(new_pokemon(action.card, game.turn));
                     raise(game, Event{EventKind::PutOnBench, player, action.card, kNoCard});
@@ -367,7 +414,7 @@ namespace pokebot {
                     }
                     p.hand.remove(action.card);
                     PokemonInPlay& pokemon = pokemon_at(p, action.target);
-                    pokemon.tool = action.card;
+                    (pokemon.tool == kNoCard ? pokemon.tool : pokemon.tool2) = action.card;
                     raise(game, Event{EventKind::TrainerPlayed, player, pokemon.id(), action.card});
                     break;
                 }
@@ -376,6 +423,10 @@ namespace pokebot {
                     break;
                 case ActionKind::EndTurn:
                     end_turn(game);
+                    break;
+                case ActionKind::DiscardFromPlay:
+                    discard_from_play(game, pokemon_at(p, action.target).id());
+                    handle_knockouts(game);
                     break;
                 default:
                     throw std::logic_error("apply_main_phase_action: not a main-phase action");

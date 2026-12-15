@@ -30,6 +30,7 @@ namespace pokebot {
         std::uint8_t deck_size = 0;
         std::uint8_t prize_count = 0;
         std::uint8_t mulligans = 0;
+        bool prize_cut_used = false;
         std::uint8_t face_down = 0;
         FixedVector<CardIndex, kDeckSize> hand;
         FixedVector<DeckCard, kDeckSize> deck;

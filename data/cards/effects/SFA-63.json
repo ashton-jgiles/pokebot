@@ -1,0 +1,23 @@
+{
+  "trigger": "end_of_turn",
+  "requires": [
+    {
+      "self_active": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "may",
+      "effects": [
+        {
+          "op": "from_discard",
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          },
+          "to": "self"
+        }
+      ]
+    }
+  ]
+}

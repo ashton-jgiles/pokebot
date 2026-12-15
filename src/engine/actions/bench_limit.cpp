@@ -41,6 +41,9 @@ namespace pokebot {
             if (pokemon.tool != kNoCard) {
                 p.discard.push_back(pokemon.tool);
             }
+            if (pokemon.tool2 != kNoCard) {
+                p.discard.push_back(pokemon.tool2);
+            }
             --decision.amount;
             if (decision.amount == 0) {
                 game.pending.pop_back();

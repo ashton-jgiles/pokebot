@@ -1,0 +1,15 @@
+{
+  "passive": [
+    {
+      "modify": "prevent_damage",
+      "applies_to": "all",
+      "filter": {
+        "rule_box": false
+      },
+      "from": {
+        "rule_box": true
+      }
+    }
+  ],
+  "stays_in_discard": true
+}

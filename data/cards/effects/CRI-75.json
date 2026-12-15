@@ -1,0 +1,13 @@
+{
+  "replaces": "Prism Tower",
+  "passive": [
+    {
+      "modify": "max_hp",
+      "add": 150,
+      "applies_to": "all",
+      "filter": {
+        "name": "Mega Floette ex"
+      }
+    }
+  ]
+}

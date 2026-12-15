@@ -41,6 +41,7 @@ namespace pokebot {
         bool has_damage_passives() const { return damage_passives_; }
         bool has_modifier(Modifies what) const { return ((modifier_kinds_ >> static_cast<unsigned>(what)) & std::uint64_t{1}) != 0; }
         bool has_energy_modifiers() const { return energy_modifiers_; }
+        bool has_attach_rules() const { return attach_rules_; } // an attach_only Energy, or an extra_tool passive, is in a deck
 
         // A copy with each player's cards numbered in a random order (each player keeps their range).
         // Players see card numbers, so decklist order would tell them what the opponent's deck holds.
@@ -53,6 +54,7 @@ namespace pokebot {
         bool damage_passives_ = false;
         std::uint64_t modifier_kinds_ = 0;
         bool energy_modifiers_ = false;
+        bool attach_rules_ = false;
     };
 
     struct SpecialConditions {
@@ -73,6 +75,7 @@ namespace pokebot {
         FixedVector<CardIndex, kMaxEvolutionStack> stack;
         FixedVector<CardIndex, kDeckSize> energy;
         CardIndex tool = kNoCard;
+        CardIndex tool2 = kNoCard; // a second Tool, while an extra_tool passive allows one
         std::uint16_t damage_counters = 0;
         std::uint16_t turn_played = 0;
         std::uint16_t healed_turn = 0;
@@ -99,6 +102,7 @@ namespace pokebot {
         CardIndex stadium = kNoCard;
         CardIndex stadium_half = kNoCard;
         std::uint8_t mulligans = 0;
+        bool prize_cut_used = false; // this player's once-a-game Prize cut (Legacy Energy) has been applied
 
         bool operator==(const PlayerState&) const = default;
     };
@@ -120,9 +124,11 @@ namespace pokebot {
         bool stadium_used = false;
         bool retreated = false;
         bool turn_ends = false;
+        bool reflip_used = false; // a Tool's once-a-turn flipping again (Backtrack Badge) has been used
         std::uint8_t extra_prizes = 0;
         std::uint8_t attacks_used = 0;
         FixedVector<AbilityUse, 12> abilities_used;
+        FixedVector<CardIndex, 8> returning; // Special Energy its holder's attack discarded, to come back after the attack
 
         bool operator==(const TurnFlags&) const = default;
     };
@@ -132,6 +138,7 @@ namespace pokebot {
         Main,
         AfterMain,
         Checkup,
+        EndOfTurn, // the end-of-turn Tool effects are running, before Pokemon Checkup
     };
 
     enum class DecisionKind : std::uint8_t {
@@ -213,6 +220,7 @@ namespace pokebot {
         bool ignore_defender = false;    // the attack isn't affected by effects on the Defending Pokemon
         bool ignore_weakness = false;
         bool ignore_resistance = false;
+        bool as_attack = false;      // a Supporter's effect used as an attack's effect (use_supporter)
         CardIndex subject = kNoCard; // "that Pokemon": the one the trigger names, or the one last attached to
 
         bool operator==(const EffectRun&) const = default;

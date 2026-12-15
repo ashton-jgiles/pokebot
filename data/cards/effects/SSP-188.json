@@ -1,0 +1,21 @@
+{
+  "attack_holder": {},
+  "discard_at_end_of_turn": true,
+  "attacks": {
+    "Fluorite": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        },
+        {
+          "op": "heal_to",
+          "all": true,
+          "each": true,
+          "target": {
+            "tera": true
+          }
+        }
+      ]
+    }
+  }
+}

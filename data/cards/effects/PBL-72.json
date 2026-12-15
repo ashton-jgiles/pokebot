@@ -1,0 +1,19 @@
+{
+  "as_pokemon": {
+    "hp": 60,
+    "type": "colorless"
+  },
+  "abilities": {
+    "Protective Armor": {
+      "passive": [
+        {
+          "modify": "damage_taken",
+          "applies_to": "yours",
+          "add": -10,
+          "if_active": true,
+          "from_opponent": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Supernatural Shapeshifter": {
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "count": 1
+        },
+        {
+          "op": "use_supporter",
+          "from": "discard_top"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "op": "search_deck",
+      "count": 2,
+      "to": "bench",
+      "filter": {
+        "kind": "trainer",
+        "trainer": "item",
+        "name_has": "Antique"
+      }
+    }
+  ]
+}

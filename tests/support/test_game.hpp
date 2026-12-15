@@ -17,10 +17,10 @@ namespace test {
         n += p.stadium != pokebot::kNoCard ? 1 : 0;
         n += p.stadium_half != pokebot::kNoCard ? 1 : 0;
         if (p.active) {
-            n += p.active->stack.size() + p.active->energy.size() + (p.active->tool != pokebot::kNoCard ? 1 : 0);
+            n += p.active->stack.size() + p.active->energy.size() + (p.active->tool != pokebot::kNoCard ? 1 : 0) + (p.active->tool2 != pokebot::kNoCard ? 1 : 0);
         }
         for (const auto& pokemon : p.bench) {
-            n += pokemon.stack.size() + pokemon.energy.size() + (pokemon.tool != pokebot::kNoCard ? 1 : 0);
+            n += pokemon.stack.size() + pokemon.energy.size() + (pokemon.tool != pokebot::kNoCard ? 1 : 0) + (pokemon.tool2 != pokebot::kNoCard ? 1 : 0);
         }
         return n;
     }

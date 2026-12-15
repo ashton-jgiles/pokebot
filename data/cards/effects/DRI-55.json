@@ -1,0 +1,34 @@
+{
+  "abilities": {
+    "Diver's Catch": {
+      "trigger": "any_knocked_out_by_attack",
+      "once_per_turn": false,
+      "requires": [
+        {
+          "that_is": {
+            "type": "water"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "move_attached_energy",
+              "from": "your_pokemon",
+              "source": "that",
+              "all": true,
+              "to": "hand",
+              "filter": {
+                "kind": "energy",
+                "basic": true,
+                "type": "water"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

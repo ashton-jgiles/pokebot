@@ -1,0 +1,22 @@
+{
+  "abilities": {
+    "Zero to Hero": {
+      "trigger": "to_bench",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "swap_in",
+              "from": "deck",
+              "old_to": "deck",
+              "filter": {
+                "name": "Palafin ex"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

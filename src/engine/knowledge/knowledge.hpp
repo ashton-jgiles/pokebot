@@ -49,6 +49,9 @@ namespace pokebot {
                 if (pokemon.tool != kNoCard) {
                     visit(pokemon.tool, p, face_down);
                 }
+                if (pokemon.tool2 != kNoCard) {
+                    visit(pokemon.tool2, p, face_down);
+                }
             };
             if (player.active) {
                 in_play(*player.active);

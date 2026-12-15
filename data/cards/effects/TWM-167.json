@@ -1,0 +1,12 @@
+{
+  "provides": [],
+  "provides_when": [
+    {
+      "holder": {},
+      "provides": [
+        "any"
+      ]
+    }
+  ],
+  "prize_cut_once": true
+}

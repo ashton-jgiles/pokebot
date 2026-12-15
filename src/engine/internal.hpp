@@ -66,6 +66,8 @@ namespace pokebot::detail {
     void take_prizes(GameState& game, int player, int count);
     void take_attack_damage(GameState& game, PokemonInPlay& target, CardIndex attacker, int damage, int base = 0);
     void knocked_out_by_attack(GameState& game, std::uint8_t owner, CardIndex pokemon);
+    void discarded_from_deck(GameState& game, int by, CardIndex card); // triggers.cpp: `by`'s effect discarded the card from its owner's deck
+    bool end_of_turn_tools(GameState& game);                           // triggers.cpp: queues the current player's end-of-turn Tool effects
     void add_promote_actions(const GameState& game, std::vector<Action>& out);
     void add_extra_attack_actions(const GameState& game, std::vector<Action>& out);
     void apply_promote(GameState& game, const Action& action);
@@ -94,12 +96,13 @@ namespace pokebot::detail {
     // Runs the effect now, or, if one is already running, right after its current step.
     void queue_effect(GameState& game, const EffectContext& who, ProgramRef program, AfterEffect then, CardIndex subject = kNoCard);
     void discard_from_play(GameState& game, CardIndex id);
+    void enforce_attach_rules(GameState& game); // attach_only Energy on another Pokemon, and second Tools no longer allowed, go to the discard pile
 
     // effects/custom.cpp
     bool custom_condition(const GameState& game, int player, CustomEffect effect);
     bool run_custom(GameState& game, EffectRun& run, const Step& step); // false while waiting for the choice
     void add_custom_actions(const GameState& game, const EffectRun& run, const Step& step, std::vector<Action>& out);
-    void apply_custom(GameState& game, const EffectRun& run, const Step& step, const Action& action);
+    void apply_custom(GameState& game, EffectRun& run, const Step& step, const Action& action);
 
     // actions/bench_limit.cpp
     void enforce_bench_limits(GameState& game, int first);

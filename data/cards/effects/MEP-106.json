@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Surprisingly Transform": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "heads_at_least": 1
+          },
+          "then": [
+            {
+              "op": "swap_in",
+              "from": "deck",
+              "old_to": "deck",
+              "filter": {
+                "kind": "pokemon"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

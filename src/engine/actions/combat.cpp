@@ -30,6 +30,9 @@ namespace pokebot {
                 if (pokemon.tool != kNoCard) {
                     discard(pokemon.tool);
                 }
+                if (pokemon.tool2 != kNoCard) {
+                    discard(pokemon.tool2);
+                }
             }
 
             int wins_for(const GameState& game, int player) {
@@ -71,11 +74,18 @@ namespace pokebot {
                     game.history.this_turn().knock_outs.push_back(KnockOutRecord{pokemon.top(), static_cast<std::uint8_t>(owner), by_attack});
                 }
                 int prizes = rules::prize_value(game, pokemon, by_attack);
+                PlayerState& legacy = game.player(owner);
+                if (by_attack && owner != game.current_player && !legacy.prize_cut_used && prizes > 0 &&
+                    std::any_of(pokemon.energy.begin(), pokemon.energy.end(), [&](CardIndex card) { return game.def(card).prize_cut_once; })) {
+                    --prizes;
+                    legacy.prize_cut_used = true;
+                }
                 const PlayerState& own = game.player(owner);
                 if (own.active && own.active->id() == pokemon.id() && rules::flips_for_prize(game, opponent_of(owner)) && game.rng.coin_flip()) {
                     ++prizes;
                 }
-                const bool to_hand = by_attack && owner != game.current_player && rules::has_modifier_on(game, Modifies::ToHandOnKnockOut, pokemon);
+                const bool to_hand = by_attack && owner != game.current_player && rules::has_modifier_on(game, Modifies::ToHandOnKnockOut, pokemon) &&
+                                     !rules::has_modifier_on(game, Modifies::NoReturnToHand, pokemon) && !rules::knock_out_abilities_lost(game);
                 end_effects_on(game, pokemon.id());
                 if (to_hand) {
                     PlayerState& p = game.player(owner);
@@ -87,6 +97,9 @@ namespace pokebot {
                     }
                     if (pokemon.tool != kNoCard) {
                         p.discard.push_back(pokemon.tool);
+                    }
+                    if (pokemon.tool2 != kNoCard) {
+                        p.discard.push_back(pokemon.tool2);
                     }
                 } else {
                     discard_pokemon(game, pokemon);
@@ -161,12 +174,21 @@ namespace pokebot {
                 return;
             }
             const PlayerState& p = game.player(game.current_player);
-            const auto& attacks = game.def(p.active->top()).attacks;
-            for (std::size_t i = 0; i < attacks.size(); ++i) {
-                if ((game.turn != 1 || attacks[i].first_turn || rules::attacks_first_turn(game, *p.active)) && rules::can_use_attack(game, *p.active, i) && can_pay_cost(game, *p.active, rules::attack_cost(game, *p.active, i)) &&
-                    (attacks[i].conditions.empty() || holds_for(game, game.current_player, p.active->id(), attacks[i].conditions))) {
-                    out.push_back(Action{ActionKind::Attack, kNoCard, kActiveSlot, static_cast<std::uint8_t>(i)});
+            const PokemonInPlay& active = *p.active;
+            const auto offer = [&](AttackRef ref, CardIndex card) {
+                const Attack& attack = rules::attack_text(game, ref);
+                if ((game.turn != 1 || attack.first_turn || rules::attacks_first_turn(game, active)) && rules::can_use_attack(game, active, ref) &&
+                    can_pay_cost(game, active, rules::attack_cost(game, active, ref)) &&
+                    (attack.conditions.empty() || holds_for(game, game.current_player, active.id(), attack.conditions))) {
+                    out.push_back(Action{ActionKind::Attack, card, kActiveSlot, ref.index});
                 }
+            };
+            const auto& attacks = game.def(active.top()).attacks;
+            for (std::size_t i = 0; i < attacks.size(); ++i) {
+                offer(AttackRef{active.top(), static_cast<std::uint8_t>(i)}, kNoCard);
+            }
+            for (const AttackRef ref : rules::borrowed_attacks(game, active)) {
+                offer(ref, ref.text_from);
             }
         }
 
@@ -174,7 +196,7 @@ namespace pokebot {
             const auto player = static_cast<std::uint8_t>(game.current_player);
             PokemonInPlay& attacker = *game.player(player).active;
             const EffectContext who{player, attacker.id(), attacker.top()};
-            const AttackRef attack{attacker.top(), action.amount};
+            const AttackRef attack{action.card == kNoCard ? attacker.top() : action.card, action.amount};
 
             game.pending.pop_back();
             ++game.flags.attacks_used;
@@ -193,6 +215,21 @@ namespace pokebot {
 
         void finish_attack(GameState& game, const EffectContext& who) {
             const std::uint8_t player = who.player;
+            for (const CardIndex card : game.flags.returning) {
+                PlayerState& owner = game.player(owner_of(card));
+                if (!owner.discard.contains(card)) {
+                    continue;
+                }
+                PokemonInPlay* holder = find_pokemon(game, who.self);
+                if (game.def(card).returns_to == Zone::Hand) {
+                    owner.discard.remove(card);
+                    owner.hand.push_back(card);
+                } else if (holder != nullptr) {
+                    owner.discard.remove(card);
+                    holder->energy.push_back(card);
+                }
+            }
+            game.flags.returning.clear();
             raise(game, Event{EventKind::AttackDone, player, who.self, kNoCard});
             const PokemonInPlay* still_active = game.player(player).active ? &*game.player(player).active : nullptr;
             if (still_active != nullptr && still_active->id() == who.self &&

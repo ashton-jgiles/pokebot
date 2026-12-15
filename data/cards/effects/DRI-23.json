@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Oil Salvo": {
+      "effects": [
+        {
+          "op": "ignore_weakness"
+        },
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "damage_to",
+          "amount": 20,
+          "repeat": 6
+        }
+      ]
+    },
+    "Aroma Shot": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "recover"
+        }
+      ]
+    }
+  }
+}

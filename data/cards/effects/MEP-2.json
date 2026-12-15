@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Bring Down": {
+      "effects": [
+        {
+          "op": "knock_out_least_hp",
+          "except_self": true
+        }
+      ]
+    },
+    "Water Shot": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

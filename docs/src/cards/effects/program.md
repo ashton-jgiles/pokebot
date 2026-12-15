@@ -66,7 +66,7 @@ Each block is a JSON object with an `"op"`:
 | `opponent_energy_to_hand` | `count` (1), `on`, `targets`, `target`, `filter` | Choose the opponent's Pokémon (their Active with `"on": "active"`, matching `target`), then that many of its Energy, and put them into their hand (Aqua Wash) | `ChooseTargets`, `ChooseCards`, `MoveChosen` |
 | `switch_to_active` | — | This Benched Pokémon switches with your Active Pokémon (Rapid Vernier) | `SwitchToActive` |
 | `may` | `effects` (a list) | "You may …": ask first, and skip the list on no | `AskYesNo`, then the list |
-| `ignore_weakness`, `ignore_resistance` | — | "This attack's damage isn't affected by Weakness" (or Resistance): that stage of the [damage pipeline](../../engine/rules/rules.md#the-damage-pipeline) is skipped, for the `damage` step and `damage_to`. Must come before a placed `damage` step. Attacks only | `IgnoreWeakness`, `IgnoreResistance` |
+| `ignore_weakness`, `ignore_resistance` | — | "This attack's damage isn't affected by Weakness" (or Resistance): that stage of the [damage pipeline](../../engine/rules/rules.md#the-damage-pipeline) is skipped, for the `damage` step and `damage_to`. Must come before a placed `damage` step, or before `damage_to` in an attack with no `damage` step (Oil Salvo). Attacks only | `IgnoreWeakness`, `IgnoreResistance` |
 | `damage_self` | `amount` | "This Pokémon also does `amount` damage to itself": `amount` ÷ 10 damage counters on the attacker, with no Weakness or Resistance. A multiple of 10, at most 600. Attacks only | `CountersOnSelf` |
 | `heal_self` | `amount`, `all` or `same_as_damage` | Heal `amount` damage (a multiple of 10, at most 990), or all of it, from this Pokémon. With `"same_as_damage": true` (attacks only), as much as the attack's `damage` step did to the opponent's Active, after Weakness, Resistance and prevention (Giga Drain) | `HealSelf` |
 | `heal_to` | `amount` or `all`, `targets` (1), `up_to`, `each`, `on`, `player` (`"you"`) | Choose that many of your **damaged** Pokémon, or every one with `"each": true`, and heal each. With no damaged Pokémon, nothing happens | `ChooseTargets`, `HealTargets` |
@@ -204,7 +204,7 @@ Each is an object with one key, from the point of view of the player the card be
 | `{"other_used_last_turn": filter}` | Another of your Pokémon matching the filter attacked during your last turn |
 | `{"opponent_active_knocked_out": true}` | The opponent's Active Pokémon has damage equal to or more than its HP (read after an attack's damage: "if your opponent's Pokémon is Knocked Out by damage from this attack") |
 | `{"extra_energy_at_least": N}` | This Pokémon has at least N Energy beyond this attack's cost (only inside an attack) |
-| `{"custom": name}` | A [one-of-a-kind card](../../engine/effects/custom.md)'s own check (`rare_candy`, `transformation_tome`) |
+| `{"custom": name}` | A [one-of-a-kind card](../../engine/effects/custom.md)'s own check (`rare_candy`, `transformation_tome`, `tyme`) |
 
 Anything the compiler doesn't recognise (an unknown op, filter field or destination, a bad count,
 a value of the wrong JSON type) throws `CardDataError`.
@@ -303,6 +303,46 @@ a value of the wrong JSON type) throws `CardDataError`.
   filter (with `only_ex`, and `while_active`: it ends once the Pokémon that made it leaves the Active Spot).
 - **Passives:** `extra_type` (with `types`: the Pokémon is each of them), `knock_out_flip_prize`,
   `to_hand_on_knock_out`, `retreat_flip` (with `applies_to`).
+
+## Added in the final engine slice, fifth part (C3.19)
+
+- **Ops:** `discard_from_target` (choose 1 of the opponent's Pokémon matching `target`, then 1 attached
+  card, its Tool or an Energy, for each filter in `cards`, and discard them); `knock_out_least_hp` (choose
+  among the Pokémon in play, both players', with the least HP left, `except_self`; it is Knocked Out unless
+  effects on it are prevented).
+- **New fields:** `devolve` `"player": "you"` with `any_number` (after the first card, you may take off the
+  next while the Pokémon is still evolved); `counters_on_self` `up_to` (a yes or no for each counter; `moved`
+  counts them); `damage_to` `repeat` (choose that many times, the same Pokémon allowed; each takes `amount`
+  for each time, as one hit); `self_has_tool` takes a filter on the Tool.
+- **Card fields:** a Stadium's `replaces` (played only over that Stadium, even after another Stadium this
+  turn); a Special Energy's `prize_cut_once` (1 fewer Prize card, once a game) and `returns` (`"to": "hand"`
+  with a `holder` filter, or `"to": "self"`: discarded by its holder's attack, it comes back after the attack).
+- **Passives:** `no_return_to_hand` (with `applies_to`).
+
+## Added in the final engine slice, fifth part, second group (C3.19)
+
+- **Ops:** `swap_in` (`from` the deck or discard pile, `old_to` where the replaced card goes, `on` this
+  Pokémon or a `chosen` one matching `target`: the new card takes the top card's place, and everything on the
+  Pokémon stays); `use_supporter` (`from` `opponent_hand` or `discard_top`: a Supporter's effects run as the
+  attack's effects); `bench_self` (an Ability with `from_hand` puts its card onto the Bench);
+  `each_attach_from_hand` (each player, the opponent first, attaches up to `count` cards matching `filter`).
+- **New fields:** `use_attack` `from` `discard_top` or `opponent_deck_top` (with `count`, shown to both
+  players and shuffled back), and `may`; `attach_spread` `"player": "opponent"` (from their discard pile to
+  their Pokémon); `move_attached_energy` `"source": "that"` with `all` (from the Pokémon the trigger names);
+  `provides_when` units may be a list of types (one unit, any of them).
+- **Ability fields:** `from_hand` (used while the card is in your hand), `setup_active` (it may be your
+  Active Pokémon during setup), `also_on_knock_out` (it also starts when its Pokémon is Knocked Out in the
+  Active Spot by an attack), `rule` (`only_swapped_in`: words only).
+- **Card fields:** `as_pokemon` (`hp`, `type`: an Item played as a Basic Pokémon, a Fossil); `attack_holder`
+  (a filter: the Pokémon this Tool is attached to can use the Tool's attacks); `reflip` (a filter: once a turn
+  its holder may flip an attack's coins again); `attach_only` (a filter: the only Pokémon this Energy stays on);
+  `only_swapped_in` (the Ability, as "Name's Ability", that is the only way into play); a Tool's
+  `discard_at_end_of_turn`.
+- **Triggers:** `any_knocked_out_by_attack`, `discarded_from_deck`, `end_of_turn` (a Tool's, before the
+  turn ends).
+- **Passives:** `bench_attacks`, `earlier_attacks`, `no_knock_out_abilities`, `extra_tool` (with
+  `applies_to` and `filter`).
+- **Custom:** `tyme`, with the `{"custom": "tyme"}` check (a Pokémon in your hand).
 
 ## Always-on effects (`"passive"`)
 

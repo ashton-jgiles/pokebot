@@ -36,6 +36,9 @@ namespace pokebot::rules {
     int retreat_cost(const GameState& game, const PokemonInPlay& pokemon);
     const Attack& attack_text(const GameState& game, AttackRef attack);
     EnergyList attack_cost(const GameState& game, const PokemonInPlay& pokemon, std::size_t attack);
+    EnergyList attack_cost(const GameState& game, const PokemonInPlay& pokemon, AttackRef attack);
+    // The attacks the Pokemon can use besides its own: its Tools', its Bench's (bench_attacks), the cards under it (earlier_attacks).
+    FixedVector<AttackRef, 32> borrowed_attacks(const GameState& game, const PokemonInPlay& pokemon);
     // What one attached Energy card provides, as units (see EnergyMask). Most provide one unit of one type.
     EnergyUnits energy_provided(const GameState& game, const PokemonInPlay& pokemon, CardIndex energy);
     // The total Energy units attached to the Pokemon: what pays its attack costs and Retreat Cost.
@@ -55,6 +58,9 @@ namespace pokebot::rules {
     bool can_attack(const GameState& game, int player, bool first_turn_allowed = false);
     bool has_abilities(const GameState& game, const PokemonInPlay& pokemon);
     bool can_use_attack(const GameState& game, const PokemonInPlay& pokemon, std::size_t attack);
+    bool can_use_attack(const GameState& game, const PokemonInPlay& pokemon, AttackRef attack);
+    bool knock_out_abilities_lost(const GameState& game); // a no_knock_out_abilities passive (Damp) is working
+    bool can_have_second_tool(const GameState& game, const PokemonInPlay& pokemon);
     bool can_play_item(const GameState& game, int player);
     bool can_play_supporter(const GameState& game, int player, bool first_turn_allowed = false);
     bool can_play_stadium(const GameState& game, int player, CardIndex stadium);

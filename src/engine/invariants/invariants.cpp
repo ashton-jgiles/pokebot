@@ -75,13 +75,19 @@ namespace pokebot {
                 if (pokemon.tool != kNoCard) {
                     note(pokemon.tool, owner, where + "'s Tool");
                 }
+                if (pokemon.tool2 != kNoCard) {
+                    note(pokemon.tool2, owner, where + "'s second Tool");
+                    if (pokemon.tool == kNoCard) {
+                        fail(where + " has a second Tool but no first");
+                    }
+                }
                 if (!cards_valid) {
                     return;
                 }
 
                 const CardDef& base = game_.def(pokemon.stack[0]);
-                if (base.kind != CardKind::Pokemon || base.stage != Stage::Basic) {
-                    fail(where + " doesn't start with a Basic Pokemon: " + base.name);
+                if (!base.plays_as_pokemon()) {
+                    fail(where + " doesn't start with a Pokemon: " + base.name);
                 }
                 for (std::size_t i = 1; i < pokemon.stack.size(); ++i) {
                     const CardDef& below = game_.def(pokemon.stack[i - 1]);

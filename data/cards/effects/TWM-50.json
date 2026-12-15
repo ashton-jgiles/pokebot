@@ -1,0 +1,12 @@
+{
+  "abilities": {
+    "Mentally Calm": {
+      "passive": [
+        {
+          "modify": "no_return_to_hand",
+          "applies_to": "opponents"
+        }
+      ]
+    }
+  }
+}

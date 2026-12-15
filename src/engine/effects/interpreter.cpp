@@ -77,12 +77,17 @@ namespace pokebot {
                     }
                     case Zone::OpponentHand:
                         return &game.player(opponent_of(run.who.player)).hand;
+                    case Zone::OpponentDiscard:
+                        return &game.player(opponent_of(run.who.player)).discard;
+                    case Zone::DiscardTop:
                     case Zone::Active:
                     case Zone::Self:
                     case Zone::TargetEvolution:
                     case Zone::DeckBottom:
                     case Zone::Subject:
                     case Zone::ToolsInPlay:
+                    case Zone::TargetAttached:
+                    case Zone::LeastHpInPlay:
                         return nullptr;
                 }
                 return nullptr;
@@ -93,10 +98,23 @@ namespace pokebot {
             }
 
             bool fits(const Step& step, const CardDef& def) {
-                if (step.to == Zone::Bench && (def.kind != CardKind::Pokemon || (def.stage != Stage::Basic && !step.any_stage))) {
+                if (step.to == Zone::Bench && (!def.plays_as_pokemon() || (def.stage != Stage::Basic && !step.any_stage) || !def.only_swapped_in.empty())) {
                     return false;
                 }
                 return matches(step.filter, def);
+            }
+
+            // A card with only_swapped_in comes into play only through that one Ability's swap_in.
+            bool swap_allowed(const GameState& game, const EffectRun& run, CardIndex card) {
+                const std::string& only = game.def(card).only_swapped_in;
+                if (only.empty()) {
+                    return true;
+                }
+                if (run.program.kind != ProgramKind::Ability) {
+                    return false;
+                }
+                const CardDef& owner = game.def(run.program.card);
+                return owner.name + "'s " + owner.abilities[run.program.index].name == only;
             }
 
             bool named_like_opponents(const GameState& game, const EffectRun& run, const CardDef& def) {
@@ -186,13 +204,59 @@ namespace pokebot {
                     }
                     return cards;
                 }
+                if (step.from == Zone::TargetAttached) {
+                    const PokemonInPlay* target = run.target_index < run.targets.size() ? find_pokemon(game, run.targets[run.target_index]) : nullptr;
+                    if (target == nullptr) {
+                        return cards;
+                    }
+                    for (const CardIndex tool : {target->tool, target->tool2}) {
+                        if (tool != kNoCard && !run.chosen.contains(tool) && fits(step, game.def(tool))) {
+                            cards.push_back(tool);
+                        }
+                    }
+                    for (const CardIndex card : target->energy) {
+                        if (!run.chosen.contains(card) && fits(step, game.def(card))) {
+                            cards.push_back(card);
+                        }
+                    }
+                    return cards;
+                }
+                if (step.from == Zone::LeastHpInPlay) {
+                    const rules::Passives passives = rules::passives_in_play(game);
+                    int least = 0;
+                    std::vector<CardIndex> found;
+                    for (int player = 0; player < kPlayers; ++player) {
+                        const PlayerState& p = game.player(player);
+                        for (const Slot slot : in_play_slots(p)) {
+                            const PokemonInPlay& pokemon = pokemon_at(p, slot);
+                            if (step.exclude_self && pokemon.id() == run.who.self) {
+                                continue;
+                            }
+                            const int left = rules::remaining_hp(game, passives, pokemon);
+                            if (found.empty() || left < least) {
+                                found.clear();
+                                least = left;
+                            }
+                            if (left == least) {
+                                found.push_back(pokemon.id());
+                            }
+                        }
+                    }
+                    for (const CardIndex id : found) {
+                        if (!run.chosen.contains(id)) {
+                            cards.push_back(id);
+                        }
+                    }
+                    return cards;
+                }
                 if (step.from == Zone::ToolsInPlay) {
                     for (int player : {static_cast<int>(run.who.player), opponent_of(run.who.player)}) {
                         const PlayerState& p = game.player(player);
                         for (const Slot slot : in_play_slots(p)) {
-                            const CardIndex tool = pokemon_at(p, slot).tool;
-                            if (tool != kNoCard && !run.chosen.contains(tool) && fits(step, game.def(tool))) {
-                                cards.push_back(tool);
+                            for (const CardIndex tool : {pokemon_at(p, slot).tool, pokemon_at(p, slot).tool2}) {
+                                if (tool != kNoCard && !run.chosen.contains(tool) && fits(step, game.def(tool))) {
+                                    cards.push_back(tool);
+                                }
                             }
                         }
                     }
@@ -223,13 +287,16 @@ namespace pokebot {
                         return cards;
                     }
                 }
+                const Program& program = program_of(game, run.program);
+                const bool swapping = run.pc + 1U < program.size() && program[run.pc + 1U].op == Op::SwapIn;
                 const PokemonInPlay* self = find_pokemon(game, run.who.self);
-                const bool tool_taken = step.to == Zone::AttachedEnergy && (self == nullptr || self->tool != kNoCard);
+                const bool tool_taken = step.to == Zone::AttachedEnergy && (self == nullptr || !rules::can_attach_tool(game, *self));
                 const bool leaves_discard = step.from == Zone::Discard &&
                                             (step.to == Zone::Hand || step.to == Zone::Deck || step.to == Zone::DeckTop || step.to == Zone::DeckBottom);
                 for (const CardIndex card : *zone) {
                     if (!run.chosen.contains(card) && fits(step, game.def(card)) && (evolving == nullptr || evolves_now(game, *evolving, card, step.early)) &&
-                        !(leaves_discard && game.def(card).stays_in_discard) && !(tool_taken && game.def(card).trainer_kind == TrainerKind::Tool)) {
+                        !(leaves_discard && game.def(card).stays_in_discard) && !(tool_taken && game.def(card).trainer_kind == TrainerKind::Tool) &&
+                        (!swapping || swap_allowed(game, run, card))) {
                         cards.push_back(card);
                     }
                 }
@@ -290,6 +357,9 @@ namespace pokebot {
                 }
                 if (pokemon.tool != kNoCard) {
                     p.deck.push_back(pokemon.tool);
+                }
+                if (pokemon.tool2 != kNoCard) {
+                    p.deck.push_back(pokemon.tool2);
                 }
                 shuffle_deck(game, owner_of(id));
             }
@@ -388,7 +458,7 @@ namespace pokebot {
                     if ((step.from == Zone::Active && slot != kActiveSlot) || (step.from == Zone::Self && pokemon_at(p, slot).id() != run.who.self)) {
                         continue;
                     }
-                    if (!run.targets.contains(pokemon_at(p, slot).id())) {
+                    if (step.keep_targets || !run.targets.contains(pokemon_at(p, slot).id())) {
                         slots.push_back(slot);
                     }
                 }
@@ -414,6 +484,9 @@ namespace pokebot {
 
             // The slots of that side's Pokemon this step may choose: on the Bench, or anywhere in play.
             rules::EffectSource source_of(const GameState& game, const EffectRun& run) {
+                if (run.as_attack) {
+                    return rules::EffectSource::Attack;
+                }
                 switch (run.program.kind) {
                     case ProgramKind::Attack:
                         return rules::EffectSource::Attack;
@@ -430,6 +503,13 @@ namespace pokebot {
                     return rules::EffectSource::Item;
                 }
                 return rules::EffectSource::Other;
+            }
+
+            // Ferrothorn: a card the opponent's effect discarded from its owner's deck.
+            void deck_discarded(GameState& game, const EffectRun& run, CardIndex card) {
+                if (source_of(game, run) != rules::EffectSource::Other) {
+                    discarded_from_deck(game, run.who.player, card);
+                }
             }
 
             bool shielded(const GameState& game, const EffectRun& run, const PokemonInPlay& pokemon) {
@@ -455,7 +535,7 @@ namespace pokebot {
                         (step.from == Zone::Self && pokemon.id() != run.who.self)) {
                         continue;
                     }
-                    if (run.targets.contains(pokemon.id()) || (step.exclude_self && pokemon.id() == run.who.self) || (step.needs_energy && pokemon.energy.empty()) ||
+                    if ((!step.keep_targets && run.targets.contains(pokemon.id())) || (step.exclude_self && pokemon.id() == run.who.self) || (step.needs_energy && pokemon.energy.empty()) ||
                         (step.needs_damage && pokemon.damage_counters == 0) ||
                         !matches_pokemon(game, step.filter, pokemon) || (may_shield && shielded(game, run, pokemon)) ||
                         (next == Op::MoveCounters && pokemon.id() == run.chosen_pokemon) ||
@@ -474,8 +554,44 @@ namespace pokebot {
             }
 
             // The attacks a copy attack may use: each attack of each matching Benched Pokemon, except other copy attacks.
+            // The cards a use_attack step looks among when it isn't using Pokemon in play.
+            std::vector<CardIndex> attack_cards(const GameState& game, const EffectRun& run, const Step& step) {
+                std::vector<CardIndex> cards;
+                if (step.from == Zone::DiscardTop) {
+                    const auto& discard = game.player(run.who.player).discard;
+                    if (!discard.empty()) {
+                        cards.push_back(discard.back());
+                    }
+                } else if (step.from == Zone::DeckTop) {
+                    const auto& deck = game.player(player_on(step.side, run.who.player)).deck;
+                    const std::size_t look = std::min<std::size_t>(static_cast<std::size_t>(step.amount), deck.size());
+                    for (std::size_t i = deck.size() - look; i < deck.size(); ++i) {
+                        cards.push_back(deck[i]);
+                    }
+                }
+                return cards;
+            }
+
             std::vector<Action> copy_options(const GameState& game, const EffectRun& run, const Step& step) {
                 std::vector<Action> options;
+                if (step.from == Zone::DiscardTop || step.from == Zone::DeckTop) {
+                    std::vector<std::pair<const CardDef*, std::uint8_t>> listed;
+                    for (const CardIndex card : attack_cards(game, run, step)) {
+                        const CardDef& def = game.def(card);
+                        if (def.kind != CardKind::Pokemon || !matches(step.filter, def)) {
+                            continue;
+                        }
+                        for (std::size_t a = 0; a < def.attacks.size(); ++a) {
+                            const auto key = std::make_pair(&def, static_cast<std::uint8_t>(a));
+                            if (has_copy(def.attacks[a].program) || std::find(listed.begin(), listed.end(), key) != listed.end()) {
+                                continue;
+                            }
+                            listed.push_back(key);
+                            options.push_back(Action{ActionKind::ChooseAttack, card, kActiveSlot, static_cast<std::uint8_t>(a)});
+                        }
+                    }
+                    return options;
+                }
                 if (step.from == Zone::Active || step.from == Zone::InPlay) {
                     const PlayerState& opponent = game.player(opponent_of(run.who.player));
                     std::vector<std::pair<const CardDef*, std::uint8_t>> listed;
@@ -576,12 +692,18 @@ namespace pokebot {
                 if (attacker == nullptr) {
                     return;
                 }
+                std::vector<CardIndex> seen;
                 for (const CardIndex id : run.targets) {
+                    if (std::find(seen.begin(), seen.end(), id) != seen.end()) {
+                        continue;
+                    }
+                    seen.push_back(id);
+                    const int times = static_cast<int>(std::count(run.targets.begin(), run.targets.end(), id));
                     PokemonInPlay* target = find_pokemon(game, id);
                     if (target == nullptr || (step.flip_each && !game.rng.coin_flip())) {
                         continue;
                     }
-                    const int base = step.amount + step.per * count_value(game, run, step.count, target);
+                    const int base = times * (step.amount + step.per * count_value(game, run, step.count, target));
                     rules::DamageOptions options = damage_options(run);
                     if (step.ignore_target_effects) {
                         options.ignore_weakness = true;
@@ -594,6 +716,14 @@ namespace pokebot {
                 }
             }
 
+            void note_discarded(GameState& game, const EffectRun& run, const PokemonInPlay& holder, CardIndex card) {
+                const CardDef& def = game.def(card);
+                if (run.program.kind == ProgramKind::Attack && holder.id() == run.who.self && def.returns_to != Zone::Discard && !game.flags.returning.full() &&
+                    matches_pokemon(game, def.returns_holder, holder)) {
+                    game.flags.returning.push_back(card);
+                }
+            }
+
             void discard_all_energy(GameState& game, const EffectRun& run) {
                 PokemonInPlay* self = find_pokemon(game, run.who.self);
                 if (self == nullptr) {
@@ -601,6 +731,7 @@ namespace pokebot {
                 }
                 for (const CardIndex card : self->energy) {
                     game.player(owner_of(card)).discard.push_back(card);
+                    note_discarded(game, run, *self, card);
                 }
                 self->energy.clear();
             }
@@ -626,10 +757,28 @@ namespace pokebot {
                 }
             }
 
+            bool kept_from_hand(const GameState& game, CardIndex id) {
+                const PokemonInPlay* pokemon = find_pokemon(game, id);
+                return pokemon != nullptr && game.cards->has_modifier(Modifies::NoReturnToHand) && rules::has_modifier_on(game, Modifies::NoReturnToHand, *pokemon);
+            }
+
+            CardIndex holder_of(const GameState& game, CardIndex card) {
+                for (int player = 0; player < kPlayers; ++player) {
+                    const PlayerState& p = game.player(player);
+                    for (const Slot slot : in_play_slots(p)) {
+                        const PokemonInPlay& pokemon = pokemon_at(p, slot);
+                        if (pokemon.tool == card || pokemon.tool2 == card || pokemon.energy.contains(card)) {
+                            return pokemon.id();
+                        }
+                    }
+                }
+                return kNoCard;
+            }
+
             void return_to_hand_discarding(GameState& game, CardIndex id) {
                 PlayerState& p = game.player(owner_of(id));
                 PokemonInPlay pokemon;
-                if (!remove_from_play(game, id, pokemon)) {
+                if (kept_from_hand(game, id) || !remove_from_play(game, id, pokemon)) {
                     return;
                 }
                 for (const CardIndex card : pokemon.stack) {
@@ -641,12 +790,15 @@ namespace pokebot {
                 if (pokemon.tool != kNoCard) {
                     p.discard.push_back(pokemon.tool);
                 }
+                if (pokemon.tool2 != kNoCard) {
+                    p.discard.push_back(pokemon.tool2);
+                }
             }
 
             void return_to_hand(GameState& game, CardIndex id) {
                 PlayerState& p = game.player(owner_of(id));
                 PokemonInPlay pokemon;
-                if (!remove_from_play(game, id, pokemon)) {
+                if (kept_from_hand(game, id) || !remove_from_play(game, id, pokemon)) {
                     return;
                 }
                 for (const CardIndex card : pokemon.stack) {
@@ -657,6 +809,9 @@ namespace pokebot {
                 }
                 if (pokemon.tool != kNoCard) {
                     p.hand.push_back(pokemon.tool);
+                }
+                if (pokemon.tool2 != kNoCard) {
+                    p.hand.push_back(pokemon.tool2);
                 }
             }
 
@@ -673,12 +828,34 @@ namespace pokebot {
                     }
                     return false;
                 }
+                if (from == Zone::TargetAttached) {
+                    PokemonInPlay* target = run.target_index < run.targets.size() ? find_pokemon(game, run.targets[run.target_index]) : nullptr;
+                    if (target == nullptr) {
+                        return false;
+                    }
+                    if (target->tool2 == card) {
+                        target->tool2 = kNoCard;
+                        return true;
+                    }
+                    if (target->tool == card) {
+                        target->tool = target->tool2;
+                        target->tool2 = kNoCard;
+                        return true;
+                    }
+                    return target->energy.remove(card);
+                }
                 if (from == Zone::ToolsInPlay) {
                     for (int player = 0; player < kPlayers; ++player) {
                         PlayerState& p = game.player(player);
                         for (const Slot slot : in_play_slots(p)) {
-                            if (pokemon_at(p, slot).tool == card) {
-                                pokemon_at(p, slot).tool = kNoCard;
+                            PokemonInPlay& holder = pokemon_at(p, slot);
+                            if (holder.tool2 == card) {
+                                holder.tool2 = kNoCard;
+                                return true;
+                            }
+                            if (holder.tool == card) {
+                                holder.tool = holder.tool2;
+                                holder.tool2 = kNoCard;
                                 return true;
                             }
                         }
@@ -707,15 +884,28 @@ namespace pokebot {
                     }
                     if (step.to == Zone::AttachedEnergy && game.def(card).trainer_kind == TrainerKind::Tool) {
                         PokemonInPlay* self = find_pokemon(game, run.who.self);
-                        if (self == nullptr || self->tool != kNoCard || !take_card(game, run, step.from, card)) {
+                        if (self == nullptr || !rules::can_attach_tool(game, *self) || !take_card(game, run, step.from, card)) {
                             continue;
                         }
                         ++moved;
-                        self->tool = card;
+                        (self->tool == kNoCard ? self->tool : self->tool2) = card;
                         continue;
                     }
+                    const bool attached = step.from == Zone::AttachedEnergy || step.from == Zone::YourAttachedEnergy || step.from == Zone::TargetEnergy ||
+                                          step.from == Zone::ChosenEnergy || step.from == Zone::TargetAttached || step.from == Zone::ToolsInPlay;
+                    if (step.to == Zone::Hand && attached && kept_from_hand(game, holder_of(game, card))) {
+                        continue;
+                    }
+                    const PokemonInPlay* was_on = attached && step.to == Zone::Discard ? find_pokemon(game, holder_of(game, card)) : nullptr;
+                    const PokemonInPlay holder = was_on != nullptr ? *was_on : PokemonInPlay{};
                     if ((step.to != Zone::Bench && owner_zone(game, run, step.to, card) == nullptr) || !take_card(game, run, step.from, card)) {
                         continue;
+                    }
+                    if (was_on != nullptr) {
+                        note_discarded(game, run, holder, card);
+                    }
+                    if ((step.from == Zone::Deck || step.from == Zone::DeckTop) && step.to == Zone::Discard) {
+                        deck_discarded(game, run, card);
                     }
                     ++moved;
                     if (step.reveal) {
@@ -827,7 +1017,7 @@ namespace pokebot {
                             break;
                         case CountKind::ToolsInPlay:
                             for (const Slot slot : in_play_slots(p)) {
-                                total += pokemon_at(p, slot).tool != kNoCard ? 1 : 0;
+                                total += (pokemon_at(p, slot).tool != kNoCard ? 1 : 0) + (pokemon_at(p, slot).tool2 != kNoCard ? 1 : 0);
                             }
                             break;
                         case CountKind::EnergyInPlay:
@@ -960,6 +1150,88 @@ namespace pokebot {
                 }
             }
 
+            // A Pokemon in play now goes by another card id: everything that names it follows.
+            void rekey(GameState& game, CardIndex from, CardIndex to) {
+                if (from == to) {
+                    return;
+                }
+                const auto swap_id = [&](CardIndex& id) {
+                    if (id == from) {
+                        id = to;
+                    }
+                };
+                for (LastingEffect& effect : game.lasting) {
+                    swap_id(effect.pokemon);
+                    swap_id(effect.holder);
+                }
+                for (EffectRun& other : game.effects) {
+                    swap_id(other.who.self);
+                    swap_id(other.chosen_pokemon);
+                    swap_id(other.subject);
+                    for (CardIndex& target : other.targets) {
+                        swap_id(target);
+                    }
+                }
+                for (AbilityUse& use : game.flags.abilities_used) {
+                    swap_id(use.pokemon);
+                }
+                for (TurnRecord& record : game.history.turns) {
+                    swap_id(record.attacker);
+                }
+            }
+
+            // "Switch it with this Pokemon. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokemon."
+            void swap_in(GameState& game, EffectRun& run, const Step& step) {
+                const CardIndex holder_id = step.holder == Zone::Self ? run.who.self : (run.targets.empty() ? kNoCard : run.targets[0]);
+                PokemonInPlay* holder = holder_id == kNoCard ? nullptr : find_pokemon(game, holder_id);
+                if (holder == nullptr || run.chosen.empty()) {
+                    run.chosen.clear();
+                    return;
+                }
+                const CardIndex incoming = run.chosen.front();
+                run.chosen.clear();
+                if (!take_card(game, run, step.from, incoming)) {
+                    return;
+                }
+                const CardIndex outgoing = holder->top();
+                holder->stack.back() = incoming;
+                PlayerState& owner = game.player(owner_of(outgoing));
+                if (step.to == Zone::Deck) {
+                    owner.deck.push_back(outgoing);
+                } else {
+                    owner.discard.push_back(outgoing);
+                }
+                rekey(game, holder_id, holder->id());
+                run.value = 1;
+            }
+
+            // Backtrack Badge: the attacker's Tool lets its player flip this step's coins again, once a turn.
+            bool may_flip_again(const GameState& game, const EffectRun& run) {
+                if (game.flags.reflip_used || (run.program.kind != ProgramKind::Attack && !run.as_attack) || game.current_player != run.who.player ||
+                    !rules::tools_work(game)) {
+                    return false;
+                }
+                const PokemonInPlay* attacker = find_pokemon(game, run.who.self);
+                if (attacker == nullptr) {
+                    return false;
+                }
+                for (const CardIndex tool : {attacker->tool, attacker->tool2}) {
+                    if (tool != kNoCard && game.def(tool).reflip_holder && matches_pokemon(game, *game.def(tool).reflip_holder, *attacker)) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            bool ask_flip_again(GameState& game, const EffectRun& run) {
+                if (!may_flip_again(game, run)) {
+                    return false;
+                }
+                game.flags.reflip_used = true;
+                ask(game, run, DecisionKind::ChooseYesNo, 0, 0);
+                return true;
+            }
+
             // Runs one step. Returns false if the step is waiting for a player's choice.
             bool run_step(GameState& game, EffectRun& run, const Step& step) {
                 PlayerState& p = game.player(run.who.player);
@@ -1083,6 +1355,9 @@ namespace pokebot {
                             heads += game.rng.coin_flip() ? 1 : 0;
                         }
                         run.value = static_cast<std::int16_t>(step.each ? coins - heads : heads);
+                        if (coins > 0 && ask_flip_again(game, run)) {
+                            return false;
+                        }
                         break;
                     }
                     case Op::FlipUntilTails: {
@@ -1091,6 +1366,9 @@ namespace pokebot {
                             ++heads;
                         }
                         run.value = static_cast<std::int16_t>(heads);
+                        if (ask_flip_again(game, run)) {
+                            return false;
+                        }
                         break;
                     }
                     case Op::HandToDeckBottom: {
@@ -1102,7 +1380,9 @@ namespace pokebot {
                         break;
                     }
                     case Op::ChooseTargets: {
-                        run.targets.clear();
+                        if (!step.keep_targets) {
+                            run.targets.clear();
+                        }
                         run.target_index = 0;
                         if (step.from == Zone::Subject) {
                             const PokemonInPlay* subject = find_pokemon(game, run.subject);
@@ -1135,6 +1415,17 @@ namespace pokebot {
                                 show(game, run.who.player, card);
                             }
                         }
+                        break;
+                    case Op::KnockOutChosen:
+                        for (const CardIndex id : run.chosen) {
+                            if (PokemonInPlay* target = find_pokemon(game, id); target != nullptr && !shielded(game, run, *target)) {
+                                target->knocked_out = true;
+                            }
+                        }
+                        run.chosen.clear();
+                        break;
+                    case Op::ZeroValue:
+                        run.value = 0;
                         break;
                     case Op::KnockOutTargets:
                         for (const CardIndex id : run.targets) {
@@ -1172,16 +1463,50 @@ namespace pokebot {
                         const int left = std::max(0, step.amount - run.value);
                         for (int i = 0; i < left && !deck.empty(); ++i) {
                             game.player(run.who.player).discard.push_back(deck.pop_back());
+                            deck_discarded(game, run, game.player(run.who.player).discard.back());
                         }
                         break;
                     }
                     case Op::ChooseAttack:
                         run.chosen_attack = AttackRef{};
+                        if (step.from == Zone::DeckTop) {
+                            for (const CardIndex card : attack_cards(game, run, step)) {
+                                show(game, run.who.player, card);
+                                show(game, opponent_of(run.who.player), card);
+                            }
+                        }
                         if (copy_options(game, run, step).empty()) {
                             break;
                         }
-                        ask(game, run, DecisionKind::ChooseAttack, 1, 1);
+                        ask(game, run, DecisionKind::ChooseAttack, 1, step.min);
                         return false;
+                    case Op::UseSupporter: {
+                        CardIndex card = kNoCard;
+                        if (step.from == Zone::DiscardTop) {
+                            card = p.discard.empty() ? kNoCard : p.discard.back();
+                        } else if (!run.chosen.empty()) {
+                            card = run.chosen.front();
+                        }
+                        run.chosen.clear();
+                        if (card == kNoCard || !matches(step.filter, game.def(card)) || game.def(card).program.empty() || !requirements_met(game, run.who.player, card)) {
+                            break;
+                        }
+                        EffectRun nested = make_run(game, EffectContext{run.who.player, run.who.self, card}, ProgramRef{card, ProgramKind::Trainer, 0}, AfterEffect::Nothing);
+                        nested.as_attack = true;
+                        ++run.pc;
+                        game.effects.push_back(nested);
+                        return true;
+                    }
+                    case Op::SwapIn:
+                        swap_in(game, run, step);
+                        break;
+                    case Op::BenchSelf:
+                        if (p.hand.contains(run.who.source) && p.bench.size() < rules::bench_size(game, run.who.player)) {
+                            p.hand.remove(run.who.source);
+                            p.bench.push_back(new_pokemon(run.who.source, game.turn));
+                            raise(game, Event{EventKind::PutOnBench, run.who.player, run.who.source, kNoCard});
+                        }
+                        break;
                     case Op::UseChosenAttack: {
                         if (run.chosen_attack.text_from == kNoCard) {
                             break;
@@ -1228,7 +1553,7 @@ namespace pokebot {
                     case Op::DevolveTargets:
                         for (const CardIndex id : run.targets) {
                             PokemonInPlay* target = find_pokemon(game, id);
-                            if (target == nullptr || target->stack.size() < 2) {
+                            if (target == nullptr || target->stack.size() < 2 || (step.to == Zone::Hand && kept_from_hand(game, id))) {
                                 continue;
                             }
                             const int owner = owner_of(id);
@@ -1266,6 +1591,9 @@ namespace pokebot {
                         if (PokemonInPlay* self = find_pokemon(game, run.who.self)) {
                             const int counters = step.count.kind != CountKind::None ? step.per * count_value(game, run, step.count) : step.max;
                             self->damage_counters = static_cast<std::uint16_t>(self->damage_counters + std::max(counters, 0));
+                            if (step.each) {
+                                ++run.value;
+                            }
                         }
                         break;
                     case Op::Recover:
@@ -1286,9 +1614,12 @@ namespace pokebot {
                         }
                         break;
                     case Op::DiscardThisCard:
-                        if (PokemonInPlay* holder = find_pokemon(game, run.who.self); holder != nullptr && holder->tool == run.who.source) {
-                            game.player(owner_of(run.who.source)).discard.push_back(holder->tool);
-                            holder->tool = kNoCard;
+                        if (PokemonInPlay* holder = find_pokemon(game, run.who.self); holder != nullptr && (holder->tool == run.who.source || holder->tool2 == run.who.source)) {
+                            game.player(owner_of(run.who.source)).discard.push_back(run.who.source);
+                            if (holder->tool == run.who.source) {
+                                holder->tool = holder->tool2;
+                            }
+                            holder->tool2 = kNoCard;
                         }
                         break;
                     case Op::ExtraPrizes:
@@ -1360,9 +1691,13 @@ namespace pokebot {
                         for (const int player : players_on(step.side, run.who.player)) {
                             PlayerState& owner = game.player(player);
                             if (owner.active && owner.active->tool != kNoCard && !shielded(game, run, *owner.active)) {
-                                owner.discard.push_back(owner.active->tool);
-                                owner.active->tool = kNoCard;
-                                ++discarded;
+                                for (CardIndex* tool : {&owner.active->tool2, &owner.active->tool}) {
+                                    if (*tool != kNoCard) {
+                                        owner.discard.push_back(*tool);
+                                        *tool = kNoCard;
+                                        ++discarded;
+                                    }
+                                }
                             }
                         }
                         run.value = static_cast<std::int16_t>(discarded);
@@ -1398,6 +1733,7 @@ namespace pokebot {
                                     } else {
                                         owner.discard.push_back(owner.deck.pop_back());
                                     }
+                                    deck_discarded(game, run, owner.discard.back());
                                 }
                                 ++discarded;
                             }
@@ -1437,7 +1773,7 @@ namespace pokebot {
                         break;
                     }
                     case Op::TargetEnergyToHand:
-                        if (PokemonInPlay* target = run.targets.empty() ? nullptr : find_pokemon(game, run.targets[0])) {
+                        if (PokemonInPlay* target = run.targets.empty() || kept_from_hand(game, run.targets[0]) ? nullptr : find_pokemon(game, run.targets[0])) {
                             PlayerState& owner = game.player(owner_of(target->id()));
                             for (const CardIndex card : target->energy) {
                                 owner.hand.push_back(card);
@@ -1468,6 +1804,7 @@ namespace pokebot {
                                 to_deck = true;
                             } else {
                                 p.discard.push_back(card);
+                                deck_discarded(game, run, card);
                             }
                         }
                         if (to_deck) {
@@ -1489,6 +1826,10 @@ namespace pokebot {
                             run.chosen.clear();
                             break;
                         }
+                        if (step.opponent_chooses) {
+                            game.pending.push_back(Decision{DecisionKind::ChoosePokemon, static_cast<std::uint8_t>(opponent_of(run.who.player)), 1, 1});
+                            return false;
+                        }
                         ask(game, run, DecisionKind::ChoosePokemon, 1, 1);
                         return false;
                     case Op::DiscardAttached:
@@ -1498,12 +1839,18 @@ namespace pokebot {
                                 continue;
                             }
                             PlayerState& owner = game.player(owner_of(id));
+                            if (target->tool2 != kNoCard && matches(step.filter, game.def(target->tool2))) {
+                                owner.discard.push_back(target->tool2);
+                                target->tool2 = kNoCard;
+                            }
                             if (target->tool != kNoCard && matches(step.filter, game.def(target->tool))) {
                                 owner.discard.push_back(target->tool);
-                                target->tool = kNoCard;
+                                target->tool = target->tool2;
+                                target->tool2 = kNoCard;
                             }
                             for (std::size_t i = target->energy.size(); i-- > 0;) {
                                 if (matches(step.filter, game.def(target->energy[i]))) {
+                                    note_discarded(game, run, *target, target->energy[i]);
                                     owner.discard.push_back(target->energy[i]);
                                     target->energy.erase_at(i);
                                 }
@@ -1580,6 +1927,9 @@ namespace pokebot {
                         if (pokemon.tool != kNoCard) {
                             p.discard.push_back(pokemon.tool);
                         }
+                        if (pokemon.tool2 != kNoCard) {
+                            p.discard.push_back(pokemon.tool2);
+                        }
                         p.deck.push_back(top);
                         show(game, run.who.player, top);
                         show(game, opponent_of(run.who.player), top);
@@ -1618,6 +1968,9 @@ namespace pokebot {
                     case AfterEffect::FinishAbility:
                         handle_knockouts(game);
                         end_turn_if_asked(game);
+                        if (game.phase == TurnPhase::EndOfTurn && game.effects.empty() && game.pending.empty() && !game.is_over()) {
+                            continue_game(game);
+                        }
                         break;
                     case AfterEffect::DiscardTrainer: {
                         PlayerState& p = game.player(run.who.player);
@@ -1641,7 +1994,11 @@ namespace pokebot {
                         finish_run(game, done);
                         continue;
                     }
-                    if (!run_step(game, run, program[run.pc])) {
+                    const bool done = run_step(game, run, program[run.pc]);
+                    if (game.cards->has_attach_rules()) {
+                        enforce_attach_rules(game);
+                    }
+                    if (!done) {
                         return;
                     }
                 }
@@ -1896,6 +2253,10 @@ namespace pokebot {
                     return run != nullptr && run->value >= condition.value;
                 case ConditionKind::OpponentPrizesAtMost:
                     return static_cast<int>(opponent.prizes.size()) <= condition.value;
+                case ConditionKind::TargetEvolved: {
+                    const PokemonInPlay* target = run != nullptr && run->target_index < run->targets.size() ? find_pokemon(game, run->targets[run->target_index]) : nullptr;
+                    return target != nullptr && target->stack.size() > 1;
+                }
                 case ConditionKind::OpponentPrizesExactly:
                     return static_cast<int>(opponent.prizes.size()) == condition.value;
                 case ConditionKind::SharesType:
@@ -1962,7 +2323,7 @@ namespace pokebot {
                 }
                 case ConditionKind::SelfHasTool: {
                     const PokemonInPlay* self = run != nullptr ? find_pokemon(game, run->who.self) : nullptr;
-                    return self != nullptr && self->tool != kNoCard;
+                    return self != nullptr && self->tool != kNoCard && matches(condition.filter, game.def(self->tool));
                 }
                 case ConditionKind::HandBesidesAtMost: {
                     const std::size_t others = p.hand.size() - (p.hand.contains(playing) ? 1 : 0);
@@ -2010,6 +2371,29 @@ namespace pokebot {
             }
             if (pokemon.tool != kNoCard) {
                 p.discard.push_back(pokemon.tool);
+            }
+            if (pokemon.tool2 != kNoCard) {
+                p.discard.push_back(pokemon.tool2);
+            }
+        }
+
+        void enforce_attach_rules(GameState& game) {
+            for (int player = 0; player < kPlayers; ++player) {
+                PlayerState& p = game.player(player);
+                for (const Slot slot : in_play_slots(p)) {
+                    PokemonInPlay& pokemon = pokemon_at(p, slot);
+                    for (std::size_t i = pokemon.energy.size(); i-- > 0;) {
+                        const auto& only = game.def(pokemon.energy[i]).attach_filter;
+                        if (only && !matches_pokemon(game, *only, pokemon)) {
+                            game.player(owner_of(pokemon.energy[i])).discard.push_back(pokemon.energy[i]);
+                            pokemon.energy.erase_at(i);
+                        }
+                    }
+                    if (pokemon.tool2 != kNoCard && !rules::can_have_second_tool(game, pokemon)) {
+                        game.player(owner_of(pokemon.tool2)).discard.push_back(pokemon.tool2);
+                        pokemon.tool2 = kNoCard;
+                    }
+                }
             }
         }
 
@@ -2068,6 +2452,9 @@ namespace pokebot {
                     for (const Action& option : copy_options(game, run, current_step(game))) {
                         out.push_back(option);
                     }
+                    if (decision.target == 0) {
+                        out.push_back(Action{ActionKind::ChooseDone, kNoCard, kActiveSlot, 0});
+                    }
                     break;
                 case DecisionKind::CustomChoice:
                     add_custom_actions(game, run, current_step(game), out);
@@ -2097,6 +2484,11 @@ namespace pokebot {
                     break;
                 case ActionKind::ChooseDone:
                 case ActionKind::AnswerYes:
+                    if (action.kind == ActionKind::AnswerYes && (current_step(game).op == Op::FlipCoins || current_step(game).op == Op::FlipUntilTails)) {
+                        game.pending.pop_back();
+                        run_effects(game);
+                        break;
+                    }
                     resume(game);
                     break;
                 case ActionKind::ChoosePokemon: {
@@ -2135,6 +2527,10 @@ namespace pokebot {
                     resume(game);
                     break;
                 case ActionKind::AnswerNo:
+                    if (current_step(game).op == Op::FlipCoins || current_step(game).op == Op::FlipUntilTails) {
+                        resume(game);
+                        break;
+                    }
                     game.pending.pop_back();
                     run.pc = current_step(game).jump;
                     run_effects(game);
@@ -2158,6 +2554,9 @@ namespace pokebot {
         const Step& step = detail::current_step(game);
         if (step.op == Op::ChooseDestination) {
             return run.who.player;
+        }
+        if (step.op == Op::SpreadChosen) {
+            return step.opponent_chooses ? opponent_of(run.who.player) : run.who.player;
         }
         return detail::player_on(step.side, run.who.player);
     }

@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "engine/internal.hpp"
@@ -99,12 +100,14 @@ namespace pokebot {
                                      AfterEffect::Nothing);
                     }
                 }
-                const CardIndex tool = pokemon->tool;
-                if (tool == kNoCard || game.def(tool).trigger != Trigger::DamagedByAttack || game.def(tool).program.empty() || !rules::tools_work(game) ||
-                    !conditions_hold(game, event.player, pokemon->id(), tool)) {
-                    return;
+                const CardIndex holder = pokemon->id();
+                for (const CardIndex tool : {pokemon->tool, pokemon->tool2}) {
+                    if (tool == kNoCard || game.def(tool).trigger != Trigger::DamagedByAttack || game.def(tool).program.empty() || !rules::tools_work(game) ||
+                        !conditions_hold(game, event.player, holder, tool)) {
+                        continue;
+                    }
+                    queue_effect(game, EffectContext{event.player, holder, tool}, ProgramRef{tool, ProgramKind::Trainer, 0}, AfterEffect::Nothing);
                 }
-                queue_effect(game, EffectContext{event.player, pokemon->id(), tool}, ProgramRef{tool, ProgramKind::Trainer, 0}, AfterEffect::Nothing);
             }
 
             void attached_from_hand(GameState& game, const Event& event) {
@@ -232,22 +235,62 @@ namespace pokebot {
             const bool active = player.active && player.active->id() == id;
             const CardIndex top = pokemon->top();
             const auto& abilities = game.def(top).abilities;
-            for (std::size_t i = 0; i < abilities.size(); ++i) {
-                if (abilities[i].trigger == Trigger::KnockedOutByAttack && !abilities[i].program.empty() && (active || !abilities[i].active_only) &&
-                    ability_allowed(game, owner, *pokemon, i)) {
+            const bool lost = rules::knock_out_abilities_lost(game);
+            for (std::size_t i = 0; i < abilities.size() && !lost; ++i) {
+                const bool own = abilities[i].trigger == Trigger::KnockedOutByAttack && (active || !abilities[i].active_only);
+                const bool also = abilities[i].also_on_knock_out && active;
+                if ((own || also) && !abilities[i].program.empty() && ability_allowed(game, owner, *pokemon, i)) {
                     queue_effect(game, EffectContext{owner, id, top}, ProgramRef{top, ProgramKind::Ability, static_cast<std::uint8_t>(i)}, AfterEffect::Nothing);
                 }
             }
+            fire_all(game, owner, Trigger::AnyKnockedOutByAttack, id, AfterEffect::Nothing);
             pokemon = find_pokemon(game, id);
-            if (pokemon == nullptr || pokemon->tool == kNoCard) {
+            if (pokemon == nullptr) {
                 return;
             }
-            const CardIndex tool = pokemon->tool;
-            const CardDef& def = game.def(tool);
-            if (def.trigger != Trigger::KnockedOutByAttack || def.program.empty() || !rules::tools_work(game) || !conditions_hold(game, owner, id, tool)) {
+            for (const CardIndex tool : {pokemon->tool, pokemon->tool2}) {
+                if (tool == kNoCard) {
+                    continue;
+                }
+                const CardDef& def = game.def(tool);
+                if (def.trigger != Trigger::KnockedOutByAttack || def.program.empty() || !rules::tools_work(game) || !conditions_hold(game, owner, id, tool)) {
+                    continue;
+                }
+                queue_effect(game, EffectContext{owner, id, tool}, ProgramRef{tool, ProgramKind::Trainer, 0}, AfterEffect::Nothing);
+            }
+        }
+
+        void discarded_from_deck(GameState& game, int by, CardIndex card) {
+            const int owner = owner_of(card);
+            if (owner == by || game.current_player != by) {
                 return;
             }
-            queue_effect(game, EffectContext{owner, id, tool}, ProgramRef{tool, ProgramKind::Trainer, 0}, AfterEffect::Nothing);
+            const auto& abilities = game.def(card).abilities;
+            for (std::size_t i = 0; i < abilities.size(); ++i) {
+                if (abilities[i].trigger == Trigger::DiscardedFromDeck && !abilities[i].program.empty()) {
+                    queue_effect(game, EffectContext{static_cast<std::uint8_t>(owner), kNoCard, card}, ProgramRef{card, ProgramKind::Ability, static_cast<std::uint8_t>(i)},
+                                 AfterEffect::Nothing);
+                }
+            }
+        }
+
+        bool end_of_turn_tools(GameState& game) {
+            const int player = game.current_player;
+            std::vector<std::pair<CardIndex, CardIndex>> found;
+            const PlayerState& p = game.player(player);
+            for (const Slot slot : in_play_slots(p)) {
+                const PokemonInPlay& pokemon = pokemon_at(p, slot);
+                for (const CardIndex tool : {pokemon.tool, pokemon.tool2}) {
+                    if (tool != kNoCard && game.def(tool).trigger == Trigger::EndOfTurn && !game.def(tool).program.empty() && rules::tools_work(game) &&
+                        conditions_hold(game, static_cast<std::uint8_t>(player), pokemon.id(), tool)) {
+                        found.emplace_back(pokemon.id(), tool);
+                    }
+                }
+            }
+            for (const auto& [holder, tool] : found) {
+                queue_effect(game, EffectContext{static_cast<std::uint8_t>(player), holder, tool}, ProgramRef{tool, ProgramKind::Trainer, 0}, AfterEffect::FinishAbility);
+            }
+            return !found.empty();
         }
 
         void checkup_triggers(GameState& game) {
