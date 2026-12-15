@@ -67,6 +67,7 @@ namespace pokebot {
                     }
                     add(player.mulligans);
                     add(player.prize_cut_used);
+                    add(player.face_up_prizes);
                 }
 
                 void add(const AbilityUse& use) {

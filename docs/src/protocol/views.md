@@ -40,7 +40,7 @@ of git; C1's own text will be another source.
 
 **The game** (`observation_view`): the viewer, turn, current and first player, phase, result; the decision
 (its kind, whose it is, and its text from `describe_decision`); what's been done this turn (Energy
-attached, Supporter, Stadium, retreat); and each player's side: Prize cards, deck size, hand size, the hand
+attached, Supporter, Stadium, retreat); and each player's side: Prize cards (the count, and `known_prizes`: the ones the viewer knows, each with its slot and whether it's face up), deck size, hand size, the hand
 cards the viewer knows (all of their own, the known ones of the opponent's), discard, Lost Zone, the cards
 being played (a Trainer while its effect resolves), Active, Bench, Stadium and mulligans. A Pokémon in play has its card, its evolution stack, HP and max HP, damage
 counters, Energy, Tool and Special Conditions.

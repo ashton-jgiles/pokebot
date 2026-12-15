@@ -143,6 +143,8 @@ namespace pokebot {
             return false;
         }
 
+        constexpr const char* kFaceUpReminder = "(That Prize card remains face up for the rest of the game.)";
+
         std::string reminders(const json& effects) {
             std::string out;
             if (any_step(effects, [](const json& b) { return b.value("op", "") == "damage_to" && b.value("on", "any") != "active" && !b.contains("repeat"); })) {
@@ -1364,6 +1366,13 @@ namespace pokebot {
                         const json then = next.value("then", json::array());
                         if (next.value("op", "") == "if" && next.value("condition", json()) == json{{"moved_at_least", 1}} && !next.contains("else") && then.size() == 1 &&
                             then[0].value("op", "") == "add_damage" && then[0].contains("amount") && !then[0].contains("per")) {
+                            if (b.at("effects") == json::array({{{"op", "prize_face_up"}}})) {
+                                out.emplace_back("you may turn 1 of your face-down Prize cards face up");
+                                out.push_back("if you do, this attack does " + text_of(then[0].at("amount").get<int>()) + " more damage");
+                                out.emplace_back(kFaceUpReminder);
+                                ++i;
+                                continue;
+                            }
                             out.push_back("you may " + joined(b.at("effects")) + " and have this attack do " + text_of(then[0].at("amount").get<int>()) + " more damage");
                             ++i;
                             continue;
@@ -2420,6 +2429,17 @@ namespace pokebot {
                 }
                 if (op == "move_attached_energy" && b.value("source", "") == "that" && b.value("all", false)) {
                     return {"put all " + energy_noun(filter, false, false) + " attached to that Pokémon into your hand"};
+                }
+                if (op == "look_at_prize") {
+                    return {"look at 1 of your opponent's face-down Prize cards"};
+                }
+                if (op == "prize_face_up") {
+                    return {std::string(b.value("player", "you") == "opponent" ? "turn 1 of your opponent's face-down Prize cards face up" : "turn 1 of your face-down Prize cards face up"),
+                            kFaceUpReminder};
+                }
+                if (op == "prize_hand_swap") {
+                    return {"turn 1 of your opponent's face-down Prize cards face up and choose a random card from your opponent's hand", "your opponent reveals that card",
+                            "you may have your opponent switch those cards", kFaceUpReminder};
                 }
                 if (op == "custom" && b.value("name", "") == "tyme") {
                     return {"tell your opponent the name of a Pokémon in your hand and put that Pokémon face down in front of you",

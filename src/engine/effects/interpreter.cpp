@@ -1500,6 +1500,64 @@ namespace pokebot {
                     case Op::SwapIn:
                         swap_in(game, run, step);
                         break;
+                    case Op::PrizeFaceUp: {
+                        PlayerState& owner = game.player(player_on(step.side, run.who.player));
+                        run.chosen.clear();
+                        run.value = 0;
+                        for (std::size_t i = owner.prizes.size(); i-- > 0;) {
+                            if (!owner.face_up_prizes.contains(owner.prizes[i])) {
+                                owner.face_up_prizes.push_back(owner.prizes[i]);
+                                run.chosen.push_back(owner.prizes[i]);
+                                run.value = 1;
+                                break;
+                            }
+                        }
+                        note_visible(game);
+                        break;
+                    }
+                    case Op::LookAtPrize: {
+                        const PlayerState& owner = game.player(opponent_of(run.who.player));
+                        for (std::size_t i = owner.prizes.size(); i-- > 0;) {
+                            const CardIndex prize = owner.prizes[i];
+                            if (!owner.face_up_prizes.contains(prize) && !knows_where(game, run.who.player, prize)) {
+                                show(game, run.who.player, prize);
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                    case Op::RevealRandomHand: {
+                        const PlayerState& owner = game.player(player_on(step.side, run.who.player));
+                        if (!owner.hand.empty()) {
+                            const CardIndex card = owner.hand[game.rng.below(static_cast<std::uint32_t>(owner.hand.size()))];
+                            show(game, 0, card);
+                            show(game, 1, card);
+                            run.chosen.push_back(card);
+                        }
+                        break;
+                    }
+                    case Op::SwapPrizeHand: {
+                        PlayerState& owner = game.player(player_on(step.side, run.who.player));
+                        if (run.chosen.size() == 2 && owner.prizes.contains(run.chosen[0]) && owner.hand.contains(run.chosen[1])) {
+                            const CardIndex prize = run.chosen[0];
+                            const CardIndex card = run.chosen[1];
+                            for (CardIndex& slot : owner.prizes) {
+                                if (slot == prize) {
+                                    slot = card;
+                                }
+                            }
+                            for (CardIndex& up : owner.face_up_prizes) {
+                                if (up == prize) {
+                                    up = card;
+                                }
+                            }
+                            owner.hand.remove(card);
+                            owner.hand.push_back(prize);
+                            note_visible(game);
+                        }
+                        run.chosen.clear();
+                        break;
+                    }
                     case Op::BenchSelf:
                         if (p.hand.contains(run.who.source) && p.bench.size() < rules::bench_size(game, run.who.player)) {
                             p.hand.remove(run.who.source);
@@ -1881,6 +1939,7 @@ namespace pokebot {
                         break;
                     case Op::PrizesToDeck: {
                         const std::size_t count = p.prizes.size();
+                        p.face_up_prizes.clear();
                         CardZone bottom;
                         while (!p.prizes.empty()) {
                             bottom.push_back(p.prizes.pop_back());

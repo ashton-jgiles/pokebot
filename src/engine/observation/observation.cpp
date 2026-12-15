@@ -42,6 +42,12 @@ namespace pokebot {
                     out.deck.push_back(DeckCard{player.deck[i], count(player.deck.size() - 1 - i)});
                 }
             }
+            for (std::size_t i = 0; i < player.prizes.size(); ++i) {
+                if (knows(player.prizes[i])) {
+                    out.prizes.push_back(DeckCard{player.prizes[i], count(i)});
+                }
+            }
+            out.face_up_prizes = player.face_up_prizes;
             out.discard = player.discard;
             out.lost_zone = player.lost_zone;
             out.resolving = player.resolving;

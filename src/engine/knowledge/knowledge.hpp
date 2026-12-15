@@ -36,6 +36,9 @@ namespace pokebot {
             if (player.stadium != kNoCard) {
                 visit(player.stadium, p, false);
             }
+            for (const CardIndex card : player.face_up_prizes) {
+                visit(card, p, false);
+            }
             if (player.stadium_half != kNoCard) {
                 visit(player.stadium_half, p, false);
             }

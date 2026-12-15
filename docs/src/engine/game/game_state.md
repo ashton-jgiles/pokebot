@@ -95,6 +95,7 @@ returns `nullptr` once it has left play.
 |---|---|
 | `deck` | `back()` is the **top** card, so drawing is a cheap `pop_back()` |
 | `hand`, `prizes`, `discard`, `lost_zone` | The other zones |
+| `face_up_prizes` | Prize cards turned face up; a card leaves the list when it stops being a Prize card |
 | `active` | `std::optional<PokemonInPlay>`; empty only while choosing a new Active, or after the game is decided |
 | `bench` | Up to `kMaxBenchSize` (8) Pokémon; how many are allowed is [`rules::bench_size`](../rules/rules.md) |
 | `resolving` | Up to 2 Trainer cards being played, while their effect runs |

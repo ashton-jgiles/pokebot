@@ -1668,6 +1668,35 @@ namespace pokebot {
                     if (source == Zone::Deck || swap.to == Zone::Deck) {
                         add(Op::ShuffleDeck);
                     }
+                } else if (op == "prize_face_up") {
+                    Step up;
+                    up.op = Op::PrizeFaceUp;
+                    up.side = side_of(block);
+                    if (up.side == Side::Each) {
+                        throw CardDataError("prize_face_up is for \"you\" or \"opponent\"");
+                    }
+                    add(up);
+                } else if (op == "look_at_prize") {
+                    if (opponent_unless_said(block) != Side::Opponent) {
+                        throw CardDataError("look_at_prize looks at your opponent's Prize cards");
+                    }
+                    add(Op::LookAtPrize);
+                } else if (op == "prize_hand_swap") {
+                    Step up;
+                    up.op = Op::PrizeFaceUp;
+                    up.side = Side::Opponent;
+                    add(up);
+                    Step reveal;
+                    reveal.op = Op::RevealRandomHand;
+                    reveal.side = Side::Opponent;
+                    add(reveal);
+                    const std::size_t ask = program.size();
+                    add(Op::AskYesNo);
+                    Step swap;
+                    swap.op = Op::SwapPrizeHand;
+                    swap.side = Side::Opponent;
+                    add(swap);
+                    program[ask].jump = here();
                 } else if (op == "bench_self") {
                     add(Op::BenchSelf);
                 } else if (op == "each_attach_from_hand") {
@@ -2724,7 +2753,10 @@ namespace pokebot {
               "swap_in",
               "use_supporter",
               "bench_self",
-              "each_attach_from_hand"}},
+              "each_attach_from_hand",
+              "prize_face_up",
+              "look_at_prize",
+              "prize_hand_swap"}},
             {"condition",
              {"hand_besides",
               "prizes_exactly",
@@ -3111,6 +3143,14 @@ namespace pokebot {
                 return "use a Supporter's effect";
             case Op::BenchSelf:
                 return "put this card from the hand onto the Bench";
+            case Op::PrizeFaceUp:
+                return "turn a Prize card face up";
+            case Op::LookAtPrize:
+                return "look at a Prize card";
+            case Op::RevealRandomHand:
+                return "reveal a random card from a hand";
+            case Op::SwapPrizeHand:
+                return "switch a Prize card with a card from the hand";
         }
         return "unknown op";
     }

@@ -102,7 +102,8 @@ namespace pokebot {
         CardIndex stadium = kNoCard;
         CardIndex stadium_half = kNoCard;
         std::uint8_t mulligans = 0;
-        bool prize_cut_used = false; // this player's once-a-game Prize cut (Legacy Energy) has been applied
+        bool prize_cut_used = false;                        // this player's once-a-game Prize cut (Legacy Energy) has been applied
+        FixedVector<CardIndex, kPrizeCount> face_up_prizes; // Prize cards turned face up: both players see them while they stay Prize cards
 
         bool operator==(const PlayerState&) const = default;
     };

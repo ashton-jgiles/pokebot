@@ -344,6 +344,14 @@ a value of the wrong JSON type) throws `CardDataError`.
   `applies_to` and `filter`).
 - **Custom:** `tyme`, with the `{"custom": "tyme"}` check (a Pokémon in your hand).
 
+## Added in the final engine slice, sixth part (C3.19)
+
+- **Ops:** `prize_face_up` (`player` you or opponent: the face-down Prize card in the highest slot turns face up
+  for the rest of the game; it counts as 1 card moved, so `moved_at_least` 1 answers "If you do");
+  `look_at_prize` (you look at 1 of your opponent's face-down Prize cards, the highest slot you don't know);
+  `prize_hand_swap` (1 of the opponent's face-down Prize cards turns face up, a random card from their hand is
+  shown to both players, and you may have them switch: the hand card becomes the face-up Prize card).
+
 ## Always-on effects (`"passive"`)
 
 A Tool, a Stadium or a passive Ability has a `"passive"` list instead of `effects`. Each entry is

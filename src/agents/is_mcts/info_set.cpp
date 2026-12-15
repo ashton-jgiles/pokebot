@@ -86,6 +86,12 @@ namespace pokebot {
                     card(known.card);
                     add(known.from_top);
                 }
+                add(view.prizes.size());
+                for (const DeckCard& known : view.prizes) {
+                    card(known.card);
+                    add(known.from_top);
+                }
+                cards(view.face_up_prizes);
                 cards(view.discard);
                 cards(view.lost_zone);
                 add(view.active.has_value());

@@ -94,7 +94,12 @@ namespace pokebot::protocol {
             for (const PokemonView& pokemon : view.bench) {
                 bench.push_back(pokemon_view(observation, pokemon));
             }
+            Json known_prizes = Json::array();
+            for (const DeckCard& prize : view.prizes) {
+                known_prizes.push_back(Json{{"slot", prize.from_top}, {"card", card_ref(observation, prize.card)}, {"face_up", view.face_up_prizes.contains(prize.card)}});
+            }
             return Json{{"prizes", view.prize_count},
+                        {"known_prizes", known_prizes},
                         {"deck", view.deck_size},
                         {"hand_size", view.hand_size},
                         {"hand", cards(observation, view.hand)},

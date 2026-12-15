@@ -119,6 +119,10 @@ namespace pokebot {
         SwapIn,              // the first chosen card (from `from`) replaces the top card of this Pokemon (`holder` Self) or the first target; the old top card goes to `to`
         UseSupporter,        // the effect of a Supporter (the top of your discard pile, or the first chosen card) runs as this attack's effect
         BenchSelf,           // the card whose Ability this is goes from your hand onto your Bench
+        PrizeFaceUp,         // `side`'s face-down Prize card in the highest slot turns face up; it is the chosen card, and the value is 1 (0 if none)
+        LookAtPrize,         // you look at the opponent's face-down Prize card in the highest slot you don't know
+        RevealRandomHand,    // a random card from `side`'s hand is shown to both players and added to the chosen cards
+        SwapPrizeHand,       // the first chosen card (a Prize card) and the second (from the hand) switch places; the hand card is face up
     };
 
     enum class StageFilter : std::uint8_t {

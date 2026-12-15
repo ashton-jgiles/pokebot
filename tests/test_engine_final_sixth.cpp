@@ -1,8 +1,11 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include "agents/world.hpp"
 #include "engine/engine.hpp"
 #include "engine/internal.hpp"
 #include "engine/invariants/invariants.hpp"
+#include "engine/knowledge/knowledge.hpp"
+#include "engine/observation/observation.hpp"
 #include "engine/rules/rules.hpp"
 #include "support/test_cards.hpp"
 #include "support/test_game.hpp"
@@ -14,6 +17,7 @@ using pokebot::CardDB;
 using pokebot::CardDef;
 using pokebot::CardIndex;
 using pokebot::CardTable;
+using pokebot::DecisionKind;
 using pokebot::EnergyType;
 using pokebot::GameState;
 using pokebot::kActiveSlot;
@@ -46,6 +50,7 @@ namespace {
         return c;
     }
 
+    // TST-87 Bot (prize_hand_swap). TST-88 Peeker (looks at a Prize card). TST-89 Purger (may turn a Prize card face up for 80 more).
     // TST-91 Hitter (300 HP). TST-92 Plain Energy. TST-93 Shell (a Fossil, 60 HP). TST-94 Capsule (a Tool). TST-95 Rotom Twin (2 Tools on your
     // Rotom). TST-96 Leader (uses the attacks of the Bench). TST-97 Slammer (Slam, 50). TST-98 Jumper (benched from the hand). TST-99 Damper (Damp).
     CardDB sixth_db() {
@@ -66,10 +71,25 @@ namespace {
         db.add(slammer);
         db.add(powered("TST-98", "Jumper", R"({"from_hand": true, "requires": [{"in_play_has": {"name": "Leader"}}], "effects": [{"op": "bench_self"}]})"));
         db.add(powered("TST-99", "Damper", R"({"passive": [{"modify": "no_knock_out_abilities", "applies_to": "all"}]})"));
+        const auto attacker = [](const char* id, const char* name, const char* effects, pokebot::DamageMod mod) {
+            CardDef c = test::basic_pokemon(id, name, 300);
+            pokebot::Attack a = test::attack("Prize", {EnergyType::Colorless}, 0);
+            a.effects = json::parse(effects);
+            a.damage_mod = mod;
+            c.attacks = {a};
+            return c;
+        };
+        db.add(attacker("TST-89", "Purger",
+                        R"([{"op": "may", "effects": [{"op": "prize_face_up"}]}, {"op": "if", "condition": {"moved_at_least": 1}, "then": [{"op": "add_damage", "amount": 80}]}, {"op": "damage"}])",
+                        pokebot::DamageMod::Plus));
+        db.add(attacker("TST-88", "Peeker", R"([{"op": "look_at_prize"}])", pokebot::DamageMod::None));
+        CardDef bot = trainer("TST-87", "Bot", pokebot::TrainerKind::Item);
+        bot.effects = json::parse(R"([{"op": "prize_hand_swap"}])");
+        db.add(bot);
         return db;
     }
 
-    const pokebot::Decklist kSixthDeck = test::deck({{4, 91}, {28, 92}, {4, 93}, {4, 94}, {4, 95}, {4, 96}, {4, 97}, {4, 98}, {4, 99}});
+    const pokebot::Decklist kSixthDeck = test::deck({{4, 87}, {4, 88}, {4, 89}, {4, 91}, {16, 92}, {4, 93}, {4, 94}, {4, 95}, {4, 96}, {4, 97}, {4, 98}, {4, 99}});
 
     // Turn 2. Both players have Hitter Active with 1 Energy and nothing on the Bench.
     struct SixthFixture {
@@ -159,4 +179,60 @@ TEST_CASE("Damp turns off the Abilities that need a Knock Out", "[final]") {
     CHECK_FALSE(pokebot::rules::knock_out_abilities_lost(f.game));
     test::add_to_bench(f.game, f.them, "TST-99");
     CHECK(pokebot::rules::knock_out_abilities_lost(f.game));
+}
+
+TEST_CASE("a Prize card turned face up is seen by both players and gives the attack its bonus", "[final]") {
+    SixthFixture f;
+    test::set_active(f.game, f.me, "TST-89");
+    test::attach_from_deck(f.game, f.me, kActiveSlot, "TST-92");
+    pokebot::apply(f.game, Action{ActionKind::Attack, kNoCard, kActiveSlot, 0});
+    REQUIRE(f.game.decision().kind == DecisionKind::ChooseYesNo);
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::AnswerYes));
+    REQUIRE(f.mine().face_up_prizes.size() == 1);
+    const CardIndex up = f.mine().face_up_prizes[0];
+    CHECK(f.mine().prizes.contains(up));
+    CHECK(f.game.player(f.them).active->damage_counters == 8);
+    CHECK(pokebot::knows_where(f.game, f.them, up));
+    const pokebot::Observation seen = pokebot::observe(f.game, f.them);
+    REQUIRE(seen.player(f.me).prizes.size() == 1);
+    CHECK(seen.player(f.me).prizes[0].card == up);
+    CHECK(seen.player(f.me).face_up_prizes.contains(up));
+    f.check_cards();
+}
+
+TEST_CASE("a Prize card looked at is known only to the player who looked, and a world puts it back in its slot", "[final]") {
+    SixthFixture f;
+    test::set_active(f.game, f.me, "TST-88");
+    test::attach_from_deck(f.game, f.me, kActiveSlot, "TST-92");
+    const CardIndex last = f.game.player(f.them).prizes[f.game.player(f.them).prizes.size() - 1];
+    pokebot::apply(f.game, Action{ActionKind::Attack, kNoCard, kActiveSlot, 0});
+    CHECK(pokebot::knows_where(f.game, f.me, last));
+    CHECK_FALSE(pokebot::knows_where(f.game, f.them, last));
+    CHECK(f.game.player(f.them).face_up_prizes.empty());
+    const pokebot::Observation seen = pokebot::observe(f.game, f.me);
+    REQUIRE(seen.player(f.them).prizes.size() == 1);
+    CHECK(seen.player(f.them).prizes[0].card == last);
+    pokebot::Rng rng(7);
+    const pokebot::World world(seen, rng);
+    const auto& prizes = world.game().player(f.them).prizes;
+    CHECK(prizes[prizes.size() - 1] == last);
+    CHECK(pokebot::observe(world.game(), f.me) == seen);
+    f.check_cards();
+}
+
+TEST_CASE("a random card from the opponent's hand can switch places with the Prize card turned face up", "[final]") {
+    SixthFixture f;
+    REQUIRE_FALSE(f.game.player(f.them).hand.empty());
+    test::put_in_hand(f.game, f.me, "TST-87");
+    const CardIndex last = f.game.player(f.them).prizes[f.game.player(f.them).prizes.size() - 1];
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::PlayTrainer, "TST-87"));
+    REQUIRE(f.game.decision().kind == DecisionKind::ChooseYesNo);
+    pokebot::apply(f.game, test::find_action(f.game, ActionKind::AnswerYes));
+    const auto& theirs = f.game.player(f.them);
+    REQUIRE(theirs.face_up_prizes.size() == 1);
+    CHECK(theirs.face_up_prizes[0] != last);
+    CHECK(theirs.prizes.contains(theirs.face_up_prizes[0]));
+    CHECK(theirs.hand.contains(last));
+    CHECK(pokebot::knows_where(f.game, f.me, last));
+    f.check_cards();
 }

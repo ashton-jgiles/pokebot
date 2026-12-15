@@ -36,6 +36,8 @@ Each `PlayerView` has:
 | `hand_size`, `deck_size`, `prize_count`, `mulligans` | Counts, which both players can see |
 | `hand` | The cards in that hand the viewer knows: all of their own; of the opponent's, only cards they were shown (sorted, so the order doesn't hint at the rest) |
 | `deck` | Deck cards whose place the viewer knows, as `DeckCard{card, from_top}`, top first (cards they put there or looked at, until a shuffle) |
+| `prizes` | Prize cards the viewer knows (face up, or looked at), as `DeckCard{card, from_top}` with `from_top` the slot |
+| `face_up_prizes` | The Prize cards turned face up, which both players see |
 | `discard`, `lost_zone`, `resolving`, `stadium`, `stadium_half` | Copied: all face up |
 | `active`, `bench` | Each Pokémon as a `PokemonView`: the `PokemonInPlay` plus its `max_hp` as the engine works it out (Tools and Stadiums can change it). `remaining_hp()` takes the damage off |
 | `face_down` | How many Pokémon put down during setup the viewer can't see yet. They're left out of `active` and `bench` |

@@ -34,6 +34,8 @@ namespace pokebot {
         std::uint8_t face_down = 0;
         FixedVector<CardIndex, kDeckSize> hand;
         FixedVector<DeckCard, kDeckSize> deck;
+        FixedVector<DeckCard, kPrizeCount> prizes; // the Prize cards the viewer knows, with their slots (from_top is the slot)
+        FixedVector<CardIndex, kPrizeCount> face_up_prizes;
         FixedVector<CardIndex, kDeckSize> discard;
         FixedVector<CardIndex, kDeckSize> lost_zone;
         std::optional<PokemonView> active;

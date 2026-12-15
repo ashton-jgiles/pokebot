@@ -2988,7 +2988,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Tauros read "your opponent's Active Pokémon" (it now has its own wording); words 27/31 (Boundless Power's "can't use
     attacks", Glimmora's "Energy cards" and "that Pokémon").
     Re-run: all 673 tests pass; facts 31/31, words 29; no failed sim game saved.
-- **C3.19, the final engine slice: the rest of the engine list (2026-12-13). First part (156 cards) signed off. Second part (79 cards) signed off. Third part (113 cards) signed off. Fourth part (14 cards) signed off. Fifth part (47 cards, 2026-12-14) signed off. Built and tested (728 tests, batch 028: 409 cards, facts 586/592). The 3 cards with face-up or looked-at Prize cards stay on the engine list until after the client work.** Every card left on the engine list, in one
+- **C3.19, the final engine slice: the rest of the engine list (2026-12-13). First part (156 cards) signed off. Second part (79 cards) signed off. Third part (113 cards) signed off. Fourth part (14 cards) signed off. Fifth part (47 cards, 2026-12-14) signed off. Built and tested (728 tests, batch 028: 409 cards, facts 586/592). Sixth part (3 cards, 2026-12-14): built and tested (731 tests, batch 028: 412 cards, facts 590/596). The engine list is empty.** Every card left on the engine list, in one
   batch (028), group by group; a card is drafted only if it does exactly what it says, and the ones that need something
   large and one-off stay on the list with their reasons. The rules, before any code:
   - **Requirements on attacks:** an attack takes `requires`, like a Trainer: it is offered only while every condition
@@ -3306,6 +3306,29 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
       the same rule in older words. The others are the earlier parts' known ones.
       Rerun: all 728 tests pass; round trip 159 same, 3 different (the first part's owner names); facts 586/592
       (Swirlix and the earlier parts' 5), words 421.
+  - **Sixth part: Prize cards that are seen, the rules, before any code.** Every card with regulation mark H to J is
+    Standard-legal, so the last 3 cards on the engine list go in batch 028 too (Team Rocket's Bother-Bot, Team
+    Rocket's Blipbug, Cresselia).
+    - **Face-up Prize cards.** A player's `face_up_prizes` lists their Prize cards turned face up. Both players see
+      them for as long as they stay Prize cards (they're in the open, like the discard pile). A Prize card that leaves
+      (taken, or put into the deck) is no longer face up; one that takes a face-up card's place by a switch is face up.
+    - **Which Prize card.** Turning one face up, or looking at one, uses the face-down Prize card in the highest slot
+      that the player doesn't already know. Face-down Prize cards are in random order, so any choice among them is
+      the same; the slot is kept so the AI's sampled worlds put the card back where it was. Taking Prize cards is
+      unchanged (from the last slot).
+    - **Ops.** `prize_face_up` (`player` you or opponent): turns 1 face-down Prize card face up; it counts as moving
+      1 card, so `if` `moved_at_least` 1 answers "If you do" (Cresselia's Crescent Purge, inside `may`).
+      `look_at_prize` (`player` opponent): you look at 1 of their face-down Prize cards; only you know it (Team
+      Rocket's Blipbug's Searching Eyes). `prize_hand_swap`: turns 1 of the opponent's face-down Prize cards face
+      up, then a random card from their hand is revealed to both players, and you may have them switch the two
+      (the hand card becomes the face-up Prize card) (Team Rocket's Bother-Bot).
+    - **What each player knows.** An observation now has, for each player, the Prize cards the viewer knows, with
+      their slots, and the face-up ones. The AI's sampled worlds deal those cards into the same slots and the rest
+      at random. The invariant that nobody knows a Prize card becomes: a known Prize card is face up, or known only
+      to the opponent of its owner.
+    - **Results.** First run: all 731 tests pass. Review 028: 412 cards, all load; round trip 160 same, 3 different
+      (the first part's owner names); facts 590/596 (Swirlix and the earlier parts' 5), words 425. All 3 new cards
+      are written word for word.
 
 ### D: The client and the deck lab
 

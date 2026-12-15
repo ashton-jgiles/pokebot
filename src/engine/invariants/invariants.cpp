@@ -110,11 +110,14 @@ namespace pokebot {
                 note_zone(player.deck, p, who + "deck");
                 note_zone(player.hand, p, who + "hand");
                 note_zone(player.prizes, p, who + "Prize cards");
-                for (const CardIndex card : player.prizes) { // Prize cards are face down: nobody knows which they are
-                    for (int viewer = 0; viewer < kPlayers; ++viewer) {
-                        if (card < kMaxCards && knows_where(game_, viewer, card)) {
-                            fail("player " + std::to_string(viewer) + " knows which card " + who + "Prize card " + std::to_string(card) + " is");
-                        }
+                for (const CardIndex card : player.face_up_prizes) {
+                    if (!player.prizes.contains(card)) {
+                        fail(who + "face-up Prize card " + std::to_string(card) + " isn't one of their Prize cards");
+                    }
+                }
+                for (const CardIndex card : player.prizes) { // a face-down Prize card is known only to the opponent who looked at it
+                    if (card < kMaxCards && !player.face_up_prizes.contains(card) && knows_where(game_, p, card)) {
+                        fail("player " + std::to_string(p) + " knows which card their face-down Prize card " + std::to_string(card) + " is");
                     }
                 }
                 note_zone(player.discard, p, who + "discard pile");

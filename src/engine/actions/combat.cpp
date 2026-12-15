@@ -262,6 +262,7 @@ namespace pokebot {
             PlayerState& p = game.player(player);
             for (int i = 0; i < count && !p.prizes.empty(); ++i) {
                 p.hand.push_back(p.prizes.pop_back());
+                p.face_up_prizes.remove(p.hand.back());
                 ++game.history.this_turn().prizes_taken[static_cast<std::size_t>(player)];
             }
         }
