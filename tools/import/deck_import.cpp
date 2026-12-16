@@ -12,7 +12,7 @@ namespace pokebot::import {
     namespace {
 
         bool effects_file_sets(const std::filesystem::path& effects_dir, const std::string& id, const char* key) {
-            std::ifstream in(effects_dir / (id + ".json"), std::ios::binary);
+            std::ifstream in(card_file(effects_dir, id), std::ios::binary);
             if (!in) {
                 return false;
             }
@@ -57,8 +57,8 @@ namespace pokebot::import {
         const std::string& id = imported.id;
         standard_printing_[id] = standard_legal(card);
         const Conversion conversion = convert_card(card, id);
-        std::filesystem::create_directories(places_.generated);
-        std::ofstream(places_.generated / (id + ".json"), std::ios::binary) << nlohmann::json(conversion.card).dump(2) << '\n';
+        std::filesystem::create_directories(card_file(places_.generated, id).parent_path());
+        std::ofstream(card_file(places_.generated, id), std::ios::binary) << nlohmann::json(conversion.card).dump(2) << '\n';
         const std::string label = id + " " + imported.name;
         const bool provides_written = effects_file_sets(places_.effects, id, "provides");
         for (const std::string& problem : conversion.problems) {

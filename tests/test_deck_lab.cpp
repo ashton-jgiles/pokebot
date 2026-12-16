@@ -15,6 +15,7 @@
 #include "cards/db/card_db.hpp"
 #include "deck_lab.hpp"
 #include "protocol/lab.hpp"
+#include "support/card_files.hpp"
 
 using pokebot::import::DeckLab;
 using pokebot::import::HttpClient;
@@ -159,5 +160,5 @@ TEST_CASE("importing fetches the cards and gives new card data, and a failure gi
     CHECK(cards->db.size() == 2);
     CHECK(cards->db.at("TST-2").name == "Fire Energy");
     CHECK(cards->library.size() == 1);
-    CHECK(std::filesystem::is_regular_file(data.path / "cards" / "generated" / "TST-1.json"));
+    CHECK(std::filesystem::is_regular_file(pokebot::card_file(data.path / "cards" / "generated", "TST-1")));
 }

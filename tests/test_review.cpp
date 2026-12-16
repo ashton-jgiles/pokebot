@@ -10,6 +10,7 @@
 #include <nlohmann/json.hpp>
 
 #include "review.hpp"
+#include "support/card_files.hpp"
 
 using nlohmann::json;
 using pokebot::import::build_review;
@@ -70,14 +71,14 @@ TEST_CASE("the review sheet lists the cards that don't load, then the noted ones
     }
     for (const std::string& id : ids) {
         if (id != "NONE-1") {
-            std::ofstream(generated.path / (id + ".json")) << pokemon(id).dump();
+            test::write_card(generated.path, id) << pokemon(id).dump();
         }
         if (id != "NONE-1" && id != "TST-4" && id != "TST-2" && id != "TST-3") {
-            std::ofstream(effects.path / (id + ".json")) << draw;
+            test::write_card(effects.path, id) << draw;
         }
     }
-    std::ofstream(effects.path / "TST-2.json") << R"({"attacks": {"Hit": {"effects": [{"op": "draw", "count": 1}]}}, "note": "the card drawn isn't checked"})";
-    std::ofstream(effects.path / "TST-3.json") << R"({"attacks": {"Hit": {"effects": [{"op": "no_such_op"}]}}})";
+    test::write_card(effects.path, "TST-2") << R"({"attacks": {"Hit": {"effects": [{"op": "draw", "count": 1}]}}, "note": "the card drawn isn't checked"})";
+    test::write_card(effects.path, "TST-3") << R"({"attacks": {"Hit": {"effects": [{"op": "no_such_op"}]}}})";
 
     const Review review = build_review("007", ids, generated.path, effects.path);
     CHECK(ids_of(review.failed) == std::vector<std::string>{"TST-3", "TST-4", "NONE-1"});

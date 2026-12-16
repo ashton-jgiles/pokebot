@@ -9,6 +9,10 @@
 | `effects/` | Effects, rules and labels: hand-written, or the translator's, committed | hand and `pokebot-import` | yes |
 | `work/` | The worklist and review sheets, with card text | `pokebot-import` | **no** |
 
+`generated/`, `effects/` and `raw/cards/` keep a folder per set, named by our set code: `generated/DRI/DRI-15.json`,
+`effects/DRI/DRI-15.json`, `raw/cards/MEG/me01-001.json` (a raw card keeps its TCGdex name). The importer writes
+there, and loading reads every set folder; a card file outside its set's folder is an error.
+
 `raw/`, `generated/` and `work/` contain card text, which belongs to The Pokémon Company, so they stay
 out of git. Anyone who clones the repo recreates them by running `pokebot-import`.
 
@@ -54,7 +58,7 @@ Fixes to what TCGdex gets wrong, applied to its card before it's converted, in T
 
 The importer stops if the file is missing. A test checks that Greninja ex (30C 21) comes out as a Stage 2.
 
-## `generated/<id>.json` — our card format
+## `generated/<set>/<id>.json` — our card format
 
 One file per card, named by our id: decklist set code + number, e.g. `TWM-130.json`. Written
 by `to_json` in [`card.cpp`](../../src/cards/card/card.md) and read back by `from_json`.
@@ -137,7 +141,7 @@ merges as if it were one. The importer writes it and takes it away; see
 
 Any other value is rejected when the card is loaded.
 
-## `effects/<id>.json` — hand-written effects
+## `effects/<set>/<id>.json` — hand-written effects
 
 Optional, one per card, with the same file name as the generated card. It's merged on top of the
 generated card when the card database loads (see [`merge_effects`](../../src/cards/db/card_db.md)).
@@ -274,7 +278,7 @@ be of different types.
 
 ```
 raw/sets/<tcgdex set id>.json
-raw/cards/<tcgdex card id>.json
+raw/cards/<set code>/<tcgdex card id>.json
 raw/bulk/<tcgdex set id>.json
 raw/series/<tcgdex series id>.json
 raw/set-codes.json

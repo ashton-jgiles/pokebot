@@ -1087,12 +1087,12 @@ TEST_CASE("every committed translation reads back the same", "[card_text]") {
     const CardDB db = CardDB::load(root / "data/cards/generated", root / "data/cards/effects");
     std::string failures;
     int checked = 0;
-    for (const auto& file : std::filesystem::directory_iterator(root / "data/cards/effects")) {
-        std::ifstream in(file.path(), std::ios::binary);
+    for (const std::filesystem::path& file : pokebot::card_files(root / "data/cards/effects")) {
+        std::ifstream in(file, std::ios::binary);
         if (json::parse(in).value("source", "") != "translator") {
             continue;
         }
-        const CardDef* card = db.find(file.path().stem().string());
+        const CardDef* card = db.find(file.stem().string());
         if (card == nullptr) {
             continue;
         }

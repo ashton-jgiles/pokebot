@@ -236,10 +236,8 @@ namespace {
         const CardDB db = CardDB::load(generated_dir, effects_dir);
         std::vector<std::string> chosen = ids;
         if (chosen.empty()) {
-            for (const auto& file : std::filesystem::directory_iterator(generated_dir)) {
-                if (file.path().extension() == ".json") {
-                    chosen.push_back(file.path().stem().string());
-                }
+            for (const std::filesystem::path& file : card_files(generated_dir)) {
+                chosen.push_back(file.stem().string());
             }
             std::sort(chosen.begin(), chosen.end());
         }
@@ -252,10 +250,10 @@ namespace {
                 std::cout << id << ": not imported\n";
                 continue;
             }
-            const nlohmann::json generated = read(generated_dir / (id + ".json"));
+            const nlohmann::json generated = read(card_file(generated_dir, id));
             std::string source;
-            if (std::filesystem::exists(effects_dir / (id + ".json"))) {
-                source = read(effects_dir / (id + ".json")).value("source", "") == "translator" ? "committed translation" : "hand-written";
+            if (std::filesystem::exists(card_file(effects_dir, id))) {
+                source = read(card_file(effects_dir, id)).value("source", "") == "translator" ? "committed translation" : "hand-written";
             } else if (generated.contains("same_as")) {
                 source = "reprint";
             } else if (generated.contains("translation")) {
@@ -432,13 +430,11 @@ namespace {
         using namespace pokebot;
         using namespace pokebot::import;
         const CardDB db = CardDB::load(generated_dir, effects_dir);
-        std::vector<std::filesystem::path> files;
-        for (const auto& file : std::filesystem::directory_iterator(effects_dir)) {
-            if (file.path().extension() == ".json") {
-                std::ifstream effects_in(file.path(), std::ios::binary);
-                if (nlohmann::json::parse(effects_in).value("source", "") != "translator") {
-                    files.push_back(file.path().filename());
-                }
+        std::vector<std::string> files;
+        for (const std::filesystem::path& file : card_files(effects_dir)) {
+            std::ifstream effects_in(file, std::ios::binary);
+            if (nlohmann::json::parse(effects_in).value("source", "") != "translator") {
+                files.push_back(file.stem().string());
             }
         }
         std::sort(files.begin(), files.end());
@@ -446,8 +442,8 @@ namespace {
         int different = 0;
         int unread = 0;
         std::cout << "Hand-written cards, each attack, Ability and card text:\n";
-        for (const auto& name : files) {
-            std::ifstream in(generated_dir / name, std::ios::binary);
+        for (const std::string& id : files) {
+            std::ifstream in(card_file(generated_dir, id), std::ios::binary);
             const CardDef card = nlohmann::json::parse(in).get<CardDef>();
             const CardTranslation translation = translate_card(card);
             CardDB translated_db;
@@ -512,7 +508,7 @@ namespace {
                     ++by_kind[kind_of(part)].second;
                     ++unread_shapes[sentence_shape(why)];
                 }
-                if (translation.unread.size() == 1 && !std::filesystem::exists(effects_dir / (card.id + ".json"))) {
+                if (translation.unread.size() == 1 && !std::filesystem::exists(card_file(effects_dir, card.id))) {
                     ++one_unread;
                     ++blocking_shapes[sentence_shape(translation.unread.front().second)];
                 }

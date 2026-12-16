@@ -8,9 +8,9 @@ generated card with its hand-written effects file, so the engine sees one comple
 per card.
 
 ```
-data/cards/generated/TWM-130.json  ─┐
-                                     ├─ merge_effects ─► CardDef "TWM-130"
-data/cards/effects/TWM-130.json    ─┘   (if it exists)
+data/cards/generated/TWM/TWM-130.json  ─┐
+                                         ├─ merge_effects ─► CardDef "TWM-130"
+data/cards/effects/TWM/TWM-130.json    ─┘   (if it exists)
 ```
 
 ## Functions
@@ -18,6 +18,19 @@ data/cards/effects/TWM-130.json    ─┘   (if it exists)
 ### `std::string card_id(const DeckEntry& entry)`
 
 The id a decklist line refers to: `{set_code: "TWM", number: 130}` → `"TWM-130"`.
+
+### Card files by set
+
+```cpp
+std::string set_code_of(std::string_view id);
+std::filesystem::path card_file(const std::filesystem::path& dir, std::string_view id);
+std::vector<std::filesystem::path> card_files(const std::filesystem::path& dir);
+```
+
+Card files sit in a folder per set. `set_code_of("DRI-15")` is `"DRI"` (the id up to its first `-`), and
+`card_file(dir, "DRI-15")` is `dir/DRI/DRI-15.json`. `card_files(dir)` lists every `*.json` in `dir`'s set folders,
+sorted, and nothing for a missing `dir`; it throws `CardDataError` for a `*.json` directly in `dir` or in another set's
+folder, naming where it belongs. The loader, the importer and the tests all use these, so there's one layout.
 
 ### `nlohmann::json merge_effects(nlohmann::json generated, const nlohmann::json& overrides)`
 
@@ -37,7 +50,7 @@ file is caught instead of silently ignored.
 
 | Member | Behavior |
 |---|---|
-| `static CardDB load(generated_dir, effects_dir)` | Reads every `*.json` in `generated_dir`, merges `effects_dir/<same name>` when it exists, or else the effects file of the card its `same_as` names (a [reprint](../../../tools/import/standard.md#reprints)), or else its stored `translation` (see [translations](../../../tools/import/standard.md#translations)), and parses the result into a `CardDef`. An effects file with no generated card throws `CardDataError`, unless it says `"source": "translator"` (a [committed translation](../../../tools/import/standard.md#committed-translations)) |
+| `static CardDB load(generated_dir, effects_dir)` | Reads every card file in `generated_dir`'s set folders, merges its file in `effects_dir` (`card_file(effects_dir, id)`) when it exists, or else the effects file of the card its `same_as` names (a [reprint](../../../tools/import/standard.md#reprints)), or else its stored `translation` (see [translations](../../../tools/import/standard.md#translations)), and parses the result into a `CardDef`. An effects file with no generated card throws `CardDataError`, unless it says `"source": "translator"` (a [committed translation](../../../tools/import/standard.md#committed-translations)) |
 | `static CardDB from(std::vector<CardDef> cards)` | A database of just these cards, each added with `add`. The [deck check](../../../tools/import/deck_check.md) builds one from a list's cards, imported or not, to run `validate_deck` |
 | `void add(CardDef card)` | Compiles each attack's effects into its `program`, an Item's or Supporter's effects into the card's `program`, `requirements` into `conditions`, and every `passive` list into `modifiers`, then adds or replaces the card. A bad effect throws `CardDataError` naming the card and attack. `load` uses it too |
 | `const CardDef* find(std::string_view id) const` | The card, or `nullptr` |

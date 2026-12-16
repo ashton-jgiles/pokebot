@@ -1,5 +1,6 @@
 #include "cards/db/card_db.hpp"
 
+#include <algorithm>
 #include <fstream>
 #include <utility>
 
@@ -40,6 +41,40 @@ namespace pokebot {
         return entry.set_code + "-" + std::to_string(entry.number);
     }
 
+    std::string set_code_of(std::string_view id) {
+        return std::string(id.substr(0, id.find('-')));
+    }
+
+    std::filesystem::path card_file(const std::filesystem::path& dir, std::string_view id) {
+        return dir / set_code_of(id) / (std::string(id) + ".json");
+    }
+
+    std::vector<std::filesystem::path> card_files(const std::filesystem::path& dir) {
+        std::vector<std::filesystem::path> files;
+        if (!std::filesystem::exists(dir)) {
+            return files;
+        }
+        for (const auto& entry : std::filesystem::directory_iterator(dir)) {
+            if (!entry.is_directory()) {
+                if (entry.path().extension() == ".json") {
+                    throw CardDataError(entry.path().string() + " isn't in a set folder; it belongs in " + card_file(dir, entry.path().stem().string()).string());
+                }
+                continue;
+            }
+            for (const auto& file : std::filesystem::directory_iterator(entry.path())) {
+                if (file.path().extension() != ".json") {
+                    continue;
+                }
+                if (set_code_of(file.path().stem().string()) != entry.path().filename().string()) {
+                    throw CardDataError(file.path().string() + " is in the wrong set folder; it belongs in " + card_file(dir, file.path().stem().string()).string());
+                }
+                files.push_back(file.path());
+            }
+        }
+        std::sort(files.begin(), files.end());
+        return files;
+    }
+
     json merge_effects(json generated, const json& overrides) {
         for (const auto& [key, value] : overrides.items()) {
             if (key == "attacks") {
@@ -55,12 +90,12 @@ namespace pokebot {
 
     json card_with_effects(const std::filesystem::path& generated_file, const std::filesystem::path& effects_dir) {
         json card = read_json(generated_file);
-        const auto effects_file = effects_dir / generated_file.filename();
+        const auto effects_file = card_file(effects_dir, generated_file.stem().string());
         if (std::filesystem::exists(effects_file)) {
             return merge_effects(std::move(card), read_json(effects_file));
         }
         if (const std::string same_as = card.value("same_as", ""); !same_as.empty()) {
-            const auto linked = effects_dir / (same_as + ".json");
+            const auto linked = card_file(effects_dir, same_as);
             if (!std::filesystem::exists(linked)) {
                 throw CardDataError("same_as names " + same_as + ", which has no effects file");
             }
@@ -75,23 +110,17 @@ namespace pokebot {
 
     CardDB CardDB::load(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir) {
         CardDB db;
-        for (const auto& file : std::filesystem::directory_iterator(generated_dir)) {
-            if (file.path().extension() != ".json") {
-                continue;
-            }
+        for (const std::filesystem::path& file : card_files(generated_dir)) {
             try {
-                db.add(card_with_effects(file.path(), effects_dir).get<CardDef>());
+                db.add(card_with_effects(file, effects_dir).get<CardDef>());
             } catch (const CardDataError& e) {
-                throw CardDataError(file.path().filename().string() + ": " + e.what());
+                throw CardDataError(file.filename().string() + ": " + e.what());
             }
         }
 
-        if (std::filesystem::exists(effects_dir)) {
-            for (const auto& file : std::filesystem::directory_iterator(effects_dir)) {
-                if (file.path().extension() == ".json" && !db.find(file.path().stem().string()) &&
-                    read_json(file.path()).value("source", "") != "translator") {
-                    throw CardDataError("effects file " + file.path().filename().string() + " has no matching card");
-                }
+        for (const std::filesystem::path& file : card_files(effects_dir)) {
+            if (!db.find(file.stem().string()) && read_json(file).value("source", "") != "translator") {
+                throw CardDataError("effects file " + file.filename().string() + " has no matching card");
             }
         }
         return db;

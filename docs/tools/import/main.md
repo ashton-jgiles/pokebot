@@ -59,7 +59,7 @@ are processed once):
    "Telepathic Psychic Energy", and basic Energy is skipped, since decklists write it as `Basic {D} Energy`.
    A set code that isn't in `sets.json`, such as `PAF` for an older printing, is
    [found through TCGdex's series](tcgdex.md#set-codes).
-3. Apply [`corrections.json`](../../data/cards/README.md#correctionsjson), convert it with [`convert_card`](convert.md) and write `data/cards/generated/<id>.json`.
+3. Apply [`corrections.json`](../../data/cards/README.md#correctionsjson), convert it with [`convert_card`](convert.md) and write `data/cards/generated/<set>/<id>.json`.
 4. Collect any review notes.
 
 Then it prints the review notes and a summary, and [links reprints](standard.md#reprints): every card in
@@ -83,7 +83,7 @@ data/decks/dragapult.txt
   ok    TWM 130  Dragapult ex
   ...
 Needs review:
-  XYZ-12 Newmon ex: Pokemon ex: check whether it's Tera, then add effects/XYZ-12.json with its rules
+  XYZ-12 Newmon ex: Pokemon ex: check whether it's Tera, then add effects/XYZ/XYZ-12.json with its rules
   ...
 
 80 distinct cards, 0 network requests, 0 failures, 0 name mismatches

@@ -39,7 +39,7 @@ List every test:
 | [`test_deck_lab.cpp`](../../tests/test_deck_lab.cpp) | `[deck_lab]` | 2 | The deck lab on a temporary data folder: the catalog, a search and a check from the cache with no request; an import that fails giving nothing, then one that works giving the new cards and archetypes |
 | [`test_deck_check.cpp`](../../tests/test_deck_check.cpp) | `[deck_check]` | 4 | The catalog from cached sets (release order, a set not cached named, reprints' printings, printings not legal left out); search by any part of a name with case and accents ignored, one kind kept, and a limit; a list of catalog cards checked before any is imported; lines that can't be read, unknown printings, broken rules, older printings of reprints allowed and printings not legal named, and none judged while a set isn't cached |
 | [`test_deck_validator.cpp`](../../tests/test_deck_validator.cpp) | `[deck_validator]` | 9 | One test per deck-building rule, all printings of a name counting together, Basic Energy exemption, unknown cards (with the default hint or another), several problems at once, and every real deck in `data/decks/` (skipped without generated data) |
-| [`test_card_db.cpp`](../../tests/test_card_db.cpp) | `[card_db]` | 10 | JSON round trip, a `note` left out of the merge, a database built from a list of cards, a Trainer with no text not ready (unless it has an attack of its own), effects files adding rules and attack effects, typo'd attack names rejected, `missing_effects` list, `no_effect` Abilities not missing, bad card data rejected, `same_as` using another card's effects, a stored translation used only without an effects file |
+| [`test_card_db.cpp`](../../tests/test_card_db.cpp) | `[card_db]` | 11 | JSON round trip, card files in a folder per set (one outside it an error), a `note` left out of the merge, a database built from a list of cards, a Trainer with no text not ready (unless it has an attack of its own), effects files adding rules and attack effects, typo'd attack names rejected, `missing_effects` list, `no_effect` Abilities not missing, bad card data rejected, `same_as` using another card's effects, a stored translation used only without an effects file |
 | [`test_engine_state.cpp`](../../tests/test_engine_state.cpp) | `[engine]` | 10 | `FixedVector`, `Rng` determinism and shuffles, independent `GameState` copies, card ownership, `CardTable` numbering and illegal decks |
 | [`test_engine_setup.cpp`](../../tests/test_engine_setup.cpp) | `[setup]` | 10 | Opening hands, determinism, turn order, Prize cards and turn 1, merged choices and the Bench limit, mulligan bonus draws, 1,000 random real-deck setups, illegal actions, `apply_legal` playing the same game as `apply` |
 | [`test_engine_turns.cpp`](../../tests/test_engine_turns.cpp) | `[turns]` | 5 | Ending the turn, drawing, alternating turns, flag resets, deck-out |
@@ -118,7 +118,7 @@ List every test:
 | [`test_random_deck.cpp`](../../tests/test_random_deck.cpp) | `[random_deck]` | 3 | Random legal decks: the pool with reprints counted once and cards with nothing to play by left out, 30 decks legal, of 1 or 2 types, with whole lines and their parts in range, the same seed giving the same deck, and 4 games between random decks from the real pool (skipped without the real card data) |
 | [`test_stress.cpp`](../../tests/test_stress.cpp) | `[stress]` | 3 | 1,000 biased and 1,000 uniform random real-deck games with invariant checks, and every state and action can be described. More than 300 of the biased games must end by Knock Out (random players burn through their decks with draw and search Trainers, so deck-outs are common) |
 
-**734 tests in total.** Tests that need the real card data skip themselves if `data/cards/generated/`
+**735 tests in total.** Tests that need the real card data skip themselves if `data/cards/generated/`
 doesn't exist yet; run `pokebot-import` first.
 
 The UI has its own tests, run with `npm test` in `ui/` (see [the UI's protocol module](../ui/protocol.md#tests),
@@ -159,6 +159,8 @@ Milestone 3's sign-off asks for a test per card. It's covered three ways:
   test ends.
 - **`support/test_cards.hpp`**: build made-up cards and decklists: `basic_pokemon`, `evolution`,
   `basic_energy`, `attack`, and `deck({{count, number}, ...})` for set `TST`.
+- **`support/card_files.hpp`**: `write_card(dir, id)`, an output stream to the card's file in its set folder
+  (`dir/TST/TST-1.json`), the folder made first.
 - **`support/real_decks.hpp`**: `load_real_decks()`, the project's real card data and decklists, or
   nothing if `pokebot-import` hasn't been run (the test then skips itself).
 - **`support/test_game.hpp`**: arrange exact positions without breaking card accounting:

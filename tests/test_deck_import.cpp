@@ -16,6 +16,7 @@
 #include "cards/db/card_db.hpp"
 #include "core/decklist.hpp"
 #include "deck_import.hpp"
+#include "support/card_files.hpp"
 #include "tcgdex.hpp"
 
 using nlohmann::json;
@@ -147,8 +148,8 @@ TEST_CASE("imports each card once, writes it, and says how ready each deck is", 
     CHECK(importer.distinct() == 3);
     CHECK(importer.failures() == 0);
     CHECK(importer.name_mismatches() == 1);
-    CHECK(std::filesystem::is_regular_file(dir.generated() / "TST-1.json"));
-    CHECK(std::filesystem::is_regular_file(dir.generated() / "TST-3.json"));
+    CHECK(std::filesystem::is_regular_file(pokebot::card_file(dir.generated(), "TST-1")));
+    CHECK(std::filesystem::is_regular_file(pokebot::card_file(dir.generated(), "TST-3")));
 
     importer.finish();
     CHECK(importer.translations().cards == std::set<std::string>{"TST-2"});
@@ -184,7 +185,7 @@ TEST_CASE("a card that can't be fetched fails alone, and printings to check are 
     CHECK(cards[1].name.empty());
     CHECK_FALSE(cards[1].error.empty());
     CHECK(importer.failures() == 1);
-    CHECK_FALSE(std::filesystem::exists(dir.generated() / "TST-9.json"));
+    CHECK_FALSE(std::filesystem::exists(pokebot::card_file(dir.generated(), "TST-9")));
 
     REQUIRE(importer.review().contains("TST-4 Bigmon ex"));
     const std::vector<std::string>& notes = importer.review().at("TST-4 Bigmon ex");
