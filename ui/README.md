@@ -40,6 +40,9 @@ See [the app](../docs/src/app/main.md#loading-the-ui) for how each is loaded.
 | `src/watcher.test.ts` | Its tests |
 | `src/Board.tsx` | Both sides of a game, from a view |
 | `src/CardPanel.tsx` | A card's view, for a card clicked on the board |
+| `src/marks.ts` | Badge labels for Tera, Ancient and Future ([docs](../docs/ui/watch.md#marks)) |
+| `src/marks.test.ts` | Its tests |
+| `src/MarkBadges.tsx` | Draws those badges, on the board and in the card panel |
 | `src/ReviewPanel.tsx` | A game's review: the chart, a slider through every action, the biggest falls and saving ([docs](../docs/ui/review.md)) |
 | `src/Chart.tsx` | e across the game, drawn with Observable Plot |
 | `src/falls.ts` | Each player's biggest falls in e, turn by turn |

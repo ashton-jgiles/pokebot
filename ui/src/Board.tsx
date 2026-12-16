@@ -1,3 +1,5 @@
+import { MarkBadges } from "./MarkBadges";
+import { markLabels } from "./marks";
 import type { GameView, PlayerView, PokemonView, SeenCard } from "./protocol";
 
 export type Pick = (card: string) => void;
@@ -31,7 +33,10 @@ function Pokemon({ pokemon, pick, active }: { pokemon: PokemonView; pick: Pick; 
     return (
         <div className={`rounded border bg-white p-2 text-sm ${active ? "border-slate-500" : "border-slate-200"}`}>
             <div className="flex justify-between gap-2 font-medium">
-                <CardName card={pokemon.card} pick={pick} />
+                <span className="inline-flex flex-wrap items-center gap-1">
+                    <CardName card={pokemon.card} pick={pick} />
+                    <MarkBadges labels={markLabels(pokemon.marks)} />
+                </span>
                 <span className={hurt ? "text-red-700" : "text-slate-500"}>
                     {pokemon.hp}/{pokemon.max_hp}
                 </span>

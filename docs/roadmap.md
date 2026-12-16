@@ -3579,6 +3579,42 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
   `rules::other_half`, `stadium_half` in the state, its observation, views, invariants and the agents' worlds and
   hashes (added to a hash only when there is one, so other games hash as before). 1 test.
 
+**Tera, Ancient and Future (2026-12-16, rules before code):** with every Pokémon ex's Tera recorded and Ancient and Future
+tagged, the Tera rules are checked on the real cards, and the client shows all three marks. Ancient and Future do nothing by
+themselves (cards ask about them), but a player needs to see them to know what such a card will find.
+- **The Tera rules, as the engine has them:** a Tera Pokémon on the Bench is prevented all damage from attacks, both players';
+  damage counters an attack places still land, as does damage from anything but an attack, and in the Active Spot it takes
+  damage as usual. Whether a Pokémon is Tera is its top card's. Area Zero Underdepths gives each player with a Tera Pokémon in
+  play 8 Bench spaces; when a player no longer has one (Knocked Out or gone any other way) or the Stadium leaves play, they
+  discard Benched Pokémon down to 5. The limit is checked after each attack, Trainer, Ability and Knock Out.
+- **Checked on the real cards** (`tests/test_tera.cpp`, skipped without card data): both players have one list of Hop's Zacian
+  ex (JTG 186), Wellspring Mask Ogerpon ex (TWM 64, a reprint whose Tera mark comes from PRE 27's effects), Latias ex (SSP 76),
+  Area Zero Underdepths (SCR 131) and Psychic Energy, with the Pokémon taken out of the Prize cards so every test finds them.
+  - Insta-Strike (30 to the Active and 30 to 1 Benched Pokémon) puts 3 damage counters on an Active Ogerpon, none on a Benched
+    one, and 3 on a Benched Latias.
+  - With Area Zero in play, the player with Ogerpon has 8 spaces and the one without has 5. With 7 Benched and Ogerpon Active,
+    Insta-Strike Knocks Ogerpon Out: that player is asked to discard Benched Pokémon, promotes, and ends with at most 5 and 5
+    spaces. The engine asks for the discard before the new Active (2 discarded, 4 left); if the ruling is to promote first, it
+    would be 1 discarded and 5 left. The test holds either way, and the order is an open question until the ruling is checked.
+  - The data: every Tera card in the pool is a Pokémon ex and not a Mega; no card is both Ancient and Future, and no Energy
+    is either (Trainers can be: Explorer's Guidance and Awakening Drum are Ancient, Ciphermaniac's Codebreaking and Reboot
+    Pod Future, and the card panel shows their badges too); a reprint (`same_as`) has the same Tera, Ancient and Future as the card it links to. Ancient and Future
+    come from `corrections.json` by TCGdex id, so a reprint missing its tag is a gap the test names.
+- **The protocol** stays at version 3, since it only gains fields: a card's view gains `tags` (`"ancient"`, `"future"`, or
+  none), and a Pokémon in play gains `marks`, its top card's `"tera"`, `"ancient"` and `"future"` in that order. Both are on
+  cards face up in play, so nothing hidden gets out.
+- **The UI:** the board shows a badge for each mark after a Pokémon's name (Tera, Ancient, Future), and the card panel shows
+  them under the card's name. The labels come from one tested function in `marks.ts`.
+- **Checks:** every C++ and UI test passes; the references repeat exactly, since no engine or agent code changes; in the app, a
+  watched mew-box game shows the badges.
+- **Built (2026-12-16), not yet checked:** [`test_tera.cpp`](../tests/test_tera.cpp) (4 tests) and a views test (1);
+  [`views`](src/protocol/views.md)' `tags` and `marks`; the UI's [`marks.ts`](ui/watch.md#marks) (3 UI tests) and
+  `MarkBadges` on the board and in the card panel. The first run failed 2 of 743: the views test's list had 8 copies of a
+  card, which `new_game` refuses (now 4, with the Prize cards swapped for Energy by the shared `test::prizes_of_energy`), and
+  the data test wrongly expected only Pokémon to be Ancient or Future (now: no Energy). The second run crashed the views
+  test: Pokémon a test puts in play directly aren't known to the viewer until `detail::note_visible` runs, so the view
+  had no Active; the test now calls it.
+
 ### E: Model research
 
 | | Goal | Depends on |
@@ -3614,7 +3650,7 @@ Tracks C and D can run side by side from phase 2. The engine stays the only plac
   writer, built as C3.3) and C3: every Standard card (H–J regulation marks, Delta Reign included) has effects, the engine list
   and text list are empty, and C3's scaffolding is gone. The card data is in a folder per set (`generated/<SET>/`,
   `effects/<SET>/`, `raw/cards/<SET>/`). Every non-Mega Pokémon ex has its Tera check recorded (`rules`), and Ancient and Future
-  are tagged in `corrections.json`.
+  are tagged in `corrections.json`. The Tera rules have tests on the real cards, and the app shows Tera, Ancient and Future.
 - **Started:** C4. 26 real decks in `data/decks/` and 85 archetype lists (at least three a deck), entered by hand; the first runs
   with them found and fixed three engine bugs (a second request for a new Active, a question asked twice, a game left with
   nothing to decide after a Checkup Ability's question).

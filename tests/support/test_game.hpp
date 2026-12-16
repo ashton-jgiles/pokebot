@@ -112,6 +112,20 @@ namespace test {
         }
     }
 
+    // Swaps every Prize card that isn't an Energy for a card with id `energy` from the deck, so the Pokemon and Trainers a
+    // test needs can't be stuck in the Prize cards.
+    inline void prizes_of_energy(pokebot::GameState& game, int player, const std::string& energy) {
+        auto& p = game.player(player);
+        for (std::size_t i = 0; i < p.prizes.size(); ++i) {
+            if (game.def(p.prizes[i]).kind == pokebot::CardKind::Energy) {
+                continue;
+            }
+            const auto card = take_from_deck(game, player, energy);
+            p.deck.push_back(p.prizes[i]);
+            p.prizes[i] = card;
+        }
+    }
+
     inline bool offers(const std::vector<pokebot::Action>& actions, pokebot::ActionKind kind) {
         for (const auto& action : actions) {
             if (action.kind == kind) {

@@ -32,7 +32,7 @@ card through a shuffle.
 **A card** (`card_view`): its id, name and kind; for a Pokémon its stage, what it evolves from, HP, types,
 Weakness, Resistance, Retreat Cost, Abilities (name, text) and attacks (name, cost, damage, text); for a
 Trainer its kind; for an Energy its kind and what it provides; for every card the rule flags (`ex`, `mega`,
-`tera`, `ace_spec`), its text and `text_source`.
+`tera`, `ace_spec`), its `tags` (`"ancient"` or `"future"`, or none), its text and `text_source`.
 
 The text comes from a `CardTextSource`, the one place card text comes from, so it can be swapped.
 `ImportedText` gives the text imported locally from TCGdex (`text_source` `"imported"`), which stays out
@@ -43,7 +43,9 @@ of git; C1's own text will be another source.
 attached, Supporter, Stadium, retreat); and each player's side: Prize cards (the count, and `known_prizes`: the ones the viewer knows, each with its slot and whether it's face up), deck size, hand size, the hand
 cards the viewer knows (all of their own, the known ones of the opponent's), discard, Lost Zone, the cards
 being played (a Trainer while its effect resolves), Active, Bench, Stadium and mulligans. A Pokémon in play has its card, its evolution stack, HP and max HP, damage
-counters, Energy, Tool and Special Conditions.
+counters, Energy, Tool, Special Conditions and `marks`: its top card's `"tera"`, `"ancient"` and `"future"`, in that
+order (none for a face-down Pokémon). Ancient and Future do nothing by themselves; they're shown because cards ask
+about them. Both are on cards face up in play, so nothing hidden gets out.
 
 **Legal actions** (`actions_view`): `[{"kind", "text"}]`, in the order the engine lists them. The client
 answers with a place in this list.
@@ -62,7 +64,8 @@ Kinds are names in `snake_case` (`to_string` for `ActionKind`, `DecisionKind`, `
 ## Tests
 
 [`tests/test_protocol_views.cpp`](../../../tests/test_protocol_views.cpp), tag `[protocol]`: every kind
-has a name; a Pokémon's and a Trainer's views have their facts and imported text; after 40 actions each
+has a name; a Pokémon's and a Trainer's views have their facts and imported text; Tera, Ancient and Future show on
+the real cards' views and on Pokémon in play, from either viewer; after 40 actions each
 viewer sees their own hand in full and only the known part of the opponent's, with its size; and actions,
 events and analysis carry the engine's own descriptions, and a plan's win chance is the chosen map's, null
 without visits.

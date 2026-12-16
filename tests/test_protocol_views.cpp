@@ -13,6 +13,7 @@
 #include "harness/match.hpp"
 #include "protocol/views.hpp"
 #include "support/real_decks.hpp"
+#include "support/test_game.hpp"
 
 using pokebot::Action;
 using pokebot::ActionKind;
@@ -87,6 +88,44 @@ TEST_CASE("a card's view has its facts and text, with where the text is from", "
     CHECK(trainer_view["kind"] == "trainer");
     CHECK_FALSE(trainer_view.contains("hp"));
     CHECK(trainer_view["text"] == trainer->text);
+}
+
+TEST_CASE("Tera, Ancient and Future show on a card's view and on a Pokemon in play", "[protocol]") {
+    const auto real = test::load_real_decks();
+    if (!real) {
+        SKIP("no card data");
+    }
+    const pokebot::protocol::ImportedText text;
+    const Json tera = pokebot::protocol::card_view(real->db.at("TWM-64"), text);
+    CHECK(tera["rules"]["tera"] == true);
+    CHECK(tera["tags"] == Json::array());
+    CHECK(pokebot::protocol::card_view(real->db.at("TEF-123"), text)["tags"] == Json::array({"ancient"}));
+    CHECK(pokebot::protocol::card_view(real->db.at("TEF-81"), text)["tags"] == Json::array({"future"}));
+
+    const pokebot::Decklist list{{
+        {4, "Wellspring Mask Ogerpon ex", "TWM", 64},
+        {4, "Raging Bolt ex", "TEF", 123},
+        {4, "Iron Crown ex", "TEF", 81},
+        {48, "Psychic Energy", "MEE", 13},
+    }};
+    const CardTable table(real->db, list, list);
+    GameState game = pokebot::new_game(table, 3);
+    test::play_setup(game);
+    test::prizes_of_energy(game, 0, "MEE-13");
+    test::set_active(game, 0, "TWM-64");
+    test::clear_bench(game, 0);
+    test::add_to_bench(game, 0, "TEF-123");
+    test::add_to_bench(game, 0, "TEF-81");
+    pokebot::detail::note_visible(game);
+    for (int viewer = 0; viewer < pokebot::kPlayers; ++viewer) {
+        const Json view = pokebot::protocol::observation_view(observe(game, viewer));
+        const Json& side = view["players"][std::size_t{0}];
+        REQUIRE(side["active"].is_object());
+        REQUIRE(side["bench"].size() == 2);
+        CHECK(side["active"]["marks"] == Json::array({"tera"}));
+        CHECK(side["bench"][0]["marks"] == Json::array({"ancient"}));
+        CHECK(side["bench"][1]["marks"] == Json::array({"future"}));
+    }
 }
 
 TEST_CASE("the view shows the opponent's hand only as far as the viewer knows it", "[protocol]") {

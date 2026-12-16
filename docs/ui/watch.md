@@ -1,6 +1,7 @@
 # The Watch screen
 
-`ui/src/Watch.tsx`, `ui/src/watcher.ts`, `ui/src/Board.tsx` and `ui/src/CardPanel.tsx`: watching two agents
+`ui/src/Watch.tsx`, `ui/src/watcher.ts`, `ui/src/Board.tsx`, `ui/src/CardPanel.tsx`, `ui/src/marks.ts` and
+`ui/src/MarkBadges.tsx`: watching two agents
 play, one action at a time or on their own.
 
 ## Starting a game
@@ -24,9 +25,16 @@ board's place, until a new game starts.
 ## The board
 
 Each side shows its Prize cards left, deck, hand and discard sizes, its Active and Bench Pokémon (HP, Energy,
-Tool and Special Conditions), its hand (names, or face down), and its discard; between them, the turn, the
+Tool, Special Conditions, and a badge after the name for each of Tera, Ancient and Future), its hand (names, or face down), and its discard; between them, the turn, the
 decision being made and the Stadium. The player to move is highlighted, and the viewer's side is at the
-bottom (player 0's when seen from both). Clicking any named card shows its card view beside the log.
+bottom (player 0's when seen from both). Clicking any named card shows its card view beside the log, with the
+same badges under its name.
+
+## Marks
+
+`marks.ts` turns marks into badge labels: `markLabels(marks)` labels a Pokémon in play's `marks` (Tera, Ancient,
+Future, in that order, ignoring any it doesn't know), and `cardMarks(card)` does the same for a card view, with
+Tera from its `rules` and Ancient or Future from its `tags`. `MarkBadges` draws the labels.
 
 ## `Watcher`
 
@@ -41,4 +49,5 @@ was still waiting for.
 `ui/src/watcher.test.ts`, run with `npm test` in `ui/`, against a fake engine: a game started and an action
 logged from its event; the rest of a turn asked for; play going to the end with the pace between actions, and
 nothing asked once it's over; a pause taking effect after the action under way; stop pausing and asking the
-engine to stop; and an engine error shown, play stopped, and cleared by a new game.
+engine to stop; and an engine error shown, play stopped, and cleared by a new game. `ui/src/marks.test.ts`: the labels in order,
+unknown marks ignored, and a card view's marks from its rules and tags.

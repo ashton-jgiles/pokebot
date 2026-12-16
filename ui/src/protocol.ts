@@ -16,6 +16,7 @@ export interface PokemonView {
     energy: SeenCard[];
     tool: SeenCard;
     conditions: string[];
+    marks: string[];
 }
 
 export interface PlayerView {
@@ -87,6 +88,7 @@ export interface CardView {
     energy_kind?: string;
     provides?: string[];
     rules: { ex: boolean; mega: boolean; tera: boolean; ace_spec: boolean };
+    tags: string[];
     text: string;
     text_source: string;
 }

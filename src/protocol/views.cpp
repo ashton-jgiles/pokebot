@@ -75,6 +75,31 @@ namespace pokebot::protocol {
             return list;
         }
 
+        Json tags(const CardDef& def) {
+            Json list = Json::array();
+            if (def.ancient) {
+                list.push_back("ancient");
+            }
+            if (def.future) {
+                list.push_back("future");
+            }
+            return list;
+        }
+
+        Json marks(const CardDef* def) {
+            Json list = Json::array();
+            if (def == nullptr) {
+                return list;
+            }
+            if (def->rules.tera) {
+                list.push_back("tera");
+            }
+            for (const Json& tag : tags(*def)) {
+                list.push_back(tag);
+            }
+            return list;
+        }
+
         Json pokemon_view(const Observation& observation, const PokemonView& view) {
             const PokemonInPlay& pokemon = view.pokemon;
             return Json{{"card", card_ref(observation, pokemon.top())},
@@ -85,7 +110,8 @@ namespace pokebot::protocol {
                         {"energy", cards(observation, pokemon.energy)},
                         {"tool", pokemon.tool == kNoCard ? Json(nullptr) : card_ref(observation, pokemon.tool)},
                         {"tool2", pokemon.tool2 == kNoCard ? Json(nullptr) : card_ref(observation, pokemon.tool2)},
-                        {"conditions", conditions(pokemon.special)}};
+                        {"conditions", conditions(pokemon.special)},
+                        {"marks", marks(observation.def(pokemon.top()))}};
         }
 
         Json player_view(const Observation& observation, int player) {
@@ -171,6 +197,7 @@ namespace pokebot::protocol {
             view["provides"] = types(def.provides);
         }
         view["rules"] = Json{{"ex", def.rules.ex}, {"mega", def.rules.mega}, {"tera", def.rules.tera}, {"ace_spec", def.rules.ace_spec}};
+        view["tags"] = tags(def);
         view["text"] = text.card(def);
         view["text_source"] = text.name();
         return view;

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { MarkBadges } from "./MarkBadges";
+import { cardMarks } from "./marks";
 import type { CardView, Engine } from "./protocol";
 
 export function CardPanel({ engine, id, close }: { engine: Engine; id: string; close: () => void }) {
@@ -37,6 +39,7 @@ export function CardPanel({ engine, id, close }: { engine: Engine; id: string; c
             {error !== null && <p className="text-red-700">{error}</p>}
             {card !== null && (
                 <div className="grid gap-1">
+                    <MarkBadges labels={cardMarks(card)} />
                     <p className="text-slate-500">
                         {[card.stage, card.trainer_kind, card.energy_kind, card.kind].filter(Boolean).join(" ")}
                         {card.hp !== undefined && `, ${card.hp} HP`}
