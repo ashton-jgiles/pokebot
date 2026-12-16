@@ -1,4 +1,8 @@
 {
+  "rules": [
+    "ex",
+    "tera"
+  ],
   "abilities": {
     "Armor Tail": {
       "passive": [

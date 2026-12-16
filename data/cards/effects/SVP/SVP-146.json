@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "abilities": {
     "Cobalt Command": {
       "passive": [

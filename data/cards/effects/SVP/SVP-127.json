@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "abilities": {
     "Azure Seas": {
       "passive": [

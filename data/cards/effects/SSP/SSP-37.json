@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "abilities": {
     "Double Type": {
       "passive": [

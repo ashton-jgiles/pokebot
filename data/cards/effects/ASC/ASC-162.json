@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "attacks": {
     "Wicked Impact": {
       "effects": [

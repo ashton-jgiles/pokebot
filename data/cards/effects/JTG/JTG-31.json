@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "abilities": {
     "Scalding Steam": {
       "active_only": true,

@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "abilities": {
     "Metallic Signal": {
       "effects": [

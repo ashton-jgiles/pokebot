@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "abilities": {
     "Fainting Spell": {
       "trigger": "knocked_out_by_attack",

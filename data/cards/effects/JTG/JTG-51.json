@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "attacks": {
     "Linked Lightning": {
       "effects": [

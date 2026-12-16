@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "attacks": {
     "Dual Bolt": {
       "effects": [

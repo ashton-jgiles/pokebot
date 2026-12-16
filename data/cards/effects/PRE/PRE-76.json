@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "attacks": {
     "Toss-and-Turn Press": {
       "effects": [

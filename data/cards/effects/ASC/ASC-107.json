@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "attacks": {
     "Regi Charge": {
       "effects": [

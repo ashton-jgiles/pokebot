@@ -131,7 +131,8 @@ TEST_CASE("every card whose text says \"reveal\" reveals what it finds", "[cover
         return text.find("reveal") != std::string::npos;
     };
     const auto reveals = [](const nlohmann::json& effects) {
-        return effects.dump().find("\"reveal\":true") != std::string::npos;
+        const std::string dumped = effects.dump();
+        return dumped.find("\"reveal\":true") != std::string::npos || dumped.find("\"op\":\"from_opponent_hand\"") != std::string::npos;
     };
     std::string list;
     for (const auto& deck : real->decks) {

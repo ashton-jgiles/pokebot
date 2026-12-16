@@ -24,7 +24,7 @@ Trainer: 14
 1 Secret Box TWM 163
 4 Team Rocket's Petrel DRI 226
 4 Poké Pad POR 113
-2 Pokégear 3.0 UNB 233
+2 Pokégear 3.0 BLK 84
 2 Hassel TWM 205
 
 Energy: 2

@@ -83,7 +83,7 @@ data/decks/dragapult.txt
   ok    TWM 130  Dragapult ex
   ...
 Needs review:
-  XYZ-12 Newmon ex: Pokemon ex: check whether it's Tera, then add effects/XYZ/XYZ-12.json with its rules
+  XYZ-12 Newmon ex: Pokemon ex: check whether it's Tera, then add its rules to effects/XYZ/XYZ-12.json
   ...
 
 80 distinct cards, 0 network requests, 0 failures, 0 name mismatches

@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "abilities": {
     "Bubble Gathering": {
       "once_per_turn": false,

@@ -1,4 +1,8 @@
 {
+  "rules": [
+    "ex",
+    "tera"
+  ],
   "attacks": {
     "Frost Bullet": {
       "effects": [

@@ -84,7 +84,7 @@ namespace pokebot {
 
             const auto count = parse_int(tokens.front());
             const auto number = parse_int(tokens.back());
-            const std::string& set_code = tokens[tokens.size() - 2];
+            const std::string set_code = tokens[tokens.size() - 2] == "PR-SV" ? "SVP" : tokens[tokens.size() - 2];
             if (!count || *count <= 0) {
                 throw DecklistError(line_no, "bad count '" + tokens.front() + "'");
             }

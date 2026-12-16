@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "abilities": {
     "Gnawing Curse": {
       "trigger": "opponent_attached",

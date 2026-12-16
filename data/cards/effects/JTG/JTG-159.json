@@ -1,4 +1,7 @@
 {
+  "provides": [
+    "colorless"
+  ],
   "trigger": "damaged_by_attack",
   "effects": [
     {

@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "abilities": {
     "Buzzing Boost": {
       "trigger": "promoted",

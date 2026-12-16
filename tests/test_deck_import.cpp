@@ -199,3 +199,26 @@ TEST_CASE("a card that can't be fetched fails alone, and printings to check are 
     CHECK(readiness.translated == 0);
     CHECK(readiness.lines == std::vector<std::string>{"TCGdex doesn't mark this printing Standard-legal: TST-4 Bigmon ex", "not imported: TST-9"});
 }
+
+TEST_CASE("a note the reprint's effects already answer is dropped once the reprints are linked", "[deck_import]") {
+    TempDir dir;
+    FakeHttp http;
+    http.queue("/sets/tst", set_listing({"004", "005"}));
+    http.queue("/cards/tst-004", pokemon("004", "Bigmon ex", 200, ""));
+    http.queue("/cards/tst-005", pokemon("005", "Hugemon ex", 220, ""));
+    TcgdexClient tcgdex(http, options(dir));
+    DeckImporter importer(tcgdex, kCorrections, CardPlaces{dir.generated(), dir.effects()});
+    importer.add(deck({{2, "Bigmon ex", "TST", 4}, {2, "Hugemon ex", "TST", 5}}));
+    REQUIRE(importer.review().contains("TST-4 Bigmon ex"));
+    REQUIRE(importer.review().contains("TST-5 Hugemon ex"));
+    CHECK(importer.review().at("TST-4 Bigmon ex") == std::vector<std::string>{"Pokemon ex: check whether it's Tera, then add its rules to effects/TST/TST-4.json"});
+
+    json old = json::parse(std::ifstream(pokebot::card_file(dir.generated(), "TST-4")));
+    old["id"] = "OLD-4";
+    test::write_card(dir.generated(), "OLD-4") << old.dump();
+    test::write_card(dir.effects(), "OLD-4") << R"({"rules": ["ex"]})";
+    importer.finish();
+    CHECK(importer.links().at("TST-4") == "OLD-4");
+    CHECK_FALSE(importer.review().contains("TST-4 Bigmon ex"));
+    CHECK(importer.review().contains("TST-5 Hugemon ex"));
+}

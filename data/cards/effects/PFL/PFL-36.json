@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "abilities": {
     "Swirling Prose": {
       "trigger": "opponent_to_bench",

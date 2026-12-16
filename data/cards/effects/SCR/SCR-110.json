@@ -1,4 +1,7 @@
 {
+  "rules": [
+    "ex"
+  ],
   "abilities": {
     "Pummeling Payback": {
       "trigger": "any_damaged_by_attack",
