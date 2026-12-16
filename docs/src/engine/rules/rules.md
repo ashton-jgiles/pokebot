@@ -8,8 +8,7 @@ In Milestone 3, Stadiums, Tools, Special Energy, passive Abilities and lasting e
 the answers here, without the rest of the engine knowing. That was the lesson from Forest of
 Vitality: a rule a card can bend must not be hard-coded where it's used.
 
-The [Standard scan](../../../research/standard-scan.md) lists the 25 rules cards in Standard
-bend; this file is where they live.
+The rules cards in Standard bend live in this file.
 
 ## Questions
 

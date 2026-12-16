@@ -4,8 +4,7 @@
 
 Triggered effects ("when this Pokémon is damaged by an attack", "whenever you attach an Energy from
 your hand", Risky Ruins, Punk Helmet…) need the engine to announce the moment. The engine calls
-`detail::raise(game, event)` at each one. The [Standard scan](../../../research/standard-scan.md#events-when-cards-react)
-lists the events Standard cards use.
+`detail::raise(game, event)` at each one.
 
 ## Events raised today
 
