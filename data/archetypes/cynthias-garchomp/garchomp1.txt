@@ -1,0 +1,32 @@
+Pokémon: 19
+4 Cynthia's Gible DRI 102
+4 Cynthia's Gabite DRI 103
+3 Cynthia's Garchomp ex DRI 104
+3 Cynthia's Roselia DRI 7
+3 Cynthia's Roserade DRI 8
+1 Cynthia's Spiritomb DRI 129
+1 Tatsugiri TWM 131
+
+Trainer: 33
+4 Lillie's Determination MEG 119
+3 Boss's Orders MEG 114
+2 Team Rocket's Petrel DRI 176
+2 Judge POR 76
+1 Hilda WHT 84
+4 Buddy-Buddy Poffin TEF 144
+4 Poké Pad POR 81
+2 Fighting Gong MEG 116
+2 Night Stretcher ASC 196
+1 Rare Candy MEG 125
+1 Premium Power Pro MEG 124
+1 Switch MEG 130
+1 Secret Box TWM 163
+2 Cynthia's Power Weight DRI 162
+1 Powerglass SFA 63
+2 Battle Cage PFL 85
+
+Energy: 8
+5 Fighting Energy MEE 14
+3 Rocky Fighting Energy POR 87
+
+Total Cards: 60

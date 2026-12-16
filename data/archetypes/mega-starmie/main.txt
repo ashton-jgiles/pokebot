@@ -1,0 +1,33 @@
+Pokémon: 17
+3 Snorunt ASC 46
+2 Mega Froslass ex ASC 47
+2 Froslass TWM 53
+3 Munkidori TWM 95
+2 Staryu POR 20
+2 Mega Starmie ex POR 21
+1 Yveltal MEG 88
+1 Budew ASC 16
+1 Meowth ex POR 62
+
+Trainer: 33
+4 Lillie's Determination MEG 119
+3 Hilda WHT 84
+3 Boss's Orders MEG 114
+2 Crispin SCR 133
+2 Lucian TWM 157
+1 Wally's Compassion MEG 132
+1 Salvatore TEF 160
+4 Buddy-Buddy Poffin TEF 144
+4 Poké Pad POR 81
+4 Ultra Ball MEG 131
+2 Night Stretcher ASC 196
+3 Risky Ruins MEG 127
+
+Energy: 10
+4 Water Energy MEE 11
+3 Darkness Energy MEE 15
+1 Legacy Energy TWM 167
+1 Ignition Energy WHT 86
+1 Bubbly Water Energy CRI 84
+
+Total Cards: 60

@@ -1,0 +1,35 @@
+Pokémon: 18
+4 Team Rocket's Tarountula DRI 19
+4 Team Rocket's Spidops DRI 20
+2 Team Rocket's Mewtwo ex DRI 81
+2 Team Rocket's Articuno DRI 51
+1 Team Rocket's Wobbuffet DRI 82
+1 Team Rocket's Mimikyu DRI 87
+1 Team Rocket's Sneasel DRI 128
+1 Lillie's Clefairy ex JTG 56
+1 Team Rocket's Zapdos DRI 70
+1 Shaymin DRI 10
+
+Trainer: 30
+3 Team Rocket's Giovanni DRI 174
+3 Team Rocket's Proton DRI 177
+3 Team Rocket's Ariana DRI 171
+2 Team Rocket's Archer DRI 170
+1 Team Rocket's Petrel DRI 176
+1 Lillie's Determination MEG 119
+4 Team Rocket's Transceiver DRI 178
+4 Ultra Ball MEG 131
+2 Night Stretcher ASC 196
+1 Energy Switch MEG 115
+1 Brave Bangle WHT 80
+1 Maximum Belt TEF 154
+3 Team Rocket's Factory DRI 173
+1 Team Rocket's Watchtower DRI 180
+
+Energy: 12
+5 Grass Energy MEE 9
+4 Team Rocket's Energy DRI 182
+2 Psychic Energy MEE 13
+1 Lightning Energy MEE 12
+
+Total Cards: 60
