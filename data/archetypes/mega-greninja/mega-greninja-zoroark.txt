@@ -1,0 +1,34 @@
+Pokémon: 22
+4 Froakie CRI 20
+2 Frogadier CRI 21
+3 Mega Greninja ex CRI 22
+1 Greninja ex TWM 106
+3 N's Zorua JTG 97
+4 N's Zoroark ex JTG 98
+2 Budew ASC 16
+1 Fezandipiti ex ASC 142
+1 Meowth ex POR 62
+1 Patrat CRI 70
+
+Trainer: 31
+4 Lillie's Determination MEG 119
+2 Boss's Orders MEG 114
+1 Ciphermaniac's Codebreaking TEF 145
+1 AZ's Tranquility CRI 76
+1 Lana's Aid TWM 155
+1 Wally's Compassion MEG 132
+1 Judge POR 76
+4 Ultra Ball MEG 131
+4 Buddy-Buddy Poffin TEF 144
+3 Poké Pad POR 81
+2 Rare Candy MEG 125
+2 Energy Retrieval SVI 171
+1 Special Red Card CRI 82
+2 Air Balloon ASC 181
+2 Surfing Beach MEG 129
+
+Energy: 7
+6 Water Energy MEE 11
+1 Neo Upper Energy TEF 162
+
+Total Cards: 60
