@@ -1,0 +1,60 @@
+{
+  "requires": [
+    {
+      "hand_has": {
+        "kind": "energy",
+        "type": "fire",
+        "basic": true
+      }
+    }
+  ],
+  "effects": [
+    {
+      "op": "discard_from_hand",
+      "filter": {
+        "kind": "energy",
+        "type": "fire",
+        "basic": true
+      }
+    },
+    {
+      "op": "choose_one",
+      "options": [
+        [
+          {
+            "op": "discard_from_target",
+            "target": {
+              "any_of": [
+                {
+                  "has_tool": true
+                },
+                {
+                  "has_special_energy": true
+                }
+              ]
+            },
+            "cards": [
+              {
+                "any_of": [
+                  {
+                    "kind": "trainer",
+                    "trainer": "tool"
+                  },
+                  {
+                    "kind": "energy",
+                    "special": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "op": "discard_stadium"
+          }
+        ]
+      ]
+    }
+  ]
+}

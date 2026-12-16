@@ -1,0 +1,45 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Spiky Rolling": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_used_last_turn": "Spiky Rolling"
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 80
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Stun Needle": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "condition": "paralyzed",
+              "op": "special_condition"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

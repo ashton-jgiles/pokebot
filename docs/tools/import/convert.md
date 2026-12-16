@@ -71,7 +71,7 @@ TCGdex doesn't record rule boxes, so some things need a person to check:
 | "TCGdex lists this as basic Energy, but it has rules text" | A Special Energy that TCGdex labels `Normal` |
 | "has more than one Weakness; only the first is kept" | Rare older cards |
 | "an evolution card that doesn't say what it evolves from" (a problem) | A Stage 1 or Stage 2 with no `evolveFrom`, after corrections |
-| "Trainer with no rules text" (a problem) | A Trainer whose text TCGdex doesn't have |
+| "Trainer with no rules text" (a problem) | A Trainer whose text TCGdex doesn't have. `--standard` drops it and counts the card by its effects: its own, or a Trainer of the same name's (as the import links it), else missing "no text to play it by" |
 
 The importer prints notes and problems under **Needs review**.
 

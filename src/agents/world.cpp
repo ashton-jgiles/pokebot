@@ -54,6 +54,9 @@ namespace pokebot {
                 for (const DeckCard& card : player.deck) {
                     visit(card.card);
                 }
+                for (const DeckCard& card : player.prizes) {
+                    visit(card.card);
+                }
                 for (const CardIndex card : player.resolving) {
                     visit(card);
                 }
@@ -73,6 +76,9 @@ namespace pokebot {
                     if (seen.pokemon.tool != kNoCard) {
                         visit(seen.pokemon.tool);
                     }
+                    if (seen.pokemon.tool2 != kNoCard) {
+                        visit(seen.pokemon.tool2);
+                    }
                 };
                 if (player.active) {
                     in_play(*player.active);
@@ -88,7 +94,7 @@ namespace pokebot {
             const std::size_t hand_size = view.hand_size;
             const std::size_t hidden_hand = hand_size - view.hand.size();
             const std::size_t prizes = view.prize_count;
-            if (view.hand.size() > hand_size || pool.size() != deck_size - view.deck.size() + hidden_hand + prizes) {
+            if (view.hand.size() > hand_size || view.prizes.size() > prizes || pool.size() != deck_size - view.deck.size() + hidden_hand + prizes - view.prizes.size()) {
                 throw std::logic_error("World: the observation's hidden cards don't add up (" + std::to_string(pool.size()) + " unplaced)");
             }
             std::size_t next = 0;
@@ -110,9 +116,15 @@ namespace pokebot {
                 player.hand.push_back(pool[next++]);
                 dealt.hand.push_back(player.hand.back());
             }
-            for (std::size_t i = 0; i < prizes; ++i) {
-                player.prizes.push_back(pool[next++]);
+            std::array<CardIndex, kPrizeCount> prize_slots{};
+            prize_slots.fill(kNoCard);
+            for (const DeckCard& card : view.prizes) {
+                prize_slots[std::size_t{card.from_top}] = card.card;
             }
+            for (std::size_t i = 0; i < prizes; ++i) {
+                player.prizes.push_back(prize_slots[i] != kNoCard ? prize_slots[i] : pool[next++]);
+            }
+            player.face_up_prizes = view.face_up_prizes;
             player.discard = view.discard;
             player.lost_zone = view.lost_zone;
             if (view.active) {
@@ -125,6 +137,7 @@ namespace pokebot {
             player.stadium = view.stadium;
             player.stadium_half = view.stadium_half;
             player.mulligans = view.mulligans;
+            player.prize_cut_used = view.prize_cut_used;
             return player;
         }
 

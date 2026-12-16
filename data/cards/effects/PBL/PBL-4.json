@@ -1,0 +1,39 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Lively Cutter": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_healed": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 200
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Leaf Guard": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "takes_less",
+          "amount": 50,
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

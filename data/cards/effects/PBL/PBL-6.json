@@ -1,0 +1,38 @@
+{
+  "abilities": {
+    "Hide 'n' Sneak": {
+      "passive": [
+        {
+          "modify": "prevent_effects",
+          "abilities": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Matcha Spin": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "discard",
+              "filter": {
+                "kind": "pokemon",
+                "has_ability": "Hide 'n' Sneak"
+              },
+              "at_least": 6
+            }
+          },
+          "then": [
+            {
+              "op": "counters_to",
+              "count": 4,
+              "each": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Cursed Blast": {
+      "effects": [
+        {
+          "op": "counters_to",
+          "count": 13
+        },
+        {
+          "op": "knock_out",
+          "on": "self"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Shadow Bind": {
+      "effects": [
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "abilities": {
+    "Inviting Wink": {
+      "trigger": "evolved",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "from_opponent_hand",
+              "to": "bench",
+              "any": true,
+              "filter": {
+                "kind": "pokemon",
+                "stage": "basic"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

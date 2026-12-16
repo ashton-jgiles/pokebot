@@ -1,0 +1,30 @@
+Pokémon: 9
+4 Mega Kangaskhan ex MEG 182
+1 Fezandipiti ex ASC 288
+1 Reshiram ex WHT 166
+2 Talonflame ex DLR 124
+1 Meowth ex POR 121
+1 Iron Thorns ex TWM 196
+2 Ethan's Ho-Oh ex DRI 230
+2 Mega Rayquaza ex DLR 138
+2 Latias ex SSP 239
+
+Trainer: 12
+2 Crispin SCR 164
+3 Lillie's Determination MEG 169
+1 Adventure Lantern DLR 126
+4 Energy Switch PBL 107
+2 Legendary Pyroduct DLR 95
+1 Hero's Cape TEF 152
+2 Switch PFL 123
+2 Boss's Orders PAL 248
+3 Judge DRI 222
+2 Legendary Pyroduct DLR 94
+4 Ultra Ball ASC 264
+3 Cyrano SSP 230
+
+Energy: 2
+5 Basic {L} Energy MEE 12
+10 Basic {R} Energy MEE 10
+
+Total Cards: 60

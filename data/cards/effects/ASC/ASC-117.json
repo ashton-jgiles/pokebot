@@ -1,0 +1,36 @@
+{
+  "abilities": {
+    "Double Type": {
+      "passive": [
+        {
+          "modify": "extra_type",
+          "types": [
+            "fighting",
+            "psychic"
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Counter Jewel": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_prizes_at_most": 2
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 100,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

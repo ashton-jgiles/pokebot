@@ -1,0 +1,10 @@
+{
+  "passive": [
+    {
+      "modify": "survive_knock_out",
+      "if_full_hp": true,
+      "from_opponent": true,
+      "discard": true
+    }
+  ]
+}

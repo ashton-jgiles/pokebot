@@ -1,0 +1,37 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Born to Slack": {
+      "passive": [
+        {
+          "modify": "cant_attack",
+          "if": [
+            {
+              "count_in": {
+                "of": "in_play",
+                "player": "opponent",
+                "filter": {
+                  "rule_box": true
+                },
+                "at_most": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Great Swing": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

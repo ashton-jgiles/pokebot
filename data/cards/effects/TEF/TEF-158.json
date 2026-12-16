@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "op": "attach_to",
+      "from": "discard",
+      "each": true,
+      "target": {
+        "future": true
+      },
+      "filter": {
+        "kind": "energy",
+        "basic": true
+      }
+    }
+  ]
+}

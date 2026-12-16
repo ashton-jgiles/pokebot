@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Slumbering Smack": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "special_condition",
+          "condition": "asleep",
+          "player": "each"
+        },
+        {
+          "op": "lasting",
+          "effect": "damage_bonus",
+          "amount": 100,
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Abrupt Flash": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_evolved_from": "Misty's Staryu"
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 80
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

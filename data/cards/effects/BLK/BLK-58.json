@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Tighten Up": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "opponent_discards",
+          "count": 2
+        }
+      ]
+    }
+  }
+}

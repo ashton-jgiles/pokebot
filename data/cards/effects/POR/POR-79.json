@@ -1,0 +1,21 @@
+{
+  "requires": [
+    {
+      "count_at_least": {
+        "of": "deck",
+        "at_least": 1
+      }
+    }
+  ],
+  "effects": [
+    {
+      "op": "discard_from_hand",
+      "count": 60,
+      "up_to": true
+    },
+    {
+      "op": "draw",
+      "until": 5
+    }
+  ]
+}

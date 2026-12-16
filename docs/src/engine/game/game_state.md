@@ -79,7 +79,10 @@ the table must outlive every `GameState` that uses it.
 | `tool` | Attached Tool, or `kNoCard` |
 | `damage_counters` | Each is 10 damage |
 | `turn_played` | Turn it came into play or last evolved (0 = setup); used by the evolution rules |
-| `special` | Its [Special Conditions](../actions/conditions.md): `asleep`, `confused`, `paralyzed`, `burned`, `poison` (counters per Checkup, 0 = not Poisoned), `paralyzed_turn`; `any()` |
+| `special` | Its [Special Conditions](../actions/conditions.md): `asleep`, `confused`, `paralyzed`, `burned`, `poison` (counters per Checkup, 0 = not Poisoned), `confusion` (counters when Confusion stops an attack, 0 = the usual 3), `paralyzed_turn`; `any()` |
+| `knocked_out` | Set by a `knock_out` effect; the next Knock Out check Knocks it Out whatever its HP |
+| `promoted_turn` | The turn it last moved from the Bench to the Active Spot (a retreat, a switch or a promotion) |
+| `damaged_turn`, `damage_taken` | The turn it last took damage from an attack, and how much that turn |
 
 `id()` returns the **bottom** card. It never changes while the Pokémon stays in play, even when it
 evolves, retreats or changes slot, so effects, events and history use it to name a Pokémon. Slots
@@ -92,6 +95,7 @@ returns `nullptr` once it has left play.
 |---|---|
 | `deck` | `back()` is the **top** card, so drawing is a cheap `pop_back()` |
 | `hand`, `prizes`, `discard`, `lost_zone` | The other zones |
+| `face_up_prizes` | Prize cards turned face up; a card leaves the list when it stops being a Prize card |
 | `active` | `std::optional<PokemonInPlay>`; empty only while choosing a new Active, or after the game is decided |
 | `bench` | Up to `kMaxBenchSize` (8) Pokémon; how many are allowed is [`rules::bench_size`](../rules/rules.md) |
 | `resolving` | Up to 2 Trainer cards being played, while their effect runs |
@@ -104,6 +108,8 @@ returns `nullptr` once it has left play.
 `energy_attached`, `supporter_played`, `stadium_played`, `stadium_used`, `retreated`: the
 once-per-turn limits. `attacks_used` counts attacks this turn (Festival Lead allows two), and
 `abilities_used` lists the [Abilities used](../actions/abilities.md) as `AbilityUse{pokemon, card, index}`.
+`supporter` is the Supporter played from the hand this turn (`kNoCard` for none), for `supporter_played`.
+`extra_prizes` is how many more Prize cards this turn's Knock Outs of the opponent's Pokémon by attacks give (Unown).
 They're reset at the start of every turn.
 
 ## `AttackRef` and `EffectContext`
@@ -122,14 +128,15 @@ An effect part way through: who it's for (`EffectContext`), which compiled progr
 card, `ProgramKind` (`Attack` or `Trainer`), index), what to do when it finishes (`AfterEffect`), the next step (`pc`), and
 the choices made so far (`chosen`, `chosen_pokemon`), and two working numbers: the attack's
 `damage` so far and the latest `value` (heads, or cards moved), plus the chosen `targets` and
-`chosen_attack`. `GameState::effects` stacks up to 4. See the
+`chosen_attack`, and the `subject` ("that Pokémon": the one a trigger names, or the one the effect last
+attached Energy to). `GameState::effects` stacks up to `kMaxBenchSize + 4` (12). See the
 [interpreter](../effects/interpreter.md).
 
 ## `LastingEffect`
 
 An effect that lasts for a turn: `kind`, the `player` it affects, the `pokemon` it's on (or
 `kNoCard` for the whole player), an `attack` (for "can't use this attack"), `amount` and `only_ex`
-(for a damage bonus), and the `turn` it applies during. `GameState::lasting` holds up to 8. See
+(for a damage bonus), where its filter is (`filtered`, `source`, `step`), and the `turn` it applies during. `GameState::lasting` holds up to 12. See
 [lasting effects](../actions/lasting.md).
 
 ## `GameHistory`
@@ -145,7 +152,9 @@ last turn"). `history.turns` keeps three `TurnRecord`s:
 
 A `TurnRecord` holds whose turn it was, how many of each player's Pokémon were Knocked Out
 (`knocked_out`) and how many of those were by an attack (`knocked_out_by_attack`, not counting
-Pokémon Checkup), and the attack used (`attacker` id and `AttackRef`; `kNoCard` if none).
+Pokémon Checkup), and the attack used (`attacker` id and `AttackRef`; `kNoCard` if none), the
+Prize cards each player took (`prizes_taken`) and each Knock Out (`knock_outs`: the Pokémon's top
+card, its owner, and whether an attack did it; up to 8).
 `begin_turn` shifts them along.
 More facts (cards played, once-per-game effects) join as the cards that need them arrive.
 
@@ -187,8 +196,8 @@ same number of win conditions. The rulebook's tiebreaker game isn't modeled.
 | `flags` | `TurnFlags` for the current turn |
 | `history` | `GameHistory`: this turn and the two before |
 | `pending` | Stack of up to 8 open decisions; `back()` is decided first |
-| `effects` | Stack of up to 4 running effects ([`EffectRun`](#effectrun)) |
-| `lasting` | Up to 8 [lasting effects](#lastingeffect) |
+| `effects` | Stack of up to 12 running effects ([`EffectRun`](#effectrun)) |
+| `lasting` | Up to 12 [lasting effects](#lastingeffect) |
 | `knowledge` | What each player knows ([`Knowledge`](#knowledge)) |
 | `rng` | The game's random number generator |
 | `result` | `GameResult` |

@@ -1,0 +1,14 @@
+{
+  "abilities": {
+    "Lava Zone": {
+      "trigger": "opponent_to_bench",
+      "once_per_turn": false,
+      "effects": [
+        {
+          "op": "special_condition",
+          "condition": "burned"
+        }
+      ]
+    }
+  }
+}

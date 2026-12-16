@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Spiritual End": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "discard",
+              "filter": {
+                "has_ability": "Hide 'n' Sneak"
+              },
+              "at_least": 13
+            }
+          },
+          "then": [
+            {
+              "op": "multiply_counters",
+              "targets": 2,
+              "factor": 4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

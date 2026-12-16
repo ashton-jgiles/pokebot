@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Spiteful Evolution": {
+      "requires": [
+        {
+          "not_first_turn": true
+        }
+      ],
+      "effects": [
+        {
+          "op": "evolve_from_deck",
+          "on": "self",
+          "from": "hand"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "moved_at_least": 1
+          },
+          "then": [
+            {
+              "op": "counters_on_self",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

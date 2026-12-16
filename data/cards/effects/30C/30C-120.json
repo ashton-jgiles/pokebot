@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Bouncy Circle": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 30,
+          "for_each": {
+            "of": "benched",
+            "filter": {
+              "max_hp": 30
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Trio-Cheehoo": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_in": {
+              "of": "hand",
+              "at_least": 3,
+              "at_most": 3
+            }
+          },
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

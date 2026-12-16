@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Settle the Score": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 60,
+          "for_each": {
+            "of": "prizes_taken_last_turn",
+            "player": "opponent"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "attacks": {
+    "Metal Block": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "takes_less",
+          "amount": 100,
+          "until": "opponents_next_turn",
+          "from": {
+            "stage": "evolution"
+          }
+        }
+      ]
+    }
+  }
+}

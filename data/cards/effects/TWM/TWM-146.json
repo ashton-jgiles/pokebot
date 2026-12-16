@@ -1,0 +1,14 @@
+{
+  "requires": [
+    {
+      "supporter_played": {}
+    }
+  ],
+  "effects": [
+    {
+      "op": "heal_to",
+      "amount": 10,
+      "each": true
+    }
+  ]
+}

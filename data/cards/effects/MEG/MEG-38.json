@@ -1,0 +1,33 @@
+{
+  "abilities": {
+    "Fall Back to Reload": {
+      "trigger": "to_bench",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "attach_from_hand",
+              "count": 2,
+              "up_to": true,
+              "filter": {
+                "kind": "energy",
+                "type": "water",
+                "basic": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Aqua Launcher": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  }
+}

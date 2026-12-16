@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Wrapped in Wind": {
+      "effects": [
+        {
+          "op": "attach_from_hand",
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          }
+        }
+      ]
+    },
+    "Hurricane": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "move_attached_energy",
+          "to": "bench",
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          }
+        }
+      ]
+    }
+  }
+}

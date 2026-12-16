@@ -1,0 +1,18 @@
+{
+  "passive": [
+    {
+      "modify": "attack_cost",
+      "add": -1,
+      "filter": {
+        "name_prefix": "Hop's"
+      }
+    },
+    {
+      "modify": "damage_dealt",
+      "add": 30,
+      "filter": {
+        "name_prefix": "Hop's"
+      }
+    }
+  ]
+}

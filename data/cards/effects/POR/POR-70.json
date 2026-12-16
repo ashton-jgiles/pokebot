@@ -1,0 +1,14 @@
+{
+  "attack_holder": {
+    "name": "Mega Zygarde ex"
+  },
+  "attacks": {
+    "Geobuster": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  }
+}

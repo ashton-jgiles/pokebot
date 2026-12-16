@@ -1,2 +1,0 @@
-slope 1
-offset 0

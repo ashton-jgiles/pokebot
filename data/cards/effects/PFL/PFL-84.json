@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Gale Thrust": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "promoted_this_turn": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 170
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Spiky Hopper": {
+      "effects": [
+        {
+          "op": "ignore_defender_effects"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

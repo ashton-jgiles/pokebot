@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <exception>
 #include <fstream>
+#include <iterator>
 #include <utility>
 
 #include "convert.hpp"
@@ -11,8 +12,34 @@ namespace pokebot::import {
 
     namespace {
 
+        constexpr const char* kTeraNote = "Pokemon ex: check whether it's Tera, then add its rules to ";
+        constexpr const char* kProvidesNote = "Special Energy: fill in what it provides in its effects file";
+        constexpr const char* kNoTextNote = "Trainer with no rules text";
+
+        nlohmann::json effects_of(const std::filesystem::path& effects_dir, const std::string& id) {
+            std::ifstream in(card_file(effects_dir, id), std::ios::binary);
+            if (!in) {
+                return nlohmann::json::object();
+            }
+            const nlohmann::json effects = nlohmann::json::parse(in, nullptr, false);
+            return effects.is_object() ? effects : nlohmann::json::object();
+        }
+
+        bool settled_by(const std::string& note, const nlohmann::json& effects) {
+            if (note.starts_with(kTeraNote)) {
+                return effects.contains("rules");
+            }
+            if (note == kProvidesNote) {
+                return effects.contains("provides") || effects.contains("provides_when");
+            }
+            if (note == kNoTextNote) {
+                return std::any_of(effects.items().begin(), effects.items().end(), [](const auto& item) { return item.key() != "note" && item.key() != "source"; });
+            }
+            return false;
+        }
+
         bool effects_file_sets(const std::filesystem::path& effects_dir, const std::string& id, const char* key) {
-            std::ifstream in(effects_dir / (id + ".json"), std::ios::binary);
+            std::ifstream in(card_file(effects_dir, id), std::ios::binary);
             if (!in) {
                 return false;
             }
@@ -57,9 +84,10 @@ namespace pokebot::import {
         const std::string& id = imported.id;
         standard_printing_[id] = standard_legal(card);
         const Conversion conversion = convert_card(card, id);
-        std::filesystem::create_directories(places_.generated);
-        std::ofstream(places_.generated / (id + ".json"), std::ios::binary) << nlohmann::json(conversion.card).dump(2) << '\n';
+        std::filesystem::create_directories(card_file(places_.generated, id).parent_path());
+        std::ofstream(card_file(places_.generated, id), std::ios::binary) << nlohmann::json(conversion.card).dump(2) << '\n';
         const std::string label = id + " " + imported.name;
+        review_ids_[label] = id;
         const bool provides_written = effects_file_sets(places_.effects, id, "provides");
         for (const std::string& problem : conversion.problems) {
             review_[label].push_back(problem);
@@ -71,13 +99,24 @@ namespace pokebot::import {
             review_[label].push_back(note);
         }
         if (conversion.tera_unknown && !effects_file_sets(places_.effects, id, "rules")) {
-            review_[label].push_back("Pokemon ex: check whether it's Tera, then add effects/" + id + ".json with its rules");
+            review_[label].push_back(kTeraNote + card_file("effects", id).generic_string());
         }
     }
 
     void DeckImporter::finish() {
         links_ = link_reprints(places_.generated, places_.effects);
         stored_ = translate_generated(places_.generated, places_.effects);
+        for (auto it = review_.begin(); it != review_.end();) {
+            const std::string& id = review_ids_.at(it->first);
+            nlohmann::json effects = effects_of(places_.effects, id);
+            if (effects.empty()) {
+                if (const auto link = links_.find(id); link != links_.end()) {
+                    effects = effects_of(places_.effects, link->second);
+                }
+            }
+            std::erase_if(it->second, [&](const std::string& note) { return settled_by(note, effects); });
+            it = it->second.empty() ? review_.erase(it) : std::next(it);
+        }
     }
 
     Readiness DeckImporter::readiness(const Decklist& deck, const CardDB& db) const {

@@ -1,0 +1,38 @@
+{
+  "abilities": {
+    "Compound Eyes": {
+      "passive": [
+        {
+          "modify": "damage_dealt",
+          "add": 50,
+          "against": {
+            "has_any_ability": true
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Shocking Web": {
+      "effects": [
+        {
+          "condition": {
+            "self_has_energy": {
+              "type": "lightning"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 80,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

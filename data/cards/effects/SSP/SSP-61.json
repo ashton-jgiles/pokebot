@@ -1,0 +1,37 @@
+{
+  "attacks": {
+    "Crushing Pulse": {
+      "effects": [
+        {
+          "op": "from_opponent_hand",
+          "all": true,
+          "filter": {
+            "any_of": [
+              {
+                "trainer": "item"
+              },
+              {
+                "trainer": "tool"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "Energy Short": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy",
+            "player": "opponent"
+          },
+          "op": "set_damage",
+          "per": 20
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

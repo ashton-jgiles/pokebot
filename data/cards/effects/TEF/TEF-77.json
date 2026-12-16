@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Supportive Singing": {
+      "effects": [
+        {
+          "op": "heal_to",
+          "amount": 100,
+          "on": "bench",
+          "target": {
+            "ancient": true
+          }
+        }
+      ]
+    }
+  }
+}

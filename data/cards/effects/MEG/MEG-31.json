@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Scorching Earth": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "opponent_stadium_in_play": true
+          },
+          "then": [
+            {
+              "op": "discard_stadium"
+            },
+            {
+              "op": "lasting",
+              "effect": "no_stadiums",
+              "until": "opponents_next_turn",
+              "on": "player",
+              "player": "opponent"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

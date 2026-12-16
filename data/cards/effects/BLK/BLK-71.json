@@ -1,0 +1,11 @@
+{
+  "attacks": {
+    "Scout": {
+      "effects": [
+        {
+          "op": "reveal_hand"
+        }
+      ]
+    }
+  }
+}

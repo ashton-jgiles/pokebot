@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Brighten and Burn": {
+      "effects": [
+        {
+          "op": "look_at_top",
+          "to": "discard",
+          "up_to": true,
+          "rest": "top"
+        }
+      ]
+    }
+  }
+}

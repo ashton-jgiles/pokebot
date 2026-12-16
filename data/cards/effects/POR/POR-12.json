@@ -1,0 +1,30 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Sniper's Eye": {
+      "passive": [
+        {
+          "modify": "attack_cost",
+          "ignore": "colorless",
+          "if": [
+            {
+              "opponent_hand_exactly": 4
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Crushing Arrow": {
+      "effects": [
+        {
+          "on": "active",
+          "op": "discard_target_energy"
+        }
+      ]
+    }
+  }
+}

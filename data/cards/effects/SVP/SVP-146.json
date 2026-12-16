@@ -1,0 +1,32 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Cobalt Command": {
+      "passive": [
+        {
+          "modify": "damage_dealt",
+          "add": 20,
+          "applies_to": "yours",
+          "filter": {
+            "future": true,
+            "not_name": "Iron Crown ex"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Twin Shotels": {
+      "effects": [
+        {
+          "op": "damage_to",
+          "targets": 2,
+          "amount": 50,
+          "ignore_effects": true
+        }
+      ]
+    }
+  }
+}

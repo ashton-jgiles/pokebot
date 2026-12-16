@@ -1,0 +1,41 @@
+{
+  "attacks": {
+    "Incendiary Pillar": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "discard",
+              "filter": {
+                "kind": "energy",
+                "basic": true,
+                "type": "fire"
+              },
+              "at_least": 10
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 100
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Burn It All Up": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Explosiveness": {
+      "setup_active": true
+    }
+  },
+  "attacks": {
+    "Turbo Flare": {
+      "effects": [
+        {
+          "count": 3,
+          "filter": {
+            "basic": true,
+            "kind": "energy"
+          },
+          "from": "deck",
+          "on": "bench",
+          "op": "attach_spread",
+          "shuffle": false,
+          "up_to": true
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  }
+}

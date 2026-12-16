@@ -105,7 +105,7 @@ namespace pokebot::import {
 
     nlohmann::json TcgdexClient::card(const CardRef& ref) {
         const std::string id = card_id(ref);
-        return cached_get(options_.cache_dir / "cards" / (id + ".json"), "/cards/" + id);
+        return cached_get(options_.cache_dir / "cards" / ref.set_code / (id + ".json"), "/cards/" + id);
     }
 
     nlohmann::json TcgdexClient::cached_get(const std::filesystem::path& cache_file, const std::string& api_path) {

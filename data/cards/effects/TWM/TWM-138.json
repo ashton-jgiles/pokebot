@@ -1,0 +1,25 @@
+{
+  "abilities": {
+    "Wicked Tail": {
+      "trigger": "evolved",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "flip_coins",
+              "count": 2
+            },
+            {
+              "op": "discard_random",
+              "to": "deck",
+              "for_each": {
+                "of": "heads"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

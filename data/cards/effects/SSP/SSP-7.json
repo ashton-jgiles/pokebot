@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Evo-Powder": {
+      "effects": [
+        {
+          "op": "evolve_from_deck",
+          "each": true,
+          "on": "bench"
+        }
+      ]
+    }
+  }
+}

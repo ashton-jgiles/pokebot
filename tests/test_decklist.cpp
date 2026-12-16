@@ -47,6 +47,14 @@ TEST_CASE("handles Windows line endings and missing total", "[decklist]") {
     CHECK(deck.entries[0].number == 130);
 }
 
+TEST_CASE("reads TCG Live's PR-SV promo code as SVP", "[decklist]") {
+    const auto deck = parse("3 Steven's Beldum PR-SV 207\n");
+    REQUIRE(deck.entries.size() == 1);
+    CHECK(deck.entries[0].set_code == "SVP");
+    CHECK(deck.entries[0].number == 207);
+    CHECK(deck.entries[0].name == "Steven's Beldum");
+}
+
 TEST_CASE("rejects a total that doesn't match the cards", "[decklist]") {
     CHECK_THROWS_AS(parse("4 Dreepy TWM 128\nTotal Cards: 60\n"), DecklistError);
 }

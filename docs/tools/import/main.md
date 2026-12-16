@@ -16,7 +16,7 @@ Run from the repository root; all paths are relative to it.
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]
 ./build/debug/tools/import/pokebot-import.exe --card-text [--decks | ID...]
 ./build/debug/tools/import/pokebot-import.exe --worklist
-./build/debug/tools/import/pokebot-import.exe --review data/cards/batches/NNN.txt
+./build/debug/tools/import/pokebot-import.exe --review FILE
 ```
 
 A directory stands for every `.txt` decklist in it and its subdirectories, in sorted order (so `data/decks` includes
@@ -59,7 +59,7 @@ are processed once):
    "Telepathic Psychic Energy", and basic Energy is skipped, since decklists write it as `Basic {D} Energy`.
    A set code that isn't in `sets.json`, such as `PAF` for an older printing, is
    [found through TCGdex's series](tcgdex.md#set-codes).
-3. Apply [`corrections.json`](../../data/cards/README.md#correctionsjson), convert it with [`convert_card`](convert.md) and write `data/cards/generated/<id>.json`.
+3. Apply [`corrections.json`](../../data/cards/README.md#correctionsjson), convert it with [`convert_card`](convert.md) and write `data/cards/generated/<set>/<id>.json`.
 4. Collect any review notes.
 
 Then it prints the review notes and a summary, and [links reprints](standard.md#reprints): every card in
@@ -83,7 +83,7 @@ data/decks/dragapult.txt
   ok    TWM 130  Dragapult ex
   ...
 Needs review:
-  XYZ-12 Newmon ex: Pokemon ex: check whether it's Tera, then add effects/XYZ-12.json with its rules
+  XYZ-12 Newmon ex: Pokemon ex: check whether it's Tera, then add its rules to effects/XYZ/XYZ-12.json
   ...
 
 80 distinct cards, 0 network requests, 0 failures, 0 name mismatches
@@ -215,9 +215,8 @@ that don't come back the same or whose facts disagree: the list C3.3's sign-off 
 
 ## `--worklist`: the cards still to draft
 
-Loads `generated/` and `effects/`, checks [the engine list and the text list](../../src/cards/db/card_db.md#load_card_lists)
-against them, and writes [the worklist](worklist.md) to `data/cards/work/worklist.json`: every card still missing
-effects and on neither list, the cards of `data/decks` and `data/archetypes` first, each with its missing parts' text
+Loads `generated/` and `effects/` and writes [the worklist](worklist.md) to `data/cards/work/worklist.json`: every
+card still missing effects, the cards of `data/decks` and `data/archetypes` first, each with its missing parts' text
 and what the translator read of them. It uses no network. Then it prints the counts:
 
 ```
@@ -231,11 +230,9 @@ The 20 largest groups, of ...:
    ...  attack: nothing read
    ...  attack: draw
    ...
-
-On the engine list: 0; on the text list: 0
 ```
 
-It exits with 0, or with 1 if the cards or the lists don't load.
+It exits with 0, or with 1 if the cards don't load.
 
 ## `--review`: the review sheet for a batch
 
@@ -293,9 +290,8 @@ M3b's audits are run with it and checked by hand, each text against its effects.
 | `data/cards/raw/` | read + write (cache) | no |
 | `data/cards/generated/` | write (cards, `same_as` and `translation`); with `--standard`, every Standard printing | no |
 | `data/cards/effects/` | read; with `--commit-translations`, write | yes |
-| `data/cards/engine-list.json`, `data/cards/text-list.json` | read with `--worklist` | yes |
 | `data/cards/work/worklist.json` | write with `--worklist` | no |
-| `data/cards/batches/NNN.txt` | read with `--review` | yes |
+| a file of card ids, one a line | read with `--review` | your choice |
 | `data/cards/work/review-NNN.md` | write with `--review` | no |
 
 See [`docs/data`](../../data/cards/README.md) for the formats.

@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Ground Crasher": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "stadium_in_play": true
+          },
+          "then": [
+            {
+              "op": "damage_to",
+              "each": true,
+              "on": "bench",
+              "amount": 30
+            },
+            {
+              "op": "discard_stadium"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

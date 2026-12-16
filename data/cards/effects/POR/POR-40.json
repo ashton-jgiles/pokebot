@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Twister Spewing": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "supporter_played": {
+              "name": "Tarragon"
+            }
+          },
+          "then": [
+            {
+              "op": "discard_deck_top",
+              "count": 3,
+              "player": "opponent"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

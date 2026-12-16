@@ -1,0 +1,12 @@
+{
+  "abilities": {
+    "Damp": {
+      "passive": [
+        {
+          "modify": "no_knock_out_abilities",
+          "applies_to": "all"
+        }
+      ]
+    }
+  }
+}

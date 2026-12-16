@@ -1,0 +1,35 @@
+{
+  "rules": [
+    "ex",
+    "tera"
+  ],
+  "attacks": {
+    "Larimar Rain": {
+      "effects": [
+        {
+          "op": "attach_spread",
+          "from": "deck_top",
+          "look": 20,
+          "any": true,
+          "filter": {
+            "kind": "energy"
+          }
+        }
+      ]
+    },
+    "Power Splash": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy"
+          },
+          "op": "set_damage",
+          "per": 40
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

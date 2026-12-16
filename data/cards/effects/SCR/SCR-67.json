@@ -1,0 +1,36 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Time to Chow Down": {
+      "trigger": "evolved",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "heal_to",
+              "each": true,
+              "target": {
+                "stage": "evolution"
+              },
+              "all": true,
+              "discard_energy": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Wonder Shine": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

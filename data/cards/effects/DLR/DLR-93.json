@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "op": "heal_to",
+      "player": "each",
+      "each": true,
+      "amount": 50
+    }
+  ]
+}

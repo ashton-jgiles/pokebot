@@ -1,0 +1,41 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Pummeling Payback": {
+      "trigger": "any_damaged_by_attack",
+      "once_per_turn": false,
+      "requires": [
+        {
+          "that_is_self": true
+        }
+      ],
+      "effects": [
+        {
+          "op": "counters_to",
+          "on": "active",
+          "per": 2,
+          "for_each": {
+            "of": "self_energy",
+            "filter": {
+              "type": "metal"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Rock Tomb": {
+      "effects": [
+        {
+          "effect": "cant_retreat",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

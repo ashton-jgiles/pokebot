@@ -1,0 +1,20 @@
+{
+  "attacks": {
+    "Cleaning Up": {
+      "effects": [
+        {
+          "op": "discard_attached",
+          "targets": 2,
+          "up_to": true,
+          "target": {
+            "has_tool": true
+          },
+          "filter": {
+            "kind": "trainer",
+            "trainer": "tool"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -57,6 +57,115 @@ namespace pokebot {
             return j.contains("effects") ? j.at("effects") : json::array();
         }
 
+        json abilities_json(const CardDef& c) {
+            json abilities = json::array();
+            for (const auto& a : c.abilities) {
+                json ability = {{"name", a.name}, {"text", a.text}, {"effects", a.effects}};
+                if (!a.passive.empty()) {
+                    ability["passive"] = a.passive;
+                }
+                if (!a.requirements.empty()) {
+                    ability["requires"] = a.requirements;
+                }
+                if (!a.once_per_turn) {
+                    ability["once_per_turn"] = false;
+                }
+                if (a.one_per_name) {
+                    ability["one_per_name"] = true;
+                }
+                if (a.active_only) {
+                    ability["active_only"] = true;
+                }
+                if (a.bench_only) {
+                    ability["bench_only"] = true;
+                }
+                if (a.no_stack) {
+                    ability["no_stack"] = true;
+                }
+                if (a.trigger != Trigger::None) {
+                    ability["trigger"] = to_string(a.trigger);
+                }
+                if (!a.no_effect.empty()) {
+                    ability["no_effect"] = a.no_effect;
+                }
+                if (a.from_hand) {
+                    ability["from_hand"] = true;
+                }
+                if (a.setup_active) {
+                    ability["setup_active"] = true;
+                }
+                if (a.also_on_knock_out) {
+                    ability["also_on_knock_out"] = true;
+                }
+                if (!a.rule.empty()) {
+                    ability["rule"] = a.rule;
+                }
+                abilities.push_back(ability);
+            }
+            return abilities;
+        }
+
+        json attacks_json(const CardDef& c) {
+            json attacks = json::array();
+            for (const auto& a : c.attacks) {
+                attacks.push_back({{"name", a.name},
+                                   {"cost", energy_list(a.cost)},
+                                   {"damage", a.damage},
+                                   {"damage_mod", name_of(kDamageMods, a.damage_mod)},
+                                   {"text", a.text},
+                                   {"effects", a.effects}});
+                if (a.first_turn) {
+                    attacks.back()["first_turn"] = true;
+                }
+                if (!a.cost_change.empty()) {
+                    attacks.back()["cost_change"] = a.cost_change;
+                }
+                if (!a.requirements.empty()) {
+                    attacks.back()["requires"] = a.requirements;
+                }
+            }
+            return attacks;
+        }
+
+        void read_abilities(const json& j, CardDef& c) {
+            for (const auto& a : j.value("abilities", json::array())) {
+                Ability ability;
+                ability.name = required<std::string>(a, "name");
+                ability.text = a.value("text", "");
+                ability.effects = effects_or_empty(a);
+                ability.passive = a.value("passive", json::array());
+                ability.requirements = a.value("requires", json::array());
+                ability.once_per_turn = a.value("once_per_turn", true);
+                ability.one_per_name = a.value("one_per_name", false);
+                ability.active_only = a.value("active_only", false);
+                ability.bench_only = a.value("bench_only", false);
+                ability.no_stack = a.value("no_stack", false);
+                ability.trigger = trigger_from_string(a.value("trigger", "none"));
+                ability.no_effect = a.value("no_effect", "");
+                ability.from_hand = a.value("from_hand", false);
+                ability.setup_active = a.value("setup_active", false);
+                ability.also_on_knock_out = a.value("also_on_knock_out", false);
+                ability.rule = a.value("rule", "");
+                c.abilities.push_back(std::move(ability));
+            }
+        }
+
+        void read_attacks(const json& j, CardDef& c) {
+            for (const auto& a : j.value("attacks", json::array())) {
+                Attack atk;
+                atk.name = required<std::string>(a, "name");
+                atk.cost = parse_energy_list(a.value("cost", json::array()));
+                atk.damage = a.value("damage", 0);
+                atk.damage_mod = parse_enum<DamageMod>(kDamageMods, a.value("damage_mod", "none"), "damage modifier");
+                atk.text = a.value("text", "");
+                atk.effects = effects_or_empty(a);
+                atk.first_turn = a.value("first_turn", false);
+                atk.cost_change = a.value("cost_change", json::array());
+                atk.requirements = a.value("requires", json::array());
+                c.attacks.push_back(std::move(atk));
+            }
+        }
+
     } // namespace
 
     std::string_view to_string(EnergyType type) {
@@ -111,6 +220,9 @@ namespace pokebot {
             rules.push_back("ace_spec");
         }
         j["rules"] = rules;
+        if (c.ancient || c.future) {
+            j["tags"] = json::array({c.ancient ? "ancient" : "future"});
+        }
 
         if (c.kind == CardKind::Pokemon) {
             j["stage"] = name_of(kStages, c.stage);
@@ -123,47 +235,8 @@ namespace pokebot {
             j["resistance"] = c.resistance ? json{{"type", to_string(c.resistance->type)}, {"amount", c.resistance->amount}} : json(nullptr);
             j["retreat"] = c.retreat;
 
-            json abilities = json::array();
-            for (const auto& a : c.abilities) {
-                json ability = {{"name", a.name}, {"text", a.text}, {"effects", a.effects}};
-                if (!a.passive.empty()) {
-                    ability["passive"] = a.passive;
-                }
-                if (!a.requirements.empty()) {
-                    ability["requires"] = a.requirements;
-                }
-                if (!a.once_per_turn) {
-                    ability["once_per_turn"] = false;
-                }
-                if (a.one_per_name) {
-                    ability["one_per_name"] = true;
-                }
-                if (a.active_only) {
-                    ability["active_only"] = true;
-                }
-                if (a.trigger != Trigger::None) {
-                    ability["trigger"] = to_string(a.trigger);
-                }
-                if (!a.no_effect.empty()) {
-                    ability["no_effect"] = a.no_effect;
-                }
-                abilities.push_back(ability);
-            }
-            j["abilities"] = abilities;
-
-            json attacks = json::array();
-            for (const auto& a : c.attacks) {
-                attacks.push_back({{"name", a.name},
-                                   {"cost", energy_list(a.cost)},
-                                   {"damage", a.damage},
-                                   {"damage_mod", name_of(kDamageMods, a.damage_mod)},
-                                   {"text", a.text},
-                                   {"effects", a.effects}});
-                if (a.first_turn) {
-                    attacks.back()["first_turn"] = true;
-                }
-            }
-            j["attacks"] = attacks;
+            j["abilities"] = abilities_json(c);
+            j["attacks"] = attacks_json(c);
 
         } else {
             if (c.kind == CardKind::Trainer) {
@@ -191,12 +264,45 @@ namespace pokebot {
             if (c.discard_at_end_of_turn) {
                 j["discard_at_end_of_turn"] = true;
             }
+            if (c.stays_in_discard) {
+                j["stays_in_discard"] = true;
+            }
+            if (!c.replaces.empty()) {
+                j["replaces"] = c.replaces;
+            }
+            if (c.prize_cut_once) {
+                j["prize_cut_once"] = true;
+            }
+            if (!c.returns.empty()) {
+                j["returns"] = c.returns;
+            }
             if (c.first_turn) {
                 j["first_turn"] = true;
             }
             if (c.two_halves) {
                 j["two_halves"] = true;
             }
+            if (!c.abilities.empty()) {
+                j["abilities"] = abilities_json(c);
+            }
+            if (!c.attacks.empty()) {
+                j["attacks"] = attacks_json(c);
+            }
+            if (!c.as_pokemon.empty()) {
+                j["as_pokemon"] = c.as_pokemon;
+            }
+            if (!c.attack_holder.is_null()) {
+                j["attack_holder"] = c.attack_holder;
+            }
+            if (!c.reflip.is_null()) {
+                j["reflip"] = c.reflip;
+            }
+            if (!c.attach_only.is_null()) {
+                j["attach_only"] = c.attach_only;
+            }
+        }
+        if (!c.only_swapped_in.empty()) {
+            j["only_swapped_in"] = c.only_swapped_in;
         }
     }
 
@@ -222,6 +328,16 @@ namespace pokebot {
                     throw CardDataError("unknown rule '" + rule + "'");
                 }
             }
+            for (const auto& t : j.value("tags", json::array())) {
+                const auto tag = t.get<std::string>();
+                if (tag == "ancient") {
+                    c.ancient = true;
+                } else if (tag == "future") {
+                    c.future = true;
+                } else {
+                    throw CardDataError("unknown tag '" + tag + "'");
+                }
+            }
 
             if (c.kind == CardKind::Pokemon) {
                 c.stage = parse_enum<Stage>(kStages, required<std::string>(j, "stage"), "stage");
@@ -235,31 +351,8 @@ namespace pokebot {
                     c.resistance = Resistance{energy_type_from_string(required<std::string>(r, "type")), required<int>(r, "amount")};
                 }
                 c.retreat = j.value("retreat", 0);
-                for (const auto& a : j.value("abilities", json::array())) {
-                    Ability ability;
-                    ability.name = required<std::string>(a, "name");
-                    ability.text = a.value("text", "");
-                    ability.effects = effects_or_empty(a);
-                    ability.passive = a.value("passive", json::array());
-                    ability.requirements = a.value("requires", json::array());
-                    ability.once_per_turn = a.value("once_per_turn", true);
-                    ability.one_per_name = a.value("one_per_name", false);
-                    ability.active_only = a.value("active_only", false);
-                    ability.trigger = trigger_from_string(a.value("trigger", "none"));
-                    ability.no_effect = a.value("no_effect", "");
-                    c.abilities.push_back(std::move(ability));
-                }
-                for (const auto& a : j.value("attacks", json::array())) {
-                    Attack atk;
-                    atk.name = required<std::string>(a, "name");
-                    atk.cost = parse_energy_list(a.value("cost", json::array()));
-                    atk.damage = a.value("damage", 0);
-                    atk.damage_mod = parse_enum<DamageMod>(kDamageMods, a.value("damage_mod", "none"), "damage modifier");
-                    atk.text = a.value("text", "");
-                    atk.effects = effects_or_empty(a);
-                    atk.first_turn = a.value("first_turn", false);
-                    c.attacks.push_back(std::move(atk));
-                }
+                read_abilities(j, c);
+                read_attacks(j, c);
 
             } else {
                 if (c.kind == CardKind::Trainer) {
@@ -275,9 +368,25 @@ namespace pokebot {
                 c.trigger = trigger_from_string(j.value("trigger", "none"));
                 c.provides_when = j.value("provides_when", json::array());
                 c.discard_at_end_of_turn = j.value("discard_at_end_of_turn", false);
+                c.stays_in_discard = j.value("stays_in_discard", false);
+                c.replaces = j.value("replaces", "");
+                c.prize_cut_once = j.value("prize_cut_once", false);
+                c.returns = j.value("returns", json::object());
                 c.first_turn = j.value("first_turn", false);
                 c.two_halves = j.value("two_halves", false);
+                read_abilities(j, c);
+                read_attacks(j, c);
+                c.as_pokemon = j.value("as_pokemon", json::object());
+                c.attack_holder = j.value("attack_holder", json());
+                c.reflip = j.value("reflip", json());
+                c.attach_only = j.value("attach_only", json());
+                if (c.is_fossil()) {
+                    c.stage = Stage::Basic;
+                    c.hp = c.as_pokemon.value("hp", 0);
+                    c.types = {energy_type_from_string(c.as_pokemon.value("type", "colorless"))};
+                }
             }
+            c.only_swapped_in = j.value("only_swapped_in", "");
         } catch (const json::exception& e) {
             throw CardDataError(std::string("bad card data: ") + e.what());
         }

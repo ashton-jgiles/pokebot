@@ -1,0 +1,36 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Snow Camouflage": {
+      "passive": [
+        {
+          "modify": "prevent_effects",
+          "trainers": "items_supporters"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Crushing Press": {
+      "effects": [
+        {
+          "effects": [
+            {
+              "op": "discard_stadium"
+            },
+            {
+              "amount": 140,
+              "op": "add_damage"
+            }
+          ],
+          "op": "may"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

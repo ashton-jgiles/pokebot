@@ -1,0 +1,22 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Blizzard Burst": {
+      "effects": [
+        {
+          "each": true,
+          "for_each": {
+            "of": "prizes_taken",
+            "player": "opponent"
+          },
+          "on": "bench",
+          "op": "damage_to",
+          "per": 10
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

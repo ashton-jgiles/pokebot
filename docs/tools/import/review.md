@@ -4,18 +4,17 @@
 **Library:** `pokebot_import_lib` · **Namespace:** `pokebot::import`
 
 C3.4's review sheet: what a batch of drafted effects files says, beside the cards' real text, for the user to read in
-the editor. `pokebot-import --review data/cards/batches/NNN.txt` ([the command](main.md#--review-the-review-sheet-for-a-batch))
+the editor. `pokebot-import --review FILE` ([the command](main.md#--review-the-review-sheet-for-a-batch))
 writes it to `data/cards/work/review-NNN.md`, which git ignores, since it holds card text.
 
 ```cpp
-const Review review = build_review("001", read_batch("data/cards/batches/001.txt"), generated_dir, effects_dir);
+const Review review = build_review("001", read_batch("001.txt"), generated_dir, effects_dir);
 std::ofstream(file) << review_markdown(review);
 ```
 
 ## A batch
 
-`data/cards/batches/NNN.txt`: card ids, one a line, committed, so a batch found wrong can be looked at again as a
-whole. `read_batch` reads it, skipping blank lines and spaces, and throws for an id there twice or a file with no ids.
+A file of card ids, one a line, anywhere (C3's batch files are gone since C3.19, in git history). `read_batch` reads it, skipping blank lines and spaces, and throws for an id there twice or a file with no ids.
 The file's name (`001`) is the batch's name, and as a number the seed of the random choice.
 
 ## Each card

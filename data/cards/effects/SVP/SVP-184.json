@@ -1,0 +1,27 @@
+{
+  "abilities": {
+    "Extra Helpings": {
+      "passive": [
+        {
+          "modify": "damage_dealt",
+          "add": 30,
+          "applies_to": "yours",
+          "filter": {
+            "name_prefix": "Hop's"
+          },
+          "no_stack": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Dynamic Press": {
+      "effects": [
+        {
+          "amount": 80,
+          "op": "damage_self"
+        }
+      ]
+    }
+  }
+}

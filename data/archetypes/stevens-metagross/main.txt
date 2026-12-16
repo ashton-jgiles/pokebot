@@ -1,0 +1,33 @@
+Pokémon: 12
+2 Empoleon ex PFL 114
+3 Steven's Metagross ex ASC 289
+3 Steven's Beldum PR-SV 207
+1 Lillie's Clefairy ex ASC 280
+1 Mega Mawile ex MEG 162
+1 Meowth ex POR 121
+2 Steven's Metang DRI 144
+1 Mega Skarmory ex POR 106
+1 Dialga MEG 95
+2 Genesect ex BLK 169
+2 Piplup PFL 98
+1 Latias ex SSP 239
+
+Trainer: 12
+4 Lillie's Determination MEG 169
+3 Buddy-Buddy Poffin MEG 167
+2 Energy Recycler POR 108
+1 Hero's Cape TEF 152
+2 Night Stretcher MEG 173
+4 Rare Candy MEG 175
+3 Boss's Orders PAL 248
+2 Brock's Scouting JTG 179
+3 Team Rocket's Petrel DRI 226
+1 Full Metal Lab TEF 148
+2 Ultra Ball ASC 264
+1 Battle Cage PFL 116
+
+Energy: 2
+5 Basic {P} Energy MEE 13
+7 Basic {M} Energy MEE 16
+
+Total Cards: 60

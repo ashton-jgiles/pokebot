@@ -1,0 +1,23 @@
+{
+  "abilities": {
+    "Wafting Heal": {
+      "trigger": "evolved",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "heal_to",
+              "on": "active",
+              "target": {
+                "type": "grass"
+              },
+              "all": true,
+              "discard_energy": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "attacks": {
+    "Infernal Slash": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "hand",
+              "filter": {
+                "kind": "energy",
+                "basic": true,
+                "type": "fire"
+              },
+              "at_least": 4
+            }
+          },
+          "then": [
+            {
+              "op": "discard_from_hand",
+              "count": 4,
+              "filter": {
+                "kind": "energy",
+                "basic": true,
+                "type": "fire"
+              }
+            },
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

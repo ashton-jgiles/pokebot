@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Vengeful Cannon": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 20,
+          "for_each": {
+            "of": "benched_damage_counters",
+            "filter": {
+              "type": "fighting"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

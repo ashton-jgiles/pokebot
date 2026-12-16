@@ -1,0 +1,27 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Multi Adapter": {
+      "passive": [
+        {
+          "modify": "extra_tool",
+          "applies_to": "yours",
+          "filter": {
+            "name_has": "Rotom"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Thunderbolt": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  }
+}

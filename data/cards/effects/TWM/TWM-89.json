@@ -1,0 +1,23 @@
+{
+  "abilities": {
+    "Festival Lead": {
+      "passive": [
+        {
+          "modify": "attacks_per_turn",
+          "set": 2,
+          "if_stadium": "Festival Grounds"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Sneaky Placement": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "counters_to"
+        }
+      ]
+    }
+  }
+}

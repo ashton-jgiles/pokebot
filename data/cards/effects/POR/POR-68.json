@@ -1,0 +1,18 @@
+{
+  "as_pokemon": {
+    "hp": 60,
+    "type": "colorless"
+  },
+  "abilities": {
+    "Intimidating Jaw": {
+      "passive": [
+        {
+          "add": -30,
+          "applies_to": "opponents",
+          "if_active": true,
+          "modify": "damage_dealt"
+        }
+      ]
+    }
+  }
+}

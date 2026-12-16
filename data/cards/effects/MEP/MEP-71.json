@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Nullifying Zero": {
+      "effects": [
+        {
+          "op": "damage_to",
+          "each": true,
+          "flip_each": true,
+          "amount": 150
+        }
+      ]
+    },
+    "Gaia Wave": {
+      "effects": [
+        {
+          "amount": 30,
+          "effect": "takes_less",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

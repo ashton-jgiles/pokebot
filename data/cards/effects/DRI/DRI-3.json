@@ -1,0 +1,41 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Buzzing Boost": {
+      "trigger": "promoted",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "search_deck",
+              "count": 3,
+              "filter": {
+                "kind": "energy",
+                "type": "grass",
+                "basic": true
+              },
+              "to": "self"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Jet Cyclone": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "move_attached_energy",
+          "to": "bench",
+          "count": 3
+        }
+      ]
+    }
+  }
+}

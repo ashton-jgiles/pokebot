@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Neurokinesis": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 10,
+          "for_each": {
+            "of": "damage_counters_in_play",
+            "player": "opponent"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

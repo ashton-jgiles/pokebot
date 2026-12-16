@@ -1,0 +1,16 @@
+{
+  "abilities": {
+    "Cursed Blast": {
+      "effects": [
+        {
+          "op": "counters_to",
+          "count": 5
+        },
+        {
+          "op": "knock_out",
+          "on": "self"
+        }
+      ]
+    }
+  }
+}

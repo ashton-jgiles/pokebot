@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Rocket Mirror": {
+      "effects": [
+        {
+          "op": "move_counters",
+          "all": true,
+          "source_bench": true,
+          "source": {
+            "name_prefix": "Team Rocket's"
+          },
+          "on": "active"
+        }
+      ]
+    }
+  }
+}

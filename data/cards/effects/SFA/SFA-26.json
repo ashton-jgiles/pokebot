@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Iron Smasher": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_in_play_has": {
+              "future": true
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Smashing Wing": {
+      "effects": [
+        {
+          "op": "move_attached_energy",
+          "count": 2,
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

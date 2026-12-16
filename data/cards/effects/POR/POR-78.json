@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "op": "heal_to",
+      "on": "active",
+      "amount": 20
+    },
+    {
+      "op": "recover",
+      "one": true
+    }
+  ]
+}

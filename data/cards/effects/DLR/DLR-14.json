@@ -1,0 +1,22 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Magical Bullet": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "damage_to",
+          "amount": 120,
+          "on": "bench",
+          "target": {
+            "damaged": true
+          }
+        }
+      ]
+    }
+  }
+}

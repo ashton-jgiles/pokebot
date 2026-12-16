@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Homeward Chime": {
+      "effects": [
+        {
+          "op": "shuffle_into_deck",
+          "player": "you",
+          "on": "bench"
+        }
+      ]
+    }
+  }
+}

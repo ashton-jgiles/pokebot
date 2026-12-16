@@ -1,0 +1,27 @@
+{
+  "abilities": {
+    "Daunting Gaze": {
+      "passive": [
+        {
+          "modify": "no_play",
+          "if_active": true,
+          "cards": {
+            "kind": "trainer",
+            "trainer": "item"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Cracking Stomp": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    }
+  }
+}

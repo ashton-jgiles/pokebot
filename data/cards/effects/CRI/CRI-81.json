@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "op": "lasting",
+      "effect": "cant_retreat",
+      "until": "opponents_next_turn",
+      "on": "player",
+      "player": "opponent",
+      "target": {
+        "poisoned": true
+      }
+    }
+  ]
+}

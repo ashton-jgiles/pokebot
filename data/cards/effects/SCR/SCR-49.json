@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Disorienting Flash": {
+      "effects": [
+        {
+          "op": "special_condition",
+          "condition": "confused",
+          "count": 8
+        }
+      ]
+    },
+    "Thunderous Bolt": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

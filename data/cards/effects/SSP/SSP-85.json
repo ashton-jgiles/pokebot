@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Beckoning Tail": {
+      "requires": [
+        {
+          "hand_has": {
+            "name": "Chill Teaser Toy"
+          }
+        },
+        {
+          "opponent_has_benched": true
+        }
+      ],
+      "effects": [
+        {
+          "op": "discard_from_hand",
+          "filter": {
+            "name": "Chill Teaser Toy"
+          }
+        },
+        {
+          "op": "switch_active",
+          "player": "opponent"
+        }
+      ]
+    }
+  }
+}

@@ -39,8 +39,9 @@ namespace pokebot {
         const CardDef& def(CardIndex card) const { return *defs_[card]; }
         explicit CardTable(const std::array<const CardDef*, kMaxCards>& defs) : defs_(defs) { find_damage_passives(); }
         bool has_damage_passives() const { return damage_passives_; }
-        bool has_modifier(Modifies what) const { return ((modifier_kinds_ >> static_cast<unsigned>(what)) & 1U) != 0; }
+        bool has_modifier(Modifies what) const { return ((modifier_kinds_ >> static_cast<unsigned>(what)) & std::uint64_t{1}) != 0; }
         bool has_energy_modifiers() const { return energy_modifiers_; }
+        bool has_attach_rules() const { return attach_rules_; } // an attach_only Energy, or an extra_tool passive, is in a deck
 
         // A copy with each player's cards numbered in a random order (each player keeps their range).
         // Players see card numbers, so decklist order would tell them what the opponent's deck holds.
@@ -51,8 +52,9 @@ namespace pokebot {
 
         std::array<const CardDef*, kMaxCards> defs_{};
         bool damage_passives_ = false;
-        std::uint32_t modifier_kinds_ = 0;
+        std::uint64_t modifier_kinds_ = 0;
         bool energy_modifiers_ = false;
+        bool attach_rules_ = false;
     };
 
     struct SpecialConditions {
@@ -61,6 +63,7 @@ namespace pokebot {
         bool burned = false;
         bool confused = false;
         std::uint8_t poison = 0;
+        std::uint8_t confusion = 0; // damage counters when Confusion stops an attack, if not 3
         std::uint16_t paralyzed_turn = 0;
 
         bool any() const { return asleep || paralyzed || burned || confused || poison > 0; }
@@ -72,9 +75,15 @@ namespace pokebot {
         FixedVector<CardIndex, kMaxEvolutionStack> stack;
         FixedVector<CardIndex, kDeckSize> energy;
         CardIndex tool = kNoCard;
+        CardIndex tool2 = kNoCard; // a second Tool, while an extra_tool passive allows one
         std::uint16_t damage_counters = 0;
         std::uint16_t turn_played = 0;
+        std::uint16_t healed_turn = 0;
+        std::uint16_t promoted_turn = 0;
+        std::uint16_t damaged_turn = 0;
+        std::uint16_t damage_taken = 0; // by attacks during `damaged_turn`
         SpecialConditions special;
+        bool knocked_out = false;
 
         CardIndex id() const { return stack.front(); }
         CardIndex top() const { return stack.back(); }
@@ -93,6 +102,8 @@ namespace pokebot {
         CardIndex stadium = kNoCard;
         CardIndex stadium_half = kNoCard;
         std::uint8_t mulligans = 0;
+        bool prize_cut_used = false;                        // this player's once-a-game Prize cut (Legacy Energy) has been applied
+        FixedVector<CardIndex, kPrizeCount> face_up_prizes; // Prize cards turned face up: both players see them while they stay Prize cards
 
         bool operator==(const PlayerState&) const = default;
     };
@@ -109,11 +120,16 @@ namespace pokebot {
     struct TurnFlags {
         bool energy_attached = false;
         bool supporter_played = false;
+        CardIndex supporter = kNoCard;
         bool stadium_played = false;
         bool stadium_used = false;
         bool retreated = false;
+        bool turn_ends = false;
+        bool reflip_used = false; // a Tool's once-a-turn flipping again (Backtrack Badge) has been used
+        std::uint8_t extra_prizes = 0;
         std::uint8_t attacks_used = 0;
         FixedVector<AbilityUse, 12> abilities_used;
+        FixedVector<CardIndex, 8> returning; // Special Energy its holder's attack discarded, to come back after the attack
 
         bool operator==(const TurnFlags&) const = default;
     };
@@ -123,6 +139,7 @@ namespace pokebot {
         Main,
         AfterMain,
         Checkup,
+        EndOfTurn, // the end-of-turn Tool effects are running, before Pokemon Checkup
     };
 
     enum class DecisionKind : std::uint8_t {
@@ -196,6 +213,7 @@ namespace pokebot {
         CardIndex chosen_pokemon = kNoCard;
         std::int16_t damage = 0;                           // the attack's damage so far
         std::int16_t value = 0;                            // heads flipped, or cards just moved
+        std::int16_t dealt = 0;                            // the damage the attack's damage step did
         FixedVector<CardIndex, kMaxBenchSize + 1> targets; // ids of the Pokemon chosen as targets
         AttackRef chosen_attack;
         std::uint8_t target_index = 0;   // which target a loop over the targets is on
@@ -203,6 +221,8 @@ namespace pokebot {
         bool ignore_defender = false;    // the attack isn't affected by effects on the Defending Pokemon
         bool ignore_weakness = false;
         bool ignore_resistance = false;
+        bool as_attack = false;      // a Supporter's effect used as an attack's effect (use_supporter)
+        CardIndex subject = kNoCard; // "that Pokemon": the one the trigger names, or the one last attached to
 
         bool operator==(const EffectRun&) const = default;
     };
@@ -220,8 +240,20 @@ namespace pokebot {
         bool from_basic = false;
         bool attacker_no_rule_box = false;
         std::optional<EnergyType> attacker_type;
+        bool filtered = false;      // the filter is `step` of the program `source`
+        CardIndex holder = kNoCard; // the effect lasts only while this Pokemon is its owner's Active Pokemon
+        ProgramRef source;
+        std::uint8_t step = 0;
 
         bool operator==(const LastingEffect&) const = default;
+    };
+
+    struct KnockOutRecord {
+        CardIndex top = kNoCard;
+        std::uint8_t owner = 0;
+        bool by_attack = false;
+
+        bool operator==(const KnockOutRecord&) const = default;
     };
 
     struct TurnRecord {
@@ -230,6 +262,8 @@ namespace pokebot {
         std::array<std::uint8_t, kPlayers> knocked_out_by_attack{};
         CardIndex attacker = kNoCard;
         AttackRef attack;
+        std::array<std::uint8_t, kPlayers> prizes_taken{};
+        FixedVector<KnockOutRecord, 8> knock_outs;
 
         bool operator==(const TurnRecord&) const = default;
     };
@@ -292,8 +326,8 @@ namespace pokebot {
         TurnFlags flags;
         GameHistory history;
         FixedVector<Decision, 8> pending;
-        FixedVector<EffectRun, 4> effects;
-        FixedVector<LastingEffect, 8> lasting;
+        FixedVector<EffectRun, kMaxBenchSize + 4> effects;
+        FixedVector<LastingEffect, 12> lasting;
         Knowledge knowledge;
         Rng rng;
         GameResult result = GameResult::Ongoing;

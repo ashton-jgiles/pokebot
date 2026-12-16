@@ -1,0 +1,35 @@
+{
+  "abilities": {
+    "Tyrannically Gutsy": {
+      "passive": [
+        {
+          "modify": "max_hp",
+          "add": 150,
+          "if": [
+            {
+              "self_has_energy": {
+                "special": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Wreak Havoc": {
+      "effects": [
+        {
+          "op": "flip_until_tails"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "discard_deck_top",
+          "player": "opponent"
+        }
+      ]
+    }
+  }
+}

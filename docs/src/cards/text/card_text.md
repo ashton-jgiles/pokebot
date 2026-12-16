@@ -163,6 +163,31 @@ const std::string text = write_attack_text(card.attacks[0]);
   its name", or "… that have … in their name".
 - **`look_at_top`** with a `filter` is "put a {D} Pokémon you find there" (or "up to 3 … you find there"), to the Bench
   "onto your Bench", and with `"rest": "shuffle"` "Shuffle the other cards back into your deck.".
+- **`evolve_from_deck`** is "search your deck for a card that evolves from this Pokémon (1 of your Pokémon, each of
+  your Benched Pokémon, or "choose up to N of your … Pokémon. For each of those Pokémon, …") and put it onto that
+  Pokémon to evolve it. Then, shuffle your deck."
+- **`knock_out`** is "Knock Out 1 of your opponent's Pokémon", "your opponent's Active Pokémon is Knocked Out", "both
+  Active Pokémon are Knocked Out", or "this Pokémon is Knocked Out", which in an Ability is a sentence of its own:
+  "If you use this Ability, this Pokémon is Knocked Out." After a condition on the opponent's Active Pokémon it is
+  "…, it is Knocked Out"; `opponent_active_has: "any"` is "is affected by a Special Condition". A flip of 3 or more
+  with every one heads is "If all of them are heads", and `damage_self` in an attack that does no damage drops "also".
+- **`reveal_hand`** is "Your opponent reveals their hand", and a count of their hand with a filter after it is "for
+  each Energy card you find there". **`from_opponent_hand`** is "your opponent reveals their hand, and you discard up
+  to 2 Item cards you find there" ("choose an Energy card you find there and put it on the bottom of their deck",
+  "put … onto their Bench"); in a `may`, "have your opponent reveal their hand and you put …". A `draw` with
+  `for_each` is "draw a card for each …", and after shuffling your hand into your deck, "Then, draw …".
+- **`attack_cost`** is "attacks used by this Pokémon cost {C} less (for each …)", "Blood Moon used by this Pokémon
+  costs …", "ignore all Colorless Energy in the costs of attacks used by …", "this Pokémon can use the Double-Edge
+  attack for {P}", or "when the Tera Pokémon this card is attached to uses an attack, that attack costs 1 Energy
+  less. (The Energy can be of any type.)"; its `if` conditions lead ("If you have Tornadus, Thundurus, Landorus, and
+  Enamorus in play, …"). An attack's `cost_change` is "this attack can be used for {D}" or "ignore all Energy in this
+  attack's cost".
+- **A passive's `if`** leads its sentence ("If this Pokémon has no Energy attached, it has no Retreat Cost."; on a Tool,
+  "that Pokémon"); Metal Bridge's form is "All of your Pokémon that have {M} Energy attached have no Retreat Cost."
+  A Stadium's `supporter_played` requirement is "Once during each player's turn, if they played a Supporter card from
+  their hand this turn, they may …" (an attack's condition keeps "during this turn"). The count `retreat_cost` is "for each {C} in your opponent's Active
+  Pokémon's Retreat Cost", and the opponent's Active Retreat Cost passive is "Your opponent's Active Evolution
+  Pokémon's Retreat Cost is {C} more."
 
 ## What it can't write yet
 

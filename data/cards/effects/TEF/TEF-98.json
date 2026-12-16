@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Magnetic Burst": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "energy_in_play",
+              "at_least": 3
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 70
+            }
+          ]
+        },
+        {
+          "op": "ignore_weakness"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

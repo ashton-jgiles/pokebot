@@ -1,0 +1,17 @@
+{
+  "trigger": "damaged_by_attack",
+  "effects": [
+    {
+      "op": "counters_to",
+      "count": 4,
+      "on": "active"
+    }
+  ],
+  "requires": [
+    {
+      "self_is": {
+        "type": "darkness"
+      }
+    }
+  ]
+}

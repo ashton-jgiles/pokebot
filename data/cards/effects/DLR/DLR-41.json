@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Raid": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_evolved_from": "Wattrel"
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 90
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

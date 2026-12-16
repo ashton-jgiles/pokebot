@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Target Together": {
+      "effects": [
+        {
+          "op": "damage_to",
+          "per": 50,
+          "flip_for_each": {
+            "of": "in_play",
+            "filter": {
+              "name_has": "Tauros"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

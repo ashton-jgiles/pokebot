@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Ground Melter": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "stadium_in_play": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 60
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        },
+        {
+          "op": "discard_stadium"
+        }
+      ]
+    },
+    "Allure": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "draw"
+        }
+      ]
+    }
+  }
+}

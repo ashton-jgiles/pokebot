@@ -1,0 +1,27 @@
+{
+  "requires": [
+    {
+      "has_benched": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "switch_active"
+    },
+    {
+      "op": "may",
+      "effects": [
+        {
+          "op": "attach_spread",
+          "from": "your_pokemon",
+          "source": "that",
+          "on": "active",
+          "any": true,
+          "filter": {
+            "kind": "energy"
+          }
+        }
+      ]
+    }
+  ]
+}

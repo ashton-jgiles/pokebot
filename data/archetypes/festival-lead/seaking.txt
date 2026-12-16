@@ -1,0 +1,29 @@
+Pokémon: 18
+4 Grookey TWM 14
+4 Thwackey TWM 15
+3 Goldeen TWM 44
+1 Goldeen PBL 13
+4 Seaking PRE 21
+1 Psyduck ASC 39
+1 Shaymin DRI 10
+
+Trainer: 36
+4 Lillie's Determination MEG 119
+4 Gladion's Final Battle PBL 77
+1 Boss's Orders MEG 114
+4 Ultra Ball MEG 131
+4 Poké Pad POR 81
+4 Buddy-Buddy Poffin TEF 144
+2 Night Stretcher ASC 196
+1 Secret Box TWM 163
+1 Sacred Ash DRI 168
+1 Tool Scrapper ASC 212
+3 Brave Bangle WHT 80
+3 Air Balloon ASC 181
+4 Festival Grounds TWM 149
+
+Energy: 6
+4 Mist Energy TEF 161
+2 Grass Energy MEE 9
+
+Total Cards: 60

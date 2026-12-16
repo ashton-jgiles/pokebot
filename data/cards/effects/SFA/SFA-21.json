@@ -1,0 +1,40 @@
+{
+  "attacks": {
+    "Healing Pirouette": {
+      "effects": [
+        {
+          "op": "heal_to",
+          "amount": 20,
+          "each": true
+        }
+      ]
+    },
+    "Crescent Purge": {
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "prize_face_up"
+            }
+          ]
+        },
+        {
+          "op": "if",
+          "condition": {
+            "moved_at_least": 1
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 80
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "op": "look_at_top",
+      "count": 7,
+      "bottom": true,
+      "take": 1,
+      "up_to": true,
+      "reveal": true,
+      "filter": {
+        "kind": "pokemon"
+      },
+      "rest": "shuffle"
+    }
+  ]
+}

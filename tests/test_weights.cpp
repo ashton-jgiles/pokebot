@@ -49,12 +49,10 @@ namespace {
         return weights;
     }
 
-    std::filesystem::path hand_file() {
-        return std::filesystem::path(POKEBOT_SOURCE_DIR) / "data/weights/hand.txt";
-    }
-
     std::string hand_text() {
-        std::ifstream in(hand_file());
+        const TempFile file("weights-hand");
+        save_weights(file.path, default_weights());
+        std::ifstream in(file.path);
         return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
     }
 
@@ -64,14 +62,6 @@ TEST_CASE("weights survive saving and loading exactly", "[weights]") {
     const TempFile file("weights-saved");
     save_weights(file.path, some_weights());
     CHECK(load_weights(file.path) == some_weights());
-}
-
-TEST_CASE("the hand weights file holds the default weights", "[weights]") {
-    CHECK(load_weights(hand_file()) == default_weights());
-}
-
-TEST_CASE("the learned weights are those of the file A2 kept", "[weights]") {
-    CHECK(load_weights(std::filesystem::path(POKEBOT_SOURCE_DIR) / "data/weights/a2/fitted-nonneg.txt") == learned_weights());
 }
 
 TEST_CASE("IS-MCTS and the endgame agent use the learned weights by default, the others the hand-set ones", "[weights]") {
@@ -175,7 +165,9 @@ TEST_CASE("on the real decks, the saved hand weights play the default's games, a
     if (!real) {
         SKIP("no generated card data; run pokebot-import first");
     }
-    const Weights hand = load_weights(hand_file());
+    const TempFile file("weights-default");
+    save_weights(file.path, default_weights());
+    const Weights hand = load_weights(file.path);
     const pokebot::CardTable table(real->db, real->deck("basic-box"), real->deck("dragapult"));
     const auto play = [&](std::uint64_t seed, const Weights& weights) {
         pokebot::GreedyAgent first(seed * 2, 1, weights);

@@ -1,0 +1,21 @@
+{
+  "abilities": {
+    "Unnerve": {
+      "passive": [
+        {
+          "modify": "prevent_effects",
+          "trainers": "items_supporters"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Dragon Pulse": {
+      "effects": [
+        {
+          "op": "discard_deck_top"
+        }
+      ]
+    }
+  }
+}

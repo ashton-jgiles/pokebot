@@ -1,0 +1,24 @@
+{
+  "requires": [
+    {
+      "knocked_out_last_turn": {
+        "name_prefix": "Team Rocket's"
+      }
+    }
+  ],
+  "effects": [
+    {
+      "op": "shuffle_hand_into_deck",
+      "player": "each"
+    },
+    {
+      "op": "draw",
+      "count": 5
+    },
+    {
+      "op": "draw",
+      "count": 3,
+      "player": "opponent"
+    }
+  ]
+}

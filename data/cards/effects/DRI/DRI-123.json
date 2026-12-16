@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Corrosive Sludge": {
+      "effects": [
+        {
+          "op": "lasting",
+          "effect": "end_of_turn_discard",
+          "on": "defending",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

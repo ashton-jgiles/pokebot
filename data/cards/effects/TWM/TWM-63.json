@@ -1,0 +1,31 @@
+{
+  "attacks": {
+    "Undulating Slice": {
+      "effects": [
+        {
+          "op": "counters_on_self",
+          "up_to": true,
+          "count": 9
+        },
+        {
+          "op": "set_damage",
+          "per": 20,
+          "for_each": {
+            "of": "moved"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Aurora Gain": {
+      "effects": [
+        {
+          "amount": 20,
+          "op": "heal_self"
+        }
+      ]
+    }
+  }
+}

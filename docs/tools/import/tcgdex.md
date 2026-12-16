@@ -78,7 +78,7 @@ data/cards/raw/
 ├── bulk/me03.json        a whole set's cards, from set_cards
 ├── series/sv.json        a series' sets, for set codes
 ├── set-codes.json        the set codes found
-└── cards/me03-062.json   one file per card
+└── cards/POR/me03-062.json   one file per card, in a folder per set code
 ```
 
 - A cached file is used instead of the network unless `refresh` is set.

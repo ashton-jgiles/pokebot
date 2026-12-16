@@ -60,6 +60,7 @@ namespace pokebot {
                 cards(p.stack);
                 cards(p.energy);
                 card(p.tool);
+                card(p.tool2);
                 add(p.damage_counters);
                 add(p.turn_played);
                 add(p.special.asleep);
@@ -67,6 +68,7 @@ namespace pokebot {
                 add(p.special.burned);
                 add(p.special.confused);
                 add(p.special.poison);
+                add(p.special.confusion);
                 add(p.special.paralyzed_turn);
                 add(static_cast<std::uint64_t>(static_cast<std::uint16_t>(seen.max_hp)));
             }
@@ -76,6 +78,7 @@ namespace pokebot {
                 add(view.deck_size);
                 add(view.prize_count);
                 add(view.mulligans);
+                add(view.prize_cut_used);
                 add(view.face_down);
                 sorted_cards(view.hand);
                 add(view.deck.size());
@@ -83,6 +86,12 @@ namespace pokebot {
                     card(known.card);
                     add(known.from_top);
                 }
+                add(view.prizes.size());
+                for (const DeckCard& known : view.prizes) {
+                    card(known.card);
+                    add(known.from_top);
+                }
+                cards(view.face_up_prizes);
                 cards(view.discard);
                 cards(view.lost_zone);
                 add(view.active.has_value());
@@ -169,6 +178,7 @@ namespace pokebot {
         h.add(o.flags.stadium_played);
         h.add(o.flags.stadium_used);
         h.add(o.flags.retreated);
+        h.add(o.flags.reflip_used);
         h.add(o.flags.attacks_used);
         h.add(o.flags.abilities_used.size());
         for (const AbilityUse& use : o.flags.abilities_used) {
@@ -176,11 +186,20 @@ namespace pokebot {
             h.card(use.card);
             h.add(use.index);
         }
+        h.add(o.flags.returning.size());
+        for (const CardIndex card : o.flags.returning) {
+            h.card(card);
+        }
         for (const TurnRecord& record : o.history.turns) {
             h.add(record.player);
             for (std::size_t p = 0; p < kPlayers; ++p) {
                 h.add(record.knocked_out[p]);
                 h.add(record.knocked_out_by_attack[p]);
+                h.add(record.prizes_taken[p]);
+            }
+            for (const KnockOutRecord& out : record.knock_outs) {
+                h.card(out.top);
+                h.add(static_cast<std::uint64_t>(out.owner) | (static_cast<std::uint64_t>(out.by_attack) << 8U));
             }
             h.card(record.attacker);
             h.attack(record.attack);
@@ -194,8 +213,13 @@ namespace pokebot {
             h.add(static_cast<std::uint64_t>(static_cast<std::uint16_t>(effect.amount)));
             h.add(static_cast<std::uint64_t>(effect.only_ex) | (static_cast<std::uint64_t>(effect.prevent_effects) << 1U) |
                   (static_cast<std::uint64_t>(effect.from_basic) << 2U) | (static_cast<std::uint64_t>(effect.attacker_no_rule_box) << 3U) |
-                  (effect.attacker_type ? (static_cast<std::uint64_t>(*effect.attacker_type) + 1U) << 4U : 0U));
+                  (effect.attacker_type ? (static_cast<std::uint64_t>(*effect.attacker_type) + 1U) << 4U : 0U) |
+                  (static_cast<std::uint64_t>(effect.filtered) << 9U));
+            h.card(effect.source.card);
+            h.add(static_cast<std::uint64_t>(effect.source.kind) | (static_cast<std::uint64_t>(effect.source.index) << 8U) |
+                  (static_cast<std::uint64_t>(effect.step) << 16U));
             h.add(effect.turn);
+            h.card(effect.holder);
         }
         h.decision(o.decision);
         h.add(o.pending.size());

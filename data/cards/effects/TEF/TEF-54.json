@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Short-Circuit Knuckle": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_in_play_has": {
+              "type": "water"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

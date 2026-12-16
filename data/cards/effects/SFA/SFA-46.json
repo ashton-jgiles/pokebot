@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Bring Down the Axe": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_is": {
+              "has_special_energy": true
+            }
+          },
+          "then": [
+            {
+              "op": "knock_out",
+              "on": "active"
+            }
+          ]
+        }
+      ]
+    },
+    "Dragon Pulse": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "discard_deck_top",
+          "count": 3
+        }
+      ]
+    }
+  }
+}

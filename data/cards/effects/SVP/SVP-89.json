@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Torrential Heart": {
+      "effects": [
+        {
+          "op": "counters_on_self",
+          "count": 5
+        },
+        {
+          "op": "lasting",
+          "effect": "damage_bonus",
+          "until": "this_turn",
+          "on": "self",
+          "amount": 120
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Giant Wave": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

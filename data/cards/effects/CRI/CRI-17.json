@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Jet of Ink": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "attack_flip",
+          "on": "defending",
+          "coins": 2,
+          "until": "opponents_next_turn"
+        }
+      ]
+    },
+    "Tantrum": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition",
+          "player": "you"
+        }
+      ]
+    }
+  }
+}

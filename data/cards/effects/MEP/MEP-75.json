@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Synchro Pulse": {
+      "passive": [
+        {
+          "modify": "damage_dealt",
+          "add": 80,
+          "if": [
+            {
+              "hands_equal": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Flashing Bolt": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

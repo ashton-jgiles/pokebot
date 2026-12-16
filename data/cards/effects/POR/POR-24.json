@@ -1,0 +1,34 @@
+{
+  "abilities": {
+    "Tundra Wall": {
+      "passive": [
+        {
+          "modify": "damage_taken",
+          "add": -50,
+          "applies_to": "yours",
+          "from_opponent": true,
+          "no_stack": true,
+          "if": [
+            {
+              "self_has_energy": {
+                "type": "water"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Freezing Chill": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

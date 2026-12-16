@@ -17,6 +17,15 @@ namespace pokebot {
                             game.player(owner_of(card)).discard.push_back(card);
                         }
                     }
+                    if (pokemon.tool2 != kNoCard && game.def(pokemon.tool2).discard_at_end_of_turn) {
+                        game.player(owner_of(pokemon.tool2)).discard.push_back(pokemon.tool2);
+                        pokemon.tool2 = kNoCard;
+                    }
+                    if (pokemon.tool != kNoCard && game.def(pokemon.tool).discard_at_end_of_turn) {
+                        game.player(owner_of(pokemon.tool)).discard.push_back(pokemon.tool);
+                        pokemon.tool = pokemon.tool2;
+                        pokemon.tool2 = kNoCard;
+                    }
                 };
                 if (p.active) {
                     sweep(*p.active);
@@ -29,6 +38,7 @@ namespace pokebot {
             void pokemon_checkup(GameState& game) {
                 raise(game, Event{EventKind::Checkup, game.current_player, kNoCard, kNoCard});
                 special_conditions_checkup(game);
+                checkup_triggers(game);
             }
 
         } // namespace
@@ -59,7 +69,12 @@ namespace pokebot {
             while (!game.is_over() && game.pending.empty()) {
                 switch (game.phase) {
                     case TurnPhase::AfterMain:
+                        game.phase = TurnPhase::EndOfTurn;
+                        end_of_turn_tools(game);
+                        break;
+                    case TurnPhase::EndOfTurn:
                         discard_end_of_turn_energy(game);
+                        end_of_turn_effects(game);
                         raise(game, Event{EventKind::TurnEnding, game.current_player, kNoCard, kNoCard});
                         game.phase = TurnPhase::Checkup;
                         pokemon_checkup(game);

@@ -1,0 +1,32 @@
+{
+  "abilities": {
+    "Glistening Bubbles": {
+      "passive": [
+        {
+          "modify": "attack_cost",
+          "attack": "Double-Edge",
+          "cost": [
+            "psychic"
+          ],
+          "if": [
+            {
+              "in_play_has": {
+                "tera": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Double-Edge": {
+      "effects": [
+        {
+          "amount": 50,
+          "op": "damage_self"
+        }
+      ]
+    }
+  }
+}

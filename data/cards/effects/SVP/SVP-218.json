@@ -1,0 +1,25 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Haughty Order": {
+      "effects": [
+        {
+          "op": "use_attack",
+          "from": "opponent_deck_top",
+          "count": 10,
+          "may": true
+        }
+      ]
+    },
+    "Cruel Slash": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

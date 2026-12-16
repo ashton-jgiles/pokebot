@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Retaliatory Claw": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_hp_at_most": 50
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 170
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Lure Out": {
+      "effects": [
+        {
+          "op": "look_at_top",
+          "count": 5,
+          "player": "opponent",
+          "any": true,
+          "filter": {
+            "kind": "pokemon",
+            "stage": "basic"
+          },
+          "to": "bench",
+          "reveal": true,
+          "rest": "shuffle"
+        }
+      ]
+    },
+    "Ominous Eyes": {
+      "effects": [
+        {
+          "count": 5,
+          "op": "counters_to"
+        }
+      ]
+    }
+  }
+}

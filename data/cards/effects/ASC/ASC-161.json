@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Paw-cket Pilfer": {
+      "effects": [
+        {
+          "op": "discard_random",
+          "to": "deck"
+        }
+      ]
+    },
+    "Fury Swipes": {
+      "effects": [
+        {
+          "op": "flip_coins",
+          "count": 3
+        },
+        {
+          "op": "set_damage",
+          "per": 20,
+          "for_each": {
+            "of": "heads"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

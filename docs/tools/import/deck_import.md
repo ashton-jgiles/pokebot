@@ -27,6 +27,9 @@ Readiness readiness(const Decklist& deck, const CardDB& db) const;
    `decklist_name` when the decklist names it differently, and the `error` if it failed. A card that fails doesn't stop
    the others.
 2. **`finish`** links reprints and stores translations, over everything in `generated/`, as the command always has.
+   Then it drops each review note the card's effects already answer, its own file's or else the linked reprint's: the
+   Tera check once they give `rules`, a Special Energy's once they give `provides` or `provides_when`, and "Trainer with no rules text"
+   once they give anything to play it by.
 3. **`readiness`** says, for a deck, how many distinct cards it has, how many are ready to play and how many of those by
    translation, and a line for each card that needs a look: `not imported`, `translated`, `needs effects`, an older
    printing and the card whose effects it uses, or a printing TCGdex doesn't mark Standard-legal. It needs the cards
@@ -40,4 +43,4 @@ command reports.
 [`tests/test_deck_import.cpp`](../../../tests/test_deck_import.cpp), tag `[deck_import]`, with a fake TCGdex and a
 temporary folder: cards shared between decks imported once, written, a decklist name that differs noted, and each deck's
 readiness with its translated and unfinished cards; and a card that can't be fetched failing alone, a Pokémon ex's Tera
-note, and a printing not marked Standard-legal named.
+note, and a printing not marked Standard-legal named; and a note the linked reprint's effects answer dropped by `finish`.

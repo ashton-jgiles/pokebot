@@ -8,13 +8,12 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "cards/db/card_db.hpp"
+#include "support/card_files.hpp"
 
 using nlohmann::json;
 using pokebot::CardDataError;
 using pokebot::CardDB;
 using pokebot::CardDef;
-using pokebot::CardLists;
-using pokebot::load_card_lists;
 using pokebot::merge_effects;
 
 namespace {
@@ -67,6 +66,12 @@ TEST_CASE("a Trainer with no text and no effects isn't ready to play", "[card_db
     lantern.trainer_kind = pokebot::TrainerKind::Item;
     CHECK(pokebot::missing_effects(lantern).empty());
     CHECK(pokebot::readiness_gaps(lantern) == std::vector<std::string>{"TST-9 Lantern: no text to play it by"});
+    CardDef cap = lantern;
+    cap.trainer_kind = pokebot::TrainerKind::Tool;
+    pokebot::Attack gift;
+    gift.name = "Gift";
+    cap.attacks = {gift};
+    CHECK(pokebot::readiness_gaps(cap).empty());
     lantern.effects = json::array({json{{"op", "draw"}, {"count", 1}}});
     CHECK(pokebot::readiness_gaps(lantern).empty());
     CardDef plain;
@@ -134,24 +139,24 @@ TEST_CASE("a card's same_as uses another card's effects file, unless it has its 
     json own = sample_pokemon();
     own["id"] = "OWN-1";
     own["same_as"] = "TST-1";
-    std::ofstream(generated / "TST-1.json") << sample_pokemon().dump();
-    std::ofstream(generated / "OLD-1.json") << reprint.dump();
-    std::ofstream(generated / "OWN-1.json") << own.dump();
-    std::ofstream(effects / "TST-1.json") << R"({"attacks": {"Zap": {"effects": [{"op": "draw"}]}}})";
-    std::ofstream(effects / "OWN-1.json") << R"({"attacks": {"Zap": {"effects": [{"op": "draw"}, {"op": "draw"}]}}})";
+    test::write_card(generated, "TST-1") << sample_pokemon().dump();
+    test::write_card(generated, "OLD-1") << reprint.dump();
+    test::write_card(generated, "OWN-1") << own.dump();
+    test::write_card(effects, "TST-1") << R"({"attacks": {"Zap": {"effects": [{"op": "draw"}]}}})";
+    test::write_card(effects, "OWN-1") << R"({"attacks": {"Zap": {"effects": [{"op": "draw"}, {"op": "draw"}]}}})";
     {
         const CardDB db = CardDB::load(generated, effects);
         CHECK(db.at("OLD-1").attacks[0].effects.size() == 1);
         CHECK(db.at("OWN-1").attacks[0].effects.size() == 2);
     }
-    std::filesystem::remove(effects / "TST-1.json");
+    std::filesystem::remove(pokebot::card_file(effects, "TST-1"));
     CHECK_THROWS_AS(CardDB::load(generated, effects), CardDataError);
-    std::filesystem::remove(generated / "OLD-1.json");
-    std::filesystem::remove(generated / "OWN-1.json");
-    std::filesystem::remove(effects / "OWN-1.json");
-    std::ofstream(effects / "NONE-1.json") << R"({"attacks": {"Zap": {"effects": []}}, "source": "translator"})";
+    std::filesystem::remove(pokebot::card_file(generated, "OLD-1"));
+    std::filesystem::remove(pokebot::card_file(generated, "OWN-1"));
+    std::filesystem::remove(pokebot::card_file(effects, "OWN-1"));
+    test::write_card(effects, "NONE-1") << R"({"attacks": {"Zap": {"effects": []}}, "source": "translator"})";
     CHECK(CardDB::load(generated, effects).find("NONE-1") == nullptr);
-    std::ofstream(effects / "NONE-2.json") << R"({"attacks": {"Zap": {"effects": []}}})";
+    test::write_card(effects, "NONE-2") << R"({"attacks": {"Zap": {"effects": []}}})";
     CHECK_THROWS_AS(CardDB::load(generated, effects), CardDataError);
     std::error_code ignored;
     std::filesystem::remove_all(root, ignored);
@@ -169,9 +174,9 @@ TEST_CASE("a card's stored translation is used only when it has no effects file"
     translated["translation"] = json::parse(R"({"attacks": {"Zap": {"effects": [{"op": "draw"}]}}})");
     json written = translated;
     written["id"] = "OWN-1";
-    std::ofstream(generated / "TRN-1.json") << translated.dump();
-    std::ofstream(generated / "OWN-1.json") << written.dump();
-    std::ofstream(effects / "OWN-1.json") << R"({"attacks": {"Zap": {"effects": [{"op": "draw"}, {"op": "draw"}]}}})";
+    test::write_card(generated, "TRN-1") << translated.dump();
+    test::write_card(generated, "OWN-1") << written.dump();
+    test::write_card(effects, "OWN-1") << R"({"attacks": {"Zap": {"effects": [{"op": "draw"}, {"op": "draw"}]}}})";
     {
         const CardDB db = CardDB::load(generated, effects);
         CHECK(db.at("TRN-1").attacks[0].effects.size() == 1);
@@ -181,49 +186,21 @@ TEST_CASE("a card's stored translation is used only when it has no effects file"
     std::filesystem::remove_all(root, ignored);
 }
 
-TEST_CASE("the engine and text lists name cards in the pool, each card on one list at most", "[card_db]") {
+TEST_CASE("card files sit in a folder per set, and one outside its set's folder is an error", "[card_db]") {
     std::random_device rd;
-    const auto root = std::filesystem::temp_directory_path() / ("pokebot-lists-" + std::to_string(rd()));
-    std::filesystem::create_directories(root);
-    const auto engine = root / "engine-list.json";
-    const auto text = root / "text-list.json";
-    CardDef second = sample_pokemon().get<CardDef>();
-    second.id = "TST-2";
-    const CardDB db = CardDB::from({sample_pokemon().get<CardDef>(), second});
-    const auto write = [&](const std::string& engine_json, const std::string& text_json) {
-        std::ofstream(engine) << engine_json;
-        std::ofstream(text) << text_json;
-    };
-
-    CHECK(load_card_lists(engine, text, db).engine.empty());
-    write(R"({"TST-1": "a Pokémon put back into the deck from play"})", R"(["TST-2"])");
-    const CardLists lists = load_card_lists(engine, text, db);
-    CHECK(lists.engine.at("TST-1") == "a Pokémon put back into the deck from play");
-    CHECK(lists.listed("TST-1"));
-    CHECK(lists.listed("TST-2"));
-    CHECK_FALSE(lists.listed("TST-3"));
-
-    write(R"({"TST-1": "x"})", R"(["TST-1"])");
-    CHECK_THROWS_AS(load_card_lists(engine, text, db), CardDataError);
-    write(R"({"NONE-1": "x"})", "[]");
-    CHECK_THROWS_AS(load_card_lists(engine, text, db), CardDataError);
-    write("{}", R"(["NONE-1"])");
-    CHECK_THROWS_AS(load_card_lists(engine, text, db), CardDataError);
-    write("{}", R"(["TST-2", "TST-2"])");
-    CHECK_THROWS_AS(load_card_lists(engine, text, db), CardDataError);
-    write(R"({"TST-1": ""})", "[]");
-    CHECK_THROWS_AS(load_card_lists(engine, text, db), CardDataError);
-    write("[]", "{}");
-    CHECK_THROWS_AS(load_card_lists(engine, text, db), CardDataError);
+    const auto root = std::filesystem::temp_directory_path() / ("pokebot-set-folders-" + std::to_string(rd()));
+    CHECK(pokebot::set_code_of("DRI-15") == "DRI");
+    CHECK(pokebot::card_file(root, "30C-154") == root / "30C" / "30C-154.json");
+    CHECK(pokebot::card_files(root).empty());
+    test::write_card(root, "TST-2") << "{}";
+    test::write_card(root, "TST-1") << "{}";
+    test::write_card(root, "OLD-1") << "{}";
+    CHECK(pokebot::card_files(root) == std::vector<std::filesystem::path>{root / "OLD" / "OLD-1.json", root / "TST" / "TST-1.json", root / "TST" / "TST-2.json"});
+    std::ofstream(root / "TST-3.json") << "{}";
+    CHECK_THROWS_AS(pokebot::card_files(root), CardDataError);
+    std::filesystem::remove(root / "TST-3.json");
+    std::ofstream(root / "OLD" / "TST-4.json") << "{}";
+    CHECK_THROWS_AS(pokebot::card_files(root), CardDataError);
     std::error_code ignored;
     std::filesystem::remove_all(root, ignored);
-}
-
-TEST_CASE("the committed engine and text lists name cards in the pool", "[card_db]") {
-    const std::filesystem::path root = POKEBOT_SOURCE_DIR;
-    if (!std::filesystem::exists(root / "data/cards/generated")) {
-        SKIP("no generated card data; run pokebot-import first");
-    }
-    const CardDB db = CardDB::load(root / "data/cards/generated", root / "data/cards/effects");
-    CHECK_NOTHROW(load_card_lists(root / "data/cards/engine-list.json", root / "data/cards/text-list.json", db));
 }

@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Raging Cannon": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "all_benched": {
+              "damaged": true
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

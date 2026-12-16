@@ -7,9 +7,11 @@
 | `raw/` | Unmodified TCGdex responses (cache) | `pokebot-import` | **no** |
 | `generated/` | Cards in our format | `pokebot-import` | **no** |
 | `effects/` | Effects, rules and labels: hand-written, or the translator's, committed | hand and `pokebot-import` | yes |
-| `engine-list.json`, `text-list.json` | The cards waiting for the engine, and for their text | hand | yes |
-| `batches/` | C3's batches: the ids of the cards drafted together, one a line | hand | yes |
 | `work/` | The worklist and review sheets, with card text | `pokebot-import` | **no** |
+
+`generated/`, `effects/` and `raw/cards/` keep a folder per set, named by our set code: `generated/DRI/DRI-15.json`,
+`effects/DRI/DRI-15.json`, `raw/cards/MEG/me01-001.json` (a raw card keeps its TCGdex name). The importer writes
+there, and loading reads every set folder; a card file outside its set's folder is an error.
 
 `raw/`, `generated/` and `work/` contain card text, which belongs to The Pokémon Company, so they stay
 out of git. Anyone who clones the repo recreates them by running `pokebot-import`.
@@ -30,27 +32,6 @@ Each entry was checked against TCGdex's `abbreviation.official` field. To add a 
 [Adding a new set](../../tools/import/tcgdex.md#adding-a-new-set). The [worklist](../../tools/import/worklist.md) reads
 the file from the bottom up as newest first. The promo sets are listed last, so it puts them first.
 
-## The engine list and the text list
-
-Two committed lists of the cards C3's batches can't draft yet. They hold ids and our own words, no card text.
-`engine-list.json` maps a card's id to what the engine needs for it:
-
-```json
-{
-  "XXX-12": "a Pokémon put back into the deck from play"
-}
-```
-
-`text-list.json` lists the cards waiting for their text (TCGdex gave none, or a wrong one):
-
-```json
-["XXX-170", "XXX-171"]
-```
-
-[`load_card_lists`](../../src/cards/db/card_db.md#load_card_lists) checks that every id is a card in the pool and that
-no card is on both. Either file may name any printing of a card; the [worklist](../../tools/import/worklist.md) leaves
-out every printing of it.
-
 ## `corrections.json`
 
 Fixes to what TCGdex gets wrong, applied to its card before it's converted, in TCGdex's own field names:
@@ -59,7 +40,8 @@ Fixes to what TCGdex gets wrong, applied to its card before it's converted, in T
 {
   "cards": { "30th-021": { "stage": "Stage2", "evolveFrom": "Frogadier" } },
   "evolves_from": { "Arcanine": "Growlithe" },
-  "standard_sets": ["me06"]
+  "standard_sets": ["me06"],
+  "tags": { "ancient": ["sv05-096"], "future": ["sv05-079"] }
 }
 ```
 
@@ -70,10 +52,13 @@ Fixes to what TCGdex gets wrong, applied to its card before it's converted, in T
 - `standard_sets`: TCGdex set ids whose every card is Standard-legal, whatever TCGdex marks. TCGdex can take weeks
   to mark a new set: Delta Reign (`me06`, DLR, out 2026-11-06) was still marked not legal, with no regulation
   marks, on 2026-12-09. A set can be taken off the list once TCGdex marks it.
+- `tags`: TCGdex ids of the cards that print the Ancient or Future label, which TCGdex doesn't give. They come out
+  as `"tags": ["ancient"]` (or `"future"`) in our card format. An import adds or removes the tags of a card already
+  written, and leaves the rest of it.
 
 The importer stops if the file is missing. A test checks that Greninja ex (30C 21) comes out as a Stage 2.
 
-## `generated/<id>.json` — our card format
+## `generated/<set>/<id>.json` — our card format
 
 One file per card, named by our id: decklist set code + number, e.g. `TWM-130.json`. Written
 by `to_json` in [`card.cpp`](../../src/cards/card/card.md) and read back by `from_json`.
@@ -133,6 +118,10 @@ uses. The importer writes it; see [reprints](../../tools/import/standard.md#repr
 An attack can say `"first_turn": true`, and so can a Supporter: it can be used on the first player's first turn ("If you go
 first, you can use this attack during your first turn").
 
+An attack can have a `"cost_change"`: a list of `attack_cost` passives on its own Pokémon, for "If this Pokémon has any
+damage counters on it, this attack can be used for {D}" (Crawdaunt, Grapploct, Conkeldurr). An attack whose only rule
+is a cost change needs no `effects`.
+
 A card with neither an effects file nor `same_as` may have `"translation"`: what the
 [translator](../../tools/import/translate.md) read of its text, in the effects file's format, which `CardDB::load`
 merges as if it were one. The importer writes it and takes it away; see
@@ -152,7 +141,7 @@ merges as if it were one. The importer writes it and takes it away; see
 
 Any other value is rejected when the card is loaded.
 
-## `effects/<id>.json` — hand-written effects
+## `effects/<set>/<id>.json` — hand-written effects
 
 Optional, one per card, with the same file name as the generated card. It's merged on top of the
 generated card when the card database loads (see [`merge_effects`](../../src/cards/db/card_db.md)).
@@ -233,8 +222,8 @@ A Stadium printed on two cards sets `"two_halves": true` in both halves' files: 
 half (the same name, another printing) in the hand, and both go into play and leave it together. So far:
 Legendary Pyroduct (DLR 94 and 95), whose passive turns off every Evolution Pokémon's Abilities.
 
-An Ability you choose to use has `effects`, optional `requires`, and `active_only`, `one_per_name`
-or `once_per_turn` (see [Abilities](../../src/engine/actions/abilities.md)). So far: N's Zoroark ex
+An Ability you choose to use has `effects`, optional `requires`, and `active_only`, `bench_only`,
+`one_per_name` or `once_per_turn` (see [Abilities](../../src/engine/actions/abilities.md)). So far: N's Zoroark ex
 (Trade), Mega Kangaskhan ex (Run Errand), Fezandipiti ex (Flip the Script), Pecharunt ex
 (Subjugating Chains), Dudunsparce (Run Away Draw), Drakloak (Recon Directive), Teal Mask Ogerpon ex
 (Teal Dance), Munkidori (Adrena-Brain) and Mega Greninja ex (Mortal Shuriken), plus Surfing Beach's
@@ -289,7 +278,7 @@ be of different types.
 
 ```
 raw/sets/<tcgdex set id>.json
-raw/cards/<tcgdex card id>.json
+raw/cards/<set code>/<tcgdex card id>.json
 raw/bulk/<tcgdex set id>.json
 raw/series/<tcgdex series id>.json
 raw/set-codes.json

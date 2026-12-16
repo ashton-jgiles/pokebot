@@ -1,0 +1,46 @@
+{
+  "attacks": {
+    "Guardian Burst": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "bench_has": {
+              "name": "Uxie"
+            }
+          },
+          "then": [
+            {
+              "op": "if",
+              "condition": {
+                "bench_has": {
+                  "name": "Azelf"
+                }
+              },
+              "then": [
+                {
+                  "op": "damage"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Full Heart": {
+      "effects": [
+        {
+          "count": 2,
+          "filter": {
+            "basic": true,
+            "kind": "energy",
+            "type": "psychic"
+          },
+          "from": "hand",
+          "op": "attach_spread",
+          "up_to": true
+        }
+      ]
+    }
+  }
+}

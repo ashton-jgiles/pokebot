@@ -1,0 +1,28 @@
+Pokémon: 8
+4 Metang TEF 114
+4 Beldum CRI 59
+2 Drilbur PBL 46
+2 Fezandipiti ex ASC 288
+2 Genesect ex BLK 169
+1 Shaymin DRI 185
+2 Mega Excadrill ex PBL 103
+2 Metagross CRI 61
+
+Trainer: 12
+2 Brock's Scouting JTG 179
+1 Energy Recycler POR 108
+1 Jamming Tower ASC 261
+4 Team Rocket's Transceiver ASC 263
+1 Gravity Mountain SSP 250
+3 Boss's Orders PAL 248
+1 Buddy-Buddy Poffin MEG 167
+3 Special Red Card CRI 113
+4 Team Rocket's Petrel DRI 226
+2 Pokégear 3.0 SVI 186
+2 Team Rocket's Watchtower ASC 210
+1 Precious Trolley SSP 185
+
+Energy: 1
+16 Basic {M} Energy MEE 16
+
+Total Cards: 60

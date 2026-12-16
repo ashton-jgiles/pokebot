@@ -1,0 +1,15 @@
+{
+  "passive": [
+    {
+      "modify": "damage_taken",
+      "add": -60,
+      "from_opponent": true,
+      "from": {
+        "mega": true
+      },
+      "filter": {
+        "mega": false
+      }
+    }
+  ]
+}

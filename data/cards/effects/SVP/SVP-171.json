@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Permeating Chill": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "end_of_turn_counters",
+          "on": "defending",
+          "amount": 90,
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

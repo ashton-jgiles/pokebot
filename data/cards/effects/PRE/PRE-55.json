@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Land Collapse": {
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "count": 1,
+          "player": "opponent"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "supporter_played": {
+              "ancient": true
+            }
+          },
+          "then": [
+            {
+              "op": "discard_deck_top",
+              "count": 3,
+              "player": "opponent"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

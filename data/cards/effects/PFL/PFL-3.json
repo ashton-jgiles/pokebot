@@ -1,0 +1,38 @@
+{
+  "attacks": {
+    "Pollen Bomb": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "special_condition",
+          "condition": "asleep"
+        },
+        {
+          "op": "special_condition",
+          "condition": "poisoned"
+        }
+      ]
+    },
+    "Lively Flower": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_healed": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

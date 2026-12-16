@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Nine-Tailed Transfer": {
+      "effects": [
+        {
+          "op": "move_counters",
+          "all": true,
+          "source_bench": true,
+          "on": "active"
+        }
+      ]
+    }
+  }
+}

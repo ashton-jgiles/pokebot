@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Sudden Scorching": {
+      "effects": [
+        {
+          "op": "opponent_discards"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "self_evolved_from": "Salandit"
+          },
+          "then": [
+            {
+              "op": "opponent_discards",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    "Flamethrower": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Gutsy Swing": {
+      "cost_change": [
+        {
+          "modify": "attack_cost",
+          "ignore": "all",
+          "if": [
+            {
+              "self_affected": true
+            }
+          ]
+        }
+      ]
+    },
+    "Tantrum": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition",
+          "player": "you"
+        }
+      ]
+    }
+  }
+}

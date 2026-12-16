@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Alluring Wings": {
+      "active_only": true,
+      "effects": [
+        {
+          "op": "draw",
+          "player": "each"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Cold Cyclone": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "move_attached_energy",
+          "to": "bench",
+          "filter": {
+            "kind": "energy",
+            "type": "water"
+          }
+        }
+      ]
+    }
+  }
+}

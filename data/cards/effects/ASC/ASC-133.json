@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Raging Curse": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 10,
+          "for_each": {
+            "of": "benched_damage_counters",
+            "filter": {
+              "name_prefix": "Cynthia's"
+            }
+          }
+        },
+        {
+          "op": "ignore_weakness"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

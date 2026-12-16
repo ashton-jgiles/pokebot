@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Skill Thief": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_in": {
+              "of": "hand",
+              "at_most": 0
+            }
+          },
+          "then": [
+            {
+              "op": "use_attack",
+              "from": "opponent_in_play"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

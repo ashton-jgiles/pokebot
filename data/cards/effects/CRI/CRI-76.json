@@ -1,0 +1,27 @@
+{
+  "requires": [
+    {
+      "has_benched": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "switch_active"
+    },
+    {
+      "op": "if",
+      "condition": {
+        "that_is": {
+          "rule_box": true
+        }
+      },
+      "then": [
+        {
+          "op": "heal_to",
+          "on": "that",
+          "amount": 80
+        }
+      ]
+    }
+  ]
+}

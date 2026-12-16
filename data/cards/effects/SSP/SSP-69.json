@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "C.O.D.E.: Protect": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "prevent_damage",
+          "on": "player",
+          "until": "opponents_next_turn",
+          "target": {
+            "future": true
+          },
+          "only_ex": true,
+          "while_active": true
+        }
+      ]
+    }
+  }
+}

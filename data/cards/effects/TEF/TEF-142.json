@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "op": "heal_to",
+      "all": true,
+      "target": {
+        "hp_left_at_most": 30
+      }
+    }
+  ]
+}

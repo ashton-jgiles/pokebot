@@ -1,0 +1,40 @@
+{
+  "attacks": {
+    "Kaleidowaltz": {
+      "effects": [
+        {
+          "op": "flip_coins",
+          "count": 3
+        },
+        {
+          "op": "attach_spread",
+          "from": "deck",
+          "for_each": {
+            "of": "heads"
+          },
+          "per": 2,
+          "up_to": true,
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          }
+        }
+      ]
+    },
+    "Ear Force": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 80
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

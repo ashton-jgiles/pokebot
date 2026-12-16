@@ -1,0 +1,19 @@
+{
+  "abilities": {
+    "Stone Palace": {
+      "passive": [
+        {
+          "modify": "damage_taken",
+          "add": -30,
+          "applies_to": "yours",
+          "filter": {
+            "name_prefix": "Steven's"
+          },
+          "from_opponent": true,
+          "if_benched": true,
+          "no_stack": true
+        }
+      ]
+    }
+  }
+}

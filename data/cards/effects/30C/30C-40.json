@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Overwriting Bolt": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "weakness",
+          "on": "defending",
+          "type": "lightning",
+          "until": "end_of_your_next_turn"
+        }
+      ]
+    }
+  }
+}

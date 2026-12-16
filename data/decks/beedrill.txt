@@ -1,0 +1,29 @@
+Pokémon: 22
+4 Weedle CRI 1
+4 Kakuna CRI 2
+4 Beedrill ex CRI 3
+2 Dunsparce JTG 120
+2 Dunsparce TEF 128
+3 Dudunsparce TEF 129
+1 Fan Rotom SCR 118
+1 Fezandipiti ex ASC 142
+1 Meowth ex POR 62
+
+Trainer: 33
+4 Lillie's Determination MEG 119
+2 Boss's Orders MEG 114
+2 Dawn PFL 87
+1 Judge POR 76
+4 Ultra Ball MEG 131
+4 Buddy-Buddy Poffin TEF 144
+4 Poké Pad POR 81
+4 Bug Catching Set TWM 143
+2 Night Stretcher ASC 196
+1 Sacred Ash DRI 168
+1 Unfair Stamp TWM 165
+4 Forest of Vitality MEG 117
+
+Energy: 5
+5 Grass Energy MEE 9
+
+Total Cards: 60

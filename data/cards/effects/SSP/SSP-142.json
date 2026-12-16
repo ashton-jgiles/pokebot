@@ -1,0 +1,33 @@
+{
+  "rules": [
+    "ex",
+    "tera"
+  ],
+  "attacks": {
+    "Cinnabar Lure": {
+      "effects": [
+        {
+          "op": "look_at_top",
+          "count": 10,
+          "take": 10,
+          "up_to": true,
+          "to": "bench",
+          "filter": {
+            "kind": "pokemon"
+          },
+          "rest": "shuffle"
+        }
+      ]
+    },
+    "Surprise Pump": {
+      "effects": [
+        {
+          "op": "ignore_defender_effects"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

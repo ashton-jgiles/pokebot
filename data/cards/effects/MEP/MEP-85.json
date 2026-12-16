@@ -1,0 +1,16 @@
+{
+  "abilities": {
+    "Ancient Bulwark": {
+      "passive": [
+        {
+          "modify": "prevent_damage",
+          "applies_to": "yours",
+          "if_benched": true,
+          "from": {
+            "energy_at_most": 2
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "passive": [
+    {
+      "modify": "poison_counters",
+      "add": 2,
+      "applies_to": "all",
+      "filter": {
+        "not_type": "darkness"
+      }
+    }
+  ]
+}

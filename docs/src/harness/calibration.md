@@ -57,9 +57,9 @@ map ([sim](../../tools/sim/main.md)).
 
 `chosen_calibration()` is the map B3.2 kept: the raw one, slope 1 and offset 0, since at 42 and 344 iterations a fitted
 map was no better than raw within its error, and on the held-out part it was 1.0% from honest. The
-[protocol's analysis](../protocol/views.md) shows it as each plan's `win_chance`. The same numbers are in
-`data/calibration/b3/map.txt`, which `load_calibration` reads: one `slope` and one `offset` line, each a name and one
-number, in any order, with blank lines and Windows line endings allowed.
+[protocol's analysis](../protocol/views.md) shows it as each plan's `win_chance`. `load_calibration` reads a map
+from a file: one `slope` and one `offset` line, each a name and one number, in any order, with blank lines and Windows
+line endings allowed.
 
 ## Tests
 

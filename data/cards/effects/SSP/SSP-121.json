@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Mischievous Painting": {
+      "effects": [
+        {
+          "op": "attach_spread",
+          "player": "opponent",
+          "from": "discard",
+          "count": 3,
+          "up_to": true,
+          "filter": {
+            "kind": "energy"
+          }
+        }
+      ]
+    },
+    "Energized Graffiti": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "energy_in_play",
+            "player": "opponent"
+          },
+          "op": "set_damage",
+          "per": 40
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

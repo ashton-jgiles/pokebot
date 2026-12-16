@@ -41,8 +41,11 @@ A card a player knows stays known when it moves, until a shuffle. So a Pokémon 
 discard pile with Night Stretcher is still known to the opponent in its owner's hand, and the cards
 Recon Directive put on the bottom of the deck are still known to their owner.
 
-**Prize cards are never known:** they're dealt from a shuffled deck, and the
-[invariant checker](../invariants/invariants.md) fails if anyone knows one.
+**Prize cards are face down** and dealt from a shuffled deck, so nobody knows them, with two exceptions.
+A Prize card turned face up (`face_up_prizes`: Cresselia, Team Rocket's Bother-Bot) is in the open, and
+`each_visible_card` shows it to both players while it stays a Prize card. A Prize card looked at (Team
+Rocket's Blipbug) is shown only to the player who looked. Its owner never knows a face-down one: the
+[invariant checker](../invariants/invariants.md) fails if they do.
 
 ## Card numbers
 
@@ -73,4 +76,4 @@ open zones and hands, face-down setup, a revealed search known until it's shuffl
 that doesn't reveal, searching the deck showing all of it to its owner until the shuffle, a card
 picked up from the discard pile, looking at the top of the deck, a
 mulligan showing the hand, and 100 random games checking after every action that every visible card
-is recorded and no Prize card is known.
+is recorded and no player knows one of their own face-down Prize cards.

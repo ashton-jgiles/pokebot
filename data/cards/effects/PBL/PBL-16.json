@@ -1,0 +1,17 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Falling Down": {
+      "effects": [
+        {
+          "condition": "asleep",
+          "op": "special_condition",
+          "player": "you"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

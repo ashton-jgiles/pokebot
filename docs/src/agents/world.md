@@ -23,11 +23,11 @@ sampled.list();                           // that list
 
 | Cards | Dealt from | Into |
 |---|---|---|
-| The viewer's own | Their cards not in view (the same cards as `deck_or_prizes`) | The deck places whose card they don't know, then the Prize cards |
-| The opponent's | The opponent's cards not in view: ones seen before (shuffled back, say) keep their definition; the rest are `unknown_card()`, or with a deck model, cards of the list drawn | The deck places they don't know, the hidden part of the hand, then the Prize cards |
+| The viewer's own | Their cards not in view (the same cards as `deck_or_prizes`) | The deck places whose card they don't know, then the Prize card slots they don't know |
+| The opponent's | The opponent's cards not in view: ones seen before (shuffled back, say) keep their definition; the rest are `unknown_card()`, or with a deck model, cards of the list drawn | The deck places they don't know, the hidden part of the hand, then the Prize card slots they don't know |
 
 Everything else is copied from the observation: the Pokémon in play, the open zones, the deck cards
-whose place is known, the turn, flags, history, lasting effects, the pending decisions and the
+whose place is known, the Prize cards known in their slots and which are face up, the turn, flags, history, lasting effects, the pending decisions and the
 effects resolving. The `World` gets its own `rng` (from the one passed in), so it can't foresee the
 real game's coin flips or shuffles.
 

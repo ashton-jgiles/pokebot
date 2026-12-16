@@ -1,0 +1,38 @@
+{
+  "rules": [
+    "ex",
+    "tera"
+  ],
+  "attacks": {
+    "Accelerator Flash": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "promoted_this_turn": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Shattering Speed": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "discard_from_play",
+          "on": "self"
+        }
+      ]
+    }
+  }
+}

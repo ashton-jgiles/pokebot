@@ -31,7 +31,8 @@ Total Cards: 60
 
 Card lines are read **from the right**. The last token is the card number and the one before it is
 the set code, so everything in between is the name. Names can contain spaces, apostrophes, `é`
-and `{D}` without any special handling. Windows line endings (`\r\n`) are fine.
+and `{D}` without any special handling. Windows line endings (`\r\n`) are fine. TCG Live writes the
+Scarlet & Violet promos as `PR-SV`; the parser reads that as our code `SVP`, so `PR-SV 207` is `SVP-207`.
 
 ## Types
 

@@ -37,6 +37,13 @@ add_executable(pokebot_tests
   test_engine_targets.cpp
   test_engine_damage_effects.cpp
   test_engine_protection.cpp
+  test_engine_final.cpp
+  test_engine_final_more.cpp
+  test_engine_final_third.cpp
+  test_engine_final_fourth.cpp
+  test_engine_final_fifth.cpp
+  test_engine_final_sixth.cpp
+  test_engine_final_seventh.cpp
   test_engine_disruption.cpp
   test_engine_card_rules.cpp
   test_engine_lasting.cpp

@@ -1,0 +1,35 @@
+{
+  "attacks": {
+    "Conjoined Beams": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "bench_has": {
+              "name": "Beldum"
+            }
+          },
+          "then": [
+            {
+              "op": "if",
+              "condition": {
+                "bench_has": {
+                  "name": "Metang"
+                }
+              },
+              "then": [
+                {
+                  "op": "add_damage",
+                  "amount": 150
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

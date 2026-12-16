@@ -1,0 +1,42 @@
+{
+  "abilities": {
+    "Battle-Hardened": {
+      "trigger": "played_to_bench",
+      "once_per_turn": false,
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "attach_from_hand",
+              "count": 2,
+              "up_to": true,
+              "filter": {
+                "kind": "energy",
+                "type": "fighting",
+                "basic": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Mad Bite": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_damage_counters",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

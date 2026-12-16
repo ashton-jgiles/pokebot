@@ -1,0 +1,25 @@
+{
+  "abilities": {
+    "Overvolt Discharge": {
+      "effects": [
+        {
+          "op": "attach_spread",
+          "from": "discard",
+          "count": 3,
+          "up_to": true,
+          "target": {
+            "type": "lightning"
+          },
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          }
+        },
+        {
+          "op": "knock_out",
+          "on": "self"
+        }
+      ]
+    }
+  }
+}

@@ -9,6 +9,7 @@ namespace pokebot {
 
     using Slot = std::uint8_t;
     constexpr Slot kActiveSlot = 0;
+    constexpr Slot kHandSlot = 0xFE; // UseAbility: an Ability used from the hand (the card is `card`)
 
     constexpr Slot bench_slot(std::size_t bench_index) {
         return static_cast<Slot>(bench_index + 1);
@@ -44,6 +45,7 @@ namespace pokebot {
         AnswerNo,
         ChooseAttack,
         DiscardBenched,
+        DiscardFromPlay, // an Item played as a Pokemon (a Fossil) is discarded from play by its owner
     };
 
     struct Action {

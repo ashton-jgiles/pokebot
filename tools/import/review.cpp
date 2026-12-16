@@ -43,8 +43,8 @@ namespace pokebot::import {
         ReviewCard review_card(const std::string& id, const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir) {
             ReviewCard out;
             out.id = id;
-            const std::filesystem::path generated_file = generated_dir / (id + ".json");
-            const std::filesystem::path effects_file = effects_dir / (id + ".json");
+            const std::filesystem::path generated_file = card_file(generated_dir, id);
+            const std::filesystem::path effects_file = card_file(effects_dir, id);
             if (!std::filesystem::exists(generated_file)) {
                 out.error = "not a card in the pool";
                 return out;

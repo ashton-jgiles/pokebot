@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Reflect Energy": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "move_attached_energy",
+          "to": "bench"
+        }
+      ]
+    }
+  }
+}

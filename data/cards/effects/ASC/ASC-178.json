@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Prism Charge": {
+      "effects": [
+        {
+          "op": "attach_spread",
+          "from": "deck",
+          "count": 3,
+          "up_to": true,
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          },
+          "different_types": true,
+          "target": {
+            "tera": true
+          }
+        }
+      ]
+    }
+  }
+}

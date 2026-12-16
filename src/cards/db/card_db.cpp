@@ -1,5 +1,6 @@
 #include "cards/db/card_db.hpp"
 
+#include <algorithm>
 #include <fstream>
 #include <utility>
 
@@ -40,6 +41,40 @@ namespace pokebot {
         return entry.set_code + "-" + std::to_string(entry.number);
     }
 
+    std::string set_code_of(std::string_view id) {
+        return std::string(id.substr(0, id.find('-')));
+    }
+
+    std::filesystem::path card_file(const std::filesystem::path& dir, std::string_view id) {
+        return dir / set_code_of(id) / (std::string(id) + ".json");
+    }
+
+    std::vector<std::filesystem::path> card_files(const std::filesystem::path& dir) {
+        std::vector<std::filesystem::path> files;
+        if (!std::filesystem::exists(dir)) {
+            return files;
+        }
+        for (const auto& entry : std::filesystem::directory_iterator(dir)) {
+            if (!entry.is_directory()) {
+                if (entry.path().extension() == ".json") {
+                    throw CardDataError(entry.path().string() + " isn't in a set folder; it belongs in " + card_file(dir, entry.path().stem().string()).string());
+                }
+                continue;
+            }
+            for (const auto& file : std::filesystem::directory_iterator(entry.path())) {
+                if (file.path().extension() != ".json") {
+                    continue;
+                }
+                if (set_code_of(file.path().stem().string()) != entry.path().filename().string()) {
+                    throw CardDataError(file.path().string() + " is in the wrong set folder; it belongs in " + card_file(dir, file.path().stem().string()).string());
+                }
+                files.push_back(file.path());
+            }
+        }
+        std::sort(files.begin(), files.end());
+        return files;
+    }
+
     json merge_effects(json generated, const json& overrides) {
         for (const auto& [key, value] : overrides.items()) {
             if (key == "attacks") {
@@ -55,12 +90,12 @@ namespace pokebot {
 
     json card_with_effects(const std::filesystem::path& generated_file, const std::filesystem::path& effects_dir) {
         json card = read_json(generated_file);
-        const auto effects_file = effects_dir / generated_file.filename();
+        const auto effects_file = card_file(effects_dir, generated_file.stem().string());
         if (std::filesystem::exists(effects_file)) {
             return merge_effects(std::move(card), read_json(effects_file));
         }
         if (const std::string same_as = card.value("same_as", ""); !same_as.empty()) {
-            const auto linked = effects_dir / (same_as + ".json");
+            const auto linked = card_file(effects_dir, same_as);
             if (!std::filesystem::exists(linked)) {
                 throw CardDataError("same_as names " + same_as + ", which has no effects file");
             }
@@ -75,23 +110,17 @@ namespace pokebot {
 
     CardDB CardDB::load(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir) {
         CardDB db;
-        for (const auto& file : std::filesystem::directory_iterator(generated_dir)) {
-            if (file.path().extension() != ".json") {
-                continue;
-            }
+        for (const std::filesystem::path& file : card_files(generated_dir)) {
             try {
-                db.add(card_with_effects(file.path(), effects_dir).get<CardDef>());
+                db.add(card_with_effects(file, effects_dir).get<CardDef>());
             } catch (const CardDataError& e) {
-                throw CardDataError(file.path().filename().string() + ": " + e.what());
+                throw CardDataError(file.filename().string() + ": " + e.what());
             }
         }
 
-        if (std::filesystem::exists(effects_dir)) {
-            for (const auto& file : std::filesystem::directory_iterator(effects_dir)) {
-                if (file.path().extension() == ".json" && !db.find(file.path().stem().string()) &&
-                    read_json(file.path()).value("source", "") != "translator") {
-                    throw CardDataError("effects file " + file.path().filename().string() + " has no matching card");
-                }
+        for (const std::filesystem::path& file : card_files(effects_dir)) {
+            if (!db.find(file.stem().string()) && read_json(file).value("source", "") != "translator") {
+                throw CardDataError("effects file " + file.filename().string() + " has no matching card");
             }
         }
         return db;
@@ -109,18 +138,45 @@ namespace pokebot {
         for (Attack& attack : card.attacks) {
             try {
                 attack.program = compile_attack(attack.effects);
+                attack.cost_changes = compile_passive(attack.cost_change);
+                attack.conditions = compile_conditions(attack.requirements);
+                for (const Modifier& m : attack.cost_changes) {
+                    if (m.what != Modifies::AttackCost || m.to != AppliesTo::Holder) {
+                        throw CardDataError("an attack's cost_change is an attack_cost on this Pokemon");
+                    }
+                }
             } catch (const CardDataError& e) {
                 throw CardDataError(card.id + " attack '" + attack.name + "': " + e.what());
             }
         }
         try {
             if (card.trainer_kind == TrainerKind::Item || card.trainer_kind == TrainerKind::Supporter || card.trainer_kind == TrainerKind::Stadium ||
-                (card.kind == CardKind::Energy && card.trigger != Trigger::None)) {
+                (card.kind == CardKind::Energy && card.trigger != Trigger::None) || (card.trainer_kind == TrainerKind::Tool && card.trigger != Trigger::None)) {
                 card.program = compile_trainer(card.effects);
             }
             card.conditions = compile_conditions(card.requirements);
             card.modifiers = compile_passive(card.passive);
             card.conditional_provides = compile_provides_when(card.provides_when);
+            if (!card.returns.empty()) {
+                const std::string to = card.returns.value("to", "");
+                if (to != "hand" && to != "self") {
+                    throw CardDataError("\"returns\" goes \"to\" \"hand\" or \"self\"");
+                }
+                card.returns_to = to == "hand" ? Zone::Hand : Zone::Self;
+                card.returns_holder = compile_filter(card.returns.value("holder", json::object()));
+            }
+            if (!card.attack_holder.is_null()) {
+                card.attack_holder_filter = compile_filter(card.attack_holder);
+            }
+            if (!card.reflip.is_null()) {
+                card.reflip_holder = compile_filter(card.reflip);
+            }
+            if (!card.attach_only.is_null()) {
+                card.attach_filter = compile_filter(card.attach_only);
+            }
+            if (card.is_fossil() && (card.hp <= 0 || card.trainer_kind != TrainerKind::Item)) {
+                throw CardDataError("\"as_pokemon\" is for an Item, with an \"hp\"");
+            }
         } catch (const CardDataError& e) {
             throw CardDataError(card.id + ": " + e.what());
         }
@@ -136,7 +192,7 @@ namespace pokebot {
         card.modifier_kinds = 0;
         const auto note = [&card](const std::vector<Modifier>& modifiers) {
             for (const Modifier& m : modifiers) {
-                card.modifier_kinds |= 1U << static_cast<unsigned>(m.what);
+                card.modifier_kinds |= std::uint64_t{1} << static_cast<unsigned>(m.what);
             }
         };
         note(card.modifiers);
@@ -162,16 +218,18 @@ namespace pokebot {
     std::vector<std::string> missing_effects(const CardDef& c) {
         std::vector<std::string> missing;
         const std::string label = c.id + " " + c.name;
-        if (!c.text.empty() && c.effects.empty() && c.passive.empty() && c.provides_when.empty()) {
+        const bool card_rules = !c.returns.empty() || c.prize_cut_once || !c.replaces.empty() || !c.as_pokemon.empty() || !c.attack_holder.is_null() ||
+                                !c.reflip.is_null() || !c.attach_only.is_null() || !c.only_swapped_in.empty();
+        if (!c.text.empty() && c.effects.empty() && c.passive.empty() && c.provides_when.empty() && !card_rules) {
             missing.push_back(label);
         }
         for (const auto& a : c.abilities) {
-            if (!a.text.empty() && a.effects.empty() && a.passive.empty() && a.no_effect.empty()) {
+            if (!a.text.empty() && a.effects.empty() && a.passive.empty() && a.no_effect.empty() && a.rule.empty() && !a.setup_active) {
                 missing.push_back(label + ": ability " + a.name);
             }
         }
         for (const auto& a : c.attacks) {
-            if (!a.text.empty() && a.effects.empty()) {
+            if (!a.text.empty() && a.effects.empty() && a.cost_change.empty() && a.requirements.empty()) {
                 missing.push_back(label + ": attack " + a.name);
             }
         }
@@ -181,52 +239,10 @@ namespace pokebot {
     std::vector<std::string> readiness_gaps(const CardDef& c) {
         std::vector<std::string> gaps = missing_effects(c);
         const bool needs_text = c.kind == CardKind::Trainer || (c.kind == CardKind::Energy && c.energy_kind == EnergyKind::Special);
-        if (needs_text && c.text.empty() && c.effects.empty() && c.passive.empty() && c.provides_when.empty()) {
+        if (needs_text && c.text.empty() && c.effects.empty() && c.passive.empty() && c.provides_when.empty() && c.attacks.empty()) {
             gaps.push_back(c.id + " " + c.name + ": no text to play it by");
         }
         return gaps;
-    }
-
-    CardLists load_card_lists(const std::filesystem::path& engine_file, const std::filesystem::path& text_file, const CardDB& db) {
-        CardLists lists;
-        const auto in_pool = [&db](const std::filesystem::path& file, const std::string& id) {
-            if (db.find(id) == nullptr) {
-                throw CardDataError(file.filename().string() + ": " + id + " isn't a card in the pool");
-            }
-        };
-        if (std::filesystem::exists(engine_file)) {
-            const json engine = read_json(engine_file);
-            if (!engine.is_object()) {
-                throw CardDataError(engine_file.filename().string() + ": not an object of card ids and what the engine needs");
-            }
-            for (const auto& [id, need] : engine.items()) {
-                in_pool(engine_file, id);
-                if (!need.is_string() || need.get<std::string>().empty()) {
-                    throw CardDataError(engine_file.filename().string() + ": " + id + " doesn't say what the engine needs");
-                }
-                lists.engine.emplace(id, need.get<std::string>());
-            }
-        }
-        if (std::filesystem::exists(text_file)) {
-            const json text = read_json(text_file);
-            if (!text.is_array()) {
-                throw CardDataError(text_file.filename().string() + ": not a list of card ids");
-            }
-            for (const json& item : text) {
-                if (!item.is_string()) {
-                    throw CardDataError(text_file.filename().string() + ": " + item.dump() + " isn't a card id");
-                }
-                const std::string id = item.get<std::string>();
-                in_pool(text_file, id);
-                if (!lists.text.insert(id).second) {
-                    throw CardDataError(text_file.filename().string() + ": " + id + " is on it twice");
-                }
-                if (lists.engine.contains(id)) {
-                    throw CardDataError(id + " is on both the engine list and the text list");
-                }
-            }
-        }
-        return lists;
     }
 
     std::vector<std::string> CardDB::ids() const {

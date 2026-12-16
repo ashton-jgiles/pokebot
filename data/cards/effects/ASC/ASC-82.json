@@ -1,0 +1,12 @@
+{
+  "abilities": {
+    "Wonder Kiss": {
+      "passive": [
+        {
+          "modify": "knock_out_flip_prize",
+          "no_stack": true
+        }
+      ]
+    }
+  }
+}

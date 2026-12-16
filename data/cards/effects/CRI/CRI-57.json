@@ -1,0 +1,18 @@
+{
+  "abilities": {
+    "Gloomy Garbage": {
+      "passive": [
+        {
+          "modify": "damage_dealt",
+          "add": -20,
+          "applies_to": "opponents",
+          "if": [
+            {
+              "self_has_tool": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

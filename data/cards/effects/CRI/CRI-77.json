@@ -1,0 +1,17 @@
+{
+  "effects": [
+    {
+      "op": "reveal_hand"
+    },
+    {
+      "op": "draw",
+      "for_each": {
+        "of": "hand",
+        "player": "opponent",
+        "filter": {
+          "kind": "pokemon"
+        }
+      }
+    }
+  ]
+}

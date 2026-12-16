@@ -1,0 +1,34 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Double Type": {
+      "passive": [
+        {
+          "modify": "extra_type",
+          "types": [
+            "grass",
+            "fire"
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Spicy Rage": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "damage_counters"
+          },
+          "op": "add_damage",
+          "per": 70
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "effects": [
+    {
+      "op": "discard_attached",
+      "each": true,
+      "filter": {
+        "any_of": [
+          {
+            "kind": "trainer",
+            "trainer": "tool"
+          },
+          {
+            "kind": "energy",
+            "special": true
+          }
+        ]
+      }
+    },
+    {
+      "op": "discard_stadium"
+    }
+  ]
+}

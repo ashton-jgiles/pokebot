@@ -1,0 +1,21 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Tornado Rush": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "damage_bonus",
+          "amount": 100,
+          "this_attack": true,
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

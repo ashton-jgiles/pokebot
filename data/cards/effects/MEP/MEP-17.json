@@ -1,0 +1,27 @@
+{
+  "abilities": {
+    "Sinister Surge": {
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "deck",
+          "on": "bench",
+          "target": {
+            "type": "darkness"
+          },
+          "filter": {
+            "kind": "energy",
+            "type": "darkness",
+            "basic": true
+          }
+        },
+        {
+          "op": "counters_to",
+          "on": "that",
+          "player": "you",
+          "count": 2
+        }
+      ]
+    }
+  }
+}

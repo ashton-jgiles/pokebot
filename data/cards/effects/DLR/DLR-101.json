@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "op": "heal_to",
+      "on": "active",
+      "amount": 30,
+      "per": 30,
+      "for_each": {
+        "of": "discard",
+        "filter": {
+          "name": "Tasty Rice Ball"
+        }
+      }
+    }
+  ]
+}

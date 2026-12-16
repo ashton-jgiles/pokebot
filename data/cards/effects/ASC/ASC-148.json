@@ -1,0 +1,26 @@
+{
+  "abilities": {
+    "Supreme Overlord": {
+      "passive": [
+        {
+          "modify": "damage_dealt",
+          "per": 30,
+          "for_each": {
+            "of": "prizes_taken",
+            "player": "opponent"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Double-Edged Slash": {
+      "effects": [
+        {
+          "amount": 50,
+          "op": "damage_self"
+        }
+      ]
+    }
+  }
+}

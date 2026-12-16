@@ -30,9 +30,12 @@ namespace pokebot {
         std::uint8_t deck_size = 0;
         std::uint8_t prize_count = 0;
         std::uint8_t mulligans = 0;
+        bool prize_cut_used = false;
         std::uint8_t face_down = 0;
         FixedVector<CardIndex, kDeckSize> hand;
         FixedVector<DeckCard, kDeckSize> deck;
+        FixedVector<DeckCard, kPrizeCount> prizes; // the Prize cards the viewer knows, with their slots (from_top is the slot)
+        FixedVector<CardIndex, kPrizeCount> face_up_prizes;
         FixedVector<CardIndex, kDeckSize> discard;
         FixedVector<CardIndex, kDeckSize> lost_zone;
         std::optional<PokemonView> active;
@@ -52,11 +55,11 @@ namespace pokebot {
         TurnPhase phase = TurnPhase::Setup;
         TurnFlags flags;
         GameHistory history;
-        FixedVector<LastingEffect, 8> lasting;
+        FixedVector<LastingEffect, 12> lasting;
         Decision decision;
         FixedVector<Decision, 8> pending;
         std::uint8_t choice_owner = 0;
-        FixedVector<EffectRun, 4> effects;
+        FixedVector<EffectRun, kMaxBenchSize + 4> effects;
         GameResult result = GameResult::Ongoing;
         std::array<PlayerView, kPlayers> players;
         FixedVector<CardIndex, kDeckSize> deck_or_prizes;

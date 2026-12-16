@@ -1,0 +1,36 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Gale Thrust": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "promoted_this_turn": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 90
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Sonic Edge": {
+      "effects": [
+        {
+          "op": "ignore_defender_effects"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

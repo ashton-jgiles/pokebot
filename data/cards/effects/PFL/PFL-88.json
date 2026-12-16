@@ -1,0 +1,8 @@
+{
+  "passive": [
+    {
+      "modify": "keep_confusion",
+      "applies_to": "all"
+    }
+  ]
+}

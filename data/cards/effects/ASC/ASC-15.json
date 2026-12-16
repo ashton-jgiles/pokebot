@@ -1,0 +1,37 @@
+{
+  "abilities": {
+    "Boisterous Wind": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "heads_at_least": 1
+          },
+          "then": [
+            {
+              "op": "opponent_energy_to_hand",
+              "on": "active"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Twilight Poison": {
+      "effects": [
+        {
+          "condition": "asleep",
+          "op": "special_condition"
+        },
+        {
+          "condition": "poisoned",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

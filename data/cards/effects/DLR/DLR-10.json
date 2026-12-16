@@ -1,0 +1,19 @@
+{
+  "abilities": {
+    "Punk Out": {
+      "passive": [
+        {
+          "modify": "retreat_cost",
+          "set": 0,
+          "if": [
+            {
+              "opponent_in_play_has": {
+                "rule_box": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

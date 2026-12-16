@@ -1,0 +1,44 @@
+{
+  "abilities": {
+    "Selective Slime": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "heads_at_least": 1
+          },
+          "then": [
+            {
+              "op": "special_condition",
+              "choose": [
+                "burned",
+                "confused",
+                "poisoned"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Miasma Wind": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 100,
+          "for_each": {
+            "of": "special_conditions",
+            "player": "opponent"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "Tricky Steps": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "move_energy",
+              "player": "opponent",
+              "on": "active",
+              "to": "bench"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

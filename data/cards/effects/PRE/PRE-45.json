@@ -1,0 +1,35 @@
+{
+  "abilities": {
+    "Adrena-Pheromone": {
+      "passive": [
+        {
+          "modify": "prevent_damage",
+          "flip": true,
+          "if": [
+            {
+              "self_has_energy": {
+                "type": "darkness"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Energy Feather": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 30,
+          "for_each": {
+            "of": "active_energy"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Adjusted Horn": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "hands_equal": true
+          },
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

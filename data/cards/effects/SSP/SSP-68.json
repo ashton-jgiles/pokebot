@@ -1,0 +1,49 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Return Charge": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "has_benched": true
+          },
+          "then": [
+            {
+              "op": "switch_self"
+            },
+            {
+              "op": "attach_from_hand",
+              "count": 2,
+              "up_to": true,
+              "filter": {
+                "kind": "energy",
+                "type": "lightning",
+                "basic": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "Thunder Lance": {
+      "effects": [
+        {
+          "for_each": {
+            "filter": {
+              "type": "lightning"
+            },
+            "of": "self_energy"
+          },
+          "op": "add_damage",
+          "per": 40
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

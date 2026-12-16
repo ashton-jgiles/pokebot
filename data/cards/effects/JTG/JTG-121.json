@@ -1,0 +1,35 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Tenacious Tail": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 60,
+          "for_each": {
+            "of": "in_play",
+            "player": "opponent",
+            "filter": {
+              "rule_box": true
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Destructive Drill": {
+      "effects": [
+        {
+          "op": "ignore_defender_effects"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

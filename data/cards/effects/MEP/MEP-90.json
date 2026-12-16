@@ -1,0 +1,39 @@
+{
+  "attacks": {
+    "Abyss Eye": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_has": "any"
+          },
+          "then": [
+            {
+              "op": "knock_out",
+              "on": "active"
+            }
+          ]
+        }
+      ]
+    },
+    "Dusk Raid": {
+      "effects": [
+        {
+          "condition": {
+            "bench_damaged": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 110,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -28,6 +28,7 @@ namespace pokebot {
                     add(s.burned);
                     add(s.confused);
                     add(s.poison);
+                    add(s.confusion);
                     add(s.paralyzed_turn);
                 }
 
@@ -35,9 +36,15 @@ namespace pokebot {
                     add(pokemon.stack);
                     add(pokemon.energy);
                     add(pokemon.tool);
+                    add(pokemon.tool2);
                     add(pokemon.damage_counters);
                     add(pokemon.turn_played);
+                    add(pokemon.healed_turn);
+                    add(pokemon.promoted_turn);
+                    add(pokemon.damaged_turn);
+                    add(pokemon.damage_taken);
                     add(pokemon.special);
+                    add(pokemon.knocked_out);
                 }
 
                 void add(const PlayerState& player) {
@@ -59,6 +66,8 @@ namespace pokebot {
                         add(player.stadium_half);
                     }
                     add(player.mulligans);
+                    add(player.prize_cut_used);
+                    add(player.face_up_prizes);
                 }
 
                 void add(const AbilityUse& use) {
@@ -70,11 +79,16 @@ namespace pokebot {
                 void add(const TurnFlags& flags) {
                     add(flags.energy_attached);
                     add(flags.supporter_played);
+                    add(flags.supporter);
                     add(flags.stadium_played);
                     add(flags.stadium_used);
                     add(flags.retreated);
+                    add(flags.turn_ends);
+                    add(flags.reflip_used);
+                    add(flags.extra_prizes);
                     add(flags.attacks_used);
                     add(flags.abilities_used);
+                    add(flags.returning);
                 }
 
                 void add(const AttackRef& attack) {
@@ -87,6 +101,11 @@ namespace pokebot {
                     for (int p = 0; p < kPlayers; ++p) {
                         add(record.knocked_out[static_cast<std::size_t>(p)]);
                         add(record.knocked_out_by_attack[static_cast<std::size_t>(p)]);
+                        add(record.prizes_taken[static_cast<std::size_t>(p)]);
+                    }
+                    for (const KnockOutRecord& out : record.knock_outs) {
+                        add(out.top);
+                        add(static_cast<std::uint64_t>(out.owner) | (static_cast<std::uint64_t>(out.by_attack) << 8U));
                     }
                     add(record.attacker);
                     add(record.attack);
@@ -112,12 +131,14 @@ namespace pokebot {
                     add(run.chosen_pokemon);
                     add(static_cast<std::uint64_t>(static_cast<std::uint16_t>(run.damage)));
                     add(static_cast<std::uint64_t>(static_cast<std::uint16_t>(run.value)));
+                    add(static_cast<std::uint64_t>(static_cast<std::uint16_t>(run.dealt)));
                     add(run.targets);
                     add(run.chosen_attack);
                     add(run.target_index);
                     add(run.attached_to_active);
                     add(static_cast<std::uint64_t>(run.ignore_defender) | (static_cast<std::uint64_t>(run.ignore_weakness) << 1U) |
-                        (static_cast<std::uint64_t>(run.ignore_resistance) << 2U));
+                        (static_cast<std::uint64_t>(run.ignore_resistance) << 2U) | (static_cast<std::uint64_t>(run.as_attack) << 3U));
+                    add(run.subject);
                 }
 
                 void add(const LastingEffect& effect) {
@@ -128,8 +149,13 @@ namespace pokebot {
                     add(static_cast<std::uint64_t>(static_cast<std::uint16_t>(effect.amount)));
                     add(static_cast<std::uint64_t>(effect.only_ex) | (static_cast<std::uint64_t>(effect.prevent_effects) << 1U) |
                         (static_cast<std::uint64_t>(effect.from_basic) << 2U) | (static_cast<std::uint64_t>(effect.attacker_no_rule_box) << 3U) |
-                        (effect.attacker_type ? (static_cast<std::uint64_t>(*effect.attacker_type) + 1U) << 4U : 0U));
+                        (effect.attacker_type ? (static_cast<std::uint64_t>(*effect.attacker_type) + 1U) << 4U : 0U) |
+                        (static_cast<std::uint64_t>(effect.filtered) << 9U));
+                    add(effect.source.card);
+                    add(static_cast<std::uint64_t>(effect.source.kind) | (static_cast<std::uint64_t>(effect.source.index) << 8U) |
+                        (static_cast<std::uint64_t>(effect.step) << 16U));
                     add(effect.turn);
+                    add(effect.holder);
                 }
 
                 void add(const CardSet& cards) {

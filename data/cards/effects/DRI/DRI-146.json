@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Strong Bash": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "retaliate",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

@@ -7,7 +7,7 @@ M10 compares the [evaluation](evaluation.md)'s hand-set weights with learned one
 read from files and one function gives an agent the same weights everywhere it uses them.
 
 ```cpp
-const Weights theta = load_weights("data/weights/hand.txt");
+const Weights theta = load_weights("weights.txt");
 IsMctsAgentOptions options;
 set_weights(options, theta);   // setup, playouts and macro-actions
 ```
@@ -17,14 +17,10 @@ set_weights(options, theta);   // setup, playouts and macro-actions
 One `feature weight` per line, the features named as `to_string(Feature)` names them, in any order;
 blank lines and Windows line endings are fine. `load_weights` throws, naming the file and line, for
 a feature that's missing, repeated or unknown, or a weight that isn't one finite number.
-`save_weights` writes every digit, so a file loads back exactly.
-[`data/weights/hand.txt`](../../../../data/weights/hand.txt) holds `default_weights()` and
-[`data/weights/a2/fitted-nonneg.txt`](../../../../data/weights/a2/fitted-nonneg.txt)
-`learned_weights()`; tests keep each pair equal. M10's learned weights, the default until A2, are in
-[`data/weights/m10/fitted-evolved-deck_out.txt`](../../../../data/weights/m10/fitted-evolved-deck_out.txt), and
-`--weights` with that file plays as the default did then. [`data/weights/prizes.txt`](../../../../data/weights/prizes.txt) has only the prizes
-weight (2, the rest 0), a baseline: against it, IS-MCTS with the hand weights scores 69.1% (63.8% to
-73.9%, 320 games).
+`save_weights` writes every digit, so a file loads back exactly. `default_weights()` and
+`learned_weights()` are in the code; the repo keeps no weights files (the fitted ones from M10 and A2 were
+removed on 2026-12-16 and are in git history). Measured then: against a prizes-only baseline (prizes 2, the
+rest 0), IS-MCTS with the hand weights scored 69.1% (63.8% to 73.9%, 320 games).
 
 ## Setting them
 

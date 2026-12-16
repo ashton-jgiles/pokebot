@@ -1,0 +1,41 @@
+{
+  "rules": [
+    "ex",
+    "tera"
+  ],
+  "attacks": {
+    "Flashing Spear": {
+      "effects": [
+        {
+          "op": "discard_from_your_pokemon",
+          "source": "bench",
+          "count": 2,
+          "up_to": true,
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          }
+        },
+        {
+          "op": "add_damage",
+          "per": 90,
+          "for_each": {
+            "of": "moved"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Dravite": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

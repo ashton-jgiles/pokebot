@@ -1,0 +1,40 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Biting Spree": {
+      "trigger": "evolved",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "counters_to",
+              "targets": 2,
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Assassin's Return": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "return_self_to_hand",
+              "discard_attached": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

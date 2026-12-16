@@ -1,0 +1,31 @@
+{
+  "abilities": {
+    "Sunrise": {
+      "bench_only": true,
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 2,
+          "to": "self",
+          "filter": {
+            "kind": "energy",
+            "basic": true,
+            "type": "metal"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Sunsteel Strike": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  }
+}

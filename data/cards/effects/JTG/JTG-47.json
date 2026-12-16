@@ -1,0 +1,24 @@
+{
+  "attacks": {
+    "Voltaic Chain": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 20,
+          "for_each": {
+            "of": "energy_in_play",
+            "filter": {
+              "type": "lightning"
+            },
+            "holder": {
+              "name_prefix": "Iono's"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

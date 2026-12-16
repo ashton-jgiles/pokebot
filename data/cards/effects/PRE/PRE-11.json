@@ -1,0 +1,44 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Ripening Charge": {
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "hand",
+          "filter": {
+            "kind": "energy",
+            "type": "grass",
+            "basic": true
+          }
+        },
+        {
+          "op": "heal_to",
+          "on": "that",
+          "amount": 30
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Syrup Storm": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 30,
+          "for_each": {
+            "of": "energy_in_play",
+            "filter": {
+              "type": "grass"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

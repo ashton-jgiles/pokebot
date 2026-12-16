@@ -1,0 +1,43 @@
+{
+  "attacks": {
+    "Jamming Wing": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "move_energy",
+              "player": "opponent",
+              "on": "active",
+              "to": "bench"
+            }
+          ]
+        }
+      ]
+    },
+    "Wicked Thunder": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_has_energy": {
+              "name": "Team Rocket's Energy"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 60
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

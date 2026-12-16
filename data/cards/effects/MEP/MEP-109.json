@@ -1,0 +1,28 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Zip-Zap Frenzy": {
+      "effects": [
+        {
+          "op": "attach_spread",
+          "from": "hand",
+          "any": true,
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          }
+        }
+      ]
+    },
+    "Thunder": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "damage_self"
+        }
+      ]
+    }
+  }
+}

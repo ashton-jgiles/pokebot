@@ -1,0 +1,36 @@
+{
+  "abilities": {
+    "Lethargic Charge": {
+      "bench_only": true,
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "hand",
+          "on": "active",
+          "count": 1,
+          "filter": {
+            "kind": "energy"
+          },
+          "target": {
+            "name_prefix": "Larry's"
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Dozing Draw": {
+      "effects": [
+        {
+          "op": "special_condition",
+          "condition": "asleep",
+          "player": "you"
+        },
+        {
+          "op": "draw",
+          "count": 2
+        }
+      ]
+    }
+  }
+}

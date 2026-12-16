@@ -1,0 +1,36 @@
+{
+  "attacks": {
+    "Strange Hacking": {
+      "effects": [
+        {
+          "op": "special_condition",
+          "condition": "confused"
+        },
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "move_counters",
+              "spread": true
+            }
+          ]
+        }
+      ]
+    },
+    "Psychic": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 50
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Adrena-Power": {
+      "passive": [
+        {
+          "modify": "max_hp",
+          "add": 100,
+          "if": [
+            {
+              "self_has_energy": {
+                "type": "darkness"
+              }
+            }
+          ]
+        },
+        {
+          "modify": "damage_dealt",
+          "add": 100,
+          "if": [
+            {
+              "self_has_energy": {
+                "type": "darkness"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

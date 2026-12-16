@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Hand Trim": {
+      "effects": [
+        {
+          "op": "discard_random",
+          "for_each": {
+            "of": "hand_above",
+            "player": "opponent",
+            "size": 5
+          }
+        }
+      ]
+    }
+  }
+}

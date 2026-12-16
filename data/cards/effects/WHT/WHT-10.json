@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Giga Drain": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "heal_self",
+          "same_as_damage": true
+        }
+      ]
+    },
+    "Emerald Blade": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "cant_attack",
+          "on": "self",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

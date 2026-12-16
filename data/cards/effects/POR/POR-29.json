@@ -1,0 +1,44 @@
+{
+  "attacks": {
+    "Tail Generator": {
+      "effects": [
+        {
+          "op": "attach_spread",
+          "from": "discard",
+          "for_each": {
+            "of": "energy_in_play",
+            "player": "opponent"
+          },
+          "up_to": true,
+          "filter": {
+            "kind": "energy",
+            "type": "lightning",
+            "basic": true
+          },
+          "target": {
+            "type": "lightning"
+          }
+        }
+      ]
+    },
+    "Thunder Shock": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "condition": {
+            "heads_at_least": 1
+          },
+          "op": "if",
+          "then": [
+            {
+              "condition": "paralyzed",
+              "op": "special_condition"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

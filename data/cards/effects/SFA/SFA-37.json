@@ -1,0 +1,33 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Oh No You Don't": {
+      "passive": [
+        {
+          "modify": "prizes_given",
+          "add": -1,
+          "if": [
+            {
+              "in_play_has": {
+                "name": "Pecharunt ex"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Dirty Headbutt": {
+      "effects": [
+        {
+          "effect": "cant_use_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

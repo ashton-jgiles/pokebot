@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Wash the Slate Clean": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "opponent_energy_to_hand",
+              "on": "active",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -11,7 +11,7 @@ scores the fits.
 FitOptions options;
 options.non_negative = true;
 const Fit fit = fit_weights(train, decks, options);   // train: pointers to Samples
-save_weights("data/weights/m10/fitted.txt", fit.weights);
+save_weights("fitted.txt", fit.weights);
 ```
 
 ## The model

@@ -1,0 +1,17 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Oceanic Gain": {
+      "active_only": true,
+      "effects": [
+        {
+          "amount": 50,
+          "op": "heal_self"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

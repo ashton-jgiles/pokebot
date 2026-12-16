@@ -1,0 +1,35 @@
+{
+  "abilities": {
+    "Showtime": {
+      "bench_only": true,
+      "effects": [
+        {
+          "op": "switch_to_active"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Rising Bloom": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_is": {
+              "rule_box": true
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 90
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

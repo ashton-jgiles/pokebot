@@ -1,0 +1,40 @@
+{
+  "abilities": {
+    "Pyro Dance": {
+      "effects": [
+        {
+          "op": "attach_spread",
+          "from": "hand",
+          "count": 2,
+          "up_to": true,
+          "different_types": true,
+          "filter": {
+            "any_of": [
+              {
+                "kind": "energy",
+                "type": "fire",
+                "basic": true
+              },
+              {
+                "kind": "energy",
+                "type": "fighting",
+                "basic": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Scorching Fire": {
+      "effects": [
+        {
+          "count": 1,
+          "op": "move_attached_energy",
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

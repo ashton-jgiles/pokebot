@@ -1,0 +1,27 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Revenge Buster": {
+      "effects": [
+        {
+          "condition": {
+            "bench_damaged": true
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 120,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  },
+  "source": "translator"
+}

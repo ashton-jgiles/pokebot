@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Cursed Words": {
+      "effects": [
+        {
+          "op": "hand_to_deck",
+          "player": "opponent",
+          "count": 3
+        }
+      ]
+    }
+  }
+}

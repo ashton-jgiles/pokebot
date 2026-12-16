@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Vengeful Anchor": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "discard",
+              "filter": {
+                "kind": "pokemon",
+                "has_ability": "Hide 'n' Sneak"
+              },
+              "at_least": 4
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 140
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

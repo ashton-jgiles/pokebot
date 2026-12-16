@@ -1,0 +1,29 @@
+{
+  "abilities": {
+    "Deep Sea Draw": {
+      "effects": [
+        {
+          "op": "draw"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "drew_at_least": 1
+          },
+          "then": [
+            {
+              "op": "may",
+              "effects": [
+                {
+                  "op": "hand_to_deck",
+                  "count": 1,
+                  "to": "bottom"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

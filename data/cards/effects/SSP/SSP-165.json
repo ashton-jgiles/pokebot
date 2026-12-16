@@ -1,0 +1,22 @@
+{
+  "requires": [
+    {
+      "second_players_first_turn": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "search_deck",
+      "count": 1,
+      "filter": {
+        "kind": "trainer",
+        "trainer": "supporter"
+      },
+      "reveal": true,
+      "shuffle": false
+    },
+    {
+      "op": "shuffle_deck"
+    }
+  ]
+}

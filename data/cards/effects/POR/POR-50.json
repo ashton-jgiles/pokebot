@@ -1,0 +1,28 @@
+{
+  "abilities": {
+    "Infinite Shadow": {
+      "passive": [
+        {
+          "modify": "to_hand_on_knock_out"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Mind Jack": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "benched",
+            "player": "opponent"
+          },
+          "op": "add_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

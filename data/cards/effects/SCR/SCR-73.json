@@ -1,0 +1,37 @@
+{
+  "attacks": {
+    "Bone Vengeance": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "bench_has": {
+              "name": "Cubone",
+              "damaged": true
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Growl": {
+      "effects": [
+        {
+          "amount": 40,
+          "effect": "deals_less",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "trigger": "damaged_by_attack",
+  "effects": [
+    {
+      "op": "draw",
+      "count": 2
+    }
+  ]
+}

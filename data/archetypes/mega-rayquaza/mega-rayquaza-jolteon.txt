@@ -1,0 +1,35 @@
+Pokémon: 9
+1 Jolteon ex PRE 153
+3 Mega Rayquaza ex DLR 138
+2 Eevee ex PRE 167
+2 Latias ex SSP 239
+2 Meowth ex POR 121
+1 Fezandipiti ex ASC 288
+2 Talonflame ex DLR 124
+1 Ethan's Ho-Oh ex DRI 230
+4 Mega Kangaskhan ex MEG 182
+
+Trainer: 17
+4 Ultra Ball ASC 264
+1 Ciphermaniac's Codebreaking TEF 198
+2 Glass Trumpet ASC 260
+1 Night Stretcher MEG 173
+1 Lillie's Determination MEG 169
+1 Judge DRI 222
+2 Legendary Pyroduct DLR 95
+3 Cyrano SSP 230
+2 Boss's Orders PAL 248
+1 Adventure Lantern DLR 126
+1 Special Red Card CRI 113
+1 Switch PFL 123
+2 Crispin SCR 164
+3 Area Zero Underdepths SCR 174
+1 Unfair Stamp TWM 165
+2 Legendary Pyroduct DLR 94
+1 Glass Trumpet ASC 189
+
+Energy: 2
+6 Basic {L} Energy MEE 12
+7 Basic {R} Energy MEE 10
+
+Total Cards: 60

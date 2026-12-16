@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Plentiful Pollen": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "extra_prizes",
+          "on": "defending",
+          "amount": 2,
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

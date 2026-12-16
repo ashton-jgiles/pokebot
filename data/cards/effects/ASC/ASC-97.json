@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Gemstone Mimicry": {
+      "effects": [
+        {
+          "op": "use_attack",
+          "from": "opponent_active",
+          "filter": {
+            "tera": true
+          }
+        }
+      ]
+    }
+  }
+}

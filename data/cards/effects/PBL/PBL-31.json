@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Shellnado Spin": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "retaliate",
+          "until": "opponents_next_turn",
+          "amount": 120
+        }
+      ]
+    }
+  }
+}

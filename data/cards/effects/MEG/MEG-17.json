@@ -1,0 +1,31 @@
+{
+  "abilities": {
+    "Cast-Off Shell": {
+      "trigger": "evolved",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "search_deck",
+              "to": "bench",
+              "filter": {
+                "name": "Shedinja"
+              },
+              "any_stage": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "U-turn": {
+      "effects": [
+        {
+          "op": "switch_self"
+        }
+      ]
+    }
+  }
+}

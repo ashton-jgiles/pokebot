@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Psy Protection": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "prevent_damage",
+          "until": "opponents_next_turn",
+          "from": {
+            "has_any_ability": true
+          }
+        }
+      ]
+    }
+  }
+}

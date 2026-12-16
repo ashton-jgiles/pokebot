@@ -1,0 +1,38 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Mammoth Hauler": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 1,
+          "filter": {
+            "kind": "pokemon"
+          },
+          "reveal": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Rumbling March": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 40,
+          "for_each": {
+            "of": "benched",
+            "filter": {
+              "stage": "stage2"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+Pokémon: 17
+3 Munkidori TWM 95
+2 Mega Absol ex MEG 86
+2 Mega Kangaskhan ex MEG 104
+2 Mega Audino ex ASC 172
+2 Yveltal MEG 88
+1 Bloodmoon Ursaluna ex TWM 141
+1 Latias ex SSP 76
+1 Pecharunt ex SFA 39
+1 Fezandipiti ex ASC 142
+1 Moltres PFL 14
+1 Psyduck ASC 39
+
+Trainer: 33
+4 Boss's Orders MEG 114
+4 Team Rocket's Petrel DRI 176
+2 Lillie's Determination MEG 119
+2 Lisia's Appeal SSP 179
+1 Brock's Scouting JTG 146
+4 Team Rocket's Transceiver DRI 178
+4 Transformation Tome CRI 83
+3 Night Stretcher ASC 196
+2 Special Red Card CRI 82
+1 Energy Switch MEG 115
+1 Precious Trolley SSP 185
+1 Ultra Ball MEG 131
+1 Energy Search POR 72
+2 Prism Tower CRI 80
+1 Team Rocket's Watchtower DRI 180
+
+Energy: 10
+8 Darkness Energy MEE 15
+2 Fire Energy MEE 10
+
+Total Cards: 60

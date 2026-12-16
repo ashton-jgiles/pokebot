@@ -1,0 +1,30 @@
+{
+  "effects": [
+    {
+      "op": "if",
+      "condition": {
+        "count_at_least": {
+          "of": "benched",
+          "player": "opponent",
+          "filter": {
+            "basic": true
+          },
+          "at_least": 1
+        }
+      },
+      "then": [
+        {
+          "op": "switch_active",
+          "player": "opponent",
+          "filter": {
+            "basic": true
+          }
+        },
+        {
+          "op": "special_condition",
+          "condition": "confused"
+        }
+      ]
+    }
+  ]
+}

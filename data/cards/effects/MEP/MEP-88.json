@@ -1,0 +1,40 @@
+{
+  "attacks": {
+    "Overhead Throw": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "damage_to",
+          "player": "you",
+          "on": "bench",
+          "amount": 30
+        }
+      ]
+    },
+    "Shadowy Whip": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "bench_has": {
+              "has_energy": {
+                "name": "Shadowy Darkness Energy"
+              }
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 70
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

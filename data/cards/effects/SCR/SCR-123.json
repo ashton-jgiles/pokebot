@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Aero Chase": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_retreat_at_least": 2
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 110
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

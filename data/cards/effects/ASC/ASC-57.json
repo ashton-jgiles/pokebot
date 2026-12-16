@@ -1,0 +1,27 @@
+{
+  "rules": [
+    "ex",
+    "tera"
+  ],
+  "abilities": {
+    "Resolute Heart": {
+      "passive": [
+        {
+          "modify": "survive_knock_out",
+          "if_full_hp": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Topaz Bolt": {
+      "effects": [
+        {
+          "op": "move_attached_energy",
+          "count": 3,
+          "to": "discard"
+        }
+      ]
+    }
+  }
+}

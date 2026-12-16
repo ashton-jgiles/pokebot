@@ -1,0 +1,35 @@
+Pokémon: 24
+4 Duskull PRE 35
+3 Dusclops PRE 36
+3 Dusknoir PRE 37
+4 Mega Kangaskhan ex MEG 104
+3 Talonflame ex DLR 88
+3 Latias ex SSP 76
+2 Meowth ex POR 62
+1 Fezandipiti ex ASC 142
+1 Bloodmoon Ursaluna ex TWM 141
+
+Trainer: 32
+3 Hilda WHT 84
+2 Boss's Orders MEG 114
+1 Lillie's Determination MEG 119
+1 Black Belt's Training JTG 143
+1 Judge POR 76
+1 Cyrano SSP 170
+1 Dawn PFL 87
+1 Ciphermaniac's Codebreaking TEF 145
+4 Dusk Ball SSP 175
+4 Ultra Ball MEG 131
+4 Rare Candy MEG 125
+2 Buddy-Buddy Poffin TEF 144
+2 Special Red Card CRI 82
+1 Prime Catcher TEF 157
+1 Jumbo Ice Cream PFL 91
+1 Switch MEG 130
+1 Jamming Tower TWM 153
+1 Nighttime Mine ASC 197
+
+Energy: 4
+4 Ignition Energy WHT 86
+
+Total Cards: 60

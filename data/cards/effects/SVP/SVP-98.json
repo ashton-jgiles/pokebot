@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Destructo-Press": {
+      "effects": [
+        {
+          "op": "reveal_deck",
+          "count": 5,
+          "filter": {
+            "future": true
+          },
+          "found_to": "discard",
+          "rest_to": "deck"
+        },
+        {
+          "op": "set_damage",
+          "per": 70,
+          "for_each": {
+            "of": "found"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

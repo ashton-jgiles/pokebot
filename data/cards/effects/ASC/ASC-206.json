@@ -1,0 +1,16 @@
+{
+  "trigger": "damaged_by_attack",
+  "effects": [
+    {
+      "op": "special_condition",
+      "condition": "asleep"
+    }
+  ],
+  "requires": [
+    {
+      "self_is": {
+        "name_prefix": "Team Rocket's"
+      }
+    }
+  ]
+}

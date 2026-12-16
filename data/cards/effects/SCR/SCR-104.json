@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Reforged Axe": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_has_tool": true
+          },
+          "then": [
+            {
+              "op": "discard_attached",
+              "on": "self",
+              "filter": {
+                "kind": "trainer",
+                "trainer": "tool"
+              }
+            },
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

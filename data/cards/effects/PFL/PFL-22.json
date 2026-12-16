@@ -1,0 +1,43 @@
+{
+  "abilities": {
+    "Thick Fat": {
+      "passive": [
+        {
+          "modify": "damage_taken",
+          "add": -30,
+          "from_opponent": true,
+          "from": {
+            "any_of": [
+              {
+                "type": "fire"
+              },
+              {
+                "type": "water"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Slam": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 70
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

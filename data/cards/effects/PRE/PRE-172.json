@@ -1,0 +1,23 @@
+{
+  "effects": [
+    {
+      "op": "look_at_top",
+      "count": 7,
+      "take": 2,
+      "up_to": true,
+      "different_kinds": true,
+      "filter": {
+        "any_of": [
+          {
+            "kind": "pokemon"
+          },
+          {
+            "kind": "trainer"
+          }
+        ]
+      },
+      "reveal": true,
+      "rest": "shuffle"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Select a Snack": {
+      "effects": [
+        {
+          "op": "look_at_top",
+          "count": 3,
+          "take": 1,
+          "rest": "discard"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Rallying Horn": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "knocked_out_by_attack_last_turn": {
+              "name_prefix": "Ethan's"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 100
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

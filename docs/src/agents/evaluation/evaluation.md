@@ -65,8 +65,7 @@ There are two sets of weights. `default_weights()` is set by hand, with Prize ca
 Greedy, the Planner and Flat MC use it. `learned_weights()` is fitted by logistic regression on self-play, and
 IS-MCTS and the endgame agent use it. M10 fitted it on four decks, and in IS-MCTS it scored 57.6% (56.8% to
 58.4%) against the hand-set ones. Since A2 it's refitted on IS-MCTS's own games on all eight decks, and scores
-55.2% (54.0% to 56.4%) against M10's, with about 27% more search time; M10's stays in
-`data/weights/m10/fitted-evolved-deck_out.txt`. Weights can also be read from a file and given to every agent:
+55.2% (54.0% to 56.4%) against M10's, with about 27% more search time. Weights can also be read from a file and given to every agent:
 see [weights](weights.md).
 
 **Hand against deck (step 5.6b).** At first the hand counted in full (scale 10) and the deck only

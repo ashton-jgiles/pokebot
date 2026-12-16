@@ -57,7 +57,7 @@ and no effects isn't complete.
 ## The pool
 
 `write_pool` writes every printing `standard_coverage` counts (Standard-legal after corrections, with a number) to
-`generated/<id>.json`, as the importer writes a decklist's cards, so every Standard card is imported (C3.1). A printing
+`generated/<set>/<id>.json`, as the importer writes a decklist's cards, so every Standard card is imported (C3.1). A printing
 already there is kept as it is: the decks' cards were written from TCGdex's single cards, and keeping them keeps the
 games they play the same. A printing that can't be converted is named and the rest are still written. Reprints are
 linked and translations stored afterwards, as for decklists.
@@ -67,7 +67,7 @@ linked and translations stored afterwards, as for decklists.
 `commit_translations` takes each card of a coverage that is complete by translation (`translated`, nothing missing,
 no problem) and has no effects file in any printing. It translates its first printing's card in `generated/` again,
 without its stored `translation` or `same_as`, and if every text is read and the card loads, writes the overlay to
-`effects/<first printing>.json` with `"source": "translator"` (C3.2). The other printings then use it through
+`effects/<set>/<first printing>.json` with `"source": "translator"` (C3.2). The other printings then use it through
 [`same_as`](#reprints). A committed file is exactly the stored translation, so a card plays as it did. A card that
 already has an effects file is left alone, so running it again writes nothing.
 
@@ -79,7 +79,9 @@ test compare only the files without it, the hand-written ones.
 
 `link_reprints` reads every card in `generated/`. For each one without its own effects file, it looks for a card with
 the same [signature](#what-counts) that has one, and writes its id as `same_as`, or takes `same_as` away when there's
-none any more. [`CardDB::load`](../../src/cards/db/card_db.md) then uses that card's effects file. Nothing is copied,
+none any more. A Trainer or Special Energy that TCGdex gave no text at all (and no attacks or Abilities) is linked by
+its name instead, to a card of the same kind and name with an effects file: Trainers and Energy with one name are one
+card under the rules (Ultra Ball, Pokémon Catcher, Emcee's Hype and three Special Energy reprinted in DLR). [`CardDB::load`](../../src/cards/db/card_db.md) then uses that card's effects file. Nothing is copied,
 so fixing an effects file fixes every printing. A card with its own effects file keeps it. Running it again changes
 nothing.
 

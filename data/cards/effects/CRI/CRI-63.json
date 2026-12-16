@@ -1,0 +1,37 @@
+{
+  "abilities": {
+    "Startling Drop": {
+      "trigger": "discarded_from_deck",
+      "effects": [
+        {
+          "op": "discard_deck_top",
+          "player": "opponent",
+          "count": 8
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Special Whip": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_has_energy": {
+              "special": true
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 70
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

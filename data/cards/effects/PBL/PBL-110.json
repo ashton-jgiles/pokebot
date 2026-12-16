@@ -1,0 +1,15 @@
+{
+  "effects": [
+    {
+      "op": "lasting",
+      "effect": "takes_less",
+      "on": "player",
+      "player": "you",
+      "amount": 30,
+      "until": "opponents_next_turn",
+      "target": {
+        "type": "metal"
+      }
+    }
+  ]
+}

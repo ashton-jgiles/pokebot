@@ -1,0 +1,22 @@
+{
+  "abilities": {
+    "Boosted Evolution": {
+      "passive": [
+        {
+          "modify": "evolve_early",
+          "if_active": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Reckless Charge": {
+      "effects": [
+        {
+          "amount": 10,
+          "op": "damage_self"
+        }
+      ]
+    }
+  }
+}

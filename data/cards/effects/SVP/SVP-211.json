@@ -1,0 +1,44 @@
+{
+  "abilities": {
+    "Distorted Future": {
+      "active_only": true,
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "shuffle_hand_into_deck",
+              "player": "opponent"
+            },
+            {
+              "op": "draw",
+              "count": 3,
+              "player": "opponent"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Synchro Shot": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "hands_equal": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 90
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

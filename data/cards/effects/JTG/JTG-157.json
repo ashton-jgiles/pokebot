@@ -1,0 +1,27 @@
+{
+  "effects": [
+    {
+      "op": "discard_from_target",
+      "target": {
+        "any_of": [
+          {
+            "has_tool": true
+          },
+          {
+            "has_special_energy": true
+          }
+        ]
+      },
+      "cards": [
+        {
+          "kind": "trainer",
+          "trainer": "tool"
+        },
+        {
+          "kind": "energy",
+          "special": true
+        }
+      ]
+    }
+  ]
+}

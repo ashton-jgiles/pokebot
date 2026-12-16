@@ -146,10 +146,9 @@ TEST_CASE("on the real decks, the lab searches each position from its player's v
     }
 }
 
-TEST_CASE("the chosen map is the raw one, kept in B3's file", "[calibration]") {
+TEST_CASE("the chosen map is the raw one", "[calibration]") {
     const CalibrationMap chosen = pokebot::chosen_calibration();
     CHECK(chosen == CalibrationMap{});
-    CHECK(pokebot::load_calibration(std::filesystem::path(POKEBOT_SOURCE_DIR) / "data/calibration/b3/map.txt") == chosen);
 }
 
 TEST_CASE("a map file needs a slope and an offset, each once with one number", "[calibration]") {

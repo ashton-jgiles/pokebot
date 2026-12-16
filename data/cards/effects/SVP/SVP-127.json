@@ -1,0 +1,35 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Azure Seas": {
+      "passive": [
+        {
+          "modify": "ignore_defender_effects"
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Catharsis Roar": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_affected": true
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "requires": [
+    {
+      "opponent_prizes_at_most": 2
+    }
+  ],
+  "effects": [
+    {
+      "op": "lasting",
+      "effect": "prevent_damage",
+      "until": "opponents_next_turn",
+      "on": "target",
+      "prevent_effects": true,
+      "only_ex": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "op": "search_deck",
+      "count": 60,
+      "filter": {
+        "kind": "energy",
+        "basic": true
+      },
+      "different_types": true,
+      "reveal": true
+    }
+  ]
+}

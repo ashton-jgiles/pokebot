@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Love Impact": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "bench_has": {
+              "name_has": "Nidoking"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

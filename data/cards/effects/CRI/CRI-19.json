@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Shoot Through": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "damage_to",
+          "amount": 20,
+          "on": "bench"
+        }
+      ]
+    },
+    "Reflect Energy": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "move_attached_energy",
+          "to": "bench"
+        }
+      ]
+    }
+  }
+}

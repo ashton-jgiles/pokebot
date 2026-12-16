@@ -1,0 +1,36 @@
+{
+  "attacks": {
+    "Roto Call": {
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "search_deck",
+              "count": 60,
+              "to": "bench",
+              "filter": {
+                "kind": "pokemon",
+                "name_has": "Rotom"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "Gadget Show": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 30,
+          "for_each": {
+            "of": "tools_in_play"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

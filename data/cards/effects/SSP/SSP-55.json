@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Gusting Collision": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": -50,
+          "for_each": {
+            "of": "retreat_cost",
+            "player": "opponent"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "attacks": {
+    "Searching Eyes": {
+      "effects": [
+        {
+          "op": "look_at_prize"
+        }
+      ]
+    }
+  }
+}

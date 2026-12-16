@@ -1,0 +1,11 @@
+{
+  "attacks": {
+    "Cellular Evolution": {
+      "effects": [
+        {
+          "op": "evolve_from_deck"
+        }
+      ]
+    }
+  }
+}

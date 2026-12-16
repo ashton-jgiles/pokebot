@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Collateral Bolts": {
+      "effects": [
+        {
+          "op": "damage_to",
+          "player": "each",
+          "each": true,
+          "target": {
+            "damaged": true
+          },
+          "except_self": true,
+          "amount": 50
+        }
+      ]
+    }
+  }
+}

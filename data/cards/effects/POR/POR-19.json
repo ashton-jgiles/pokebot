@@ -1,0 +1,17 @@
+{
+  "abilities": {
+    "Wash Out": {
+      "once_per_turn": false,
+      "effects": [
+        {
+          "op": "move_energy",
+          "on": "bench",
+          "to": "active",
+          "filter": {
+            "type": "water"
+          }
+        }
+      ]
+    }
+  }
+}

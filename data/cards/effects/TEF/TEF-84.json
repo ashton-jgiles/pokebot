@@ -1,0 +1,12 @@
+{
+  "abilities": {
+    "Memory Dive": {
+      "passive": [
+        {
+          "modify": "earlier_attacks",
+          "applies_to": "yours"
+        }
+      ]
+    }
+  }
+}

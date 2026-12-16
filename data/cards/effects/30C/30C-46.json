@@ -1,0 +1,11 @@
+{
+  "attacks": {
+    "Get Some Air": {
+      "effects": [
+        {
+          "op": "recover"
+        }
+      ]
+    }
+  }
+}

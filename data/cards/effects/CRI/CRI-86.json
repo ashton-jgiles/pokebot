@@ -1,0 +1,11 @@
+{
+  "provides": [
+    "fire"
+  ],
+  "returns": {
+    "to": "hand",
+    "holder": {
+      "type": "fire"
+    }
+  }
+}

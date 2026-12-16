@@ -1,0 +1,13 @@
+{
+  "two_halves": true,
+  "passive": [
+    {
+      "modify": "prizes_given",
+      "add": -1,
+      "applies_to": "all",
+      "filter": {
+        "type": "colorless"
+      }
+    }
+  ]
+}

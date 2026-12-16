@@ -1,0 +1,45 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Re-Brew": {
+      "effects": [
+        {
+          "op": "counters_to",
+          "per": 2,
+          "for_each": {
+            "of": "discard",
+            "filter": {
+              "kind": "energy",
+              "type": "grass",
+              "basic": true
+            }
+          }
+        },
+        {
+          "op": "from_discard",
+          "count": 60,
+          "filter": {
+            "kind": "energy",
+            "type": "grass",
+            "basic": true
+          },
+          "to": "deck"
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    },
+    "Matcha Splash": {
+      "effects": [
+        {
+          "amount": 30,
+          "each": true,
+          "op": "heal_to"
+        }
+      ]
+    }
+  }
+}

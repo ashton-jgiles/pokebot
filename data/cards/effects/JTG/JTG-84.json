@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Dig It Up": {
+      "effects": [
+        {
+          "op": "look_at_top",
+          "to": "discard",
+          "up_to": true,
+          "rest": "top"
+        }
+      ]
+    }
+  }
+}

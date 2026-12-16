@@ -1,0 +1,20 @@
+{
+  "abilities": {
+    "Sandy Flapping": {
+      "trigger": "evolved",
+      "also_on_knock_out": true,
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "discard_deck_top",
+              "player": "opponent",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

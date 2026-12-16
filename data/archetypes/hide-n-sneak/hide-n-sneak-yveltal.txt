@@ -1,0 +1,30 @@
+Pokémon: 24
+4 Dhelmise PBL 39
+3 Poltchageist PBL 5
+1 Sinistcha PBL 6
+3 Shuppet PBL 33
+3 Banette PBL 34
+2 Dunsparce JTG 120
+2 Dudunsparce TEF 129
+1 Dudunsparce ex JTG 121
+2 Lillie's Clefairy ex JTG 56
+1 Yveltal 30C 100
+1 Bloodmoon Ursaluna ex TWM 141
+1 Latias ex SSP 76
+
+Trainer: 29
+4 Lillie's Determination MEG 119
+3 Boss's Orders MEG 114
+3 Explorer's Guidance TEF 147
+3 Gwynn PBL 78
+4 Night Stretcher ASC 196
+4 Poké Pad POR 81
+4 Ultra Ball MEG 131
+1 Maximum Belt TEF 154
+3 Prism Tower CRI 80
+
+Energy: 7
+4 Telepathic Psychic Energy POR 88
+3 Psychic Energy MEE 13
+
+Total Cards: 60

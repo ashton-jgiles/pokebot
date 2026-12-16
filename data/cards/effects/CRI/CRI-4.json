@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Chomp Whole": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_retreat_at_most": 0
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 80
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

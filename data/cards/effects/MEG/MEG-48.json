@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Electro Fall": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "energy_in_play",
+              "filter": {
+                "type": "lightning"
+              },
+              "at_least": 4
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 90
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

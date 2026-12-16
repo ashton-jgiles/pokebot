@@ -1,0 +1,35 @@
+{
+  "attacks": {
+    "Colluding Tentacles": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "supporter_played": {
+              "name": "Xerosic's Machinations"
+            }
+          },
+          "then": [
+            {
+              "op": "if",
+              "condition": {
+                "opponent_has_benched": true
+              },
+              "then": [
+                {
+                  "op": "switch_active",
+                  "player": "opponent"
+                },
+                {
+                  "op": "damage_to",
+                  "on": "active",
+                  "amount": 120
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

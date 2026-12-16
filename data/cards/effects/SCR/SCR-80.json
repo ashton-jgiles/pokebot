@@ -1,0 +1,29 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Chi-Atsu": {
+      "effects": [
+        {
+          "op": "counters_to",
+          "until_hp": 50,
+          "on": "active"
+        }
+      ]
+    },
+    "Yoga Kick": {
+      "effects": [
+        {
+          "op": "ignore_weakness"
+        },
+        {
+          "op": "ignore_resistance"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

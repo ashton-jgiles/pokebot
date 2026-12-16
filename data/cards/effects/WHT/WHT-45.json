@@ -1,0 +1,48 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Oceanic Curse": {
+      "passive": [
+        {
+          "modify": "no_play",
+          "if_active": true,
+          "cards": {
+            "any_of": [
+              {
+                "kind": "trainer",
+                "trainer": "item"
+              },
+              {
+                "kind": "trainer",
+                "trainer": "tool"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Power Press": {
+      "effects": [
+        {
+          "condition": {
+            "extra_energy_at_least": 2
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 80,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

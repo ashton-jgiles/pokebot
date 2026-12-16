@@ -1,0 +1,45 @@
+{
+  "attacks": {
+    "Celebration": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_in": {
+              "of": "hand",
+              "at_least": 30,
+              "at_most": 30
+            }
+          },
+          "then": [
+            {
+              "op": "take_prizes",
+              "count": 2
+            },
+            {
+              "op": "shuffle_hand_into_deck"
+            }
+          ]
+        }
+      ]
+    },
+    "Triple Smash": {
+      "effects": [
+        {
+          "count": 3,
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 50
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

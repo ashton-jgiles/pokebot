@@ -1,7 +1,7 @@
 # Roadmap
 
 The milestone plan from the project proposal, with the current status of each.
-**Last reviewed:** 2026-12-01.
+**Last reviewed:** 2026-12-16.
 
 | # | Milestone | Status |
 |---|---|---|
@@ -17,7 +17,7 @@ The milestone plan from the project proposal, with the current status of each.
 | M8 | Model 2: IS-MCTS | ✅ Done |
 | M9 | Model 3: endgame solver (expectiminimax) | ✅ Closed: the solver ties IS-MCTS (see the sign-off) |
 | M10 | Learned evaluation function | ✅ Done |
-| M11+ | Stretch and long-term goals: a deck-testing lab, and the foundation, card content and model research it needs (see [M11+](#m11-the-stretch-and-long-term-goals)) | ⬜ Not started |
+| M11+ | Stretch and long-term goals: a deck-testing lab, and the foundation, card content and model research it needs (see [M11+](#m11-the-stretch-and-long-term-goals)) | 🔶 In progress: phases 1–3's coverage done (see [where it stands](#where-it-stands-2026-12-16)) |
 
 Each milestone from M5 on produces a new agent that must beat the previous one:
 Random → Greedy → Planner → Flat MC → IS-MCTS → IS-MCTS + endgame solver → learned evaluation.
@@ -93,7 +93,7 @@ The 88 texts come in five shapes:
 
 | Step | Builds | Status |
 |---|---|---|
-| 3.1 | **Engine foundations** from the [Standard scan](research/standard-scan.md): every rule cards can bend is a [question](src/engine/rules/rules.md) with the rulebook's default answer; Pokémon ids, `AttackRef` and `EffectContext` (effects run for "this Pokémon", which makes copy attacks work); attacks per turn with an `ExtraAttack` decision; [events](src/engine/events/events.md) at every moment cards react to; three turns of game history | ✅ |
+| 3.1 | **Engine foundations** from the Standard scan: every rule cards can bend is a [question](src/engine/rules/rules.md) with the rulebook's default answer; Pokémon ids, `AttackRef` and `EffectContext` (effects run for "this Pokémon", which makes copy attacks work); attacks per turn with an `ExtraAttack` decision; [events](src/engine/events/events.md) at every moment cards react to; three turns of game history | ✅ |
 | 3.2 | **Effect language:** the effects-file format, loader and compiler, the resumable step interpreter (its state stored in `GameState`), new decisions (choose cards / Pokémon / attack / yes-no), and the first building blocks, proven on simple attack effects. *Done: [effect language](src/cards/effects/program.md), [interpreter](src/engine/effects/interpreter.md), 7 attacks from our decks* | ✅ |
 | 3.3 | Trainer rules (Item, Supporter, Stadium, Tool, play conditions) and the simple Trainers. *Done: the rules, `"requires"`, `if`, new building blocks and filters, 16 Trainers from our decks* | ✅ |
 | 3.4 | Special Conditions and the full Pokémon Checkup. *Done: all five [conditions](src/engine/actions/conditions.md), the Checkup, Absolute Snow and Mind Bend* | ✅ |
@@ -120,7 +120,7 @@ as it can; Crispin doesn't check that its two Energy are different types; damage
 cards, not units; Psyduck's Damp does nothing with our cards; Chien-Pao's Icicle Loop can't be paid for
 in `basic-box`, so it's only tested with a made-up card.
 
-**Designed for all of Standard (2026-11-16).** A [scan of every Standard-legal card](research/standard-scan.md)
+**Designed for all of Standard (2026-11-16).** A scan of every Standard-legal card
 (TEF–DLR: 2,213 distinct cards, 1,455 distinct effect texts) found that 97.6% of texts use known, templated
 mechanics. It also listed the 25 rules that cards change (HP, Retreat Cost, attack cost, Energy provided,
 damage, prevention, Abilities, evolution, Prize cards, Bench size…), the events cards react to, and the game
@@ -169,7 +169,7 @@ translates one. After the Greninja fix, the old decks mustn't change: each step 
 
 | Step | Builds | Status |
 |---|---|---|
-| 3b.1 | **Data:** corrections to TCGdex's data, the importer's fixes, whole sets imported, reprints matched, the coverage report, the scan document restored and corrected. *[Corrections](data/cards/README.md#correctionsjson) to TCGdex's data and the importer's fixes are built. All 460 tests pass, the re-import changes only Greninja ex (30C 21), and M10's result stands after the fix: 57.8% (56.6% to 59.0%). The bulk import and the [coverage report](tools/import/standard.md) are built: all 466 tests pass, and 373 of the 2,097 distinct cards (17.8%) have all their effects. The [scan document](research/standard-scan.md) is restored and corrected. Reprints in decklists move to 3b.2* | ✅ |
+| 3b.1 | **Data:** corrections to TCGdex's data, the importer's fixes, whole sets imported, reprints matched, the coverage report, the scan document restored and corrected. *[Corrections](data/cards/README.md#correctionsjson) to TCGdex's data and the importer's fixes are built. All 460 tests pass, the re-import changes only Greninja ex (30C 21), and M10's result stands after the fix: 57.8% (56.6% to 59.0%). The bulk import and the [coverage report](tools/import/standard.md) are built: all 466 tests pass, and 373 of the 2,097 distinct cards (17.8%) have all their effects. The scan document is restored and corrected. Reprints in decklists move to 3b.2* | ✅ |
 | 3b.2a | **Any deck export imports:** set codes found through TCGdex's series, reprints using their card's effects (`same_as`), and a report for each deck. Decks that aren't playable yet wait in `data/decks/incoming/`, which the sim and the tests don't read. *Done: all 470 tests pass, the four new decks import with 0 failures, 6 printings use a reprint's effects, and the reference run repeats. Results below* | ✅ |
 | 3b.2 | **Translator** for today's vocabulary, checked against the hand-written effects. *Done: the four decks are chosen, and the translator reads 81 of the 88 hand-written texts the same, completes 471 Standard cards with no effects file (844 complete in all, 40.2%), and passed its audit of 50. The design and the substeps are below* | ✅ |
 | 3b.3 | Damage, healing, counts and conditions. *Done: 1,047 of the 2,097 cards complete (49.9%, from 40.2%), the focused audit of 50 found none wrong, and the reference run repeats. The design and the substeps are below* | ✅ |
@@ -351,7 +351,7 @@ win rate.
 **3b.8's results so far (2026-11-29):**
 - **Coverage:** 1,307 of 2,097 cards complete (62.3%), above the 1,259 needed; 903 of them by translation alone.
 - **The audit** (seed 38): 200 of 1,344 translated texts, 186 attacks, 9 Abilities and 5 Trainers. Claude found none wrong;
-  the review sheet, with the judgment calls first, is [research/m3b-audit-200.md](research/m3b-audit-200.md). **The user
+  the review sheet, with the judgment calls first, is research/m3b-audit-200.md. **The user
   reviewed it and agreed (2026-11-29), so the audit passes** and no fresh sample is needed.
 - **The random games broke an invariant in both runs:** a Stage 2 Pokémon whose damage had reached its HP less Gravity Mountain's
   30 wasn't Knocked Out (Dragapult ex, biased game 3691; Meganium, uniform game 566). Knock Outs were checked after damage and
@@ -2621,12 +2621,738 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
   were two effects files copied onto a reprint with the same rules: `POR-81` (Poké Pad, as `ASC-198`) and `DLR-95`
   (Legendary Pyroduct, as `DLR-94`). They were kept: removing them gains little, and the branch is merged to main
   instead to keep its diff small. The branch's size is the card data: 1,122 effects files and the batch files.
+- **C3.6, the first engine slice: evolving from the deck (2026-12-11).** The engine list's most common need, with
+  Knocking Out by an effect: "search your deck for a card that evolves from this Pokémon and put it onto this Pokémon
+  to evolve it. Then, shuffle your deck." The rules, before any code:
+  - **One op, `evolve_from_deck`:** `"on": "self"` evolves the Pokémon using it; otherwise its targets are chosen as
+    `damage_to`'s are, from your own Pokémon (`each`, `on`, `targets`, `up_to`, `target`). For each target, you may
+    take 1 card from your deck that evolves from it and put it on it; then the deck is shuffled (`"shuffle": false`
+    leaves that to a later step).
+  - **The evolving rules hold:** only a card the target could evolve into from the hand is offered: not on the
+    first turns, not on a Pokémon put into play or evolved this turn, and the card must name the target's top card
+    as what it evolves from. A card that prints an exception (Exeggcute's first turn, TEF-160's "played this turn")
+    needs more, and stays on the engine list.
+  - **It's an evolution, not a play from the hand:** the Pokémon keeps its cards and damage, loses its Special
+    Conditions and the effects on it, and counts as evolved this turn; but no "when you play this Pokémon from your
+    hand to evolve" Ability answers it, as none should.
+  - **Searching shows the deck to you,** as any search does; the evolved Pokémon is in play, so both players see it.
+  - **The cards it unblocks:** the five Ascension attacks (DLR-49, ASC-85, DRI-11, DRI-95, TWM-135), BLK-38's one
+    chosen Pokémon, SSP-7's and SVP-212's whole Bench, and DRI-115's as many as 2 Darkness Pokémon. Exeggcute,
+    Pidove's Ability (an HP condition), TEF-160 and SCR-136 need more and stay listed.
+  - **Signed off. Done, built and tested (all tests pass; review sheet 11/11 facts and words; sim 0 failures, 1,456/1,547 played; 70.0% complete):** `evolve_from_deck` in the compiler (`Zone::Self` for the Pokémon
+    using it, `Zone::TargetEvolution` for evolving the target), the interpreter (only cards `can_evolve_into` the
+    target are offered; the evolving is Rare Candy's without the `Evolved` event), C1's wordings for self, 1 of your
+    Pokémon, each Benched Pokémon and "choose up to N", 2 engine tests and 4 wording checks. The 9 cards are batch
+    015 (SVP-212's Evo-Lariat drafted with them), off the engine list, which now has 643 entries.
   - **The engine list (70), by what they need:** revealing the opponent's hand (Espurr, Drowzee); Knocking Out by an
     effect (Annihilape, Alolan Exeggutor ex, Haxorus); an attack cost change (Grapploct, Veluza, Kyurem); a condition
     on last turn's attack (Koraidon, Falinks); a condition on a Supporter played this turn (Crobat, Malamar); an
     Energy-count comparison (Flamigo ex, Swalot); counters up to a remaining HP (Palossand ex, Medicham ex);
     prevention of Trainer effects (Rhyperior, Fraxure); healing by the damage done (Iron Moth); and one each for the
     rest.
+- **C3.7, the second engine slice: Knocking Out by an effect (2026-12-11).** Cards that Knock Out a Pokémon with no
+  damage: "Both Active Pokémon are Knocked Out", "Knock Out 1 of your opponent's Pokémon", "If you use this Ability,
+  this Pokémon is Knocked Out." The rules, before any code:
+  - **One op, `knock_out`:** its targets are chosen as `damage_to`'s are (`on`, `player`, `targets`, `up_to`, `each`,
+    `target`; your opponent's unless said), or `"on": "self"` for the Pokémon using it, or `"on": "both_active"` for
+    your opponent's Active Pokémon and this one. Attacks and Abilities may use it.
+  - **A Knock Out by an effect is a Knock Out:** the Pokémon is marked, and the engine's usual Knock Out step after the
+    attack, Ability or Trainer discards it with its cards, gives up its Prize cards, asks for a new Active Pokémon and
+    checks for a winner, as it does for damage. Its HP and damage counters don't matter; a Pokémon whose HP is raised
+    later in the same effect is still Knocked Out.
+  - **It is an effect of the attack,** not damage: a Pokémon protected from the effects of attacks can't be chosen and
+    isn't Knocked Out; protection from damage doesn't stop it. A Knock Out during an attack counts as one by the
+    attack, as damage counters placed by an attack already do.
+  - **Your own Pokémon Knocked Out gives your opponent Prize cards,** as the rules say, even by your own Ability.
+  - **"Affected by a Special Condition":** `opponent_active_has` also takes `"any"`, for Mega Darkrai ex.
+  - **The cards it unblocks:** Annihilape (SSP-100), Haxorus (BLK-70), Iono's Electrode (JTG-48), Team Rocket's
+    Exeggutor (ASC-78), Dusclops and Dusknoir (PRE-36, PRE-37), Magneton (SVP-153) and Mega Darkrai ex (MEP-90).
+    Cards that also need a test on a Pokémon's state stay listed: Haxorus SFA-46 (Special Energy attached), Yveltal ex
+    POR-53 (HP left), Glaceon ex PRE-26 and Mega Absol ex MEG-86 (exactly 6 damage counters), Hydrapple DRI-18 (a
+    discard of 6 it must make), Inteleon MEP-2 (the lowest HP left), Gengar ex 30C-90 (a Knock Out trigger) and
+    Alolan Exeggutor ex SSP-133 (attaching any number from the hand).
+  - **Signed off. Done, built and tested (all tests pass; review sheet 13/13 facts and words; sim 0 failures, 1,462/1,555 played; 70.4% complete):** `knock_out` in the compiler (`Op::KnockOutTargets`; `"on": "self"`
+    shares `evolve_from_deck`'s `Zone::Self` choice), a `knocked_out` mark on `PokemonInPlay` that the Knock Out check
+    reads beside HP (and the planner's state hash), `opponent_active_has: "any"`, C1's wordings (with "This Pokémon does
+    N damage to itself" for an attack that does no damage, and "If all of them are heads"), 2 engine tests and 6 wording
+    checks. The 8 cards are batch 016, off the engine list, which now has 635 entries.
+- **C3.8, the third engine slice: revealing the opponent's hand (2026-12-11).** "Your opponent reveals their hand",
+  alone or followed by something done with what's found there. The rules, before any code:
+  - **`reveal_hand`:** your opponent's hand is shown to you. Nothing moves; you now know where each of those cards is
+    (the knowledge the observation already reads), until one is shuffled into a deck, as any card you've seen.
+  - **`from_opponent_hand`:** reveals the hand, then you choose cards from it matching `filter`, `count` of them (1),
+    `up_to` that many, `any` number, or `all` of them, and they go `to` the owner's discard pile (`"discard"`), the
+    bottom of their deck (`"deck_bottom"`; you know where they are) or their Bench (`"bench"`,
+    Basic Pokémon only, as many as fit there; they're put into play this turn). A "choose" with nothing that matches
+    does nothing; the hand is still revealed.
+  - **Counting what's there:** the `hand` count takes a `filter` and `"player": "opponent"` ("for each Energy card you
+    find there", "for each card in your opponent's hand"), and `draw` takes `for_each` ("draw a card for each …").
+  - **No shield:** protection from the effects of attacks guards Pokémon, not a hand, so it stops none of this.
+  - **The cards it unblocks (20):** the reveal-only attacks (SVP-185, 30C-26, BLK-71, SSP-84, SFA-16, TWM-66, TEF-126);
+    discarding (PRE-136 Eri, TWM-68, SSP-61), the bottom of the deck (POR-73 Energy Swatter, 30C-116, JTG-96) and the
+    Bench (TEF-124, WHT-64, SVP-183); counting (CRI-77 Emma, ASC-13, WHT-5, JTG-58). Revealing your own hand (MEP-67,
+    DLR-83), one card per heads shuffled into their deck (CRI-71), the opponent's own discard and hand-size conditions
+    (BLK-59, SCR-84) and Mega Absol ex (MEG-86, a state test) stay listed.
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,504/1,575 played; 71.3% complete):** `reveal_hand` and `from_opponent_hand` in the compiler
+    (`Op::RevealHand`, `Zone::OpponentHand`, `Zone::DeckBottom`), the interpreter (revealing shows each card to you; a
+    Basic Pokémon moved to the Bench goes onto its owner's Bench, within their Bench space), `draw` with `for_each`, the
+    `hand` count's filter, C1's wordings, 3 engine tests and 8 wording checks. Review sheet: facts 25/25, words 18;
+    Mandibuzz's once-a-turn reveal now reads "you may use this Ability. Your opponent reveals…". The other 6 print the
+    same effect in other words ("Your opponent reveals their hand. Discard…" against "…, and you discard…"). The 20 cards are batch 017,
+    off the engine list, which now has 615 entries.
+- **C3.9, the fourth engine slice: attack cost changes (2026-12-11).** "Attacks used by this Pokémon cost {C} less for
+  each …", "ignore all Colorless Energy in the costs of attacks", "this Pokémon can use the Double-Edge attack for
+  {P}". The rules, before any code:
+  - **One modifier, `attack_cost`,** in a passive (an Ability, a Tool, a Stadium) or on an attack itself
+    (`cost_change`, for "this attack can be used for {D}"). It may name one `attack`, and it may hold conditions
+    (`if`) that must all hold for the holder's owner, with the holder as "this Pokémon".
+  - **What it does to the printed cost:** `add` Colorless (more, or less down to none of them), or `per` Colorless for
+    each of a count (`for_each`), `less_any` Energy of any type, `ignore` `"colorless"` or `"all"`, or a whole new
+    `cost`. A new cost is taken first, then ignoring, then the Colorless and any-type changes. A cost never goes below
+    nothing, and only Colorless symbols are taken off by a Colorless reduction.
+  - **Where it counts:** every check of whether an attack can be paid for goes through the one cost the rules give
+    (`rules::attack_cost`), so the legal moves, the agents and the engine all see the changed cost. What the attack
+    does doesn't change; "extra Energy beyond this attack's cost" still reads the printed cost.
+  - **New conditions:** `opponent_discard_has` (a filter), `opponent_hand_exactly` (N), `hands_equal`, and
+    `self_affected` (this Pokémon has a Special Condition).
+  - **The cards it unblocks (19):** Food Prep (SVP-134, SCR-45), Seasoned Skill (SVP-177), Hustle Play (TEF-34), the
+    four Incarnate Solidarity Pokémon (DLR-35, DLR-48, DLR-54, DLR-85), Sniper's Eye (POR-12), Tuning Echo (JTG-128),
+    Glistening Bubbles (SSP-74), Plasma Bane (SFA-47), Counter Gain (ASC-186), Hop's Choice Band (JTG-148), Sparkling
+    Crystal (PRE-129), Nighttime Mine (ASC-197), and the attacks Cutting Riposte (MEG-85), Raging Tentacles (SSP-113)
+    and Gutsy Swing (TWM-105).
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,489/1,594 played):** `Modifies::AttackCost` with its fields on `Modifier` (`attack`,
+    `conditions`, `per` and `count`, `less_any`, `ignore`, `cost`), an attack's `cost_change` (loaded, written back and
+    compiled as passives on its own Pokémon; an attack with only that isn't missing effects), `rules::attack_cost`
+    applying them (conditions and counts through the interpreter's `holds_for` and `count_for`), the four conditions,
+    C1's wordings, 1 engine test and 1 wording test (Hop's Choice Band's cost and damage joined in one sentence, as
+    printed). Review sheet: facts 32/32, words 29 (Decidueye ex's "{C} Energy", Kyurem's two sentences, Enamorus's
+    markup). The 19 cards are batch 018, off the engine list, which now has 596
+    entries.
+- **C3.10, the fifth engine slice: conditions and counts (2026-12-11).** Small additions that each unblock a few
+  cards. The rules, before any code:
+  - **The Supporter played this turn:** the turn remembers which Supporter its player played from their hand. The
+    condition `supporter_played` (a filter, `{}` for any) holds when there is one and it matches. A Supporter's effect
+    used some other way doesn't count, as the cards say "from your hand".
+  - **Retreat Cost:** the count `retreat_cost` is that player's Active Pokémon's Retreat Cost as the rules give it,
+    changes included (`"player": "opponent"` for theirs); the conditions `opponent_retreat_at_least` and
+    `opponent_retreat_at_most` (N) test it.
+  - **Conditions on every passive:** a passive may hold `if` conditions, for any thing it modifies. They hold for the
+    card's owner, with the Pokémon the passive applies to as "this Pokémon" (so a passive on all your Pokémon tests
+    each one). New conditions: `opponent_in_play_has` (a filter), `self_no_energy`, and `self_hp_at_most` (N, the HP
+    left).
+  - **Your opponent's Active Pokémon's Retreat Cost is {C} more** (`retreat_cost` on `opponents` with `target_active`)
+    is already in the engine; its words are added.
+  - **The cards it unblocks (20):** Team Rocket's Factory (ASC-203), Community Center (TWM-146), Espurr (CRI-36),
+    Hippowdon (POR-40), Heliolisk (ASC-64), Team Rocket's Kangaskhan ex (ASC-162), Crobat (SFA-29); Marshadow (PBL-40),
+    Grimmsnarl (JTG-73), Throh (BLK-50), Iron Bundle (SSP-55), Mega Chandelure ex (PBL-38), Ariados (TWM-5); Carnivine
+    (CRI-4), Talonflame (SCR-123); Wimpod (DLR-10), Ethan's Magcargo (ASC-24), Charmander (PFL-11), Rescue Board
+    (PRE-126) and Archaludon (PRE-70). Ancient and Future Supporters (PRE-55, TEF-80), Malamar's gust that needs the
+    Supporter (SFA-34), Roxie's Performance (CRI-81), Goodra (MEP-77) and Palafin (TWM-60) stay listed.
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,501/1,614 played):** `TurnFlags::supporter` (set by playing a Supporter, in the planner's
+    state hash), the `retreat_cost` count, the six conditions, `if` compiled for every passive and tested in
+    `applies` on the Pokémon each one applies to (C3.9's cost changes now read "this Pokémon" the same way), C1's
+    wordings, 2 engine tests and 10 wording checks. The 20 cards are batch 019 (Crobat's Poison Fang drafted with it),
+    off the engine list, which now has 576 entries.
+  - **Sim fix:** the first sim failed 1 game ("FixedVector is full"). Precious Trolley put 4 Basic Pokémon on the Bench
+    under Risky Ruins, and each one queued a trigger, past the stack of 4 running effects. The stack now holds
+    `kMaxBenchSize + 4`, with a test (Trolley filling the Bench under the Stadium). This was an old limit, not part of
+    this slice.
+  - **Review sheet (first run):** facts 27/27, words 23. The Abilities and Stadiums print "from your hand this turn"
+    without "during", as the attacks do; C1 now writes it that way for a requirement. Heliolisk prints "you may use
+    this Ability." before its search; ours joins them, with the same facts.
+    Re-run: facts 27/27, words 26 (Heliolisk the one left).
+- **C3.11, the sixth engine slice: filters and counts (2026-12-12).** The rules, before any code:
+  - **Ancient and Future:** a label printed on the card, which TCGdex doesn't give and the text never says. The
+    corrections file lists the TCGdex ids under `tags`; the importer writes `"tags": ["ancient"]` (or `"future"`)
+    into our card format, and updates the tags of cards already written. The filters `ancient` and `future` match it.
+    The list has every printing of the Paradox Pokémon in the pool (Great Tusk to Raging Bolt, Iron Treads to Iron
+    Crown), Koraidon SVP-91 and TEF-119, Miraidon SVP-92 and TEF-121, Awakening Drum, Explorer's Guidance and Reboot
+    Pod. **Left off until checked:** the other Koraidon and Miraidon printings (ex included), Hand Trimmer and Heavy
+    Baton.
+  - **A word in the name:** the filter `name_has` matches a name with that text anywhere ("Team Rocket's Koffing" has
+    "Koffing").
+  - **The Benched count takes a filter** ("for each Stage 2 Pokémon on your Bench", "of your Benched Charjabug").
+  - **The cards it unblocks (13):** Awakening Drum (TEF-141), Koraidon (SVP-91), Miraidon (SVP-92), Roaring Moon
+    (PRE-65), Slither Wing (SFA-26), Scream Tail (TEF-77), Great Tusk (PRE-55), Rotom (ASC-92), Team Rocket's
+    Nidoqueen (DRI-116), Team Rocket's Koffing (DRI-125), Team Rocket's Weezing (DRI-126), Mamoswine ex (JTG-79) and
+    Vikavolt (TEF-56). Reboot Pod, Iron Thorns, Iron Crown ex, Flutter Mane, Iron Moth, the Bug Out cards, Igglybuff,
+    Relicanth and the Tauros stay listed for what else they need.
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,533/1,627 played):** `CardDef::ancient` and `future` with the `tags` key, the corrections
+    `tags` list, the two filters and `name_has`, the Benched count's filter, C1's wordings, 2 tests (filters and tags;
+    the Benched count) and 7 wording checks. The 13 cards are batch 020, off the engine list, which now has 563
+    entries.
+  - **First run:** two tests failed. The Benched-count test benched a Stage 2 on its own (fixed in the test), and the
+    import read a test's placeholder file as a card (it now skips a file it can't read). Then all tests passed; the
+    import tagged 79 cards; sim 0 failures, 1,533/1,627 played. Review sheet: facts 16/17, words 15. Great Tusk's
+    second discard reads "discard 3 more cards in this way", as printed (the facts check had counted it as different),
+    and a damaged-by-attack Ability with several steps keeps "Then, shuffle your deck." apart (Team Rocket's Koffing),
+    with a wording check.
+    Re-run: all tests pass; facts 17/17, words 17/17.
+- **C3.12, the seventh engine slice: Knock Out reactions (2026-12-12).** The rules, before any code:
+  - **When it's decided:** a Pokémon is "Knocked Out by damage from an attack" at the moment the attack's damage
+    leaves it with no HP left, having had some before. The reactions happen then, while the attack goes on, and the
+    usual Knock Out step after the attack discards it and gives up its Prize cards. The same goes for damage from
+    `damage_to`, on the Active Pokémon or the Bench.
+  - **Not Knocked Out** (`"modify": "survive_knock_out"`, a passive): if it would be Knocked Out that way, its
+    remaining HP becomes 10 instead. `if_full_hp` needs it to have had no damage counters before the damage;
+    `flip` needs heads; `from_opponent` needs the attack to be the opponent's; `discard` discards the Tool it's on
+    afterwards (Survival Brace). Only the first such passive that applies is used.
+  - **Reactions to a Knock Out** (the trigger `knocked_out_by_attack`): when one of the opponent's attacks Knocks
+    Out a Pokémon that way, its Abilities with this trigger run (an Active-only one only if it was Active), then the
+    Tool attached to it, if that Tool has this trigger. They run for the Pokémon's owner, with "the Attacking
+    Pokémon" as the opponent's Active Pokémon, before the Knock Out step. No new event is raised.
+  - **The cards it unblocks (8):** Pikachu ex (ASC-57), Crustle (BLK-52), Annihilape (PBL-41), Mega Hawlucha ex
+    (ASC-116), Survival Brace (TWM-164), Maractus (JTG-8), Amulet of Hope (SSP-162) and Gengar ex (30C-90). The
+    Miraidon (Energy to the Bench), Flygon, Huntail, Togekiss, Gengar (to the hand), Shedinja, Munkidori ex,
+    Pecharunt and Heavy Baton stay listed for what else they need.
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,530/1,635 played):** `Modifies::SurviveKnockOut` with its four fields,
+    `rules::knock_out_survival`, `Trigger::KnockedOutByAttack` for Abilities and Tools (a Tool with a trigger now
+    compiles its effects), `detail::take_attack_damage` for the `Damage` step and `damage_to`, C1's wordings ("the
+    Attacking Pokémon" in a reaction), 3 engine tests, a wording test and the language examples. The 8 cards are
+    batch 021, off the engine list, which now has 555 entries.
+  - **First run:** 94 tests failed: the old check that a passive has "add" or "set" stopped `survive_knock_out`
+    loading (as with `attack_cost` in C3.9); it's exempt now. Then all tests passed; sim 0 failures, 1,530/1,635
+    played. Review sheet: facts 14/14, words 11. Mega Hawlucha ex's discard now reads "Then, discard that Stadium."
+    after the Stadium condition, with a wording check. Annihilape and Gengar ex print "Place … damage counters",
+    where the other sets' "put" is kept.
+    Re-run: all tests pass; facts 14/14, words 12 (the two "Place" printings).
+- **C3.13, the eighth engine slice: HP left (2026-12-12).** The rules, before any code:
+  - **Filters on a Pokémon's state:** `hp_left_at_most` (N: its remaining HP, changes included, is N or less),
+    `damage_counters` (exactly N on it) and `has_special_energy` (a Special Energy attached). A card in a deck or a
+    hand has no state, so they match only Pokémon in play: wherever effects choose, count or test Pokémon in play,
+    the engine now matches the Pokémon, not only its card.
+  - **Damage counters until an HP left** (`counters_to` with `until_hp`): each target gets as many counters as
+    leave it N HP, and none if it has N or less already.
+  - **The cards it unblocks (11):** Bianca's Devotion (TEF-142), Weavile (MEP-21), Ledian (SVP-133), Yveltal ex
+    (POR-53), Glaceon ex (PRE-26), Mega Absol ex (MEG-86), Haxorus (SFA-46), Hisuian Zoroark (30C-123), Palossand
+    ex (SSP-91), Medicham ex (SCR-80) and Scolipede (TWM-117). Inteleon (the least HP in play), Toxtricity,
+    Hydrapple and Alolan Exeggutor ex stay listed for what else they need.
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,537/1,646 played):** the three state filters, `detail::matches_pokemon` used for every
+    Pokémon in play the interpreter chooses, counts or tests, `counters_to`'s `until_hp`, C1's wordings, an engine
+    test, 3 wording checks and the language examples. The 11 cards are batch 022, off the engine list, which now has
+    544 entries.
+  - **First run:** all tests pass; the import counts 1,640 complete cards (74.5%); sim 0 failures, 1,537/1,646
+    played. Review sheet: facts 17/17, words 15, and Ledian's switch wasn't written: "switch in 1 of your opponent's
+    Benched Pokémon that has 90 HP or less remaining" now is, with a wording check. Mega Absol ex prints "that
+    Pokémon is Knocked Out" where Haxorus prints "it is"; Hisuian Zoroark prints "Place".
+    Re-run: all tests pass; facts 18/18, words 16 (those two printings).
+- **C3.14, the ninth engine slice: small turn additions (2026-12-12).** The rules, before any code:
+  - **Your turn ends** (`end_turn`): once the card or Ability that says so has finished (the Trainer discarded),
+    the turn goes on to its end as after an attack, with no attack. Only on the player's own turn, from the main
+    phase.
+  - **Evolved this turn** (`self_evolved_from`, a name): this Pokémon became what it is this turn by evolving from
+    a Pokémon of that name, the card just under it. Rare Candy from a Basic doesn't count as from the Stage 1.
+  - **Bench-only Abilities** (`bench_only`): offered only while the Pokémon is on the Bench, as `active_only` is
+    only in the Active Spot.
+  - **Energy to a Benched Pokémon** (`move_attached_energy` with `"to": "bench"`): choose that many Energy attached
+    to this Pokémon and 1 of your Benched Pokémon, and move them there. With no Benched Pokémon, nothing moves.
+  - **The cards it unblocks (14):** Misty's Vitality (PBL-80), Boxed Order (TEF-143), Lumiose City (POR-77),
+    Kilowattrel (DLR-41), Magnezone (MEG-47), Misty's Starmie (DRI-47), Gholdengo (SSP-131), Solgaleo (30C-105),
+    Larry's Komala (ASC-175), Linoone (PFL-82), Meowscarada (JTG-18), Volcanion ex (JTG-31), Shaymin (PRE-87) and
+    Castform Sunny Form (SSP-20), if their other parts are already in the engine. Celebratory Fanfare (the end only
+    if it healed), Salazzle (the opponent's own discard), Misty's Psyduck, Kilowattrel SSP-67 (in any way you like),
+    Iron Thorns ex and Iron Treads stay listed.
+  - **Signed off. Done, built and tested (all tests pass; sim 0 failures, 1,558/1,660 played):** `end_turn` (a turn flag; the turn ends when a Trainer or Ability
+    has finished from the main phase), `self_evolved_from`, `bench_only`, and `move_attached_energy` to the Bench (a
+    destination step limited to your other Benched Pokémon), with C1's wordings. Tests: Bench only and the Energy
+    move in `[abilities]`, ending the turn and evolved-from in `[custom]`, 2 wording checks. The 14 cards are batch
+    023, off the engine list, which now has 530 entries.
+  - **First run:** all tests pass; the import counts 1,654 complete cards (75.1%); sim 0 failures, 1,558/1,660
+    played. Review sheet: facts 20/21, words 19. Larry's Komala attached to any of your Pokémon behind an "Active is
+    Larry's" requirement; now its `attach_to` is `on` the Active with a Larry's `target` and no requirement, written
+    "to your Active Larry's Pokémon", with a wording check. Solgaleo's "Metal" for {M} is the printing's own.
+    Re-run: all tests pass; facts 21/21, words 20 (Solgaleo).
+- **C3.15, the tenth engine slice: attack follow-ups (2026-12-13).** The rules, before any code:
+  - **Healing by the damage done** (`heal_self` with `"same_as_damage": true`): heal from this Pokémon as much damage
+    as this attack's damage step put on the opponent's Active, after Weakness, Resistance and prevention. None was
+    done, none is healed.
+  - **The opponent's own discard** (`opponent_discards`, `count`): your opponent chooses that many cards from their
+    hand and discards them, or all of them if they have fewer. You don't see their hand.
+  - **The bottom of the deck** (`look_at_top` with `"bottom": true`): the same look, at the bottom cards; the rest
+    are shuffled back.
+  - **The opponent's Energy** (`move_energy` with `"player": "opponent"`, `on`, `"to": "bench"`): you choose 1 of
+    their Pokémon with Energy (or their Active), one of its Energy, and another of their Pokémon (or 1 of their
+    Benched Pokémon) to move it to.
+  - **A hand-size condition** (`opponent_hand_at_most`) for Krookodile.
+  - **The cards it unblocks (13):** Dusk Ball (SSP-175), Virizion (WHT-10), Paras (JTG-4), Volcarona (SSP-25),
+    Trevenant (TWM-13), Sandile (BLK-57), Krokorok (BLK-58), Krookodile (BLK-59), Team Rocket's Porygon (DRI-153),
+    Salazzle (ASC-35), Meowstic (CRI-37), Elgyem (BLK-40) and Team Rocket's Zapdos (DRI-70). Bug Out (4 cards),
+    Jellicent, Iron Moth (damage from Ancient Pokémon) and Gengar ex (its trigger) stay listed.
+  - **Signed off. Done, built and tested (all tests pass):** `deal_attack_damage` returns what it did, kept as the run's
+    `dealt`; `heal_self`'s `same_as_damage`; `opponent_discards` (a card choice the opponent makes);
+    `look_at_top`'s `bottom`; `move_energy` for the opponent's Pokémon (the destination step follows the
+    `player`); `opponent_hand_at_most`; C1's wordings. Tests: 4 in `[damage_effects]`, 3 wording checks, the
+    language examples. The 13 cards are batch 024, off the engine list, which now has 517 entries.
+  - **First run:** 2 of the new tests failed. `move_energy` `on` the Active asked to choose the one Active; it now
+    takes it with no choice, as other effects on the Active do. The discard test counted the hand after the
+    opponent's next draw; it now counts the discard pile.
+  - **Second run:** all tests pass. Review sheet: facts 17/18, words 16. Salazzle's "2 more cards" was written "2
+    cards from their hand", a place the printing doesn't have; a discard of the opponent's after one is now "N more
+    cards", with a wording check. Virizion's "can't use attacks" is the printing's own words for `cant_attack`.
+    Re-run: all tests pass; facts 18/18, words 17 (Virizion); no failed sim game saved.
+- **C3.16, the eleventh engine slice: a larger batch of small pieces (2026-12-13).** From here slices take many small
+  groups at once, to get through the 517 cards left faster. The rules, before any code:
+  - **Conditions:** `count_at_least` (any count, at least N: Energy in play, Energy cards in the discard pile);
+    `energy_vs_opponent_active` (`"same"` or `"more"` Energy attached than the opponent's Active);
+    `opponent_active_affected` (it has any Special Condition); `self_healed` (this Pokémon was healed this turn: any
+    effect that took damage counters off it); `self_used_last_turn` (this Pokémon used the named attack during your
+    last turn); `other_used_last_turn` (another of your Pokémon matching a filter attacked during your last turn);
+    `stadium_in_play` can name a filter for the Stadium.
+  - **A filter and a count:** `damaged` (has any damage counters); `benched_damage_counters` (the counters on your
+    Benched Pokémon matching a filter).
+  - **Ops:** `recover` (this Pokémon, or the Pokémon the effect chose, recovers from all Special Conditions);
+    `opponent_energy_to_hand` (Energy attached to the opponent's chosen Pokémon goes to their hand);
+    `discard_random` `"to": "deck"` (the random cards are revealed and shuffled into their deck); `look_at_top`
+    `"rest": "top"` (the cards not taken stay where they were); `discard_from_hand` `up_to`; `search_deck`
+    `for_each` (up to that many); `damage_to` `"player": "each"` (both Benches, the opponent's first).
+  - **A passive:** `special_condition_immune` can name one `condition` ("This Pokémon can't be Confused").
+  - **The cards it unblocks (51):** Tornadus (SVP-210), Keldeo (CRI-19), Frosmoth (ASC-53), Entei (ASC-25), Suicune
+    (PFL-26), Raikou (MEG-48), Chandelure (WHT-18), Medicham (DRI-100), Flamigo ex (SSP-160), Swalot (SCR-92),
+    Skarmory (PBL-60), Mawile (POR-32), Team Rocket's Honchkrow (ASC-127), Pikachu (30C-42), Snorlax (POR-63),
+    Gholdengo (MEG-99), Meowscarada ex (DLR-14), Excadrill ex (BLK-46), Hippowdon (DRI-106), Gloom (PFL-2), Emolga
+    (TWM-69), Amoonguss (BLK-11), Mismagius (ASC-86), Pikachu (30C-46), Pokémon Center Lady (MEG-123), Slowpoke
+    (MEP-86), Hoothoot (PRE-77), Octillery (JTG-34), Slowking (PRE-19), Paldean Tauros (SSP-39), Unfezant (TEF-135),
+    Team Rocket's Meowth (ASC-161), Aipom (PFL-78), Rotom (DRI-77), Snorunt (TWM-51), Houndstone (MEG-66), Ambipom
+    (TWM-138), Litwick (WHT-16), Rockruff (JTG-84), Morpeko (TWM-72), Lurantis ex (PBL-4), Vileplume (PFL-3),
+    Maractus (BLK-8), Weezing (JTG-92), Falinks (SCR-88), Koraidon (SSP-116), Raticate (POR-61), Cynthia's
+    Spiritomb (ASC-133), Gigalith (WHT-48), Kyogre (DLR-26) and Groudon (DLR-53), where their other parts are
+    already in the engine; any that aren't stay listed.
+  - **Signed off. Done, built and tested (all tests pass):** the six conditions and the Stadium filter, `damaged`,
+    `benched_damage_counters`, `recover`, `opponent_energy_to_hand`, the new options on `discard_random`,
+    `look_at_top`, `discard_from_hand`, `search_deck` and `damage_to`, one-condition immunity (a Pokémon's
+    `healed_turn` records healing), C1's wordings. Tests: 5 in `[damage_effects]`, 2 in `[custom]`, 5 wording checks
+    and the language examples. All 51 cards are batch 025, off the engine list, which now has 466 entries.
+  - **First run:** 99 tests failed, from one load error: `look_at_top`'s `"rest": "top"` was refused by the check
+    for the other two values. Fixed; and a wording check now expects the Bench reminder the writer adds.
+  - **Second run:** all tests pass. Review sheet: facts 66/68, words 56. Fixed: Frosmoth's "each player draws a
+    card" (it had a number the printing doesn't, and the Ability now reads "you may use this Ability"); Cynthia's
+    Spiritomb's sentences in printed order (its Weakness step after the damage formula); Team Rocket's Honchkrow's
+    Supporters "that have "Team Rocket" in their name"; "Basic {L} Energy", not "Energy card", for the searches by
+    heads. The rest are joining words ("and" or a new sentence), "place" for "put", and the HTML around reminders.
+    Re-run: all tests pass; facts 69/69, words 59; no failed sim game saved.
+- **C3.17, the twelfth engine slice: protection and Tools (2026-12-13). Signed off. Done, built and tested (668 tests, batch 026: facts 41/41).** The rules, before any code:
+  - **Tools that answer damage:** a Tool's card-level `"trigger": "damaged_by_attack"` runs as the Ability trigger
+    does: its Pokémon is Active and was damaged by the opponent's attack, even if Knocked Out; its `requires` are
+    checked on that Pokémon. `discard_this_card` discards the Tool afterwards (Deluxe Bomb).
+  - **Damage passives:** `damage_taken` takes `from` (only attackers matching it, as `prevent_damage` does) and
+    `from_opponent` (only the opponent's attacks, for Stadiums on both sides). With `discard` (a Berry), when it
+    applies to an attack that does damage, the Tool is discarded after the damage. `prevent_damage` with `flip` flips
+    a coin each time an attack would damage the Pokémon, and heads prevents it. `prevent_effects` with
+    `abilities` also stops the effects of the opponent's Abilities on it.
+  - **Lasting effects:** `retaliate` on this Pokémon for the opponent's next turn: when the opponent's attack damages
+    it (even if Knocked Out), put `amount` damage counters on the Attacking Pokémon, or as many as the damage done with
+    no amount. `weakness` on the Defending Pokémon changes its Weakness type to `type` (multiplier kept), and lasts
+    `"until": "end_of_your_next_turn"` (through the opponent's turn and yours). `extra_prizes` on the Defending
+    Pokémon: if it's Knocked Out during your next turn, its Prize cards are `amount` more.
+  - **Ops:** `extra_prizes` (this attack's Knock Outs of the opponent's Pokémon give `amount` more Prize cards);
+    `lock_attack` (choose 1 of the opponent's Active Pokémon's attacks; it can't use it during their next turn).
+  - **The cards it unblocks (32):** Lucky Helmet (TWM-158), Punk Helmet (PFL-92), Team Rocket's Hypnotizer (ASC-206),
+    Handheld Fan (TWM-150), Deluxe Bomb (SCR-134), Haban, Babiri, Colbur, Passho, Occa and Payapa Berry (PRE-111,
+    SSP-163, SSP-168, SSP-184, SCR-140, SCR-141), Thick Scale (ASC-211), Sacred Charm (PFL-93), Granite Cave
+    (DRI-166), Full Metal Lab (TEF-148), Iron Boulder ex (SVP-147), Mega Slowbro ex (PBL-31), Bouffalant (SSP-151),
+    Zamazenta (DRI-146), Pikachu (30C-40), Oranguru (SSP-156), Poltchageist (PBL-5), Shuppet (PBL-33), Banette
+    (PBL-34), Sinistcha (PBL-6), Kecleon (SSP-150), Fezandipiti (PRE-45), Unown (30C-72), Ribombee (TEF-76), Klefki
+    (POR-59), Team Rocket's Murkrow (ASC-126) and Miraidon (PBL-28). Staying listed: Tremendous Bomb, Adversity
+    Policy, Powerglass, Heavy Baton, Togekiss, Hydreigon ex, Gengar, Pecharunt, Huntail, the Trainer-prevention
+    Pokémon, and the two Knock Out history cards.
+  - **Results.** First run: the build stopped on the old trigger tests' `take_attack_damage` calls (`base` now defaults to
+    0) and a shadowed `from` in the writer; then two failures: Ribombee's extra Prize cards were lost because a Knock Out
+    ended the Pokémon's effects before counting Prize cards (it counts first now), and Team Rocket's Murkrow's Deceit
+    and Fezandipiti's Energy Feather were set to the translator's reading. Re-run: all 668 tests pass; review 026: 32
+    cards, 0 that don't load, facts 41/41, words 30 (place/put, "it" for "this Pokémon", Oranguru's sentence order,
+    Handheld Fan's "their", Deluxe Bomb's "if you placed any"); no failed sim game saved.
+- **C3.18, the thirteenth engine slice: lasting effects (2026-12-13). Signed off. Done, built and tested (673 tests, batch 027: facts 31/31).** The rules, before any code:
+  - **Filters:** `prevent_damage` and `takes_less` on this Pokémon take `from`, a filter on the Attacking Pokémon as it is
+    in play (Burned counts: the filter `burned`). `takes_less` on the player (`"on": "player"`, a Trainer's "all of your
+    Pokémon") takes `target`, a filter on your Pokémon it covers; it covers Pokémon that come into play later too, and
+    only damage from the opponent's attacks. The effect keeps where it came from (`LastingEffect::source` and `step`) and
+    reads its filter there.
+  - **Where effects go:** `takes_more` may be on this Pokémon; `cant_attack` may be on the player (your next turn: none of
+    your Pokémon can attack, new ones included); `damage_bonus` on this Pokémon with `this_attack` counts only for the
+    attack that made it ("this Pokémon's Tornado Rush attack does 100 more").
+  - **New lasting effects:** `no_weakness` on this Pokémon; `no_evolving` on the opponent (they can't play Pokémon from
+    their hand to evolve, Rare Candy included); `no_energy_from_hand` on the Defending Pokémon (no Energy attached to it
+    from the hand); `attack_flip` takes `coins` (2: either tails stops the attack); `end_of_turn_counters` and
+    `end_of_turn_knock_out` on the Defending Pokémon, for the opponent's next turn: at the end of that turn, before
+    Pokémon Checkup, put `amount` worth of damage counters on it, or Knock it Out (not by an attack). Like every effect
+    on the Defending Pokémon, these end if it leaves the Active Spot.
+  - **Condition:** `opponent_active_knocked_out`: the opponent's Active Pokémon has damage equal to or more than its HP
+    (an attack's "if your opponent's Pokémon is Knocked Out by damage from this attack", read after its damage).
+  - **The cards it unblocks (22):** Heatran (PBL-7), Manectric (PBL-24), Bronzong (PBL-64), Deoxys (CRI-33), Iron Moth
+    (SFA-9), Mabosstiff (PBL-58), Pecharunt (ASC-143), Lucario ex (PRE-51), Metagross (TEF-115), Golisopod (CRI-26),
+    Marshadow (MEG-80), Glaceon (SVP-171), Pinsir (TWM-3), Jasmine's Gaze (SSP-178), Iron Defender (PBL-110),
+    Electivire (SCR-47), Bronzong (TEF-69), Glimmora (SSP-115), Paldean Tauros (SSP-101), Pangoro (JTG-99), Archaludon
+    ex (SSP-130) and Octillery (CRI-17).
+  - **Results.** First run: one test counted 18 attacks on its test Pokémon where it has 17. Review 027: 22 cards, 0
+    that don't load, facts 29/31: Octillery's 2 coins weren't written (the attack-flip clause now says them) and Paldean
+    Tauros read "your opponent's Active Pokémon" (it now has its own wording); words 27/31 (Boundless Power's "can't use
+    attacks", Glimmora's "Energy cards" and "that Pokémon").
+    Re-run: all 673 tests pass; facts 31/31, words 29; no failed sim game saved.
+- **C3.19, the final engine slice: the rest of the engine list (2026-12-13). First part (156 cards) signed off. Second part (79 cards) signed off. Third part (113 cards) signed off. Fourth part (14 cards) signed off. Fifth part (47 cards, 2026-12-14) signed off. Built and tested (728 tests, batch 028: 409 cards, facts 586/592). Sixth part (3 cards, 2026-12-14): built and tested (731 tests, batch 028: 412 cards, facts 590/596). The engine list is empty. Seventh and eighth parts (the text list: 6 reprints linked by name, 9 new DLR cards from text given in chat): drafted; the first run found a triggered Ability queued after another one won the game (two Gengar ex, Gnawing Curse), so an effect no longer starts once the game is over. Second run: 736 tests passed; review 421 cards, facts 591/597. A Tool whose only playable part is its attack (Mega Rayquaza Cap) no longer counts as having no text to play it by, and Aarune's search filter takes the reader's shape. Third run: 736 tests passed; round trip 161 same, 3 different (Archer, Hop's Trevenant, Ethan's Pinsir, as before), nothing still missing. Signed off 2026-12-15. Then the C3 scaffolding went: `data/cards/batches/`, `engine-list.json` and `text-list.json` (with `load_card_lists` and the worklist's use of it), and the translator test's list of known unread texts, which needed the batches to tell C3's cards apart; `--review` takes any file of ids. `corrections.json` stays (every import reads it). 734 tests. `data/calibration/` went too (the chosen map is in the code). Then the card data went into a folder per set: `generated/DRI/DRI-15.json`, `effects/DRI/DRI-15.json`, `raw/cards/MEG/me01-001.json`, through `card_file` and `card_files`, which the loader, the importer and the tests use; a file outside its set's folder is an error. The effects files moved with `git mv`. Built and tested: 735 tests passed, and the import wrote nothing outside the set folders. New decks (beedrill, crustle, cynthias-garchomp first): their import found Spiky Energy (JTG-159, and JTG-190 through it) providing no Energy, now `colorless`, and review notes the linked reprint already answered, now dropped by `finish` (a Special Energy's by `provides` or `provides_when`). The decklist parser reads TCG Live's `PR-SV` promo code as `SVP`. 26 decks, every list 60 cards from the pool. 737 tests. Tera from the user's TCG Live list: the 105 Tera printings in the pool resolve to 33 effects files with `"rules": ["ex", "tera"]`, and every other non-Mega Pokémon ex's file says `["ex"]` (184 files, 4 of them new for vanilla cards). Ancient and Future checked against the user's lists: 7 printings were missing their tag in `corrections.json` (Koraidon SSP-116 and Koraidon ex TEF-120 Ancient; Miraidon SSP-69, Miraidon ex TEF-122 and Ciphermaniac's Codebreaking TEF-145, TEF-198 and PRE-104 Future), none tagged wrongly. The coverage test counts `from_opponent_hand` as revealing, since it always reveals the hand. The first run with all 26 decks lost cards in Marnie's Grimmsnarl games: two Froslass Knock Out the Active at Pokémon Checkup, and each later Knock Out check asked again for a new Active, so the second answer replaced the first Pokémon promoted. `handle_knockouts` now asks a player once. The other failures were a choice asked twice: an attack's follow-up ended the turn, a Checkup Ability with "may" started and asked, and the effect loop ran that step again; the second question was left with no effect (the crash, `Rng::below(0)`, and "an effect's decision is pending"). The loop now stops when a finished effect's follow-up leaves an effect's choice pending. The coverage test records a Tool's or borrowed attack under the card it comes from (`action.card`), not the Active Pokémon, whose attack list can be shorter. With real archetype variants, the deck-model test asks for the opponent's archetype ranked first with its list known, and found in at least 85% of games with its list left out (about 95% today), instead of every game. `docs/research/` (the Standard scan and the M3b audit sheet) and `data/weights/` (the hand, prizes-only, M10 and A2 weights files) were removed: the weights the agents use are in the code, and the tests write a temporary file. The runs above that name a weights file can be repeated with it from git history. 738 tests. A Checkup Ability that asked a question left the game with nothing to decide once answered (nothing carried the turn on); `apply` now calls `continue_game` when an answer leaves no effect and no decision. The coverage test lists four deck attacks whose Energy the deck can't pay (Hop's Zacian ex's Brave Slash, the Duskull and Dusclops attacks) and two it pays too rarely for random games (Dusknoir's Shadow Bind, Empoleon ex's Iron Feathers). `--standard` counts a textless Trainer or Special Energy through one of the same name with effects (the import's name link) and drops "Trainer with no rules text" (readiness says if nothing plays it). The text list is empty.** Every card left on the engine list, in one
+  batch (028), group by group; a card is drafted only if it does exactly what it says, and the ones that need something
+  large and one-off stay on the list with their reasons. The rules, before any code:
+  - **Requirements on attacks:** an attack takes `requires`, like a Trainer: it is offered only while every condition
+    holds ("You can use this attack only if…"). An attack with only `requires` counts as written.
+  - **New counts:** `deck`, `prizes_left`, `special_conditions` (on the opponent's Active Pokémon), `damage_counters_in_play`,
+    `discarded` (the cards that matched among those `discard_deck_top` just discarded), `energy_types` (different types
+    of the matching Energy on all your Pokémon), `prizes_taken_last_turn`, `damage_taken_last_turn` (the damage this
+    Pokémon took from attacks during the opponent's last turn) and `hand_above` (cards in a hand above `size`).
+  - **New conditions:** `count_in` (a count between `at_least` and `at_most`), `self_affected_by` (any of the named
+    Special Conditions), `own_stadium_in_play`, `all_benched` and `all_in_play` (every one matches a filter),
+    `promoted_this_turn` (this Pokémon moved from the Bench to the Active Spot this turn, by a retreat, a switch or a
+    promotion), `knocked_out_last_turn` and `knocked_out_by_attack_last_turn` with a filter (one of yours that matched),
+    `not_used_last_turn` (none of your Pokémon used the named attack during your last turn), `second_players_first_turn`
+    and `not_first_turn`.
+  - **New filters:** `has_tool`, `has_energy` (an attached Energy matching a filter; a type is what it provides),
+    `resistance`, `energy_at_least` and `energy_at_most` (attached Energy cards).
+  - **What turns remember:** each turn keeps the Prize cards each player took and every Knock Out (the Pokémon's card,
+    whose it was, by an attack or not); each Pokémon keeps the turn it was promoted and the damage it took from attacks
+    and when.
+  - **Damage and counters:** `damage_to` for `each` player hits every matching Pokémon on both sides, and takes
+    `except_self`; `flip_each` flips a coin for each target and damages only the heads. `counters_to` works for each
+    player too. `move_counters` takes `all`, `source` (a filter) and `source_bench`.
+  - **New ops:** `shuffle_into_deck` (chosen Pokémon and their cards into their owners' decks; an Active that leaves
+    is replaced as after a Knock Out), `return_to_hand` (chosen Pokémon of yours and their cards into your hand),
+    `devolve` (the highest Stage card on each chosen evolved Pokémon goes to the owner's hand, or shuffled into their
+    deck: Special Conditions and effects on it end, and it can't evolve again that turn), `take_prizes`.
+  - **Changes to ops:** `use_attack` from `opponent_active` or `opponent_in_play` (attacks that copy attacks aren't
+    offered); `opponent_discards` and `discard_from_hand` take `until` (a hand size); `look_at_top` sends the rest to the
+    `discard` or `shuffle_bottom` (shuffled, then on the bottom), and may attach to this Pokémon (`to`: `self`);
+    `move_energy` goes `to` the `active` or `self` (from your other Pokémon); `switch_self` takes a filter;
+    `special_condition` takes a `target` filter and `each` player; `discard_hand` counts what it discarded.
+  - **New passives:** `evolve_early` (it can evolve during your first turn or the turn it was played), `no_play` (the
+    opponent can't play matching `cards` from their hand) and `cant_attack`. `damage_dealt` takes `against`, a filter
+    on the Defending Pokémon; the `from` filter on damage taken and prevented now sees the attacker as it is in play.
+  - **The cards it unblocks so far (156):** listed in `data/cards/batches/028.txt`.
+  - **Results, first part.** First run: no real card data loaded (81 tests), because Severe Squall and Sonic
+    Peridot ignored Weakness without a `damage` step; both now have one. Re-run: all 685 tests pass; no failed sim
+    game saved. Review 028: 156 cards, 0 that don't load, facts 190/203, 16 parts not written. The writer now says
+    "that many cards", "that much more damage", "if N or fewer…, this attack does nothing", "can't use attacks
+    unless…", "1 of them / at least N of them / all of them are heads" for 3 coins or more, a last-turn attack bar
+    and "can't use this card during your first turn" at the end, and the opponent's side on `damage_taken`;
+    `opponent_discards` takes `"player": "each"` (Hand Trimmer).
+    Second run: all tests pass; facts 202/205 (the 3 left are sentence order only), 14 parts not written: the writer
+    now words `count_at_least` of the hand, the Bench, this Pokémon's Energy and its damage counters, "if you can't
+    discard N cards in this way, this attack does nothing", a Special Condition on both Active Pokémon, the new Active
+    Pokémon after a gust, and an Energy count over two types.
+    Third run: all tests pass; every part written; facts 216/219 (sentence order only: Vaporeon ex's and Flygon ex's
+    "isn't affected by Weakness" comes first, and Sylveon ex's "their deck"), words 144; no failed sim game saved.
+  - **Second part, the rules, before any code.** The same batch (028) takes the cards these unblock:
+    - **Pokémon Checkup:** passives `poison_counters` and `burn_counters` add damage counters to what Poison and Burn
+      put on (with the usual reach and filters); `special_condition` takes `counters` (Poisoned: that many instead of 1;
+      Confused: that many instead of 3 when the coin stops the attack), kept on the Pokémon until the condition ends.
+      A new trigger `checkup` runs an Ability once each Pokémon Checkup, after the Special Conditions (so "remains
+      Asleep" sees the flip), for the Pokémon in play that has it (`active_only` where the card says so).
+    - **Different types:** `search_deck`, `attach_spread` and `attach_from_hand` take `different_types`: no two cards
+      taken are the same type of Energy (so "a {R}, a {F}, or 1 of each" is up to 2 of either, different types).
+    - **Spreads that count:** `attach_spread` takes `from`: `deck_top` (look at the top `look` cards; the rest go
+      where `rest` says), `for_each` with `per` instead of `count` (heads, a count in play), and `any` (as many as you
+      like, stopping when you take none). `discard_deck_top`, `from_discard` and `discard_target_energy` count with
+      `for_each` and `per`; a new count `tails`; `flip_coins` takes `"player": "opponent"` (they flip, for the words).
+    - **Tools and Special Energy:** a new op `discard_attached` discards the Tools and Energy matching a filter from
+      its targets: `each` of the opponent's Pokémon, the `active`, chosen `targets` (with `up_to`), or `self`.
+    - **Passives:** `no_stack` (the same passive from several Pokémon counts once); `max_hp` and `damage_dealt` take
+      `per` and `for_each`; `no_heal` (the Pokémon can't be healed); `prizes_given` takes `from` (the attacker).
+    - **Moves:** new triggers `promoted` (this Pokémon moved from the Bench to the Active Spot during your turn),
+      `to_bench` (it moved from the Active Spot to the Bench during your turn), `opponent_to_bench` (the opponent's
+      Active moved to their Bench during their turn: by a retreat or a switch) and `other_promoted` (one of yours
+      matching a filter moved to the Active Spot); `attached` (an Energy card attached from a player's hand to a
+      Pokémon: `player` says whose, and the effect works on "that Pokémon"), and lasting `on_attach` effects.
+    - **Revealing the deck:** `reveal_deck` (`count` from the top or `bottom`): the matching cards are counted (a new
+      count `found`) and go `found_to` the discard pile or back into the deck; the rest go `rest_to` likewise.
+    - **Leaving play:** a lasting `end_of_turn_discard` (at the end of the turn the Pokémon and its cards are
+      discarded, with no Knock Out and no Prizes), `discard_from_play` (chosen Pokémon, or `self`, to the discard pile
+      with their cards), `win_game`, and `heal_to` / `counters_to` on `that` (the Pokémon a trigger names, or the one
+      the effect just attached Energy to).
+    - **The cards it unblocks in the second part (79):** the last 79 lines of `data/cards/batches/028.txt`.
+    - **Results.** First run: 3 tests failed, all in the tests. Two older event tests didn't expect the new `Promoted`
+      after a Knock Out's promotion and after a retreat. The attach test built its action from a card in the hand, but
+      the legal actions keep one of each identical card. The fixed tests check the new Active Pokémon. Second run: all
+      695 tests pass. Review 028: 235 cards, all load; round trip 100 same, 3 different (Archer's, Hop's Trevenant's and
+      Ethan's Pinsir's owner names, from the first part), 238 not read; facts 336/341, words 234. Of the 5, the first
+      part's 3 sentence-order ones stay; the 2 new ones are fixed in the writer: Gorebyss's "Before doing damage, you
+      may attach" now comes after the damage, and Team Rocket's Hypno's damage names "your opponent's Active Pokémon"
+      before its Weakness sentence (its steps now set the damage before ignoring Weakness and Resistance).
+      Rerun: both now word for word; facts 338/341 (only the first part's 3), words 236.
+  - **Third part, the rules, before any code.** The same batch (028) takes the cards these unblock; 64 cards stay on
+    the engine list with their reasons (Fossils, face-up Prize cards, copying attacks or Supporters, guessing games,
+    dual types and other one-offs).
+    - **Hand and deck:** a new op `hand_to_deck` puts chosen cards from a hand (`player`) into the deck (shuffled), on
+      `top` or on the `bottom`, with `count`, `up_to`, a `filter`, `reveal`, and `swap` (the top card of the deck goes
+      to the hand first). `reorder_top` looks at the top `count` cards of a deck and puts them back in any order
+      (`or_bottom`: you may instead put them on the bottom in a random order). `draw` takes `bottom` (from the bottom
+      of the deck) and `until_count` (until the hand has as many cards as a count); `discard_deck_top` takes `bottom`.
+      `look_at_top` takes `player` (whose deck), `any` (any number of matching cards) and `different_kinds` (at most
+      one card of each option in the filter). `shuffle_deck` takes `player`. `prizes_to_deck` shuffles the Prize cards
+      onto the bottom of the deck and deals as many new Prize cards from the top. `shuffle_this_into_deck` (Trainers)
+      shuffles the played card into the deck instead of the discard pile. `self_to_deck_top` discards the Pokémon's
+      attached cards and puts the Pokémon on top of the deck. `from_opponent_hand` takes `"to": "deck"`.
+    - **Energy:** `attach_spread` takes `"from": "your_pokemon"`: Energy already attached is moved, from a `source`
+      (`any`, `bench`, `self`, `other` or `that`, the Pokémon a switch moved to the Bench) onto the destinations,
+      never onto the Pokémon it came from; `all` moves every matching Energy, `per_type` caps each type taken.
+      `move_attached_energy` takes `"to": "that"`. `discard_from_your_pokemon` discards attached Energy from your
+      Pokémon (`source` `any` or `bench`).
+    - **Damage counters:** `move_counters` takes `spread` (gather any number of the opponent's counters and put them
+      back on their Pokémon in any way), `any` (move counters one at a time while you like) and `source_player`.
+      `multiply_counters` multiplies the counters on its targets (or `self`) by `factor`. A new passive
+      `no_counter_moves` stops every counter move.
+    - **Evolving:** `evolve_from_deck` takes a `filter`, `early` (also on a Pokémon put down at setup or played this
+      turn, and on the first turn), `"from": "hand"` and `"on": "that"`. `search_deck` takes `any_stage` (Evolution
+      Pokémon onto the Bench), `opponent_names` and `self_energy_types`. A passive `evolve_any` lets this Pokémon
+      evolve into any Pokémon matching `evolution` that evolves from the named Pokémon. A stadium passive
+      `keep_confusion`: Confusion stays when a Pokémon evolves or devolves.
+    - **Conditions:** `that_is`, `that_is_self`, `that_active` (the Pokémon a trigger names), `active_affected_by`,
+      `opponent_stadium_in_play`, `weak_to_opponent_active`, `damage_taken_at_least` (the damage this attack did),
+      `self_active`, `self_retreat_exactly`, `your_first_turn` and `healed_any`; `second_players_first_turn: false`
+      is the opposite of `true`. Filters `poisoned`, `not_name_prefix` and `evolves_from`; a count of Energy in play
+      takes `holder`.
+    - **Lasting effects:** `attack_cost_more` and `retreat_cost_more` (on the Defending Pokémon), `base_damage` (this
+      Pokémon's named attack does that base damage), `end_of_turn_discard_hand` (at the end of the turn, a hand of
+      `amount` or more cards is discarded), `no_stadiums` (the player can't play Stadium cards), `cant_attack` and
+      `cant_retreat` on a player's Pokémon matching a `target` filter, and `prevent_damage` on a chosen `target`
+      (with `prevent_effects` and `only_ex`). `until: "leaves_active"` keeps `cant_use_attack` until the Pokémon
+      leaves the Active Spot.
+    - **Passives:** `prevent_damage` takes `at_least` (only damage that big); `prevent_effects` takes `from`,
+      `only_abilities` (the opponent's Abilities, not their attacks; `abilities` keeps meaning both) and `trainers`
+      (`items_supporters` or `supporters`: the effects of the opponent's Item and Supporter cards). New passives
+      `weakness_times` (Weakness is that many times), `ignore_defender_effects` (this Pokémon's attack damage isn't
+      changed by effects on the Defending Pokémon), `attack_first_turn` (it can attack on its owner's first turn) and
+      a Stadium's `no_tools` (Tools have no effect). `damage_to` takes `ignore_effects` (no Weakness, no Resistance and
+      no effects on the targets).
+    - **Triggers:** `opponent_evolved` (the opponent played a Pokémon from their hand to evolve: "that Pokémon" is
+      the evolved one) and `any_damaged_by_attack` (one of your Pokémon was damaged by an attack from the opponent's
+      Pokémon: "that Pokémon" is the damaged one). An Ability with `no_stack` answers each event once however many
+      copies are in play. Special Energy can trigger on `damaged_by_attack`. Tool triggers check that Tools work and
+      read their requirements on the Pokémon they're attached to.
+    - **Choices:** `special_condition` takes `choose` (you pick one of the listed conditions); `recover` takes `one`
+      (one Special Condition of your choice is removed from your Active Pokémon); `choose_one` takes
+      `"chooser": "opponent"`; `heal_to` takes `"player": "each"` and `discard_energy`; `damage_self` counts with
+      `per` and `for_each`; `return_self_to_hand` takes `discard_attached`; `shuffle_into_deck` takes `others` (the
+      opponent's Benched Pokémon not chosen); `take_prizes` takes `player`; `reveal_from_hand` reveals any number of
+      matching cards (`count_types` counts their types).
+    - **The cards it unblocks in the third part (113):** the last 113 lines of `data/cards/batches/028.txt`.
+    - **Results.** The build first stopped at an older protection test still calling `effects_prevented` with a
+      bool; it now names `EffectSource::Ability`. Then 9 tests failed, all in the tests: the new fixture's deck had
+      10 copies of one Pokémon (over the limit of 4), and the coverage examples for the new conditions were in the
+      list of counts. Then one real bug: `prizes_to_deck` forgot what was known about the old Prize cards but not
+      about the new ones dealt from the top of the deck. After those, all 703 tests pass. Review 028: 348 cards, all
+      load; facts 482/498, 3 parts not written. Fixed in the writer: a chosen Special Condition and a set base
+      damage are written; the new counter-move wording had taken over the older "move all damage counters" cards
+      (now only for the new shapes); `hand_to_deck`, `draw` until a hand size and counter moves among your Pokémon
+      imply their requirements; "if any of them are heads"; attaching from the deck to this Pokémon. AZ's
+      Tranquility and Scramble Switch use `switch_active` (your Active Pokémon). Left as they are: the first part's
+      3 sentence-order cases, Meowstic's "You must discard" cost order and Fan Rotom's "during your turn".
+      Rerun: all 703 tests pass; review 028: 348 cards, all load, facts 495/501, words 333. AZ's Tranquility's
+      "If you moved a Pokémon ex to your Bench in this way" is now written too; the other 5 are the ones left above.
+  - **Fourth part, the rules, before any code.** The last 64 cards, read one at a time. 14 can be done exactly with
+    the pieces below and go in the same batch (028). The other 50 stay on the engine list with their reasons.
+    - **Prize cards:** `extra_prizes` is a lasting effect `on` the `player` too, with a `target` filter on the
+      attacking Pokémon: this turn, when the opponent's Active Pokémon is Knocked Out by damage from an attack by
+      one of your Pokémon matching the filter, you take `amount` more Prize cards (Anthea & Concordia, Briar). A new
+      condition `opponent_prizes_exactly`. A passive `knock_out_flip_prize`: when the opponent's Active Pokémon is
+      Knocked Out (by anything), flip a coin, and on heads take 1 more Prize card; it doesn't stack (Togekiss).
+    - **Types:** a passive `extra_type` makes the Pokémon also of `type` while the passive works. Every check of a
+      Pokémon in play's type uses it: Weakness, Resistance, type filters and shared types (Carbink, Scovillain ex).
+    - **Knock Outs:** a passive `to_hand_on_knock_out`: Knocked Out by damage from the opponent's attack, the
+      Pokémon goes into its owner's hand instead of the discard pile and its attached cards are discarded; the
+      opponent still takes Prize cards (Gengar).
+    - **Coin flips:** a passive `retreat_flip` (with `applies_to`): when such a Pokémon retreats, its owner flips a
+      coin, and on tails no Energy is discarded and nothing moves; the retreat is still used for the turn (Goodra).
+      A lasting effect `trainer_flip` `on` a `player`: each time that player plays a Trainer card from their hand
+      (an Item, a Supporter, a Tool or a Stadium), they flip a coin, and on tails the card goes to the discard pile
+      unused; a Supporter or Stadium still counts as the one for the turn (Seismitoad). `damage_to` takes
+      `flip_for_each`: after choosing, flip a coin for each of a count, and the damage is `per` for each heads (Tauros).
+    - **Protection:** `prevent_damage` is a lasting effect `on` the `player` too, for their Pokémon matching a
+      `target` filter (with `only_ex`); `while_active` ends it once the Pokémon that made it is no longer its
+      owner's Active Pokémon (Miraidon).
+    - **The discard pile:** a Trainer's `stays_in_discard`: no effect can choose the card from the discard pile to
+      put it into a hand or deck (Poké Vital A).
+    - **Tools:** a new op `discard_chosen_tools` chooses up to `count` Tools attached to any Pokémon in play (both
+      players') and discards them (Tool Scrapper). `search_deck` with `"to": "self"` and a Tool filter attaches 1 Tool
+      to this Pokémon if it has none (Farfetch'd). Magcargo ex discards each deck's top card in turn, each followed by
+      its own count of Energy discarded.
+    - **The cards it unblocks in the fourth part (14):** ASC-182, PRE-100, ASC-82, ASC-117, SSP-37, POR-50, MEP-77,
+      30C-84, CRI-69, SSP-69, SFA-62, CRI-115, TWM-29 and TWM-132.
+    - **Staying on the engine list (50), with their reasons:** the 7 Antique Fossils and Fossil Quarry (Items played
+      as Pokémon); Tyme (guessing a hidden card's HP); face-up Prize cards (Team Rocket's Bother-Bot, Cresselia,
+      Team Rocket's Blipbug); copying attacks or Supporters (Team Rocket's Persian ex, Mew ex, Ninetales, Slowking,
+      Mr. Mime, Relicanth, Core Memory, Technical Machine: Fluorite); swapping a Pokémon in play while keeping its
+      state (Ogre's Mask, Ditto, Palafin and Palafin ex); Abilities from the hand or during setup (Talonflame ex,
+      Klinklang, Cinderace); Knock Out Abilities that choose or need Damp (Flygon, Huntail); choices across both
+      players' Pokémon (Inteleon's least HP left, Ruffian, Blowtorch); and one-offs: Strange Timepiece (devolve any
+      number), Backtrack Badge (re-flipping), Powerglass (an end-of-turn Tool trigger), Ange Floette (replacing one
+      named Stadium), Neutralization Zone (names Pokémon V), the 4 Special Energy (attach limits, answering their own
+      discard, once a game), Delibird (both players attach), Ferrothorn (discarded from the deck), Arboliva ex
+      (repeated picks), Grafaiai (the opponent's Energy onto their Pokémon), Milotic (blocking returns to the hand),
+      Rotom ex (2 Tools), Walking Wake (choosing how many counters), Swirlix (a second attack) and Iron Treads (a
+      type tied to one Tool).
+    - **Results.** All 714 tests pass. Review 028: 362 cards, all load; facts 514/521, words 352. Of the 14 new
+      cards, 12 are written word for word. Fixed in the writer: Miraidon's protection on a player had been taken by
+      the older "this Pokémon" wording, and Magcargo ex's two discards are now written as "the top card of each
+      player's deck". The other 5 disagreements are the ones left from the earlier parts.
+  - **Fifth part, the rules, before any code.** The last 50 cards go in groups; each group takes its cards off the
+    engine list when it lands. The first group (14 cards) goes in the same batch (028).
+    - **Same as an existing card:** Swirlix's Festival Lead is Dipplin's.
+    - **Wording only:** Neutralization Zone is a Stadium passive `prevent_damage` (`applies_to` `all`, the
+      Pokémon without a Rule Box, `from` the Pokémon with one) and `stays_in_discard`. A Rule Box in the pool is
+      Pokémon ex: there are no Pokémon V.
+    - **Stadiums:** a Stadium's `replaces` names the Stadium it can only replace: it can be played only while
+      that Stadium is in play, even in the turn a Stadium was already played (Ange Floette over Prism Tower).
+    - **Types:** the condition `self_has_tool` takes a filter on the Tool, and a passive's `if` can use it
+      (Iron Treads with Future Booster Energy Capsule).
+    - **Attached cards:** a new op `discard_from_target` chooses 1 of the opponent's Pokémon (a `target`
+      filter) and then, for each filter in `cards`, 1 attached card matching it (its Tool or an Energy) to
+      discard (Ruffian; Blowtorch with `choose_one` against `discard_stadium`).
+    - **Knock Outs:** a new op `knock_out_least_hp` chooses among the Pokémon in play, both players', with the
+      least HP left (`except_self`), and Knocks it Out unless effects on it are prevented (Inteleon).
+    - **Devolving your own:** `devolve` with `"player": "you"` and `any_number`: after the first Evolution card
+      comes off, you may take off the next, while the Pokémon is still evolved. A devolved Pokémon can't evolve
+      that turn (it counts as put down this turn) (Strange Timepiece).
+    - **Choosing an amount:** `counters_on_self` with `up_to` asks once per damage counter whether to place
+      another; `moved` counts them (Walking Wake).
+    - **Repeated choices:** `damage_to` with `repeat` chooses a target that many times (the same one may be
+      chosen again); each Pokémon chosen takes `amount` times the times it was chosen, as one hit (Arboliva ex).
+    - **Back to the hand:** a passive `no_return_to_hand` (with `applies_to`): those Pokémon in play and their
+      attached cards can't be put into a hand; an effect that would do it does nothing to them, and a Pokémon
+      that would go to the hand when Knocked Out goes to the discard pile (Milotic).
+    - **Special Energy:** a Special Energy's `prize_cut_once`: when the Pokémon it's attached to is Knocked Out
+      by damage from the opponent's attack, the opponent takes 1 fewer Prize card, once per game per player
+      (Legacy Energy). A Special Energy's `returns` (`"to": "hand"`, with a `holder` filter, or `"to": "self"`):
+      when an effect of an attack by the Pokémon it's attached to discards it, it goes to the hand, or back onto
+      that Pokémon if it's still in play, after the attack (Nitro Fire Energy, Boomerang Energy).
+    - **The first group's cards (14):** TWM-89, SFA-60, CRI-75, TEF-118, JTG-157, PFL-86, MEP-2, MEG-128, TWM-63,
+      DRI-23, TWM-50, TWM-167, CRI-86 and TWM-166. Arboliva ex's damage is added up per Pokémon and done as one hit;
+      that's our reading of "for each time you chose a Pokémon, do 20 damage to it".
+    - **Still to come (36), in groups:** attacks from other cards (Mew ex, Relicanth, Core Memory, Technical
+      Machine: Fluorite); swapping a Pokémon in play while keeping its state (Ogre's Mask, Ditto, Palafin, Palafin
+      ex); using another card's attack or Supporter (Slowking, Team Rocket's Persian ex, Ninetales, Mr. Mime);
+      Abilities from the hand or at setup (Talonflame ex, Klinklang, Cinderace); face-up and looked-at Prize cards
+      (Team Rocket's Bother-Bot, Cresselia, Team Rocket's Blipbug); Fossils (the 7 Antique Fossils and Fossil
+      Quarry); and the rest (Tyme, Flygon, Huntail, Ferrothorn, Delibird, Grafaiai, Powerglass, Backtrack Badge,
+      Rotom ex, Team Rocket's Energy).
+  - **Fifth part, second group: the rules, before any code.** The 33 cards left except the 3 with face-up or
+    looked-at Prize cards (Team Rocket's Bother-Bot, Cresselia, Team Rocket's Blipbug), which wait until after the
+    client work: they change what each player knows about hidden cards, which reaches into the search and its hashes.
+    - **Attacks from other cards.** The Attack action names the card whose attack it is (`card`; none means the
+      Active Pokémon's own). Besides its own attacks the Active Pokémon may use: the attacks printed on its Tool, if
+      Tools work and the Tool's `attack_holder` filter matches it (Core Memory: Mega Zygarde ex; Technical Machine:
+      Fluorite: any Pokémon); the attacks of its owner's Benched Pokémon, with the passive `bench_attacks` (Mew ex's
+      Memory Helix); and the attacks of the cards under it, with the passive `earlier_attacks` (Relicanth's Memory
+      Dive, for each of your evolved Pokémon). Each costs what it says, with the attacker's cost changes, paid with
+      the attacker's Energy; its effects run with the attacker as "this Pokémon". The importer now keeps the attacks
+      and Abilities printed on Trainer cards. `discard_at_end_of_turn` works for Tools too.
+    - **Replacing a Pokémon in play.** A new op `swap_in` takes a card (from the deck or the discard pile, with a
+      `filter`) and puts it in place of the top card of a Pokémon in play (this Pokémon, or one you choose with a
+      `target` filter); attached cards, damage counters, Special Conditions, turns in play and lasting effects stay.
+      The old top card goes to `old_to` (deck or discard pile); a deck is shuffled after (Ogre's Mask, Ditto,
+      Palafin). A card with `only_swapped_in` (naming the Ability, "Palafin's Zero to Hero") can't be put into play any other way: it can't be played to evolve,
+      and no effect can evolve into it or put it onto the Bench (Palafin ex's Hero's Spirit).
+    - **Using another card's attack or Supporter.** `use_attack` can also be `from` `discard_top` (the top card of
+      your discard pile, if it matches) and `opponent_deck_top` (the top `count` cards of the opponent's deck, which
+      both players see and which are shuffled back after). A new op `use_supporter` (`from` `discard_top` or
+      `opponent_hand`) runs a Supporter's effect as this attack's effect, if that Supporter's own conditions hold;
+      the card stays where it is (Ninetales, Mr. Mime, with `reveal_hand` first).
+    - **Abilities from the hand and at setup.** An Ability with `from_hand` can be used once in each of your turns
+      while the card is in your hand, if its `requires` holds; its op `bench_self` puts that card onto your Bench.
+      That isn't playing it, so "when you play this Pokémon" Abilities don't start (Talonflame ex, Klinklang). An
+      Ability with `setup_active` lets its card be put face down as your Active Pokémon during setup; it doesn't
+      count as a Basic Pokémon for mulligans (Cinderace).
+    - **Fossils.** An Item's `as_pokemon` (`hp`, `type`): it's played, from the hand and during setup, as if it
+      were a Basic Pokémon of that type and HP. Playing it counts as playing an Item (an Item lock stops it). In play
+      it has no Weakness, Resistance, Retreat Cost or attacks; it can't retreat and can't be affected by Special
+      Conditions; its printed Ability works like a Pokémon's. During their turn its owner may discard it from play (a
+      new action, not an Ability: no Prize card, and Ability locks don't stop it). Pokémon evolve from it by its
+      name. Everywhere else it is an Item. `search_deck` to the Bench takes such Items (Fossil Quarry, a Stadium
+      that each player may use once a turn).
+    - **Knock Outs.** An Ability with `also_on_knock_out` also starts when its Pokémon is Knocked Out in the Active
+      Spot by damage from the opponent's attack (Flygon). The trigger `any_knocked_out_by_attack` starts when one of
+      your Pokémon is Knocked Out that way (a `that_is` requirement narrows which), before its cards are discarded,
+      with that Pokémon as "that Pokémon" (Huntail). The passive `no_knock_out_abilities` (Damp on Psyduck and
+      Golduck from Mega Evolution Promos) stops every Ability that needs its own Pokémon to be Knocked Out: the
+      `knocked_out_by_attack` trigger, `also_on_knock_out`, and `to_hand_on_knock_out`.
+    - **Discarded from the deck.** The trigger `discarded_from_deck`: during the opponent's turn, when an effect of
+      the opponent's attack, Ability, Item or Supporter discards this card from its owner's deck, its Ability's
+      effects run for its owner (Ferrothorn).
+    - **Attaching for the opponent.** `attach_spread` with `"player": "opponent"` from the opponent's discard pile:
+      you choose the cards and where they go (Grafaiai). A new op `each_attach_from_hand`: your opponent, then you,
+      may each attach up to `count` matching cards from their hand to their own Pokémon in any way they like
+      (Delibird).
+    - **Tools.** A Tool's trigger `end_of_turn` starts at the end of its owner's turn, after the attack and before
+      Pokémon Checkup, if its `requires` holds (Powerglass). A Tool's `reflip` (a holder filter): once in each of
+      your turns, after the holder's attack flips coins in one step, you may flip all of them again (Backtrack Badge).
+      The passive `extra_tool` (`applies_to` with a filter): those Pokémon may have a second Tool; when one stops
+      being allowed it, the second Tool goes to the discard pile (Rotom ex's Multi Adapter).
+    - **Attach restrictions.** A Special Energy's `attach_only` filter: it can't be attached from the hand to
+      another Pokémon, and if it's ever attached to one, it goes to the discard pile (checked after each action and
+      each effect step). `provides_when` units can list several types, each unit being one of them (Team Rocket's
+      Energy: 2 units, each Psychic or Darkness).
+    - **Tyme.** A `custom` step: you choose a Pokémon in your hand and your opponent is shown it; they guess its HP
+      from the HP printed on the cards of that name in the game; if they're right they draw 4 cards, if not you draw
+      4; the card stays in your hand. Telling the name shows the card: in our pool
+      a name almost always fixes the HP, so this is our reading.
+    - **Drafted.** All 33 cards are written (batch 028 is now 409 cards), with Damp on Psyduck and Golduck from
+      Mega Evolution Promos as the `no_knock_out_abilities` passive. 5 engine tests in
+      `test_engine_final_sixth.cpp`; every new name has a coverage example.
+    - **Results.** First run: 88 tests failed. The import keeps a generated file that already exists, so the Trainers
+      that print an Ability or attack never got them (their generated files were removed and rebuilt from the cache;
+      Mega Rayquaza Cap's waits with its card). lock_attack's choice offered "done" once `use_attack` could be
+      optional (it now needs a choice), and the first group's repeated `damage_to` couldn't choose the same Pokémon
+      again. Second run: Oil Salvo (Arboliva ex) didn't load: `ignore_weakness` and `ignore_resistance` are now
+      allowed before `damage_to` in an attack with no `damage` step. The test card count now counts a second Tool.
+      Third run: all 728 tests pass. Review 028: 409 cards, all load; round trip 158 same, 4 different; facts
+      584/592, words 417. Fixed in the writer: the Fossils' "as long as this Pokémon is in the Active Spot" (and
+      Protective Armor's damage `from_opponent`), Ditto's and Palafin's swap written as separate sentences, and
+      Cetitan ex's "If you do, this attack does 140 more damage". Swirlix's Festival Lead keeps Dipplin's wording:
+      the same rule in older words. The others are the earlier parts' known ones.
+      Rerun: all 728 tests pass; round trip 159 same, 3 different (the first part's owner names); facts 586/592
+      (Swirlix and the earlier parts' 5), words 421.
+  - **Sixth part: Prize cards that are seen, the rules, before any code.** Every card with regulation mark H to J is
+    Standard-legal, so the last 3 cards on the engine list go in batch 028 too (Team Rocket's Bother-Bot, Team
+    Rocket's Blipbug, Cresselia).
+    - **Face-up Prize cards.** A player's `face_up_prizes` lists their Prize cards turned face up. Both players see
+      them for as long as they stay Prize cards (they're in the open, like the discard pile). A Prize card that leaves
+      (taken, or put into the deck) is no longer face up; one that takes a face-up card's place by a switch is face up.
+    - **Which Prize card.** Turning one face up, or looking at one, uses the face-down Prize card in the highest slot
+      that the player doesn't already know. Face-down Prize cards are in random order, so any choice among them is
+      the same; the slot is kept so the AI's sampled worlds put the card back where it was. Taking Prize cards is
+      unchanged (from the last slot).
+    - **Ops.** `prize_face_up` (`player` you or opponent): turns 1 face-down Prize card face up; it counts as moving
+      1 card, so `if` `moved_at_least` 1 answers "If you do" (Cresselia's Crescent Purge, inside `may`).
+      `look_at_prize` (`player` opponent): you look at 1 of their face-down Prize cards; only you know it (Team
+      Rocket's Blipbug's Searching Eyes). `prize_hand_swap`: turns 1 of the opponent's face-down Prize cards face
+      up, then a random card from their hand is revealed to both players, and you may have them switch the two
+      (the hand card becomes the face-up Prize card) (Team Rocket's Bother-Bot).
+    - **What each player knows.** An observation now has, for each player, the Prize cards the viewer knows, with
+      their slots, and the face-up ones. The AI's sampled worlds deal those cards into the same slots and the rest
+      at random. The invariant that nobody knows a Prize card becomes: a known Prize card is face up, or known only
+      to the opponent of its owner.
+    - **Results.** First run: all 731 tests pass. Review 028: 412 cards, all load; round trip 160 same, 3 different
+      (the first part's owner names); facts 590/596 (Swirlix and the earlier parts' 5), words 425. All 3 new cards
+      are written word for word.
+  - **Seventh part: the text list.** `text-list.json` held 15 Standard cards TCGdex gave no text. 6 are reprints of
+    Trainers and Special Energy we have (Ultra Ball, Pokémon Catcher, Emcee's Hype, Bubbly Water, Growing Grass and
+    Nitro Fire Energy): `link_reprints` now links a Trainer or Special Energy with no text, attacks or Abilities to
+    the card of the same kind and name with an effects file, since one name is one card under the rules. The other 9
+    are new cards whose text has to come from somewhere other than TCGdex.
+  - **Eighth part: the 9 new Delta Reign (DLR) cards, the rules, before any code.** Their text was given in chat
+    (2026-12-14) and stays out of git, as for Legendary Pyroduct: each has an effects file and no stored text.
+    - **Already in the language:** Aarune (`search_deck` up to 3, any of Supporter and Stadium, revealed), Grisham
+      (`heal_to` each Pokémon of both players), Zinnia's Trust (`switch_active`, then `move_energy` `on` `that`, the
+      Pokémon just moved to the Bench, `to` `active`: nothing moves if there was no switch), Legendary Summit
+      (`prizes_given` −1 for `applies_to` `all` Colorless Pokémon; `two_halves`).
+    - **A Tool's attack:** Mega Rayquaza Cap is an `attack_holder` for any Pokémon (as Technical Machine: Fluorite).
+      Its Delta Gift is `attach_to` from the deck, `each` of your Pokémon matching a new filter field `tool_name`
+      (a Pokémon Tool of that name is attached).
+    - **Back to the hand:** a new op `this_to_hand` puts the Trainer being played into its player's hand instead of
+      the discard pile (Tate & Liza's Training, after `draw` 2, if `drew_at_least` 1 and a Stadium with "Legendary"
+      in its name is in play).
+    - **Heals that count:** `heal_to` takes `per` with `for_each`, healed with the `amount` as one heal (Tasty Rice
+      Ball: 30, and 30 more for each Tasty Rice Ball in your discard pile; the one being played isn't there yet).
+    - **Doubled healing:** a new passive `heal_double` (`applies_to` `all`) doubles every amount healed from a
+      Pokémon it reaches; healing all damage stays all (Legendary Trench, `two_halves`).
+    - **Custom Vest:** `damage_taken` −60 on its holder, `from` Mega Evolution Pokémon ex, only while the holder
+      isn't one (`filter` `mega` false).
+    - The second half of each Legendary Stadium is linked to the first by its name (the import's name link above).
 
 ### D: The client and the deck lab
 
@@ -2882,13 +3608,27 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
 
 Tracks C and D can run side by side from phase 2. The engine stays the only place the rules live.
 
+### Where it stands (2026-12-16)
+
+- **Done:** A1–A4; B1 (the protocol and `Session`); D1–D3 (the app: shell, watch and review, the Deck screen); C1 (the text
+  writer, built as C3.3) and C3: every Standard card (H–J regulation marks, Delta Reign included) has effects, the engine list
+  and text list are empty, and C3's scaffolding is gone. The card data is in a folder per set (`generated/<SET>/`,
+  `effects/<SET>/`, `raw/cards/<SET>/`). Every non-Mega Pokémon ex has its Tera check recorded (`rules`), and Ancient and Future
+  are tagged in `corrections.json`.
+- **Started:** C4. 26 real decks in `data/decks/` and 85 archetype lists (at least three a deck), entered by hand; the first runs
+  with them found and fixed three engine bugs (a second request for a new Active, a question asked twice, a game left with
+  nothing to decide after a Checkup Ability's question).
+- **Next, by the phases:** the rest of phase 3, B2 (anytime search with time budgets) with C7's steps 1–3 and 5; then phase 4,
+  the lab's core (D4 with prepared mode, B4, D6, D7). The 26 decks change every deck-against-deck number measured on the
+  eight (the A1 baseline, A2's fit): a new baseline comes first wherever one is compared against.
+
 ## Known gaps and notes
 
 - **TCGdex has no rule-box data.** Tera can't be detected automatically. Each non-Mega Pokémon ex
-  is checked by hand and recorded in its effects file; the importer reminds you about any that
-  aren't recorded yet (see [Recording Tera](data/cards/README.md#recording-tera)).
-- **Ancient / Future labels aren't tracked yet** (Raging Bolt ex is Ancient, Iron Leaves ex is
-  Future). Some cards care about them, so they'll need a field once those cards' effects are written.
+  is checked by hand and recorded in its effects file (all of them as of 2026-12-16, from TCG Live's list); the importer
+  reminds you about any that aren't recorded yet (see [Recording Tera](data/cards/README.md#recording-tera)).
+- **Ancient and Future** come from `tags` in `corrections.json`, by TCGdex id, since TCGdex doesn't give them. A new
+  printing of an Ancient or Future card needs its tag added there.
 - **No test for `CurlProcessClient`**, by design: it needs the network. Everything that uses it is
   tested through a fake client.
 - **`CardDB::load` fails if `data/cards/generated/` doesn't exist.** Run `pokebot-import` first

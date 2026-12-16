@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Storm Bolt": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "attach_spread",
+          "from": "your_pokemon",
+          "source": "self",
+          "on": "bench",
+          "all": true,
+          "filter": {
+            "kind": "energy"
+          }
+        }
+      ]
+    }
+  }
+}

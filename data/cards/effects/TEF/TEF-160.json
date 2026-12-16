@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "op": "evolve_from_deck",
+      "filter": {
+        "has_any_ability": false
+      },
+      "early": true
+    }
+  ]
+}

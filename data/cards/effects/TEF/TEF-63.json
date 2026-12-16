@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Look-Alike Show": {
+      "effects": [
+        {
+          "op": "reveal_hand"
+        },
+        {
+          "op": "use_supporter",
+          "from": "opponent_hand"
+        }
+      ]
+    },
+    "Eerie Wave": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

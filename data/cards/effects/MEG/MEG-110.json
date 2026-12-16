@@ -1,0 +1,25 @@
+{
+  "abilities": {
+    "Evidence Gathering": {
+      "requires": [
+        {
+          "hand_besides": 1
+        },
+        {
+          "count_at_least": {
+            "of": "deck",
+            "at_least": 1
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "hand_to_deck",
+          "count": 1,
+          "to": "top",
+          "swap": true
+        }
+      ]
+    }
+  }
+}

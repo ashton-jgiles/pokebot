@@ -1,0 +1,19 @@
+{
+  "effects": [
+    {
+      "op": "swap_in",
+      "from": "discard",
+      "old_to": "discard",
+      "on": "chosen",
+      "filter": {
+        "kind": "pokemon",
+        "rule_box": true,
+        "name_has": "Ogerpon"
+      },
+      "target": {
+        "rule_box": true,
+        "name_has": "Ogerpon"
+      }
+    }
+  ]
+}

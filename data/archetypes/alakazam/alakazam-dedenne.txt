@@ -1,0 +1,35 @@
+Pokémon: 20
+4 Abra MEG 54
+4 Kadabra MEG 55
+3 Alakazam MEG 56
+2 Dunsparce JTG 120
+1 Dunsparce TEF 128
+2 Dudunsparce TEF 129
+1 Shaymin DRI 10
+1 Fezandipiti ex ASC 142
+1 Genesect SFA 40
+1 Dedenne SSP 87
+
+Trainer: 33
+4 Dawn PFL 87
+3 Hilda WHT 84
+2 Boss's Orders MEG 114
+1 Lana's Aid TWM 155
+1 Eri TEF 146
+4 Buddy-Buddy Poffin TEF 144
+4 Poké Pad POR 81
+2 Enhanced Hammer TWM 148
+2 Rare Candy MEG 125
+1 Night Stretcher ASC 196
+1 Sacred Ash DRI 168
+1 Switch MEG 130
+2 Handheld Fan TWM 150
+1 Lucky Helmet TWM 158
+4 Battle Cage PFL 85
+
+Energy: 7
+4 Telepathic Psychic Energy POR 88
+2 Psychic Energy MEE 13
+1 Enriching Energy SSP 191
+
+Total Cards: 60

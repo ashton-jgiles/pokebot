@@ -1,0 +1,11 @@
+{
+  "attacks": {
+    "Silent Wing": {
+      "effects": [
+        {
+          "op": "reveal_hand"
+        }
+      ]
+    }
+  }
+}

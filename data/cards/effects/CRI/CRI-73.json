@@ -1,0 +1,31 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "abilities": {
+    "Smooth Coat": {
+      "passive": [
+        {
+          "modify": "prevent_damage",
+          "flip": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Energized Slap": {
+      "effects": [
+        {
+          "for_each": {
+            "of": "active_energy"
+          },
+          "op": "set_damage",
+          "per": 40
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -15,6 +15,11 @@
 namespace pokebot {
     std::string card_id(const DeckEntry& entry);
 
+    // Card files sit in a folder per set: <dir>/DRI/DRI-15.json.
+    std::string set_code_of(std::string_view id);
+    std::filesystem::path card_file(const std::filesystem::path& dir, std::string_view id);
+    std::vector<std::filesystem::path> card_files(const std::filesystem::path& dir);
+
     nlohmann::json merge_effects(nlohmann::json generated, const nlohmann::json& overrides);
 
     nlohmann::json card_with_effects(const std::filesystem::path& generated_file, const std::filesystem::path& effects_dir);
@@ -37,13 +42,5 @@ namespace pokebot {
     private:
         std::map<std::string, CardDef, std::less<>> cards_;
     };
-
-    struct CardLists {
-        std::map<std::string, std::string, std::less<>> engine;
-        std::set<std::string, std::less<>> text;
-        bool listed(std::string_view id) const { return engine.contains(id) || text.contains(id); }
-    };
-
-    CardLists load_card_lists(const std::filesystem::path& engine_file, const std::filesystem::path& text_file, const CardDB& db);
 
 } // namespace pokebot

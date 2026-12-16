@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Disruptive Radar": {
+      "effects": [
+        {
+          "op": "reorder_top",
+          "count": 5,
+          "player": "opponent"
+        }
+      ]
+    }
+  }
+}

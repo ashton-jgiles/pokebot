@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Licking Flames": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "flip_coins",
+          "count": 3,
+          "tails": true
+        },
+        {
+          "op": "move_attached_energy",
+          "to": "discard",
+          "for_each": {
+            "of": "tails"
+          }
+        }
+      ]
+    }
+  }
+}

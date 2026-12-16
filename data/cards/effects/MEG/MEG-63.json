@@ -1,0 +1,24 @@
+{
+  "abilities": {
+    "Energized Steps": {
+      "trigger": "evolved",
+      "effects": [
+        {
+          "op": "may",
+          "effects": [
+            {
+              "op": "attach_spread",
+              "from": "deck_top",
+              "look": 4,
+              "any": true,
+              "filter": {
+                "kind": "energy",
+                "basic": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

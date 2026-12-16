@@ -1,0 +1,12 @@
+{
+  "passive": [
+    {
+      "modify": "damage_taken",
+      "add": -60,
+      "from": {
+        "type": "psychic"
+      },
+      "discard": true
+    }
+  ]
+}

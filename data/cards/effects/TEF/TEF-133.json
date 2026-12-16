@@ -1,0 +1,27 @@
+{
+  "abilities": {
+    "Emergency Evolution": {
+      "requires": [
+        {
+          "self_hp_at_most": 30
+        }
+      ],
+      "effects": [
+        {
+          "op": "evolve_from_deck",
+          "on": "self",
+          "filter": {
+            "any_of": [
+              {
+                "name": "Unfezant"
+              },
+              {
+                "name": "Unfezant ex"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

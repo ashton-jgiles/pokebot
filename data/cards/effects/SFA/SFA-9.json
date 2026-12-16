@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Suction": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "heal_self",
+          "same_as_damage": true
+        }
+      ]
+    },
+    "Anachronism Repulsor": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "prevent_damage",
+          "until": "opponents_next_turn",
+          "from": {
+            "ancient": true
+          }
+        }
+      ]
+    }
+  }
+}

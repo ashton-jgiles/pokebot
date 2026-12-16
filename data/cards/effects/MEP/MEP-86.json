@@ -1,0 +1,12 @@
+{
+  "abilities": {
+    "Dopey Face": {
+      "passive": [
+        {
+          "modify": "special_condition_immune",
+          "condition": "confused"
+        }
+      ]
+    }
+  }
+}

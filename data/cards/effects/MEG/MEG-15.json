@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Reversing Gust": {
+      "effects": [
+        {
+          "op": "flip_coins"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "heads_at_least": 1
+          },
+          "then": [
+            {
+              "op": "shuffle_into_deck"
+            }
+          ]
+        }
+      ]
+    },
+    "Perplex": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

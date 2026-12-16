@@ -1,0 +1,21 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Piercing Gaze": {
+      "effects": [
+        {
+          "op": "from_opponent_hand"
+        }
+      ]
+    },
+    "Volt Strike": {
+      "effects": [
+        {
+          "op": "discard_all_attached_energy"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Inviting Kiss": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "to": "bench",
+          "filter": {
+            "kind": "pokemon",
+            "stage": "basic"
+          }
+        },
+        {
+          "op": "if",
+          "condition": {
+            "moved_at_least": 1
+          },
+          "then": [
+            {
+              "op": "move_attached_energy",
+              "to": "that"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

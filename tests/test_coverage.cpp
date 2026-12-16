@@ -37,12 +37,23 @@ namespace {
         return card_key(c) + ": ability " + c.abilities[ability].name;
     }
 
-    // Things our decks can never do, and why. Each one's effect is still tested with a made-up card, or it has none.
+    // Things our decks can never do, or do too rarely for random games to reach, and why. Each one's effect is still tested with a made-up
+    // card, or it has none.
     const std::map<std::string, std::string> kCantHappen = {
         {"SSP-56 Chien-Pao: attack Icicle Loop",
          "costs {W}{W}{C}, but basic-box has 1 Water Energy; tested by \"an Energy attached to the attacker can be put into the hand\""},
         {"SFA-40 Genesect: attack Magnetic Blast", "costs {M}{C}{C}, but alakazam has no Energy that provides {M}; it's only damage"},
         {"TWM-126 Applin: attack Rolling Tackle", "costs {G}{R}, but festival-lead has no Energy that provides {R}; it's only damage"},
+        {"JTG-186 Hop's Zacian ex: attack Brave Slash", "costs {M}{M}{M}{C}, but hops-trevenant has no Energy that provides {M}; it's only damage"},
+        {"PRE-35 Duskull: attack Come and Get You",
+         "costs {P}, but talonflame-dusknoir's only {P} is Neo Upper Energy, which provides it only on a Stage 2; its deck plays Duskull for Cursed Blast"},
+        {"PRE-35 Duskull: attack Mumble", "costs {P}{P}, and talonflame-dusknoir has no {P} for a Basic; it's only damage"},
+        {"PRE-36 Dusclops: attack Will-O-Wisp", "costs {P}{P}, and talonflame-dusknoir has no {P} for a Stage 1; it's only damage"},
+        {"PRE-37 Dusknoir: attack Shadow Bind",
+         "rare: costs {P}{P}{C}, which only the deck's single Neo Upper Energy and an Ignition Energy on the same Dusknoir pay; tested by \"the Defending "
+         "Pokemon can't retreat during the opponent's next turn only\""},
+        {"PFL-114 Empoleon ex: attack Iron Feathers",
+         "rare: stevens-metagross plays 2 Piplup into 2 Empoleon ex, and random games seldom put 3 Energy on one; it's only damage"},
     };
 
     bool is_special_energy(const CardDef& c) {
@@ -89,7 +100,7 @@ namespace {
                 used.insert(card_key(game.def(action.card)) + ": action");
                 break;
             case ActionKind::Attack:
-                used.insert(attack_key(game.def(game.player(game.current_player).active->top()), action.amount));
+                used.insert(attack_key(game.def(action.card != pokebot::kNoCard ? action.card : game.player(game.current_player).active->top()), action.amount));
                 break;
             case ActionKind::ChooseAttack: // a copy attack running a Benched Pokemon's attack
                 used.insert(attack_key(game.def(action.card), action.amount));
@@ -131,7 +142,8 @@ TEST_CASE("every card whose text says \"reveal\" reveals what it finds", "[cover
         return text.find("reveal") != std::string::npos;
     };
     const auto reveals = [](const nlohmann::json& effects) {
-        return effects.dump().find("\"reveal\":true") != std::string::npos;
+        const std::string dumped = effects.dump();
+        return dumped.find("\"reveal\":true") != std::string::npos || dumped.find("\"op\":\"from_opponent_hand\"") != std::string::npos;
     };
     std::string list;
     for (const auto& deck : real->decks) {

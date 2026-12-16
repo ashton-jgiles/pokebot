@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Precocious Evolution": {
+      "first_turn": true,
+      "effects": [
+        {
+          "op": "evolve_from_deck",
+          "on": "self",
+          "early": true
+        }
+      ]
+    }
+  }
+}

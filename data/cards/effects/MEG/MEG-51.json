@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Electrified Incisors": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "attach_counters",
+          "on": "defending",
+          "until": "opponents_next_turn",
+          "amount": 8
+        }
+      ]
+    }
+  }
+}

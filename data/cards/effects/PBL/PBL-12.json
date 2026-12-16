@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Flame Legion": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 40,
+          "for_each": {
+            "of": "benched",
+            "filter": {
+              "has_energy": {
+                "type": "fire"
+              }
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "as_pokemon": {
+    "hp": 60,
+    "type": "colorless"
+  },
+  "abilities": {
+    "Primal Root": {
+      "passive": [
+        {
+          "modify": "attack_cost",
+          "applies_to": "opponents",
+          "add": 1,
+          "if_active": true,
+          "filter": {
+            "stage": "basic"
+          }
+        }
+      ]
+    }
+  }
+}

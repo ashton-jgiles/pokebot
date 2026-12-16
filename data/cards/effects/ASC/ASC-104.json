@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Seventh Kick": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_in": {
+              "of": "hand",
+              "at_least": 7,
+              "at_most": 7
+            }
+          },
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

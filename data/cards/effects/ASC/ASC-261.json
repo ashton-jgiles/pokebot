@@ -1,0 +1,8 @@
+{
+  "passive": [
+    {
+      "modify": "no_tools",
+      "applies_to": "all"
+    }
+  ]
+}

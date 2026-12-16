@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "op": "search_deck",
+      "count": 2,
+      "reveal": true,
+      "filter": {
+        "kind": "trainer",
+        "trainer": "item"
+      }
+    },
+    {
+      "op": "end_turn"
+    }
+  ]
+}

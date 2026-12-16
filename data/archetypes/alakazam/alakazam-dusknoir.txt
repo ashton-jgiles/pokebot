@@ -1,0 +1,31 @@
+Pokémon: 23
+4 Duskull PRE 35
+2 Dusclops PRE 36
+2 Dusknoir PRE 37
+3 Abra MEG 54
+1 Abra TWM 80
+4 Kadabra MEG 55
+3 Alakazam MEG 56
+2 Budew ASC 16
+1 Shaymin DRI 10
+1 Fezandipiti ex ASC 142
+
+Trainer: 32
+4 Hilda WHT 84
+4 Dawn PFL 87
+3 Gwynn PBL 78
+1 Boss's Orders MEG 114
+4 Rare Candy MEG 125
+4 Poké Pad POR 81
+3 Buddy-Buddy Poffin TEF 144
+3 Strange Timepiece MEG 128
+2 Special Red Card CRI 82
+2 Night Stretcher ASC 196
+1 Sacred Ash DRI 168
+1 Prime Catcher TEF 157
+
+Energy: 5
+4 Telepathic Psychic Energy POR 88
+1 Psychic Energy MEE 13
+
+Total Cards: 60

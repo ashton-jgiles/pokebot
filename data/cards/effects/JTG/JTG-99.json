@@ -1,0 +1,23 @@
+{
+  "attacks": {
+    "Torment": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lock_attack"
+        }
+      ]
+    },
+    "Power Tackle": {
+      "effects": [
+        {
+          "effect": "cant_attack",
+          "op": "lasting",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

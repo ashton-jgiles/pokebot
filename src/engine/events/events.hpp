@@ -19,6 +19,7 @@ namespace pokebot {
         Checkup,
         TrainerPlayed,
         PlayedToBench, // a Basic Pokemon was played from hand onto the Bench (after PutOnBench)
+        Promoted,      // a Pokemon moved from the Bench to the Active Spot
     };
 
     struct Event {

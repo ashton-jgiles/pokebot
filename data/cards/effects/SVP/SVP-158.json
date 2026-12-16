@@ -1,0 +1,26 @@
+{
+  "attacks": {
+    "Crackling Charge": {
+      "effects": [
+        {
+          "op": "flip_coins",
+          "count": 3
+        },
+        {
+          "op": "attach_spread",
+          "from": "discard",
+          "for_each": {
+            "of": "heads"
+          },
+          "up_to": true,
+          "filter": {
+            "kind": "energy",
+            "type": "lightning",
+            "basic": true
+          },
+          "on": "bench"
+        }
+      ]
+    }
+  }
+}

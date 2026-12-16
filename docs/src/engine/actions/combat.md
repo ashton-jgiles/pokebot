@@ -61,7 +61,14 @@ check or pay a cost. Copy attacks work the same way inside the interpreter (see
 
 `deal_attack_damage(game, who, base, options)` is the `Damage` step: `base` damage (the attack's working
 damage) to the opponent's Active, through the damage pipeline with the run's `DamageOptions`, with `who.self` as the attacker,
-raising `DamagedByAttack` when it's above 0.
+then `take_attack_damage`.
+
+`take_attack_damage(game, target, attacker, damage)` puts an attack's damage on a Pokémon (the `Damage` step and
+`damage_to` both use it). If that leaves it with no HP left when it had some, a `survive_knock_out` passive
+(`rules::knock_out_survival`) can leave it at 10 HP instead, discarding a Tool that says so. It then raises
+`DamagedByAttack`; if the Pokémon is still Knocked Out and the attack was the opponent's, `knocked_out_by_attack` (see
+[abilities](abilities.md)) queues its Abilities and its Tool with that trigger. The Knock Out itself still
+happens in `handle_knockouts`.
 
 ## Knock Outs: `handle_knockouts(game, after_attack)`
 
@@ -70,7 +77,7 @@ Knocked Out by an attack. Each Knock Out ends the [lasting effects](lasting.md) 
 
 Runs after every attack and after every Pokémon Checkup (rulebook p. 14):
 
-1. Every Pokémon `rules::is_knocked_out` says is (damage ≥ its HP) is **Knocked Out**. The `KnockedOut`
+1. Every Pokémon `rules::is_knocked_out` says is (damage ≥ its HP, or marked by a `knock_out` effect) is **Knocked Out**. The `KnockedOut`
    event is raised and counted in history first; then it and every attached card go to its owner's
    discard pile.
 2. The opponent takes `rules::prize_value` Prize cards: **1**, **2** for Pokémon ex, **3** for Mega Evolution Pokémon ex,
@@ -81,6 +88,9 @@ Runs after every attack and after every Pokémon Checkup (rulebook p. 14):
 3. **Check for a winner** (below). If the game is over, stop.
 4. Each player whose Active Spot is empty gets a `PromoteActive` decision: after a Knock Out, or after
    an effect like Tuck Tail took the Active out of play. The opponent of the current player chooses first.
+   A player already asked (a `PromoteActive` still pending) isn't asked again: two Froslass Knocking Out
+   the Active at Pokémon Checkup each end in a check, and a second request would replace the first
+   Pokémon promoted.
 5. [Bench limits](../effects/custom.md#the-bench-limit) are checked: Knocking Out the last Tera
    Pokémon can take Area Zero Underdepths' 8 spaces back to 5.
 

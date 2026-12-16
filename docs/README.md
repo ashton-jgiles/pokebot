@@ -98,7 +98,6 @@ legal actions.
 | | [watch.md](ui/watch.md) | The Watch screen: starting a game, the controls, the board, and its tests |
 | | [review.md](ui/review.md) | A game's review (the chart, the slider, the biggest falls, saving) and the Replays screen |
 | | [decks.md](ui/decks.md) | The Deck screen: pasting, editing and searching, the check, importing and saving |
-| Research | [standard-scan.md](research/standard-scan.md) | Every Standard card's mechanics, the rules cards change, events, history |
 | `tools/import` | [main.md](tools/import/main.md) | The `pokebot-import` command |
 | | [tcgdex.md](tools/import/tcgdex.md) | TCGdex lookup, cache, retries |
 | | [convert.md](tools/import/convert.md) | TCGdex → our card format |

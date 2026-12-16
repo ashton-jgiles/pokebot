@@ -1,0 +1,46 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Wicked Impact": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "supporter_played": {
+              "name_prefix": "Team Rocket"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 100
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Comet Punch": {
+      "effects": [
+        {
+          "count": 4,
+          "op": "flip_coins"
+        },
+        {
+          "for_each": {
+            "of": "heads"
+          },
+          "op": "set_damage",
+          "per": 30
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

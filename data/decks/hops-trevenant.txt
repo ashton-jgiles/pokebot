@@ -1,0 +1,34 @@
+Pokémon: 11
+2 Hop's Snorlax JTG 117
+3 Hop's Trevenant ASC 237
+1 Hop's Wooloo JTG 170
+1 Latias ex SSP 239
+1 Hop's Cramorant JTG 138
+1 Shaymin DRI 185
+1 Lillie's Clefairy ex ASC 280
+1 Hop's Dubwool JTG 136
+1 Hop's Zacian ex JTG 186
+4 Hop's Phantump ASC 95
+1 Genesect SFA 40
+
+Trainer: 14
+4 Hop's Choice Band JTG 148
+2 Hop's Bag JTG 147
+3 Night Stretcher MEG 173
+4 Lillie's Determination MEG 169
+3 Boss's Orders PAL 248
+1 Air Balloon MEG 166
+1 Special Red Card CRI 113
+4 Postwick JTG 154
+1 Switch PFL 123
+1 Secret Box TWM 163
+4 Team Rocket's Petrel DRI 226
+4 Poké Pad POR 113
+2 Pokégear 3.0 BLK 84
+2 Hassel TWM 205
+
+Energy: 2
+3 Mist Energy TEF 161
+4 Telepathic {P} Energy POR 88
+
+Total Cards: 60

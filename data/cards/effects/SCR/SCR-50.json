@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Jolting Charge": {
+      "effects": [
+        {
+          "op": "attach_spread",
+          "from": "deck",
+          "count": 4,
+          "up_to": true,
+          "per_type": 2,
+          "filter": {
+            "any_of": [
+              {
+                "kind": "energy",
+                "type": "grass",
+                "basic": true
+              },
+              {
+                "kind": "energy",
+                "type": "lightning",
+                "basic": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

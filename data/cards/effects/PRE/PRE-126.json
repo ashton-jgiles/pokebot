@@ -1,0 +1,17 @@
+{
+  "passive": [
+    {
+      "modify": "retreat_cost",
+      "add": -1
+    },
+    {
+      "modify": "retreat_cost",
+      "set": 0,
+      "if": [
+        {
+          "self_hp_at_most": 30
+        }
+      ]
+    }
+  ]
+}

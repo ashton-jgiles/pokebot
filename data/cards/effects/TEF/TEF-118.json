@@ -1,0 +1,36 @@
+{
+  "abilities": {
+    "Dual Core": {
+      "passive": [
+        {
+          "modify": "extra_type",
+          "types": [
+            "fighting",
+            "metal"
+          ],
+          "if": [
+            {
+              "self_has_tool": {
+                "name": "Future Booster Energy Capsule"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Wheel Pass": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "move_attached_energy",
+          "count": 1,
+          "to": "bench"
+        }
+      ]
+    }
+  }
+}

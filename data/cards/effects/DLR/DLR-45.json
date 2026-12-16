@@ -1,0 +1,21 @@
+{
+  "attacks": {
+    "Chaos Crawler": {
+      "requires": [
+        {
+          "not_used_last_turn": "Chaos Crawler"
+        }
+      ],
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "prevent_damage",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

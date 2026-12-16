@@ -1,0 +1,15 @@
+{
+  "attacks": {
+    "Now You're in My Power": {
+      "effects": [
+        {
+          "op": "lasting",
+          "effect": "weakness",
+          "on": "defending",
+          "type": "colorless",
+          "until": "end_of_your_next_turn"
+        }
+      ]
+    }
+  }
+}

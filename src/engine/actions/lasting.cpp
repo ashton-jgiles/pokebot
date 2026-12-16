@@ -1,3 +1,5 @@
+#include <vector>
+
 #include "engine/internal.hpp"
 
 namespace pokebot {
@@ -13,7 +15,10 @@ namespace pokebot {
                     case Until::OpponentsNextTurn:
                         return static_cast<std::uint16_t>(game.turn + 1);
                     case Until::YourNextTurn:
+                    case Until::EndOfYourNextTurn:
                         return static_cast<std::uint16_t>(game.turn + 2);
+                    case Until::LeavesActive:
+                        return kUntilLeavesActive;
                 }
                 return game.turn;
             }
@@ -38,7 +43,8 @@ namespace pokebot {
                 case LastingOn::Defending: {
                     effect.player = static_cast<std::uint8_t>(opponent_of(run.who.player));
                     const PlayerState& opponent = game.player(effect.player);
-                    if (!opponent.active || (run.program.kind == ProgramKind::Attack && rules::effects_prevented(game, *opponent.active))) {
+                    if (!opponent.active ||
+                        (run.program.kind == ProgramKind::Attack && rules::effects_prevented(game, *opponent.active, rules::EffectSource::Attack, find_pokemon(game, run.who.self)))) {
                         return;
                     }
                     effect.pokemon = opponent.active->id();
@@ -46,20 +52,94 @@ namespace pokebot {
                 }
                 case LastingOn::Player:
                     effect.player = static_cast<std::uint8_t>(step.side == Side::Opponent ? opponent_of(run.who.player) : run.who.player);
+                    if (step.lasting.while_active) {
+                        effect.holder = run.who.self;
+                    }
+                    break;
+                case LastingOn::Target:
+                    if (run.targets.empty()) {
+                        return;
+                    }
+                    effect.pokemon = run.targets[0];
+                    effect.player = static_cast<std::uint8_t>(owner_of(run.targets[0]));
                     break;
             }
-            if (effect.kind == LastingKind::CantUseAttack) {
+            if (step.lasting.filtered) {
+                effect.filtered = true;
+                effect.source = run.program;
+                effect.step = static_cast<std::uint8_t>(run.pc);
+            }
+            if (step.lasting.this_attack) {
                 effect.attack = AttackRef{run.program.card, run.program.index};
+            }
+            if (effect.kind == LastingKind::BaseDamage) {
+                const auto& attacks = game.def(run.program.card).attacks;
+                for (std::size_t i = 0; i < attacks.size(); ++i) {
+                    if (attacks[i].name == step.filter.has_attack) {
+                        effect.attack = AttackRef{run.program.card, static_cast<std::uint8_t>(i)};
+                    }
+                }
+                if (effect.attack.text_from == kNoCard) {
+                    return;
+                }
+            }
+            if (effect.kind == LastingKind::CantUseAttack) {
+                effect.attack = step.lasting.on == LastingOn::Defending ? run.chosen_attack : AttackRef{run.program.card, run.program.index};
+                if (effect.attack.text_from == kNoCard) {
+                    return;
+                }
             }
             if (effect.pokemon == kNoCard && step.lasting.on != LastingOn::Player) {
                 return;
             }
+            if (step.lasting.until == Until::EndOfYourNextTurn) {
+                LastingEffect first = effect;
+                first.turn = static_cast<std::uint16_t>(game.turn + 1);
+                game.lasting.push_back(first);
+            }
             game.lasting.push_back(effect);
         }
 
+        void end_of_turn_effects(GameState& game) {
+            std::vector<CardIndex> discarded;
+            for (const LastingEffect& effect : game.lasting) {
+                if (effect.turn == game.turn && effect.kind == LastingKind::EndOfTurnDiscard) {
+                    discarded.push_back(effect.pokemon);
+                }
+            }
+            for (const CardIndex id : discarded) {
+                discard_from_play(game, id);
+            }
+            for (const LastingEffect& effect : game.lasting) {
+                if (effect.turn != game.turn || effect.kind != LastingKind::EndOfTurnDiscardHand) {
+                    continue;
+                }
+                PlayerState& p = game.player(effect.player);
+                if (static_cast<int>(p.hand.size()) >= effect.amount) {
+                    while (!p.hand.empty()) {
+                        p.discard.push_back(p.hand.pop_back());
+                    }
+                }
+            }
+            for (const LastingEffect& effect : game.lasting) {
+                if (effect.turn != game.turn || (effect.kind != LastingKind::EndOfTurnCounters && effect.kind != LastingKind::EndOfTurnKnockOut)) {
+                    continue;
+                }
+                if (PokemonInPlay* pokemon = find_pokemon(game, effect.pokemon)) {
+                    if (effect.kind == LastingKind::EndOfTurnKnockOut) {
+                        pokemon->knocked_out = true;
+                    } else {
+                        pokemon->damage_counters = static_cast<std::uint16_t>(pokemon->damage_counters + effect.amount / 10);
+                    }
+                }
+            }
+        }
+
         void end_effects_on(GameState& game, CardIndex pokemon) {
+            const PlayerState& owner = game.player(owner_of(pokemon));
+            const bool active = owner.active && owner.active->id() == pokemon;
             for (std::size_t i = game.lasting.size(); i-- > 0;) {
-                if (game.lasting[i].pokemon == pokemon) {
+                if (game.lasting[i].pokemon == pokemon || (game.lasting[i].holder == pokemon && !active)) {
                     game.lasting.erase_at(i);
                 }
             }

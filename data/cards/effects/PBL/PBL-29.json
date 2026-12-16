@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "All-You-Can-Yeet": {
+      "effects": [
+        {
+          "op": "discard_from_hand",
+          "up_to": true,
+          "count": 60
+        }
+      ]
+    }
+  }
+}

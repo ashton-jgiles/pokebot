@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Spreading Light": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 3,
+          "to": "bench",
+          "filter": {
+            "name": "Lampent"
+          },
+          "any_stage": true
+        }
+      ]
+    }
+  }
+}

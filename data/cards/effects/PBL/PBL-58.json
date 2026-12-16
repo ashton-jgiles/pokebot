@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Plunging Headbutt": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "takes_more",
+          "amount": 100,
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

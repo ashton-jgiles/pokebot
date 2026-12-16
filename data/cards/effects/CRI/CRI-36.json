@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Buddy Attack": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "supporter_played": {
+              "name": "Emma"
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 60
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

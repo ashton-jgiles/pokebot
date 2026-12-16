@@ -1,0 +1,27 @@
+{
+  "attacks": {
+    "Thump-Thump Boom": {
+      "effects": [
+        {
+          "op": "damage_self",
+          "amount": 100
+        },
+        {
+          "op": "flip_coins"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "heads_at_least": 1
+          },
+          "then": [
+            {
+              "op": "knock_out",
+              "on": "active"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

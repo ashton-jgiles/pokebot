@@ -52,7 +52,7 @@ namespace pokebot::import {
         void check_effects(StandardCard& entry, const std::filesystem::path& effects_dir) {
             json effects;
             for (const std::string& id : entry.printings) {
-                const auto file = effects_dir / (id + ".json");
+                const auto file = card_file(effects_dir, id);
                 if (std::filesystem::exists(file)) {
                     effects = read_effects(file);
                     entry.effects_from = id;
@@ -172,8 +172,29 @@ namespace pokebot::import {
             if (entry.card.kind == CardKind::Pokemon && entry.card.stage == Stage::Basic && stages[entry.card.name].size() > 1) {
                 entry.problems.push_back("a Basic, but another printing with this name is an evolution; check the card and add it to corrections.json");
             }
+            std::erase(entry.problems, std::string("Trainer with no rules text"));
             if (entry.problems.empty()) {
                 check_effects(entry, effects_dir);
+            }
+        }
+
+        const auto textless = [](const CardDef& card) {
+            return (card.kind == CardKind::Trainer || (card.kind == CardKind::Energy && card.energy_kind == EnergyKind::Special)) && card.text.empty() &&
+                   card.abilities.empty() && card.attacks.empty();
+        };
+        const auto named = [](const CardDef& card) { return std::to_string(static_cast<int>(card.kind)) + ":" + card.name; };
+        std::map<std::string, std::size_t> written;
+        for (std::size_t i = 0; i < out.cards.size(); ++i) {
+            if (!out.cards[i].effects_from.empty() && out.cards[i].card.kind != CardKind::Pokemon) {
+                written.emplace(named(out.cards[i].card), i);
+            }
+        }
+        for (StandardCard& entry : out.cards) {
+            const auto it = written.find(named(entry.card));
+            if (entry.effects_from.empty() && entry.problems.empty() && textless(entry.card) && it != written.end()) {
+                entry.effects_from = out.cards[it->second].effects_from;
+                entry.translated = out.cards[it->second].translated;
+                entry.missing.clear();
             }
         }
         return out;
@@ -186,14 +207,14 @@ namespace pokebot::import {
                 continue;
             }
             const std::string& id = entry.printings.front();
-            const std::filesystem::path card_file = generated_dir / (id + ".json");
-            const std::filesystem::path effects_file = effects_dir / (id + ".json");
-            if (!std::filesystem::exists(card_file) || std::filesystem::exists(effects_file)) {
+            const std::filesystem::path generated_file = card_file(generated_dir, id);
+            const std::filesystem::path effects_file = card_file(effects_dir, id);
+            if (!std::filesystem::exists(generated_file) || std::filesystem::exists(effects_file)) {
                 continue;
             }
             json plain;
             {
-                std::ifstream in(card_file, std::ios::binary);
+                std::ifstream in(generated_file, std::ios::binary);
                 plain = json::parse(in);
             }
             plain.erase("translation");
@@ -210,6 +231,7 @@ namespace pokebot::import {
             }
             json committed = read.overlay;
             committed["source"] = "translator";
+            std::filesystem::create_directories(effects_file.parent_path());
             std::ofstream(effects_file, std::ios::binary) << committed.dump(2) << '\n';
             ++written;
         }
@@ -226,13 +248,24 @@ namespace pokebot::import {
                 if (!standard_legal(corrected) || id.empty()) {
                     continue;
                 }
-                const std::filesystem::path file = generated_dir / (id + ".json");
+                const std::filesystem::path file = card_file(generated_dir, id);
                 if (std::filesystem::exists(file)) {
                     ++out.kept;
+                    json kept = json::parse(std::ifstream(file, std::ios::binary), nullptr, false);
+                    const json tags = corrected.value("pokebot_tags", json::array());
+                    if (kept.is_object() && kept.value("tags", json::array()) != tags) {
+                        if (tags.empty()) {
+                            kept.erase("tags");
+                        } else {
+                            kept["tags"] = tags;
+                        }
+                        std::ofstream(file, std::ios::binary) << kept.dump(2) << '\n';
+                    }
                     continue;
                 }
                 try {
                     const Conversion conversion = convert_card(corrected, id);
+                    std::filesystem::create_directories(file.parent_path());
                     std::ofstream(file, std::ios::binary) << json(conversion.card).dump(2) << '\n';
                     ++out.written;
                 } catch (const std::exception& e) {
@@ -245,25 +278,37 @@ namespace pokebot::import {
 
     std::map<std::string, std::string> link_reprints(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir) {
         std::vector<std::pair<std::filesystem::path, json>> cards;
-        for (const auto& file : std::filesystem::directory_iterator(generated_dir)) {
-            if (file.path().extension() == ".json") {
-                std::ifstream in(file.path(), std::ios::binary);
-                cards.emplace_back(file.path(), json::parse(in));
-            }
+        for (const std::filesystem::path& file : card_files(generated_dir)) {
+            std::ifstream in(file, std::ios::binary);
+            cards.emplace_back(file, json::parse(in));
         }
         std::sort(cards.begin(), cards.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+        const auto by_name_only = [](const json& card) {
+            const std::string kind = card.value("kind", "");
+            return (kind == "trainer" || (kind == "energy" && card.value("energy_kind", "") == "special")) && card.value("text", "").empty() &&
+                   card.value("abilities", json::array()).empty() && card.value("attacks", json::array()).empty();
+        };
         std::map<std::string, std::string> written;
+        std::map<std::string, std::string> written_names;
         for (const auto& [path, card] : cards) {
-            if (std::filesystem::exists(effects_dir / path.filename())) {
+            if (std::filesystem::exists(card_file(effects_dir, path.stem().string()))) {
                 written.emplace(card_signature(card.get<CardDef>()), card.at("id").get<std::string>());
+                if (card.value("kind", "") != "pokemon") {
+                    written_names.emplace(card.value("kind", "") + ":" + card.value("name", ""), card.at("id").get<std::string>());
+                }
             }
         }
         std::map<std::string, std::string> links;
         for (auto& [path, card] : cards) {
             std::string target;
-            if (!std::filesystem::exists(effects_dir / path.filename())) {
+            if (!std::filesystem::exists(card_file(effects_dir, path.stem().string()))) {
                 if (const auto it = written.find(card_signature(card.get<CardDef>())); it != written.end()) {
                     target = it->second;
+                } else if (const auto named = written_names.find(card.value("kind", "") + ":" + card.value("name", ""));
+                           by_name_only(card) && named != written_names.end()) {
+                    target = named->second;
+                }
+                if (!target.empty()) {
                     links.emplace(card.at("id").get<std::string>(), target);
                 }
             }
@@ -281,13 +326,7 @@ namespace pokebot::import {
     }
 
     StoredTranslations translate_generated(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir) {
-        std::vector<std::filesystem::path> files;
-        for (const auto& file : std::filesystem::directory_iterator(generated_dir)) {
-            if (file.path().extension() == ".json") {
-                files.push_back(file.path());
-            }
-        }
-        std::sort(files.begin(), files.end());
+        const std::vector<std::filesystem::path> files = card_files(generated_dir);
         StoredTranslations out;
         for (const auto& path : files) {
             json card;
@@ -296,7 +335,7 @@ namespace pokebot::import {
                 card = json::parse(in);
             }
             json translation;
-            if (!std::filesystem::exists(effects_dir / path.filename()) && card.value("same_as", "").empty()) {
+            if (!std::filesystem::exists(card_file(effects_dir, path.stem().string())) && card.value("same_as", "").empty()) {
                 json plain = card;
                 plain.erase("translation");
                 const CardDef def = plain.get<CardDef>();

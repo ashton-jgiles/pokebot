@@ -1,0 +1,12 @@
+{
+  "abilities": {
+    "Hide 'n' Sneak": {
+      "passive": [
+        {
+          "modify": "prevent_effects",
+          "abilities": true
+        }
+      ]
+    }
+  }
+}

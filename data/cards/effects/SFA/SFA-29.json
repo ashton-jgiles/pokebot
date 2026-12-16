@@ -1,0 +1,30 @@
+{
+  "abilities": {
+    "Shadowy Envoy": {
+      "requires": [
+        {
+          "supporter_played": {
+            "name": "Janine's Secret Art"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "op": "draw",
+          "until": 8
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Poison Fang": {
+      "effects": [
+        {
+          "op": "special_condition",
+          "condition": "poisoned",
+          "count": 2
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "requires": [
+    {
+      "has_damaged": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "heal_to",
+      "amount": 60
+    },
+    {
+      "op": "if",
+      "condition": {
+        "healed_any": true
+      },
+      "then": [
+        {
+          "op": "discard_target_energy",
+          "on": "that",
+          "player": "you"
+        }
+      ]
+    }
+  ]
+}

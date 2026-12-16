@@ -1,0 +1,43 @@
+{
+  "attacks": {
+    "Axe Blast": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_active_is": {
+              "stage": "basic"
+            }
+          },
+          "then": [
+            {
+              "op": "knock_out",
+              "on": "active"
+            }
+          ]
+        }
+      ]
+    },
+    "Cross-Cut": {
+      "effects": [
+        {
+          "condition": {
+            "opponent_active_is": {
+              "stage": "evolution"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "amount": 80,
+              "op": "add_damage"
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "attacks": {
+    "Whirling Envy": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_at_least": {
+              "of": "damage_counters",
+              "at_least": 2
+            }
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 90
+            }
+          ]
+        },
+        {
+          "op": "ignore_weakness"
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

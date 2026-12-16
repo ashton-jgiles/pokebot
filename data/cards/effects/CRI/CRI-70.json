@@ -1,0 +1,12 @@
+{
+  "abilities": {
+    "Watchful Eye": {
+      "passive": [
+        {
+          "modify": "no_counter_moves",
+          "applies_to": "all"
+        }
+      ]
+    }
+  }
+}

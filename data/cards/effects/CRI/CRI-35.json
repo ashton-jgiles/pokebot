@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Gentle Light": {
+      "effects": [
+        {
+          "op": "heal_to",
+          "player": "each",
+          "each": true,
+          "amount": 30
+        }
+      ]
+    },
+    "Eternity Bloom": {
+      "effects": [
+        {
+          "count": 4,
+          "filter": {
+            "basic": true,
+            "kind": "energy",
+            "type": "psychic"
+          },
+          "from": "deck",
+          "on": "bench",
+          "op": "attach_spread",
+          "shuffle": false,
+          "up_to": true
+        },
+        {
+          "op": "shuffle_deck"
+        }
+      ]
+    }
+  }
+}

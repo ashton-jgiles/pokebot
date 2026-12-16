@@ -4,8 +4,7 @@
 
 Triggered effects ("when this Pokémon is damaged by an attack", "whenever you attach an Energy from
 your hand", Risky Ruins, Punk Helmet…) need the engine to announce the moment. The engine calls
-`detail::raise(game, event)` at each one. The [Standard scan](../../../research/standard-scan.md#events-when-cards-react)
-lists the events Standard cards use.
+`detail::raise(game, event)` at each one.
 
 ## Events raised today
 
@@ -22,6 +21,7 @@ lists the events Standard cards use.
 | `Checkup` | Pokémon Checkup | — | — |
 | `TrainerPlayed` | Playing a Trainer from hand, before its effect | The Pokémon a Tool went on | The Trainer |
 | `PlayedToBench` | Playing a Basic from hand onto the Bench, right after `PutOnBench`. Not raised for Pokémon put on the Bench any other way | The new Pokémon | — |
+| `Promoted` | A Pokémon moving from the Bench to the Active Spot: a retreat, a switch or a promotion | The new Active Pokémon | — |
 
 `player` is whose Pokémon or card the event happened to. Pokémon are named by their
 [`id()`](../game/game_state.md#pokemoninplay), so an event still points at the right Pokémon after it moves.
@@ -33,7 +33,12 @@ Ability or Tera Pokémon leaving play (Area Zero).
 
 `raise` tells the **event hook**, if one is set, then calls `run_triggers`, which starts any
 [triggered effects](../actions/abilities.md#triggered-effects) for the event. Today those are
-`PlayedToBench` (Abilities) and `PutOnBench` (Stadiums).
+`PlayedToBench` (Abilities) and `PutOnBench` (Stadiums); `Evolved` (the Pokémon's own Abilities, and the
+opponent's `opponent_evolved` ones, each name once when it doesn't stack); `DamagedByAttack` (the Active Pokémon's
+Ability, Tool and Special Energy, and `any_damaged_by_attack` Abilities of the damaged Pokémon's owner) and Knock Outs; `Promoted`
+and `MovedToBench` (Abilities that watch a Pokémon move, their own or the opponent's during their turn);
+`EnergyAttached` (Special Energy, Abilities that watch attaching from the hand, and lasting effects on the
+Defending Pokémon); and Pokémon Checkup, after the Special Conditions.
 
 ## The event hook
 

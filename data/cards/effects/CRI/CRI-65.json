@@ -1,0 +1,33 @@
+{
+  "attacks": {
+    "Corrosive Liquid": {
+      "effects": [
+        {
+          "op": "discard_attached",
+          "each": true,
+          "filter": {
+            "any_of": [
+              {
+                "kind": "trainer",
+                "trainer": "tool"
+              },
+              {
+                "kind": "energy",
+                "special": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "Pernicious Poison": {
+      "effects": [
+        {
+          "op": "special_condition",
+          "condition": "poisoned",
+          "count": 16
+        }
+      ]
+    }
+  }
+}

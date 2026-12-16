@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Tongue Pull": {
+      "effects": [
+        {
+          "op": "from_opponent_hand",
+          "to": "bench",
+          "count": 2,
+          "up_to": true,
+          "filter": {
+            "kind": "pokemon",
+            "stage": "basic"
+          }
+        }
+      ]
+    }
+  }
+}

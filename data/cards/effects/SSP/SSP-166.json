@@ -1,0 +1,12 @@
+{
+  "requires": [
+    {
+      "second_players_first_turn": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "opponent_energy_to_hand"
+    }
+  ]
+}

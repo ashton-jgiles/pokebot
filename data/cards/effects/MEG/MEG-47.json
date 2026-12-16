@@ -1,0 +1,35 @@
+{
+  "attacks": {
+    "Upper Spark": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "self_evolved_from": "Magneton"
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Flashing Bolt": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "lasting",
+          "effect": "cant_use_attack",
+          "until": "your_next_turn"
+        }
+      ]
+    }
+  }
+}

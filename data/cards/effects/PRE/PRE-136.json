@@ -1,0 +1,12 @@
+{
+  "effects": [
+    {
+      "op": "from_opponent_hand",
+      "count": 2,
+      "up_to": true,
+      "filter": {
+        "trainer": "item"
+      }
+    }
+  ]
+}

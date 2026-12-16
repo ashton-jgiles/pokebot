@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "op": "custom",
+      "name": "tyme"
+    }
+  ],
+  "requires": [
+    {
+      "custom": "tyme"
+    }
+  ]
+}

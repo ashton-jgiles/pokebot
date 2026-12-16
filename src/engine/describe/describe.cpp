@@ -203,7 +203,7 @@ namespace pokebot {
                 case ActionKind::Retreat:
                     return "retreat, bringing in " + slot(action.target);
                 case ActionKind::Attack: {
-                    const CardIndex active = source.active(player);
+                    const CardIndex active = action.card != kNoCard ? action.card : source.active(player);
                     const CardDef* def = active == kNoCard ? nullptr : source.def(active);
                     if (def == nullptr) {
                         return "attack";
@@ -212,14 +212,14 @@ namespace pokebot {
                         return "attack " + std::to_string(action.amount);
                     }
                     const Attack& attack = def->attacks[action.amount];
-                    return "attack with " + attack.name + " (" + std::to_string(attack.damage) + ")";
+                    return "attack with " + attack.name + " (" + std::to_string(attack.damage) + ")" + (action.card != kNoCard ? " from " + card() : "");
                 }
                 case ActionKind::PlayTrainer:
                     return "play " + card();
                 case ActionKind::UseAbility: {
                     const CardDef* def = source.def(action.card);
                     const std::string ability = def != nullptr && action.amount < def->abilities.size() ? def->abilities[action.amount].name : "an Ability";
-                    return "use " + ability + " (" + slot(action.target) + ")";
+                    return "use " + ability + " (" + (action.target == kHandSlot ? "from the hand" : slot(action.target)) + ")";
                 }
                 case ActionKind::UseStadium:
                     return "use " + card();
@@ -232,6 +232,9 @@ namespace pokebot {
                 case ActionKind::Promote:
                     return "promote " + slot(action.target);
                 case ActionKind::ChooseCard:
+                    if (action.card == kNoCard) {
+                        return "guess " + std::to_string(action.amount * 10) + " HP";
+                    }
                     if (action.target != kActiveSlot || source.custom_choice()) {
                         return "choose " + card() + " for " + slot(action.target);
                     }
@@ -253,6 +256,8 @@ namespace pokebot {
                 }
                 case ActionKind::DiscardBenched:
                     return "discard " + slot(action.target);
+                case ActionKind::DiscardFromPlay:
+                    return "discard " + slot(action.target) + " from play";
             }
             return "unknown action";
         }

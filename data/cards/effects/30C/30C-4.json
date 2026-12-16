@@ -1,0 +1,20 @@
+{
+  "abilities": {
+    "Supereffective Pheromones": {
+      "passive": [
+        {
+          "modify": "weakness_times",
+          "set": 3,
+          "applies_to": "all",
+          "if": [
+            {
+              "in_play_has": {
+                "name": "Volbeat"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

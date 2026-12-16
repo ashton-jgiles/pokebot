@@ -1,0 +1,35 @@
+Pokémon: 11
+2 Lillie's Clefairy ex JTG 184
+4 Banette PBL 34
+2 Spiritomb PBL 35
+4 Poltchageist PBL 5
+1 Dhelmise PBL 39
+2 Dunsparce JTG 120
+4 Shuppet PBL 33
+2 Dudunsparce PRE 80
+4 Sinistcha PBL 6
+3 Dhelmise PBL 91
+1 Patrat CRI 70
+
+Trainer: 15
+1 Lillie's Determination MEG 184
+1 Hilda WHT 164
+2 Lillie's Determination MEG 169
+1 Gwynn PBL 109
+1 Buddy-Buddy Poffin MEG 167
+1 Brilliant Blender SSP 164
+2 Ultra Ball PAF 91
+1 Night Stretcher MEG 173
+2 Boss's Orders ASC 256
+1 Hilda WHT 171
+2 Gwynn PBL 119
+3 Poké Pad POR 113
+2 Prism Tower CRI 111
+2 Brave Bangle WHT 80
+2 Ultra Ball ASC 264
+
+Energy: 2
+2 Telepathic {P} Energy POR 88
+5 Basic {P} Energy MEE 5
+
+Total Cards: 60

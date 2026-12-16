@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Paralyzing Crackle": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "flip_coins"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "heads_at_least": 1
+          },
+          "then": [
+            {
+              "op": "special_condition",
+              "condition": "paralyzed"
+            },
+            {
+              "op": "discard_target_energy",
+              "on": "active"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

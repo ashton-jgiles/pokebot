@@ -1,0 +1,34 @@
+{
+  "attacks": {
+    "Tighten Up": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "opponent_discards",
+          "count": 2
+        }
+      ]
+    },
+    "Cursed Slug": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "opponent_hand_at_most": 3
+          },
+          "then": [
+            {
+              "op": "add_damage",
+              "amount": 120
+            }
+          ]
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

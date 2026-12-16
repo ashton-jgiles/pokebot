@@ -1,0 +1,29 @@
+Pokémon: 10
+1 Bloodmoon Ursaluna ex TWM 216
+4 Dhelmise PBL 91
+1 Latias ex SSP 239
+4 Poltchageist PBL 5
+2 Shuppet PBL 33
+3 Dunsparce JTG 120
+2 Lillie's Clefairy ex ASC 280
+2 Dudunsparce TEF 129
+2 Sinistcha PBL 6
+4 Banette PBL 34
+
+Trainer: 9
+2 Explorer's Guidance TEF 147
+4 Ultra Ball ASC 264
+4 Gwynn PBL 119
+1 Black Belt's Training ASC 255
+3 Night Stretcher MEG 173
+4 Lillie's Determination MEG 169
+3 Boss's Orders PAL 248
+3 Prism Tower CRI 111
+4 Poké Pad POR 113
+
+Energy: 3
+4 Telepathic {P} Energy POR 88
+1 Legacy Energy TWM 167
+2 Basic {P} Energy MEE 13
+
+Total Cards: 60

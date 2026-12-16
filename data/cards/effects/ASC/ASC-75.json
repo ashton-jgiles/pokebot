@@ -1,0 +1,12 @@
+{
+  "attacks": {
+    "Metronome": {
+      "effects": [
+        {
+          "op": "use_attack",
+          "from": "opponent_active"
+        }
+      ]
+    }
+  }
+}

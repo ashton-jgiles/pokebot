@@ -1,0 +1,13 @@
+{
+  "trigger": "damaged_by_attack",
+  "effects": [
+    {
+      "op": "counters_to",
+      "count": 12,
+      "on": "active"
+    },
+    {
+      "op": "discard_this_card"
+    }
+  ]
+}

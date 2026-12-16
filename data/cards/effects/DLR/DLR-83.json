@@ -1,0 +1,25 @@
+{
+  "attacks": {
+    "Colorful Whip": {
+      "effects": [
+        {
+          "op": "reveal_from_hand",
+          "filter": {
+            "kind": "pokemon"
+          },
+          "count_types": true
+        },
+        {
+          "op": "set_damage",
+          "per": 30,
+          "for_each": {
+            "of": "moved"
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    }
+  }
+}

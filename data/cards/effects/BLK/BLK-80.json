@@ -1,0 +1,15 @@
+{
+  "as_pokemon": {
+    "hp": 60,
+    "type": "colorless"
+  },
+  "abilities": {
+    "Protective Cover": {
+      "passive": [
+        {
+          "modify": "prevent_effects"
+        }
+      ]
+    }
+  }
+}

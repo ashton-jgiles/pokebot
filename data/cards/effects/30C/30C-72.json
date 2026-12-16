@@ -1,0 +1,14 @@
+{
+  "attacks": {
+    "Mysterious Signal": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "extra_prizes"
+        }
+      ]
+    }
+  }
+}

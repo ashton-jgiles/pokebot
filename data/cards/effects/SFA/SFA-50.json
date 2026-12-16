@@ -1,0 +1,18 @@
+{
+  "attacks": {
+    "Colorful Catch": {
+      "effects": [
+        {
+          "op": "search_deck",
+          "count": 3,
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          },
+          "different_types": true,
+          "reveal": true
+        }
+      ]
+    }
+  }
+}

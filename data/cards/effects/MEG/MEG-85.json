@@ -1,0 +1,19 @@
+{
+  "attacks": {
+    "Cutting Riposte": {
+      "cost_change": [
+        {
+          "modify": "attack_cost",
+          "cost": [
+            "darkness"
+          ],
+          "if": [
+            {
+              "self_damaged": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

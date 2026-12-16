@@ -11,7 +11,7 @@ namespace pokebot {
 
         bool is_basic_pokemon(const GameState& game, CardIndex card) {
             const CardDef& def = game.def(card);
-            return def.kind == CardKind::Pokemon && def.stage == Stage::Basic;
+            return (def.kind == CardKind::Pokemon && def.stage == Stage::Basic && def.only_swapped_in.empty()) || def.is_fossil();
         }
 
         int draw_cards(GameState& game, int player, int count) {
@@ -49,6 +49,67 @@ namespace pokebot {
                 return *player.active;
             }
             return player.bench[static_cast<std::size_t>(slot) - 1];
+        }
+
+        bool matches_pokemon(const GameState& game, const CardFilter& filter, const PokemonInPlay& pokemon) {
+            if (!matches(filter, game.def(pokemon.top()))) {
+                if (!filter.type) {
+                    return false;
+                }
+                CardFilter untyped = filter;
+                untyped.type.reset();
+                if (!matches(untyped, game.def(pokemon.top())) || !rules::types(game, pokemon).contains(*filter.type)) {
+                    return false;
+                }
+            }
+            if (filter.hp_left_at_most > 0 && rules::remaining_hp(game, pokemon) > filter.hp_left_at_most) {
+                return false;
+            }
+            if (filter.damage_counters && pokemon.damage_counters != *filter.damage_counters) {
+                return false;
+            }
+            if (filter.damaged && (pokemon.damage_counters > 0) != *filter.damaged) {
+                return false;
+            }
+            if (filter.burned && pokemon.special.burned != *filter.burned) {
+                return false;
+            }
+            if (filter.poisoned && (pokemon.special.poison > 0) != *filter.poisoned) {
+                return false;
+            }
+            if (filter.has_tool && (pokemon.tool != kNoCard) != *filter.has_tool) {
+                return false;
+            }
+            if (!filter.tool_name.empty() && (pokemon.tool == kNoCard || game.def(pokemon.tool).name != filter.tool_name) &&
+                (pokemon.tool2 == kNoCard || game.def(pokemon.tool2).name != filter.tool_name)) {
+                return false;
+            }
+            if (filter.energy_at_least > 0 && static_cast<int>(pokemon.energy.size()) < filter.energy_at_least) {
+                return false;
+            }
+            if (filter.energy_at_most >= 0 && static_cast<int>(pokemon.energy.size()) > filter.energy_at_most) {
+                return false;
+            }
+            if (!filter.has_energy.empty()) {
+                const CardFilter& wanted = filter.has_energy.front();
+                CardFilter untyped = wanted;
+                untyped.type.reset();
+                const bool found = std::any_of(pokemon.energy.begin(), pokemon.energy.end(), [&](CardIndex card) {
+                    const CardDef& energy = game.def(card);
+                    return matches(untyped, energy) && (!wanted.type || std::find(energy.provides.begin(), energy.provides.end(), *wanted.type) != energy.provides.end());
+                });
+                if (!found) {
+                    return false;
+                }
+            }
+            if (filter.has_special_energy) {
+                const bool special = std::any_of(pokemon.energy.begin(), pokemon.energy.end(),
+                                                 [&](CardIndex card) { return game.def(card).energy_kind == EnergyKind::Special; });
+                if (special != *filter.has_special_energy) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         const PokemonInPlay* find_pokemon(const GameState& game, CardIndex id) {
@@ -144,8 +205,14 @@ namespace pokebot {
             detail::apply_discard_benched(game, action);
         } else if (detail::is_effect_decision(kind)) {
             detail::apply_effect_choice(game, action);
+            if (!game.is_over() && game.pending.empty() && game.effects.empty()) {
+                detail::continue_game(game);
+            }
         } else {
             throw std::logic_error("unknown decision");
+        }
+        if (game.cards->has_attach_rules() && !game.is_over()) {
+            detail::enforce_attach_rules(game);
         }
         detail::note_visible(game);
     }

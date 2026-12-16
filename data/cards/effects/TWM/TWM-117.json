@@ -1,0 +1,13 @@
+{
+  "attacks": {
+    "Dastardly Jab": {
+      "effects": [
+        {
+          "op": "counters_to",
+          "until_hp": 10,
+          "on": "active"
+        }
+      ]
+    }
+  }
+}

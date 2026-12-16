@@ -1,0 +1,26 @@
+{
+  "abilities": {
+    "Auto Heal": {
+      "trigger": "attached",
+      "once_per_turn": false,
+      "active_only": true,
+      "effects": [
+        {
+          "op": "heal_to",
+          "on": "that",
+          "amount": 90
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Spike Draw": {
+      "effects": [
+        {
+          "count": 2,
+          "op": "draw"
+        }
+      ]
+    }
+  }
+}

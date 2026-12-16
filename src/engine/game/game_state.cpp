@@ -39,13 +39,16 @@ namespace pokebot {
     void CardTable::find_damage_passives() {
         modifier_kinds_ = 0;
         energy_modifiers_ = false;
+        attach_rules_ = false;
         for (const CardDef* def : defs_) {
             if (def == nullptr) {
                 continue;
             }
             modifier_kinds_ |= def->modifier_kinds;
             energy_modifiers_ = energy_modifiers_ || (def->kind == CardKind::Energy && !def->modifiers.empty());
+            attach_rules_ = attach_rules_ || def->attach_filter.has_value();
         }
+        attach_rules_ = attach_rules_ || has_modifier(Modifies::ExtraTool);
         damage_passives_ = has_modifier(Modifies::DamageTaken) || has_modifier(Modifies::PreventDamage) || has_modifier(Modifies::PreventEffects);
     }
 

@@ -1,0 +1,28 @@
+Pokémon: 17
+4 Staryu POR 20
+2 Mega Starmie ex POR 21
+4 Snorunt ASC 46
+2 Mega Froslass ex ASC 47
+3 Mew ex 30C 66
+2 Meowth ex POR 62
+
+Trainer: 31
+4 Salvatore TEF 160
+4 Wally's Compassion MEG 132
+3 Boss's Orders MEG 114
+2 Hilda WHT 84
+2 Lillie's Determination MEG 119
+1 Zinnia's Trust DLR 103
+1 Lucian TWM 157
+4 Buddy-Buddy Poffin TEF 144
+4 Pokégear 3.0 SVI 186
+4 Ultra Ball MEG 131
+2 Surfing Beach MEG 129
+
+Energy: 12
+6 Water Energy MEE 11
+3 Bubbly Water Energy CRI 84
+2 Ignition Energy WHT 86
+1 Legacy Energy TWM 167
+
+Total Cards: 60

@@ -1,0 +1,30 @@
+{
+  "attacks": {
+    "Redirected Sunlight": {
+      "effects": [
+        {
+          "op": "set_damage",
+          "per": 60,
+          "for_each": {
+            "of": "energy_in_play",
+            "player": "opponent",
+            "filter": {
+              "type": "fire"
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Mega Drain": {
+      "effects": [
+        {
+          "amount": 30,
+          "op": "heal_self"
+        }
+      ]
+    }
+  }
+}

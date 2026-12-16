@@ -1,0 +1,43 @@
+{
+  "abilities": {
+    "Incarnate Solidarity": {
+      "passive": [
+        {
+          "modify": "attack_cost",
+          "ignore": "colorless",
+          "if": [
+            {
+              "in_play_has": {
+                "name": "Tornadus"
+              }
+            },
+            {
+              "in_play_has": {
+                "name": "Thundurus"
+              }
+            },
+            {
+              "in_play_has": {
+                "name": "Landorus"
+              }
+            },
+            {
+              "in_play_has": {
+                "name": "Enamorus"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Gaia Crush": {
+      "effects": [
+        {
+          "op": "discard_stadium"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "attacks": {
+    "Hazardous Greed": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "if",
+          "condition": {
+            "count_in": {
+              "of": "deck",
+              "at_most": 3
+            }
+          },
+          "then": [
+            {
+              "op": "damage_to",
+              "amount": 120,
+              "on": "bench",
+              "targets": 2
+            }
+          ]
+        }
+      ]
+    },
+    "Entangling Whip": {
+      "effects": [
+        {
+          "count": 3,
+          "op": "discard_deck_top"
+        }
+      ]
+    }
+  }
+}

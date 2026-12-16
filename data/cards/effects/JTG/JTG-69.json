@@ -1,0 +1,24 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Mischievous Hands": {
+      "effects": [
+        {
+          "op": "counters_to",
+          "targets": 2,
+          "count": 3
+        }
+      ]
+    },
+    "Ghostly Trip": {
+      "effects": [
+        {
+          "condition": "confused",
+          "op": "special_condition"
+        }
+      ]
+    }
+  }
+}

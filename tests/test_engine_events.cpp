@@ -90,7 +90,7 @@ TEST_CASE("an attack that Knocks Out raises its events in order", "[engine][even
     pokebot::apply(f.game, test::find_action(f.game, ActionKind::Promote));
 
     CHECK(kinds() == std::vector<EventKind>{EventKind::DamagedByAttack, EventKind::AttackDone, EventKind::KnockedOut,
-                                            EventKind::TurnEnding, EventKind::Checkup});
+                                            EventKind::Promoted, EventKind::TurnEnding, EventKind::Checkup});
     CHECK(seen[0].pokemon == defender);
     CHECK(seen[0].card == attacker);
     CHECK(seen[0].player == f.them);
@@ -120,8 +120,9 @@ TEST_CASE("retreating raises Retreated and MovedToBench for the Pokemon that lef
 
     pokebot::apply(f.game, test::find_action(f.game, ActionKind::Retreat));
 
-    CHECK(kinds() == std::vector<EventKind>{EventKind::Retreated, EventKind::MovedToBench});
+    CHECK(kinds() == std::vector<EventKind>{EventKind::Retreated, EventKind::MovedToBench, EventKind::Promoted});
     CHECK(seen[1].pokemon == retreating);
+    CHECK(seen[2].pokemon == f.game.player(f.me).active->id());
 }
 
 TEST_CASE("history remembers the last two turns' attacks and Knock Outs", "[engine][events]") {

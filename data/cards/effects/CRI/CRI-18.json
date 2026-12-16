@@ -1,0 +1,16 @@
+{
+  "attacks": {
+    "Pleasing Present": {
+      "effects": [
+        {
+          "op": "each_attach_from_hand",
+          "count": 3,
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          }
+        }
+      ]
+    }
+  }
+}

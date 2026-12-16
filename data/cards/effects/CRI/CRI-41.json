@@ -1,0 +1,31 @@
+{
+  "rules": [
+    "ex"
+  ],
+  "attacks": {
+    "Horrifying Rondo": {
+      "effects": [
+        {
+          "op": "add_damage",
+          "per": 50,
+          "for_each": {
+            "of": "benched",
+            "filter": {
+              "damaged": true
+            }
+          }
+        },
+        {
+          "op": "damage"
+        }
+      ]
+    },
+    "Ghostly Touch": {
+      "effects": [
+        {
+          "op": "discard_random"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+Pokémon: 15
+4 Teal Mask Ogerpon ex TWM 25
+2 Bulbasaur MEG 1
+2 Ivysaur MEG 2
+2 Mega Venusaur ex MEG 3
+1 Celebi MEG 12
+1 Tapu Bulu SFA 6
+1 Regigigas PRE 86
+1 Meowth ex POR 62
+1 Fezandipiti ex ASC 142
+
+Trainer: 27
+4 Lillie's Determination MEG 119
+2 Boss's Orders MEG 114
+1 Judge POR 76
+1 Dawn PFL 87
+4 Ultra Ball MEG 131
+4 Bug Catching Set TWM 143
+3 Tera Orb SSP 189
+2 Night Stretcher ASC 196
+1 Scoop Up Cyclone TWM 162
+2 Air Balloon ASC 181
+3 Forest of Vitality MEG 117
+
+Energy: 18
+18 Grass Energy MEE 9
+
+Total Cards: 60

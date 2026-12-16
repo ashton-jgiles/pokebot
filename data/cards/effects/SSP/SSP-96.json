@@ -1,0 +1,28 @@
+{
+  "attacks": {
+    "Perplexing Transfer": {
+      "effects": [
+        {
+          "op": "move_counters",
+          "all": true,
+          "source_bench": true,
+          "source": {
+            "ancient": true
+          },
+          "on": "active"
+        }
+      ]
+    },
+    "Moonblast": {
+      "effects": [
+        {
+          "amount": 30,
+          "effect": "deals_less",
+          "on": "defending",
+          "op": "lasting",
+          "until": "opponents_next_turn"
+        }
+      ]
+    }
+  }
+}

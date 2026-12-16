@@ -7,7 +7,7 @@ player's choice, it pushes a decision and stops; the answer resumes it.
 
 ## Where an effect is up to: `EffectRun`
 
-`GameState::effects` is a stack of up to 4 `EffectRun`s (see [game_state](../game/game_state.md#effectrun)):
+`GameState::effects` is a stack of up to 12 `EffectRun`s (a trigger for each of a full Bench put down at once, plus nesting) (see [game_state](../game/game_state.md#effectrun)):
 
 | Field | Meaning |
 |---|---|
@@ -32,7 +32,7 @@ like the original.** Search can explore a half-finished Ultra Ball like any othe
 | Function | Behavior |
 |---|---|
 | `start_effect(game, who, program, then)` | Pushes a run and runs it until it finishes or needs a choice |
-| `queue_effect(game, who, program, then)` | The same when nothing is running. When an effect is running (a trigger in the middle of Poffin), it only pushes the run, and the running loop starts it right after the current step, so nothing runs twice |
+| `queue_effect(game, who, program, then)` | The same when nothing is running. When an effect is running (a trigger in the middle of Poffin), it only pushes the run, and the running loop starts it right after the current step, so nothing runs twice. When a finished effect's follow-up (the end of an attack's turn, then Pokémon Checkup) starts one that stops for a choice, the loop stops too instead of running that step again: otherwise the choice was asked twice and the second was left with no effect |
 | `is_effect_decision(kind)` | `ChooseCards`, `ChoosePokemon` or `ChooseYesNo` |
 | `add_effect_choice_actions(game, out)` | The legal answers to the current effect decision |
 | `apply_effect_choice(game, action)` | Records the answer and carries on |

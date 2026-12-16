@@ -1,0 +1,22 @@
+{
+  "attacks": {
+    "V-Force": {
+      "effects": [
+        {
+          "op": "if",
+          "condition": {
+            "count_in": {
+              "of": "benched",
+              "at_least": 5
+            }
+          },
+          "then": [
+            {
+              "op": "damage"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

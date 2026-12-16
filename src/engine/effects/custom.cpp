@@ -65,7 +65,7 @@ namespace pokebot {
                 std::vector<std::pair<const CardDef*, Slot>> seen;
                 const PlayerState& p = game.player(player);
                 for (const CardIndex card : p.discard) {
-                    if (!is_basic_pokemon(game, card)) {
+                    if (!is_basic_pokemon(game, card) || game.def(card).kind != CardKind::Pokemon) {
                         continue;
                     }
                     for (const Slot slot : in_play_slots(p)) {
@@ -88,8 +88,24 @@ namespace pokebot {
                         return candy_pairs(game, player, first_only);
                     case CustomEffect::TransformationTome:
                         return tome_pairs(game, player, first_only);
+                    case CustomEffect::Tyme:
+                        break;
                 }
                 return {};
+            }
+
+            // Tyme: the HP printed on the cards in the game named like the chosen Pokemon, each once.
+            std::vector<int> hp_guesses(const GameState& game, CardIndex card) {
+                std::vector<int> guesses;
+                const std::string& name = game.def(card).name;
+                for (std::size_t i = 0; i < kMaxCards; ++i) {
+                    const CardDef& def = game.def(static_cast<CardIndex>(i));
+                    if (def.kind == CardKind::Pokemon && def.name == name && std::find(guesses.begin(), guesses.end(), def.hp) == guesses.end()) {
+                        guesses.push_back(def.hp);
+                    }
+                }
+                std::sort(guesses.begin(), guesses.end());
+                return guesses;
             }
 
             void rare_candy(GameState& game, const EffectRun& run, CardIndex stage2, Slot slot) {
@@ -98,7 +114,7 @@ namespace pokebot {
                 p.hand.remove(stage2);
                 pokemon.stack.push_back(stage2);
                 pokemon.turn_played = game.turn;
-                clear_special_conditions(pokemon);
+                clear_on_evolve(game, pokemon);
                 end_effects_on(game, pokemon.id());
                 raise(game, Event{EventKind::Evolved, run.who.player, pokemon.id(), stage2});
             }
@@ -134,13 +150,26 @@ namespace pokebot {
         } // namespace
 
         bool custom_condition(const GameState& game, int player, CustomEffect effect) {
-            if (effect == CustomEffect::RareCandy && rules::is_first_turn(game)) {
+            if (effect == CustomEffect::Tyme) {
+                const auto& hand = game.player(player).hand;
+                return std::any_of(hand.begin(), hand.end(), [&](CardIndex card) { return game.def(card).kind == CardKind::Pokemon; });
+            }
+            if (effect == CustomEffect::RareCandy && (rules::is_first_turn(game) || !rules::can_evolve_from_hand(game, player))) {
                 return false;
             }
             return !pairs_for(game, player, effect, true).empty();
         }
 
         bool run_custom(GameState& game, EffectRun& run, const Step& step) {
+            if (step.custom == CustomEffect::Tyme) {
+                if (run.chosen.empty() || !game.player(run.who.player).hand.contains(run.chosen.front())) {
+                    run.chosen.clear();
+                    return true;
+                }
+                show(game, opponent_of(run.who.player), run.chosen.front());
+                game.pending.push_back(Decision{DecisionKind::CustomChoice, static_cast<std::uint8_t>(opponent_of(run.who.player)), 1, 1});
+                return false;
+            }
             if (step.custom == CustomEffect::TransformationTome && run.value == 0) {
                 discard_second_tome(game, run);
                 run.value = 1; // once, even if the step is asked again after its choice
@@ -153,13 +182,25 @@ namespace pokebot {
         }
 
         void add_custom_actions(const GameState& game, const EffectRun& run, const Step& step, std::vector<Action>& out) {
+            if (step.custom == CustomEffect::Tyme) {
+                for (const int hp : hp_guesses(game, run.chosen.front())) {
+                    out.push_back(Action{ActionKind::ChooseCard, kNoCard, kActiveSlot, static_cast<std::uint8_t>(hp / 10)});
+                }
+                return;
+            }
             for (const auto& [card, slot] : pairs_for(game, run.who.player, step.custom)) {
                 out.push_back(Action{ActionKind::ChooseCard, card, slot, 0});
             }
         }
 
-        void apply_custom(GameState& game, const EffectRun& run, const Step& step, const Action& action) {
+        void apply_custom(GameState& game, EffectRun& run, const Step& step, const Action& action) {
             switch (step.custom) {
+                case CustomEffect::Tyme: {
+                    const bool right = action.amount * 10 == game.def(run.chosen.front()).hp;
+                    draw_cards(game, right ? opponent_of(run.who.player) : run.who.player, 4);
+                    run.chosen.clear();
+                    break;
+                }
                 case CustomEffect::RareCandy:
                     rare_candy(game, run, action.card, action.target);
                     break;

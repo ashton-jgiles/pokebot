@@ -1,0 +1,20 @@
+{
+  "requires": [
+    {
+      "not_first_turn": true
+    }
+  ],
+  "effects": [
+    {
+      "op": "look_at_top",
+      "count": 7,
+      "take": 1,
+      "to": "bench",
+      "filter": {
+        "kind": "pokemon",
+        "type": "darkness"
+      },
+      "rest": "shuffle_bottom"
+    }
+  ]
+}

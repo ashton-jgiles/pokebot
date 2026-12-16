@@ -61,6 +61,7 @@ namespace pokebot::import {
         std::set<std::pair<std::string, int>> seen_;
         std::map<std::string, bool> standard_printing_;
         std::map<std::string, std::vector<std::string>> review_;
+        std::map<std::string, std::string> review_ids_;
         std::map<std::string, std::string> links_;
         StoredTranslations stored_;
         int failures_ = 0;

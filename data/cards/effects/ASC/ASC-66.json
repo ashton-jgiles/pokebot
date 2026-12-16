@@ -1,0 +1,17 @@
+{
+  "attacks": {
+    "Volt Switch": {
+      "effects": [
+        {
+          "op": "damage"
+        },
+        {
+          "op": "switch_self",
+          "filter": {
+            "type": "lightning"
+          }
+        }
+      ]
+    }
+  }
+}

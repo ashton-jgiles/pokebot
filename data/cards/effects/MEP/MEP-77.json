@@ -1,0 +1,22 @@
+{
+  "abilities": {
+    "Slimy Sliding": {
+      "passive": [
+        {
+          "modify": "retreat_flip",
+          "applies_to": "opponents",
+          "no_stack": true
+        }
+      ]
+    }
+  },
+  "attacks": {
+    "Dragon Pulse": {
+      "effects": [
+        {
+          "op": "discard_deck_top"
+        }
+      ]
+    }
+  }
+}
