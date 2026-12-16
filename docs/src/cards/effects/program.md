@@ -352,6 +352,13 @@ a value of the wrong JSON type) throws `CardDataError`.
   `prize_hand_swap` (1 of the opponent's face-down Prize cards turns face up, a random card from their hand is
   shown to both players, and you may have them switch: the hand card becomes the face-up Prize card).
 
+## Added in the final engine slice, eighth part (C3.19)
+
+- **Ops:** `this_to_hand` (Trainers: the card being played goes into its player's hand instead of the discard pile).
+- **New fields:** `heal_to` takes `per` with `for_each` (with its `amount`, one heal: `amount` + `per` × the count).
+- **Filters:** `tool_name` (a Pokémon Tool of that name is attached, in either Tool slot).
+- **Passives:** `heal_double` (every amount healed from a Pokémon it reaches is doubled; healing all damage stays all).
+
 ## Always-on effects (`"passive"`)
 
 A Tool, a Stadium or a passive Ability has a `"passive"` list instead of `effects`. Each entry is

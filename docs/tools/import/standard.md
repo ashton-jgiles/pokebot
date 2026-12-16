@@ -79,7 +79,9 @@ test compare only the files without it, the hand-written ones.
 
 `link_reprints` reads every card in `generated/`. For each one without its own effects file, it looks for a card with
 the same [signature](#what-counts) that has one, and writes its id as `same_as`, or takes `same_as` away when there's
-none any more. [`CardDB::load`](../../src/cards/db/card_db.md) then uses that card's effects file. Nothing is copied,
+none any more. A Trainer or Special Energy that TCGdex gave no text at all (and no attacks or Abilities) is linked by
+its name instead, to a card of the same kind and name with an effects file: Trainers and Energy with one name are one
+card under the rules (Ultra Ball, Pokémon Catcher, Emcee's Hype and three Special Energy reprinted in DLR). [`CardDB::load`](../../src/cards/db/card_db.md) then uses that card's effects file. Nothing is copied,
 so fixing an effects file fixes every printing. A card with its own effects file keeps it. Running it again changes
 nothing.
 

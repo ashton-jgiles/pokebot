@@ -1,0 +1,12 @@
+{
+  "effects": [
+    {
+      "op": "switch_active"
+    },
+    {
+      "op": "move_energy",
+      "on": "that",
+      "to": "active"
+    }
+  ]
+}

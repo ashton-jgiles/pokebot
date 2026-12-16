@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -662,7 +663,12 @@ namespace pokebot {
                 return rules::DamageOptions{run.ignore_defender, run.ignore_weakness, run.ignore_resistance, false};
             }
 
+            constexpr int kHealAllAmount = std::numeric_limits<std::int16_t>::max();
+
             int heal(const GameState& game, PokemonInPlay& pokemon, int amount) {
+                if (amount < kHealAllAmount && rules::has_modifier_on(game, Modifies::HealDouble, pokemon)) {
+                    amount *= 2;
+                }
                 const int healed = rules::can_heal(game, pokemon) ? std::min<int>(amount / 10, pokemon.damage_counters) : 0;
                 pokemon.damage_counters = static_cast<std::uint16_t>(pokemon.damage_counters - healed);
                 if (healed > 0) {
@@ -1814,7 +1820,7 @@ namespace pokebot {
                         int healed = 0;
                         for (const CardIndex id : run.targets) {
                             if (PokemonInPlay* target = find_pokemon(game, id)) {
-                                const int here = heal(game, *target, step.amount);
+                                const int here = heal(game, *target, step.per == 0 ? step.amount : step.amount + step.per * count_value(game, run, step.count, target));
                                 healed += here;
                                 if (here > 0 && step.discard_energy) {
                                     for (const CardIndex card : target->energy) {
@@ -1963,6 +1969,11 @@ namespace pokebot {
                         }
                         break;
                     }
+                    case Op::ThisToHand:
+                        if (p.resolving.remove(run.who.source)) {
+                            p.hand.push_back(run.who.source);
+                        }
+                        break;
                     case Op::ShuffleThisIntoDeck:
                         if (p.resolving.remove(run.who.source)) {
                             p.deck.push_back(run.who.source);
@@ -2409,6 +2420,9 @@ namespace pokebot {
         }
 
         void queue_effect(GameState& game, const EffectContext& who, ProgramRef program, AfterEffect then, CardIndex subject) {
+            if (game.is_over()) {
+                return;
+            }
             if (game.effects.empty()) {
                 start_effect(game, who, program, then, subject);
                 return;

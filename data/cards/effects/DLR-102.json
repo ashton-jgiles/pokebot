@@ -1,0 +1,29 @@
+{
+  "effects": [
+    {
+      "op": "draw",
+      "count": 2
+    },
+    {
+      "op": "if",
+      "condition": {
+        "drew_at_least": 1
+      },
+      "then": [
+        {
+          "op": "if",
+          "condition": {
+            "stadium_in_play": {
+              "name_has": "Legendary"
+            }
+          },
+          "then": [
+            {
+              "op": "this_to_hand"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "attack_holder": {},
+  "attacks": {
+    "Delta Gift": {
+      "effects": [
+        {
+          "op": "attach_to",
+          "from": "deck",
+          "each": true,
+          "target": {
+            "tool_name": "Mega Rayquaza Cap"
+          },
+          "filter": {
+            "kind": "energy",
+            "basic": true
+          }
+        }
+      ]
+    }
+  }
+}

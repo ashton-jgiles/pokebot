@@ -80,6 +80,10 @@ namespace pokebot {
             if (filter.has_tool && (pokemon.tool != kNoCard) != *filter.has_tool) {
                 return false;
             }
+            if (!filter.tool_name.empty() && (pokemon.tool == kNoCard || game.def(pokemon.tool).name != filter.tool_name) &&
+                (pokemon.tool2 == kNoCard || game.def(pokemon.tool2).name != filter.tool_name)) {
+                return false;
+            }
             if (filter.energy_at_least > 0 && static_cast<int>(pokemon.energy.size()) < filter.energy_at_least) {
                 return false;
             }

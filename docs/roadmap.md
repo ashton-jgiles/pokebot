@@ -2988,7 +2988,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     Tauros read "your opponent's Active Pokémon" (it now has its own wording); words 27/31 (Boundless Power's "can't use
     attacks", Glimmora's "Energy cards" and "that Pokémon").
     Re-run: all 673 tests pass; facts 31/31, words 29; no failed sim game saved.
-- **C3.19, the final engine slice: the rest of the engine list (2026-12-13). First part (156 cards) signed off. Second part (79 cards) signed off. Third part (113 cards) signed off. Fourth part (14 cards) signed off. Fifth part (47 cards, 2026-12-14) signed off. Built and tested (728 tests, batch 028: 409 cards, facts 586/592). Sixth part (3 cards, 2026-12-14): built and tested (731 tests, batch 028: 412 cards, facts 590/596). The engine list is empty.** Every card left on the engine list, in one
+- **C3.19, the final engine slice: the rest of the engine list (2026-12-13). First part (156 cards) signed off. Second part (79 cards) signed off. Third part (113 cards) signed off. Fourth part (14 cards) signed off. Fifth part (47 cards, 2026-12-14) signed off. Built and tested (728 tests, batch 028: 409 cards, facts 586/592). Sixth part (3 cards, 2026-12-14): built and tested (731 tests, batch 028: 412 cards, facts 590/596). The engine list is empty. Seventh and eighth parts (the text list: 6 reprints linked by name, 9 new DLR cards from text given in chat): drafted; the first run found a triggered Ability queued after another one won the game (two Gengar ex, Gnawing Curse), so an effect no longer starts once the game is over. Second run: 736 tests passed; review 421 cards, facts 591/597. A Tool whose only playable part is its attack (Mega Rayquaza Cap) no longer counts as having no text to play it by, and Aarune's search filter takes the reader's shape. Third run: 736 tests passed; round trip 161 same, 3 different (Archer, Hop's Trevenant, Ethan's Pinsir, as before), nothing still missing. Signed off 2026-12-15. The text list is empty.** Every card left on the engine list, in one
   batch (028), group by group; a card is drafted only if it does exactly what it says, and the ones that need something
   large and one-off stay on the list with their reasons. The rules, before any code:
   - **Requirements on attacks:** an attack takes `requires`, like a Trainer: it is offered only while every condition
@@ -3329,6 +3329,30 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
     - **Results.** First run: all 731 tests pass. Review 028: 412 cards, all load; round trip 160 same, 3 different
       (the first part's owner names); facts 590/596 (Swirlix and the earlier parts' 5), words 425. All 3 new cards
       are written word for word.
+  - **Seventh part: the text list.** `text-list.json` held 15 Standard cards TCGdex gave no text. 6 are reprints of
+    Trainers and Special Energy we have (Ultra Ball, Pokémon Catcher, Emcee's Hype, Bubbly Water, Growing Grass and
+    Nitro Fire Energy): `link_reprints` now links a Trainer or Special Energy with no text, attacks or Abilities to
+    the card of the same kind and name with an effects file, since one name is one card under the rules. The other 9
+    are new cards whose text has to come from somewhere other than TCGdex.
+  - **Eighth part: the 9 new Delta Reign (DLR) cards, the rules, before any code.** Their text was given in chat
+    (2026-12-14) and stays out of git, as for Legendary Pyroduct: each has an effects file and no stored text.
+    - **Already in the language:** Aarune (`search_deck` up to 3, any of Supporter and Stadium, revealed), Grisham
+      (`heal_to` each Pokémon of both players), Zinnia's Trust (`switch_active`, then `move_energy` `on` `that`, the
+      Pokémon just moved to the Bench, `to` `active`: nothing moves if there was no switch), Legendary Summit
+      (`prizes_given` −1 for `applies_to` `all` Colorless Pokémon; `two_halves`).
+    - **A Tool's attack:** Mega Rayquaza Cap is an `attack_holder` for any Pokémon (as Technical Machine: Fluorite).
+      Its Delta Gift is `attach_to` from the deck, `each` of your Pokémon matching a new filter field `tool_name`
+      (a Pokémon Tool of that name is attached).
+    - **Back to the hand:** a new op `this_to_hand` puts the Trainer being played into its player's hand instead of
+      the discard pile (Tate & Liza's Training, after `draw` 2, if `drew_at_least` 1 and a Stadium with "Legendary"
+      in its name is in play).
+    - **Heals that count:** `heal_to` takes `per` with `for_each`, healed with the `amount` as one heal (Tasty Rice
+      Ball: 30, and 30 more for each Tasty Rice Ball in your discard pile; the one being played isn't there yet).
+    - **Doubled healing:** a new passive `heal_double` (`applies_to` `all`) doubles every amount healed from a
+      Pokémon it reaches; healing all damage stays all (Legendary Trench, `two_halves`).
+    - **Custom Vest:** `damage_taken` −60 on its holder, `from` Mega Evolution Pokémon ex, only while the holder
+      isn't one (`filter` `mega` false).
+    - The second half of each Legendary Stadium is linked to the first by its name (the import's name link above).
 
 ### D: The client and the deck lab
 

@@ -1,0 +1,9 @@
+{
+  "two_halves": true,
+  "passive": [
+    {
+      "modify": "heal_double",
+      "applies_to": "all"
+    }
+  ]
+}

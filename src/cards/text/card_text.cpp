@@ -205,7 +205,7 @@ namespace pokebot {
             }
             for (const auto& [key, value] : filter.items()) {
                 const bool known = key == "name_prefix" || key == "name_has" || key == "ancient" || key == "future" || key == "hp_left_at_most" || key == "damage_counters" || key == "damaged" || key == "stage" || key == "not_type" || key == "type" || key == "rule_box" || key == "max_hp" || key == "tera" ||
-                                   key == "name" || key == "not_name" || key == "has_attack" || key == "has_ability" || key == "has_any_ability" || key == "mega" || key == "burned" || key == "has_tool" || key == "has_energy" || key == "resistance" || key == "has_special_energy" || key == "energy_at_least" || key == "energy_at_most" || key == "poisoned" || key == "not_name_prefix" || key == "evolves_from" ||
+                                   key == "name" || key == "not_name" || key == "has_attack" || key == "has_ability" || key == "has_any_ability" || key == "mega" || key == "burned" || key == "has_tool" || key == "tool_name" || key == "has_energy" || key == "resistance" || key == "has_special_energy" || key == "energy_at_least" || key == "energy_at_most" || key == "poisoned" || key == "not_name_prefix" || key == "evolves_from" ||
                                    (key == "basic" && value == true);
                 if (!known) {
                     return unwritten("the filter " + key);
@@ -267,6 +267,9 @@ namespace pokebot {
             }
             if (filter.value("has_tool", false)) {
                 words += has + " a Pokémon Tool attached";
+            }
+            if (filter.contains("tool_name")) {
+                words += has + " " + article(filter.at("tool_name").get<std::string>()) + " attached";
             }
             if (filter.value("has_special_energy", false)) {
                 words += has + " any Special Energy attached";
@@ -2430,6 +2433,30 @@ namespace pokebot {
                 if (op == "move_attached_energy" && b.value("source", "") == "that" && b.value("all", false)) {
                     return {"put all " + energy_noun(filter, false, false) + " attached to that Pokémon into your hand"};
                 }
+                if (op == "if" && b.value("condition", json()) == json{{"drew_at_least", 1}} && !b.contains("else") && b.value("then", json::array()).size() == 1) {
+                    const json& inner = b.at("then")[0];
+                    if (inner.value("op", "") == "if" && !inner.contains("else") && inner.value("then", json::array()) == json::array({{{"op", "this_to_hand"}}})) {
+                        return {"if you drew any cards in this way, and if " + condition_text(inner.at("condition")) +
+                                ", put this card into your hand instead of the discard pile"};
+                    }
+                }
+                if (op == "this_to_hand") {
+                    return {"put this card into your hand instead of the discard pile"};
+                }
+                if (op == "move_energy" && b.value("on", "") == "that" && b.value("to", "") == "active" && b.value("player", "you") == "you") {
+                    return {"move " + article(energy_noun(filter, false, false)) + " from the Pokémon you moved to your Bench to the new Active Pokémon"};
+                }
+                if (op == "attach_to" && b.value("from", "") == "deck" && b.value("each", false) && b.value("target", json::object()).contains("tool_name") &&
+                    b.value("target", json::object()).size() == 1 && count == 1) {
+                    const std::string tool = b.at("target").at("tool_name").get<std::string>();
+                    return {"for each of your Pokémon that has " + article(tool) + " attached, search your deck for " + article(energy_noun(filter, false, true)) +
+                                " and attach it to that Pokémon",
+                            "then, shuffle your deck"};
+                }
+                if (op == "heal_to" && b.contains("per") && b.value("on", "") == "active" && b.value("player", "you") == "you") {
+                    return {"heal " + text_of(b.value("amount", 0)) + " damage from your Active Pokémon",
+                            "for each " + count_text(b.at("for_each")) + ", heal " + text_of(b.value("per", 0)) + " more damage"};
+                }
                 if (op == "look_at_prize") {
                     return {"look at 1 of your opponent's face-down Prize cards"};
                 }
@@ -3708,6 +3735,18 @@ namespace pokebot {
             if (what == "attack_cost" && applies == "opponents" && add > 0 && m.value("if_active", false) && conditions.empty() &&
                 only_keys(m, {"modify", "applies_to", "add", "if_active", "filter"})) {
                 return "as long as this Pokémon is in the Active Spot, attacks used by your opponent's " + pokemon_noun(filter, true) + " cost " + colorless(add) + " more";
+            }
+            if (what == "heal_double" && applies == "all" && filter.empty() && conditions.empty()) {
+                return "whenever a Pokémon (yours or your opponent's) is healed, double the amount of damage healed";
+            }
+            if (what == "prizes_given" && applies == "all" && add == -1 && conditions.empty() && !m.contains("from")) {
+                return "whenever " + article(pokemon_noun(filter, false)) +
+                       " (yours or your opponent's) is Knocked Out by damage from an attack from the opponent's Pokémon, that player takes 1 fewer Prize card";
+            }
+            if (what == "damage_taken" && applies == "holder" && add < 0 && m.value("from", json::object()) == json{{"mega", true}} &&
+                filter == json{{"mega", false}} && conditions.empty()) {
+                return "if the Pokémon this card is attached to isn't a Mega Evolution Pokémon ex, it takes " + text_of(-add) +
+                       " less damage from attacks from your opponent's Mega Evolution Pokémon ex (after applying Weakness and Resistance)";
             }
             if (what == "bench_attacks" && applies == "holder" && filter.empty()) {
                 return "this Pokémon can use the attacks of any of your Benched Pokémon. (You still need the necessary Energy to use each attack.)";

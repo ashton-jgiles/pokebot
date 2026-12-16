@@ -373,6 +373,8 @@ namespace pokebot {
                     filter.burned = value.get<bool>();
                 } else if (key == "has_tool") {
                     filter.has_tool = value.get<bool>();
+                } else if (key == "tool_name") {
+                    filter.tool_name = value.get<std::string>();
                 } else if (key == "energy_at_least") {
                     filter.energy_at_least = value.get<int>();
                 } else if (key == "energy_at_most") {
@@ -2096,6 +2098,11 @@ namespace pokebot {
                         throw CardDataError("shuffle_this_into_deck is for Trainers");
                     }
                     add(Op::ShuffleThisIntoDeck);
+                } else if (op == "this_to_hand") {
+                    if (attack_) {
+                        throw CardDataError("this_to_hand is for Trainers");
+                    }
+                    add(Op::ThisToHand);
                 } else if (op == "self_to_deck_top") {
                     add(Op::SelfToDeckTop);
                 } else if (op == "discard_from_your_pokemon") {
@@ -2156,6 +2163,13 @@ namespace pokebot {
                     heal.op = Op::HealTargets;
                     heal.amount = heal_amount(block, op);
                     heal.discard_energy = block.value("discard_energy", false);
+                    if (block.contains("per")) {
+                        if (!block.contains("for_each") || block.value("all", false)) {
+                            throw CardDataError("heal_to's \"per\" takes a \"for_each\" and an \"amount\"");
+                        }
+                        heal.per = static_cast<std::int16_t>(damage_amount(json{{"amount", block.at("per")}}, op, 990));
+                        heal.count = parse_count(block.at("for_each"));
+                    }
                     add(heal);
                 } else if (op == "lasting") {
                     Step step;
@@ -2487,6 +2501,8 @@ namespace pokebot {
                     m.what = Modifies::NoKnockOutAbilities;
                 } else if (what == "extra_tool") {
                     m.what = Modifies::ExtraTool;
+                } else if (what == "heal_double") {
+                    m.what = Modifies::HealDouble;
                 } else {
                     throw CardDataError("unknown thing to modify '" + what + "'");
                 }
@@ -2616,7 +2632,7 @@ namespace pokebot {
                                       m.what == Modifies::NoCounterMoves || m.what == Modifies::EvolveAny || m.what == Modifies::KnockOutFlipPrize ||
                                       m.what == Modifies::ToHandOnKnockOut || m.what == Modifies::RetreatFlip || m.what == Modifies::NoReturnToHand ||
                                       m.what == Modifies::BenchAttacks || m.what == Modifies::EarlierAttacks || m.what == Modifies::NoKnockOutAbilities ||
-                                      m.what == Modifies::ExtraTool;
+                                      m.what == Modifies::ExtraTool || m.what == Modifies::HealDouble;
                 if ((m.what == Modifies::ExtraType) != !m.types.empty()) {
                     throw CardDataError("'extra_type' names its \"types\", and only it does");
                 }
@@ -2756,7 +2772,8 @@ namespace pokebot {
               "each_attach_from_hand",
               "prize_face_up",
               "look_at_prize",
-              "prize_hand_swap"}},
+              "prize_hand_swap",
+              "this_to_hand"}},
             {"condition",
              {"hand_besides",
               "prizes_exactly",
@@ -2879,6 +2896,7 @@ namespace pokebot {
               "has_special_energy",
               "burned",
               "has_tool",
+              "tool_name",
               "has_energy",
               "energy_at_least",
               "energy_at_most",
@@ -2941,7 +2959,8 @@ namespace pokebot {
               "bench_attacks",
               "earlier_attacks",
               "no_knock_out_abilities",
-              "extra_tool"}},
+              "extra_tool",
+              "heal_double"}},
             {"trigger",
              {"played_to_bench", "put_on_bench", "evolved", "damaged_by_attack", "attached_from_hand", "knocked_out_by_attack", "checkup", "promoted", "other_promoted",
               "to_bench", "opponent_to_bench", "attached", "opponent_attached", "opponent_evolved", "any_damaged_by_attack", "any_knocked_out_by_attack",
@@ -3151,6 +3170,8 @@ namespace pokebot {
                 return "reveal a random card from a hand";
             case Op::SwapPrizeHand:
                 return "switch a Prize card with a card from the hand";
+            case Op::ThisToHand:
+                return "put this card into the hand";
         }
         return "unknown op";
     }

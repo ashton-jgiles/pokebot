@@ -77,7 +77,7 @@ It's the Milestone 3 to-do list, generated from the data. An attack with no prin
 ### `readiness_gaps(const CardDef&)`
 
 `missing_effects`' lines, plus `<id> <name>: no text to play it by` for a Trainer or Special Energy with no text, no
-`effects`, no `passive` and no `provides_when`: one TCGdex gave no text for (Delta Reign's Trainers and Special
+`effects`, no `passive`, no `provides_when` and no attack of its own (a Tool like Mega Rayquaza Cap plays by its attack): one TCGdex gave no text for (Delta Reign's Trainers and Special
 Energies, in December 2026), which would otherwise play as doing nothing. The [deck check](../../../tools/import/deck_check.md) and the session's `new_game` use it to say
 whether a player's deck is ready; `missing_effects` doesn't include it, since the tests' made-up Trainers have no
 text.

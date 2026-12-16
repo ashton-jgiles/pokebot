@@ -1,0 +1,19 @@
+{
+  "effects": [
+    {
+      "op": "search_deck",
+      "count": 3,
+      "reveal": true,
+      "filter": {
+        "any_of": [
+          {
+            "trainer": "supporter"
+          },
+          {
+            "trainer": "stadium"
+          }
+        ]
+      }
+    }
+  ]
+}

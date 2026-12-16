@@ -123,6 +123,7 @@ namespace pokebot {
         LookAtPrize,         // you look at the opponent's face-down Prize card in the highest slot you don't know
         RevealRandomHand,    // a random card from `side`'s hand is shown to both players and added to the chosen cards
         SwapPrizeHand,       // the first chosen card (a Prize card) and the second (from the hand) switch places; the hand card is face up
+        ThisToHand,          // the Trainer being played goes into your hand instead of the discard pile
     };
 
     enum class StageFilter : std::uint8_t {
@@ -160,6 +161,7 @@ namespace pokebot {
         std::optional<bool> has_special_energy;
         std::optional<bool> burned;
         std::optional<bool> has_tool;
+        std::string tool_name; // a Pokemon Tool of this name is attached
         int energy_at_least = 0;
         int energy_at_most = -1;
         std::optional<EnergyType> resistance;
@@ -483,6 +485,7 @@ namespace pokebot {
         EarlierAttacks,        // the evolved Pokemon can use the attacks of the cards under it
         NoKnockOutAbilities,   // Abilities that need their own Pokemon to be Knocked Out don't work
         ExtraTool,             // the Pokemon may have a second Tool attached
+        HealDouble,            // the amount healed from the Pokemon is doubled
     };
 
     enum class CostIgnore : std::uint8_t {

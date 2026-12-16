@@ -191,6 +191,23 @@ TEST_CASE("a printing without its own effects uses those of a reprint with the s
     CHECK_FALSE(json::parse(in).contains("same_as"));
 }
 
+TEST_CASE("a Trainer printing TCGdex gave no text uses the effects of a Trainer with the same name", "[standard]") {
+    TempDir generated;
+    TempDir effects;
+    const auto item = [](const std::string& id, const std::string& name, const std::string& text) {
+        return json{{"id", id}, {"name", name}, {"kind", "trainer"}, {"trainer_kind", "item"}, {"rules", json::array()}, {"text", text}, {"effects", json::array()}};
+    };
+    std::ofstream(generated.path / "TST-1.json") << item("TST-1", "Test Ball", "Draw a card.").dump();
+    std::ofstream(generated.path / "NEW-9.json") << item("NEW-9", "Test Ball", "").dump();
+    std::ofstream(generated.path / "NEW-10.json") << item("NEW-10", "Other Ball", "").dump();
+    std::ofstream(effects.path / "TST-1.json") << R"({"effects": [{"op": "draw"}]})";
+
+    CHECK(link_reprints(generated.path, effects.path) == std::map<std::string, std::string>{{"NEW-9", "TST-1"}});
+    const pokebot::CardDB db = pokebot::CardDB::load(generated.path, effects.path);
+    CHECK(db.at("NEW-9").effects.size() == 1);
+    CHECK(db.at("NEW-10").effects.empty());
+}
+
 TEST_CASE("cards without effects get a stored translation, and lose it once they have their own", "[standard]") {
     TempDir generated;
     TempDir effects;

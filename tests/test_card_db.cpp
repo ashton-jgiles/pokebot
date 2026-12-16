@@ -67,6 +67,12 @@ TEST_CASE("a Trainer with no text and no effects isn't ready to play", "[card_db
     lantern.trainer_kind = pokebot::TrainerKind::Item;
     CHECK(pokebot::missing_effects(lantern).empty());
     CHECK(pokebot::readiness_gaps(lantern) == std::vector<std::string>{"TST-9 Lantern: no text to play it by"});
+    CardDef cap = lantern;
+    cap.trainer_kind = pokebot::TrainerKind::Tool;
+    pokebot::Attack gift;
+    gift.name = "Gift";
+    cap.attacks = {gift};
+    CHECK(pokebot::readiness_gaps(cap).empty());
     lantern.effects = json::array({json{{"op", "draw"}, {"count", 1}}});
     CHECK(pokebot::readiness_gaps(lantern).empty());
     CardDef plain;

@@ -262,10 +262,19 @@ namespace pokebot::import {
             }
         }
         std::sort(cards.begin(), cards.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+        const auto by_name_only = [](const json& card) {
+            const std::string kind = card.value("kind", "");
+            return (kind == "trainer" || (kind == "energy" && card.value("energy_kind", "") == "special")) && card.value("text", "").empty() &&
+                   card.value("abilities", json::array()).empty() && card.value("attacks", json::array()).empty();
+        };
         std::map<std::string, std::string> written;
+        std::map<std::string, std::string> written_names;
         for (const auto& [path, card] : cards) {
             if (std::filesystem::exists(effects_dir / path.filename())) {
                 written.emplace(card_signature(card.get<CardDef>()), card.at("id").get<std::string>());
+                if (card.value("kind", "") != "pokemon") {
+                    written_names.emplace(card.value("kind", "") + ":" + card.value("name", ""), card.at("id").get<std::string>());
+                }
             }
         }
         std::map<std::string, std::string> links;
@@ -274,6 +283,11 @@ namespace pokebot::import {
             if (!std::filesystem::exists(effects_dir / path.filename())) {
                 if (const auto it = written.find(card_signature(card.get<CardDef>())); it != written.end()) {
                     target = it->second;
+                } else if (const auto named = written_names.find(card.value("kind", "") + ":" + card.value("name", ""));
+                           by_name_only(card) && named != written_names.end()) {
+                    target = named->second;
+                }
+                if (!target.empty()) {
                     links.emplace(card.at("id").get<std::string>(), target);
                 }
             }
