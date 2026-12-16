@@ -172,8 +172,29 @@ namespace pokebot::import {
             if (entry.card.kind == CardKind::Pokemon && entry.card.stage == Stage::Basic && stages[entry.card.name].size() > 1) {
                 entry.problems.push_back("a Basic, but another printing with this name is an evolution; check the card and add it to corrections.json");
             }
+            std::erase(entry.problems, std::string("Trainer with no rules text"));
             if (entry.problems.empty()) {
                 check_effects(entry, effects_dir);
+            }
+        }
+
+        const auto textless = [](const CardDef& card) {
+            return (card.kind == CardKind::Trainer || (card.kind == CardKind::Energy && card.energy_kind == EnergyKind::Special)) && card.text.empty() &&
+                   card.abilities.empty() && card.attacks.empty();
+        };
+        const auto named = [](const CardDef& card) { return std::to_string(static_cast<int>(card.kind)) + ":" + card.name; };
+        std::map<std::string, std::size_t> written;
+        for (std::size_t i = 0; i < out.cards.size(); ++i) {
+            if (!out.cards[i].effects_from.empty() && out.cards[i].card.kind != CardKind::Pokemon) {
+                written.emplace(named(out.cards[i].card), i);
+            }
+        }
+        for (StandardCard& entry : out.cards) {
+            const auto it = written.find(named(entry.card));
+            if (entry.effects_from.empty() && entry.problems.empty() && textless(entry.card) && it != written.end()) {
+                entry.effects_from = out.cards[it->second].effects_from;
+                entry.translated = out.cards[it->second].translated;
+                entry.missing.clear();
             }
         }
         return out;

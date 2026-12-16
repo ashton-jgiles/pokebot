@@ -348,7 +348,10 @@ namespace pokebot {
 
             const int current = game.current_player;
             for (const int p : {current, opponent_of(current)}) {
-                if (needs_new_active[static_cast<std::size_t>(p)] || !game.player(p).active) {
+                const bool asked = std::any_of(game.pending.begin(), game.pending.end(), [p](const Decision& decision) {
+                    return decision.kind == DecisionKind::PromoteActive && decision.player == p;
+                });
+                if (!asked && (needs_new_active[static_cast<std::size_t>(p)] || !game.player(p).active)) {
                     game.pending.push_back(Decision{DecisionKind::PromoteActive, static_cast<std::uint8_t>(p), 0, 0});
                 }
             }

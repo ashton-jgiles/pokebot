@@ -205,6 +205,9 @@ namespace pokebot {
             detail::apply_discard_benched(game, action);
         } else if (detail::is_effect_decision(kind)) {
             detail::apply_effect_choice(game, action);
+            if (!game.is_over() && game.pending.empty() && game.effects.empty()) {
+                detail::continue_game(game);
+            }
         } else {
             throw std::logic_error("unknown decision");
         }

@@ -38,6 +38,7 @@ Both functions look at the pending decision's kind and hand off:
 | `MainPhase` | `add_main_phase_actions` | `apply_main_phase_action` ([main actions](actions/main_actions.md)) |
 | `RetreatDiscard` | `add_retreat_discard_actions` | `apply_retreat_discard` ([main actions](actions/main_actions.md)) |
 | `PromoteActive` | `add_promote_actions` | `apply_promote` ([combat](actions/combat.md)) |
+| An effect's choice | `add_effect_choice_actions` | `apply_effect_choice` ([interpreter](effects/interpreter.md)); when the answer finishes every effect and leaves nothing to decide (a Pokémon Checkup Ability that asked a question), `apply` carries the game on with `continue_game` |
 
 ## Shared helpers (`internal.hpp`, namespace `pokebot::detail`)
 

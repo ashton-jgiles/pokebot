@@ -144,11 +144,14 @@ TEST_CASE("missing and contradictory data is a problem, and corrections fix it",
     set.push_back(json{{"id", "xx-004"}, {"localId", "004"}, {"name", "Blank"}, {"category", "Trainer"}, {"trainerType", "Item"}, {"legal", {{"standard", true}}}});
     set.push_back(json{{"id", "xx-005"}, {"localId", "005"}, {"name", "Odd"}, {"category", "Pokemon"}, {"stage", "VMAX"}, {"hp", 300}, {"types", {"Fire"}}, {"legal", {{"standard", true}}}});
     const Coverage before = standard_coverage({{"TST", set}}, kCorrections, dir.path);
-    for (const char* name : {"Midmon", "Bigmon", "Blank", "Odd"}) {
+    for (const char* name : {"Midmon", "Bigmon", "Odd"}) {
         INFO(name);
         REQUIRE(named(before, name));
         CHECK(named(before, name)->problems.size() == 1);
     }
+    REQUIRE(named(before, "Blank"));
+    CHECK(named(before, "Blank")->problems.empty());
+    CHECK(named(before, "Blank")->missing == std::vector<std::string>{"TST-4 Blank: no text to play it by"});
 
     const json corrections = json::parse(R"({"cards": {"xx-002": {"stage": "Stage2", "evolveFrom": "Midmon"}},
         "evolves_from": {"Midmon": "Babymon"}})");
@@ -157,6 +160,30 @@ TEST_CASE("missing and contradictory data is a problem, and corrections fix it",
         INFO(entry.card.name);
         if (entry.card.name == "Midmon" || entry.card.name == "Bigmon") {
             CHECK(entry.problems.empty());
+        }
+    }
+}
+
+TEST_CASE("a textless Trainer printing is complete through a Trainer of the same name with effects", "[standard]") {
+    TempDir dir;
+    const auto trainer = [](const std::string& local_id, const std::string& name, const std::string& text) {
+        json card = {{"id", "xx-" + local_id}, {"localId", local_id}, {"name", name}, {"category", "Trainer"}, {"trainerType", "Item"}, {"legal", {{"standard", true}}}};
+        if (!text.empty()) {
+            card["effect"] = text;
+        }
+        return card;
+    };
+    json set = json::array({trainer("001", "Test Ball", "Draw a card and win the game."), trainer("009", "Test Ball", ""), trainer("010", "Other Ball", "")});
+    test::write_card(dir.path, "TST-1") << R"({"effects": [{"op": "draw"}]})";
+    const Coverage coverage = standard_coverage({{"TST", set}}, kCorrections, dir.path);
+    for (const StandardCard& entry : coverage.cards) {
+        INFO(entry.printings.front());
+        CHECK(entry.problems.empty());
+        if (entry.card.name == "Test Ball") {
+            CHECK(entry.missing.empty());
+            CHECK(entry.effects_from == "TST-1");
+        } else {
+            CHECK(entry.missing == std::vector<std::string>{"TST-10 Other Ball: no text to play it by"});
         }
     }
 }

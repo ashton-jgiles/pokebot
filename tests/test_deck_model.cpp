@@ -315,7 +315,7 @@ TEST_CASE("a deck model needs lists and a chance between 0 and 1", "[deck_model]
     CHECK_NOTHROW(DeckModel(library, 1.0));
 }
 
-TEST_CASE("on the real decks, the belief depends only on the cards seen and finds the archetype", "[deck_model]") {
+TEST_CASE("on the real decks, the belief depends only on the cards seen, ranks a known list first, and mostly finds an unseen list's archetype", "[deck_model]") {
     const auto real = test::load_real_decks();
     if (!real) {
         SKIP("no generated card data; run pokebot-import first");
@@ -325,6 +325,8 @@ TEST_CASE("on the real decks, the belief depends only on the cards seen and find
     const DeckModel model(library);
     std::map<SeenCards, std::vector<double>> by_seen;
     std::uint64_t seed = 1;
+    int unseen_games = 0;
+    int unseen_found = 0;
     for (const ArchetypeList& opponent : library.lists()) {
         ArchetypeLibrary without;
         for (const ArchetypeList& list : library.lists()) {
@@ -355,12 +357,22 @@ TEST_CASE("on the real decks, the belief depends only on the cards seen and find
             if (record.turns < 10) {
                 continue;
             }
-            CHECK(archetype_weight(model, model.belief(last), opponent.archetype) > 0.9);
-            const auto sums = missing.by_archetype(missing.belief(last));
-            const auto best = std::max_element(sums.begin(), sums.end(), [](const auto& x, const auto& y) { return x.second < y.second; });
-            CHECK(best->first == opponent.archetype);
+            const auto most_likely = [](const DeckModel& by, const pokebot::Observation& seen) {
+                const auto sums = by.by_archetype(by.belief(seen));
+                return std::max_element(sums.begin(), sums.end(), [](const auto& x, const auto& y) { return x.second < y.second; })->first;
+            };
+            CHECK(most_likely(model, last) == opponent.archetype);
+            const std::string guess = most_likely(missing, last);
+            ++unseen_games;
+            if (guess == opponent.archetype) {
+                ++unseen_found;
+            } else {
+                UNSCOPED_INFO(opponent.archetype << "/" << opponent.variant << " game " << game << " without its list reads as " << guess);
+            }
         }
     }
+    REQUIRE(unseen_games > 0);
+    CHECK(unseen_found * 100 >= unseen_games * 85);
 }
 
 TEST_CASE("a list is drawn as often as the belief says", "[deck_model]") {

@@ -2062,6 +2062,9 @@ namespace pokebot {
                         const EffectRun done = run;
                         game.effects.pop_back();
                         finish_run(game, done);
+                        if (!game.pending.empty() && is_effect_decision(game.decision().kind)) {
+                            return;
+                        }
                         continue;
                     }
                     const bool done = run_step(game, run, program[run.pc]);
