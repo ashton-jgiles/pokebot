@@ -1,0 +1,28 @@
+Pokémon: 10
+2 Bayleef MEG 9
+2 Chikorita ASC 8
+2 Hydrapple ex SCR 14
+4 Teal Mask Ogerpon ex TWM 211
+2 Dipplin TWM 18
+1 Meowth ex POR 121
+1 Fezandipiti ex ASC 288
+2 Applin TWM 17
+2 Meganium MEG 10
+2 Celebi MEG 12
+
+Trainer: 10
+3 Forest of Vitality POR 109
+3 Ultra Ball ASC 264
+3 Night Stretcher MEG 173
+4 Lillie's Determination MEG 169
+1 Judge DRI 222
+3 Boss's Orders PAL 248
+1 Unfair Stamp TWM 165
+1 Tera Orb SSP 189
+1 Iris's Fighting Spirit ASC 292
+4 Bug Catching Set TWM 143
+
+Energy: 1
+16 Basic {G} Energy MEE 9
+
+Total Cards: 60

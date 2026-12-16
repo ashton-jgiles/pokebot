@@ -1,0 +1,35 @@
+Pokémon: 20
+3 Steven's Beldum DRI 143
+2 Steven's Metang DRI 144
+3 Steven's Metagross ex DRI 145
+1 Drilbur PBL 46
+1 Mega Excadrill ex PBL 65
+1 Piplup PFL 27
+1 Empoleon ex PFL 70
+1 Mega Skarmory ex POR 55
+1 Genesect ex BLK 67
+1 Jirachi ex 30C 102
+1 Latias ex SSP 76
+1 Meowth ex POR 62
+1 Lillie's Clefairy ex JTG 56
+1 Budew ASC 16
+1 Deoxys CRI 32
+
+Trainer: 30
+4 Lillie's Determination MEG 119
+4 Team Rocket's Petrel DRI 176
+4 Judge POR 76
+2 Boss's Orders MEG 114
+4 Team Rocket's Transceiver DRI 178
+3 Ultra Ball MEG 131
+3 Rare Candy MEG 125
+2 Night Stretcher ASC 196
+2 Energy Recycler DRI 164
+1 Precious Trolley SSP 185
+1 Buddy-Buddy Poffin TEF 144
+
+Energy: 10
+5 Metal Energy MEE 16
+5 Psychic Energy MEE 13
+
+Total Cards: 60

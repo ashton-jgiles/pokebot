@@ -1,0 +1,36 @@
+Pokémon: 16
+1 Empoleon ex PFL 114
+1 Team Rocket's Mewtwo ex DRI 231
+3 Steven's Metagross ex ASC 289
+1 Fezandipiti ex ASC 288
+3 Steven's Beldum PR-SV 207
+1 Piplup PFL 27
+1 Lillie's Clefairy ex ASC 280
+1 Meowth ex POR 121
+2 Steven's Metang DRI 144
+1 Mega Skarmory ex POR 106
+1 Frillish WHT 126
+2 Genesect ex BLK 169
+2 Mew ex 30C 152
+1 Regigigas PRE 86
+1 Unown 30C 72
+1 Latias ex SSP 239
+
+Trainer: 11
+1 Precious Trolley SSP 185
+3 Lillie's Determination MEG 169
+2 Energy Recycler POR 108
+1 Team Rocket's Factory DRI 173
+1 Night Stretcher MEG 173
+3 Rare Candy MEG 175
+2 Boss's Orders PAL 248
+1 Special Red Card CRI 113
+4 Team Rocket's Petrel DRI 226
+4 Ultra Ball ASC 264
+4 Team Rocket's Transceiver ASC 263
+
+Energy: 2
+6 Basic {M} Energy MEE 16
+5 Basic {P} Energy MEE 13
+
+Total Cards: 60
