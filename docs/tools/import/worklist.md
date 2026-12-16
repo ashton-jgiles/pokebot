@@ -16,10 +16,8 @@ std::ofstream(file) << worklist_json(cards).dump(2);
 ## Which cards, and in what order
 
 `build_worklist` goes through every card in `generated/` that the database loaded, puts printings with the same
-[signature](standard.md#reprints) together as one card, and keeps the ones that:
-
-- have no printing on the [engine list or the text list](../../src/cards/db/card_db.md#load_card_lists), and
-- have something [`readiness_gaps`](../../src/cards/db/card_db.md#readiness_gapsconst-carddef) finds missing.
+[signature](standard.md#reprints) together as one card, and keeps the ones that have something
+[`readiness_gaps`](../../src/cards/db/card_db.md#readiness_gapsconst-carddef) finds missing.
 
 A card is listed under one printing, the one its effects file would be named for: a printing that already has an
 effects file (a hand-written file that leaves a part out), else one in the decks, else the first in the order below.
@@ -60,5 +58,5 @@ every `op` in `read`, however deep, except the translator's own (those starting 
 ## Tests
 
 [`tests/test_standard.cpp`](../../../tests/test_standard.cpp), tag `[standard]`: reprints listed once under the deck's
-printing, the decks' cards first and then the newest sets, a card on the text list left out, a card complete by
+printing, the decks' cards first and then the newest sets, a card complete by
 translation left out, and the group and what was read of a part with one sentence the translator can't read.

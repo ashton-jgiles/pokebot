@@ -51,7 +51,7 @@ namespace {
                      "       pokebot-import [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]\n"
                      "       pokebot-import --card-text [--decks | ID...]\n"
                      "       pokebot-import --worklist\n"
-                     "       pokebot-import --review data/cards/batches/NNN.txt\n"
+                     "       pokebot-import --review FILE\n"
                      "  a directory means every .txt decklist in it and its subdirectories\n"
                      "  --standard      download every card of every set in sets.json, report how many of the\n"
                      "                  Standard-legal ones have all their effects, and write every Standard-legal\n"
@@ -68,9 +68,8 @@ namespace {
                      "                  come back the same\n"
                      "  --decks    with --card-text: the cards of data/decks and data/archetypes, and only the parts\n"
                      "             that don't come back the same or whose facts disagree\n"
-                     "  --worklist  write data/cards/work/worklist.json, every card still missing effects that isn't on\n"
-                     "             data/cards/engine-list.json or text-list.json, with its text and what the translator\n"
-                     "             read of it, the decks' cards first, and print the counts\n"
+                     "  --worklist  write data/cards/work/worklist.json, every card still missing effects, with its text\n"
+                     "             and what the translator read of it, the decks' cards first, and print the counts\n"
                      "  --review FILE  write data/cards/work/review-NNN.md for a batch: its counts, then the cards to\n"
                      "             look at (facts that disagree, a note, parts still missing, and others at random),\n"
                      "             each part's real text beside the written one; exits with 1 if a card doesn't load\n"
@@ -344,10 +343,9 @@ namespace {
         using namespace pokebot::import;
         const std::filesystem::path cards_dir = generated_dir.parent_path();
         const CardDB db = CardDB::load(generated_dir, effects_dir);
-        const CardLists lists = load_card_lists(cards_dir / "engine-list.json", cards_dir / "text-list.json", db);
         const std::vector<std::string> deck_ids = deck_card_ids(deck_folders);
         const std::vector<WorkCard> cards =
-            build_worklist(generated_dir, effects_dir, db, lists, sets_newest_first(cards_dir / "sets.json"), {deck_ids.begin(), deck_ids.end()});
+            build_worklist(generated_dir, effects_dir, db, sets_newest_first(cards_dir / "sets.json"), {deck_ids.begin(), deck_ids.end()});
         const std::filesystem::path out_file = cards_dir / "work" / "worklist.json";
         std::filesystem::create_directories(out_file.parent_path());
         std::ofstream(out_file, std::ios::binary) << worklist_json(cards).dump(2) << '\n';
@@ -375,7 +373,6 @@ namespace {
         for (const auto& [count, group] : largest) {
             std::cout << std::setw(6) << -count << "  " << group << '\n';
         }
-        std::cout << "\nOn the engine list: " << lists.engine.size() << "; on the text list: " << lists.text.size() << '\n';
         return 0;
     }
 

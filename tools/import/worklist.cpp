@@ -139,7 +139,7 @@ namespace pokebot::import {
     } // namespace
 
     std::vector<WorkCard> build_worklist(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir, const CardDB& db,
-                                         const CardLists& lists, const std::vector<std::string>& sets_newest_first, const std::set<std::string>& deck_ids) {
+                                         const std::vector<std::string>& sets_newest_first, const std::set<std::string>& deck_ids) {
         std::map<std::string, std::size_t> set_rank;
         for (std::size_t i = 0; i < sets_newest_first.size(); ++i) {
             set_rank.emplace(sets_newest_first[i], i);
@@ -164,9 +164,6 @@ namespace pokebot::import {
         std::vector<WorkCard> out;
         for (auto& [signature, printings] : by_signature) {
             std::sort(printings.begin(), printings.end(), [&](const std::string& a, const std::string& b) { return place(a) < place(b); });
-            if (std::any_of(printings.begin(), printings.end(), [&](const std::string& id) { return lists.listed(id); })) {
-                continue;
-            }
             const auto with_effects = std::find_if(printings.begin(), printings.end(), [&](const std::string& id) { return std::filesystem::exists(effects_dir / (id + ".json")); });
             const auto in_decks = std::find_if(printings.begin(), printings.end(), [&](const std::string& id) { return deck_ids.contains(id); });
             std::string chosen = printings.front();

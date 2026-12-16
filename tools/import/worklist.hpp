@@ -33,7 +33,7 @@ namespace pokebot::import {
     };
 
     std::vector<WorkCard> build_worklist(const std::filesystem::path& generated_dir, const std::filesystem::path& effects_dir, const CardDB& db,
-                                         const CardLists& lists, const std::vector<std::string>& sets_newest_first, const std::set<std::string>& deck_ids);
+                                         const std::vector<std::string>& sets_newest_first, const std::set<std::string>& deck_ids);
 
     nlohmann::json worklist_json(const std::vector<WorkCard>& cards);
 

@@ -38,12 +38,4 @@ namespace pokebot {
         std::map<std::string, CardDef, std::less<>> cards_;
     };
 
-    struct CardLists {
-        std::map<std::string, std::string, std::less<>> engine;
-        std::set<std::string, std::less<>> text;
-        bool listed(std::string_view id) const { return engine.contains(id) || text.contains(id); }
-    };
-
-    CardLists load_card_lists(const std::filesystem::path& engine_file, const std::filesystem::path& text_file, const CardDB& db);
-
 } // namespace pokebot

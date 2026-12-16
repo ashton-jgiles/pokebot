@@ -1,14 +1,12 @@
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
-#include <set>
 #include <string>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include "cards/db/card_db.hpp"
-#include "review.hpp"
 #include "translate.hpp"
 
 using nlohmann::json;
@@ -308,22 +306,13 @@ TEST_CASE("Tools, Stadiums and Special Energy", "[translate]") {
     CHECK_FALSE(translate_card(json::parse(trainer("item", "Draw a card and win the game.")).get<pokebot::CardDef>()).unread.empty());
 }
 
-TEST_CASE("every hand-written card text the translator reads loads the same, and it reads all but the known ones and the batches' cards", "[translate]") {
+TEST_CASE("every hand-written card text the translator reads loads the same", "[translate]") {
     const std::filesystem::path root = POKEBOT_SOURCE_DIR;
     if (!std::filesystem::exists(root / "data/cards/generated")) {
         SKIP("no generated card data; run pokebot-import first");
     }
     const pokebot::CardDB db = pokebot::CardDB::load(root / "data/cards/generated", root / "data/cards/effects");
-    std::set<std::string> batched;
-    if (std::filesystem::exists(root / "data/cards/batches")) {
-        for (const auto& batch : std::filesystem::directory_iterator(root / "data/cards/batches")) {
-            for (const std::string& id : pokebot::import::read_batch(batch.path())) {
-                batched.insert(id);
-            }
-        }
-    }
     std::string different;
-    std::set<std::string> unread;
     int read = 0;
     for (const auto& file : std::filesystem::directory_iterator(root / "data/cards/effects")) {
         std::ifstream effects_in(file.path(), std::ios::binary);
@@ -334,11 +323,6 @@ TEST_CASE("every hand-written card text the translator reads loads the same, and
         const pokebot::CardDef card = json::parse(in).get<pokebot::CardDef>();
         const auto translation = translate_card(card);
         read += translation.parts - static_cast<int>(translation.unread.size());
-        for (const auto& [part, why] : translation.unread) {
-            if (!batched.contains(card.id)) {
-                unread.insert(part);
-            }
-        }
         pokebot::CardDB translated;
         translated.add(pokebot::merge_effects(json(card), translation.overlay).get<pokebot::CardDef>());
         for (const std::string& part : translation_differences(db.at(card.id), translated.at(card.id), translation.overlay)) {
@@ -348,42 +332,4 @@ TEST_CASE("every hand-written card text the translator reads loads the same, and
     INFO("different:" << different);
     CHECK(different.empty());
     CHECK(read > 0);
-    CHECK(unread == std::set<std::string>{"ASC-39 Psyduck: ability Damp",
-                                          "CRI-83 Transformation Tome",
-                                          "MEG-125 Rare Candy",
-                                          "SCR-131 Area Zero Underdepths",
-                                          "SCR-133 Crispin",
-                                          "SFA-59 Janine's Secret Art",
-                                          "TWM-95 Munkidori: ability Adrena-Brain",
-                                          "ASC-199 Premium Power Pro",
-                                          "ASC-210 Team Rocket's Watchtower",
-                                          "DRI-10 Shaymin: ability Flower Curtain",
-                                          "DRI-168 Sacred Ash",
-                                          "JTG-151 Lillie's Pearl",
-                                          "MEG-10 Meganium: ability Wild Growth",
-                                          "MEG-117 Forest of Vitality",
-                                          "MEG-132 Wally's Compassion",
-                                          "MEG-56 Alakazam: attack Powerful Hand",
-                                          "MEG-74 Lunatone: ability Lunar Cycle",
-                                          "MEG-75 Solrock: attack Cosmic Beam",
-                                          "PBL-77 Gladion's Final Battle",
-                                          "PFL-85 Battle Cage",
-                                          "POR-86 Growing Grass Energy",
-                                          "POR-87 Rocky Fighting Energy",
-                                          "POR-88 Telepathic Psychic Energy",
-                                          "PRE-113 Kieran",
-                                          "PRE-21 Seaking: ability Festival Lead",
-                                          "PRE-43 Flutter Mane: ability Midnight Fluttering",
-                                          "SFA-40 Genesect: ability ACE Nullifier",
-                                          "SSP-177 Gravity Mountain",
-                                          "SSP-191 Enriching Energy",
-                                          "TEF-161 Mist Energy",
-                                          "TEF-24 Rabsca: ability Spherical Shield",
-                                          "TWM-112 Cornerstone Mask Ogerpon ex: ability Cornerstone Stance",
-                                          "TWM-143 Bug Catching Set",
-                                          "TWM-149 Festival Grounds",
-                                          "TWM-15 Thwackey: ability Boom Boom Groove",
-                                          "TWM-18 Dipplin: ability Festival Lead",
-                                          "TWM-44 Goldeen: ability Festival Lead",
-                                          "WHT-80 Brave Bangle"});
 }

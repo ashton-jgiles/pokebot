@@ -308,14 +308,11 @@ TEST_CASE("the worklist has each card still missing effects once, the decks' fir
     std::ofstream(generated.path / "OLD-5.json") << card("OLD-5", 70, "Draw a card. Win the game.").dump();
     std::ofstream(generated.path / "TST-2.json") << card("TST-2", 60, "Draw 2 cards.").dump();
     std::ofstream(generated.path / "TST-3.json") << card("TST-3", 80, "Win the game.").dump();
-    std::ofstream(generated.path / "TST-4.json") << card("TST-4", 90, "Win the game.").dump();
     std::ofstream(generated.path / "NEW-7.json") << card("NEW-7", 100, "Win the game.").dump();
     translate_generated(generated.path, effects.path);
     const pokebot::CardDB db = pokebot::CardDB::load(generated.path, effects.path);
-    pokebot::CardLists lists;
-    lists.text.insert("TST-4");
 
-    const std::vector<WorkCard> cards = build_worklist(generated.path, effects.path, db, lists, {"NEW", "TST", "OLD"}, {"OLD-5"});
+    const std::vector<WorkCard> cards = build_worklist(generated.path, effects.path, db, {"NEW", "TST", "OLD"}, {"OLD-5"});
     REQUIRE(cards.size() == 3);
     CHECK(cards[0].id == "OLD-5");
     CHECK(cards[1].id == "NEW-7");
