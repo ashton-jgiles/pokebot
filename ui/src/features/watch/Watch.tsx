@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Board } from "./Board";
-import { CardPanel } from "./CardPanel";
-import type { AgentName, Deck, Engine, Player, Review, Viewer } from "./protocol";
-import { ReviewPanel } from "./ReviewPanel";
+import { Board } from "../../board/Board";
+import { CardPanel } from "../../cards/CardPanel";
+import type { AgentName, Deck, Engine, Player, Review, Viewer } from "../../protocol/protocol";
+import { ReviewPanel } from "../../review/ReviewPanel";
 import { kIdle, type WatchState, Watcher } from "./watcher";
 
 const kAgents: AgentName[] = ["random", "biased", "greedy", "planner", "ismcts"];

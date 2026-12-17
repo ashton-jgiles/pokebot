@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { connect, type GameView, type Host } from "./protocol";
+import { connect, type GameView, type Host } from "../../protocol/protocol";
 import { type GameSetup, Watcher } from "./watcher";
 
 const kSetup: GameSetup = {

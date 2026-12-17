@@ -1,6 +1,6 @@
-import { MarkBadges } from "./MarkBadges";
-import { markLabels } from "./marks";
-import type { GameView, PlayerView, PokemonView, SeenCard } from "./protocol";
+import { MarkBadges } from "../cards/MarkBadges";
+import { markLabels } from "../cards/marks";
+import type { GameView, PlayerView, PokemonView, SeenCard } from "../protocol/protocol";
 
 export type Pick = (card: string) => void;
 

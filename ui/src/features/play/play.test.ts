@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Custom, kLevels, kRandomData, opponentPlayer, type PlayChoices, playSetup, unplayable, whatItKnows } from "./play";
-import type { Deck } from "./protocol";
+import type { Deck } from "../../protocol/protocol";
 
 const kCustom: Custom = { agent: "ismcts", seconds: 2 };
 

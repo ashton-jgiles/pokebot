@@ -1,4 +1,4 @@
-import type { AgentName, Deck, Player } from "./protocol";
+import type { AgentName, Deck, Player } from "../../protocol/protocol";
 
 export type LevelId = "beginner" | "casual" | "strong" | "custom";
 

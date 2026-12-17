@@ -1,4 +1,4 @@
-import type { CardView } from "./protocol";
+import type { CardView } from "../protocol/protocol";
 
 const kLabels: [string, string][] = [
     ["tera", "Tera"],

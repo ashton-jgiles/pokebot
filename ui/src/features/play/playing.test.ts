@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PlaySetup } from "./play";
 import { groupActions, over, PlayController, stalled, yourTurn } from "./playing";
-import { connect, type GameView, type Host } from "./protocol";
+import { connect, type GameView, type Host } from "../../protocol/protocol";
 
 const kSetup: PlaySetup = {
     decks: [

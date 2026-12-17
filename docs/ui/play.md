@@ -1,8 +1,8 @@
 # The Play screen — your deck against an agent
 
-**Files:** [`ui/src/PlayScreen.tsx`](../../ui/src/PlayScreen.tsx), [`ui/src/play.ts`](../../ui/src/play.ts),
-[`ui/src/play.test.ts`](../../ui/src/play.test.ts), [`ui/src/playing.ts`](../../ui/src/playing.ts),
-[`ui/src/playing.test.ts`](../../ui/src/playing.test.ts)
+**Files:** [`ui/src/features/play/PlayScreen.tsx`](../../ui/src/PlayScreen.tsx), [`ui/src/features/play/play.ts`](../../ui/src/play.ts),
+[`ui/src/features/play/play.test.ts`](../../ui/src/play.test.ts), [`ui/src/features/play/playing.ts`](../../ui/src/playing.ts),
+[`ui/src/features/play/playing.test.ts`](../../ui/src/playing.test.ts)
 
 D4 (see the [roadmap](../roadmap.md), D4's rules). You play one of your decks against an agent: you choose your deck,
 its deck, how strong it is and whether it knows your list. The app opens on it. D4.2 is the setup, D4.3 playing the game
@@ -85,12 +85,12 @@ The sleep between actions is passed in, so the tests run without waiting.
 
 ## Tests
 
-[`ui/src/play.test.ts`](../../ui/src/play.test.ts), 8 tests: the levels and their Elo; the agent each level gives,
+[`ui/src/features/play/play.test.ts`](../../ui/src/play.test.ts), 8 tests: the levels and their Elo; the agent each level gives,
 with seconds only for IS-MCTS and prepared only where it can be; custom time kept from 0.1 to 10 s; what the agent
 knows; why a deck can't be played; the person seated where chosen; a random seat and a random playable data deck; and
 a deck that can't be played, a missing one and a bad seed refused.
 
-[`ui/src/playing.test.ts`](../../ui/src/playing.test.ts), 8 tests, with a fake engine: a game started with the agent's
+[`ui/src/features/play/playing.test.ts`](../../ui/src/playing.test.ts), 8 tests, with a fake engine: a game started with the agent's
 actions shown at the pace and then your choices; your choice not taken until every action is shown; your choice sent
 for this decision, your action shown at once and the agent's at the pace, and a choice out of range not sent; no pace
 and *Show the rest*; carrying on after a stopped turn, and `stop` sent; at the end, playing again with a new seed and a rematch with the

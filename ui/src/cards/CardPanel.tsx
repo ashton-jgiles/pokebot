@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { MarkBadges } from "./MarkBadges";
 import { cardMarks } from "./marks";
-import type { CardView, Engine } from "./protocol";
+import type { CardView, Engine } from "../protocol/protocol";
 
 export function CardPanel({ engine, id, close }: { engine: Engine; id: string; close: () => void }) {
     const [card, setCard] = useState<CardView | null>(null);

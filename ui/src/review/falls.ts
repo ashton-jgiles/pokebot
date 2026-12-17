@@ -1,4 +1,4 @@
-import type { Review } from "./protocol";
+import type { Review } from "../protocol/protocol";
 
 export interface TurnSpan {
     turn: number;

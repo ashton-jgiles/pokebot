@@ -1,6 +1,6 @@
-# `ui/src/protocol.ts` — the protocol, from the UI's side
+# `ui/src/protocol/protocol.ts` — the protocol, from the UI's side
 
-**Files:** [`ui/src/protocol.ts`](../../ui/src/protocol.ts), [`ui/src/protocol.test.ts`](../../ui/src/protocol.test.ts)
+**Files:** [`ui/src/protocol/protocol.ts`](../../ui/src/protocol.ts), [`ui/src/protocol/protocol.test.ts`](../../ui/src/protocol.test.ts)
 
 The one module through which every screen talks to the engine (D1.3). It has TypeScript types for every
 request, reply and message in the [session](../src/protocol/session.md) and its [views](../src/protocol/views.md),

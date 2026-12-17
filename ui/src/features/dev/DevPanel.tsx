@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Engine } from "./protocol";
+import type { Engine } from "../../protocol/protocol";
 
 interface Entry {
     key: number;

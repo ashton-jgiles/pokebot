@@ -1,7 +1,7 @@
 import * as Plot from "@observablehq/plot";
 import { useEffect, useRef } from "react";
 import { turnSpans } from "./falls";
-import type { Review } from "./protocol";
+import type { Review } from "../protocol/protocol";
 
 export function Chart({ review, position }: { review: Review; position: number }) {
     const box = useRef<HTMLDivElement>(null);

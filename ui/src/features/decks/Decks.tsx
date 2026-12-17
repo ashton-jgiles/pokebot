@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { addCard, cardId, cardLines, deckNameProblem, setCount } from "./decklist";
-import type { CardKindName, CatalogCard, CatalogState, Deck, DeckCheck, Engine } from "./protocol";
+import type { CardKindName, CatalogCard, CatalogState, Deck, DeckCheck, Engine } from "../../protocol/protocol";
 
 const kKinds: { kind: CardKindName | ""; label: string }[] = [
     { kind: "", label: "Any kind" },

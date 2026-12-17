@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cardMarks, markLabels } from "./marks";
-import type { CardView } from "./protocol";
+import type { CardView } from "../protocol/protocol";
 
 function card(tera: boolean, tags: string[]): CardView {
     return {

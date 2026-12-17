@@ -1,6 +1,6 @@
 # The review and Replays screens
 
-`ui/src/ReviewPanel.tsx`, `ui/src/Chart.tsx`, `ui/src/falls.ts` and `ui/src/Replays.tsx`: looking back over a
+`ui/src/review/ReviewPanel.tsx`, `ui/src/review/Chart.tsx`, `ui/src/review/falls.ts` and `ui/src/features/replays/Replays.tsx`: looking back over a
 game, from the session's [`review`](../src/protocol/session.md#review-and-replays).
 
 ## Where it shows
@@ -35,7 +35,7 @@ player (down for player 0, up for player 1), biggest first, the earlier turn fir
 
 ## Tests
 
-`ui/src/falls.test.ts`, run with `npm test` in `ui/`: actions grouped into turns and e read at positions; a
+`ui/src/review/falls.test.ts`, run with `npm test` in `ui/`: actions grouped into turns and e read at positions; a
 game with no actions having no turns or falls; each player's biggest falls found in order with their actions;
 only falls kept, at most as many as asked, the earlier turn first on a tie; and a turn still under way counted
 to its last action.

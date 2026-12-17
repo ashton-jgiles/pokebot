@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Decks } from "./Decks";
-import { DevPanel } from "./DevPanel";
-import { PlayScreen } from "./PlayScreen";
-import type { Deck, Engine } from "./protocol";
-import { Replays } from "./Replays";
-import { Watch } from "./Watch";
+import { Decks } from "../features/decks/Decks";
+import { DevPanel } from "../features/dev/DevPanel";
+import { PlayScreen } from "../features/play/PlayScreen";
+import type { Deck, Engine } from "../protocol/protocol";
+import { Replays } from "../features/replays/Replays";
+import { Watch } from "../features/watch/Watch";
 
 type Screen = "play" | "decks" | "watch" | "replays" | "dev";
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Board } from "./Board";
-import { CardPanel } from "./CardPanel";
+import { Board } from "../../board/Board";
+import { CardPanel } from "../../cards/CardPanel";
 import {
     agentOf,
     canPrepare,
@@ -19,8 +19,8 @@ import {
     whatItKnows,
 } from "./play";
 import { groupActions, kNotPlaying, kPlayPaces, over, PlayController, type PlayState, stalled, yourTurn } from "./playing";
-import type { AgentName, Deck, Engine, Review } from "./protocol";
-import { ReviewPanel } from "./ReviewPanel";
+import type { AgentName, Deck, Engine, Review } from "../../protocol/protocol";
+import { ReviewPanel } from "../../review/ReviewPanel";
 
 function DeckOptions({ decks }: { decks: Deck[] }) {
     return (

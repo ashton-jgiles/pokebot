@@ -1,6 +1,6 @@
-import type { ActionChoice, ActionMessage, Engine, GameState, GameView } from "./protocol";
+import type { ActionChoice, ActionMessage, Engine, GameState, GameView } from "../../protocol/protocol";
 import type { PlaySetup } from "./play";
-import { wait } from "./watcher";
+import { wait } from "../../lib/wait";
 
 export interface PlayState {
     game: GameState | null;

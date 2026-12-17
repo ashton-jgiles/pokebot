@@ -3444,7 +3444,7 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
 | D1 | The app shell: the window, the bridge between C++ and the UI, hot reload, the CMake build | B1 |
 | D2 | Watch and replay: agent against agent, and a game review with the evaluation across the game and the turns where it fell most | D1 |
 | D3 | Your deck: paste or build a list, check it's legal, and a readiness report ("57 of 60 supported; missing: …") | D1 |
-| D4 | Play your deck against an agent: choose its deck, its strength and its time budget | D2, D3, B2 |
+| D4 | Play your deck against an agent: choose its deck, its strength and its time budget. *✅ 2026-12-17* | D2, D3, B2 |
 | D5 | The assistant, like a chess engine: the best plans for the player to move, with win chances and how sure the search is | D4, B3 |
 | D6 | Matchup reports: your deck against each gauntlet deck, win rates with intervals, by who went first | D3, B4 |
 | D7 | Variant comparison: two versions of a list on the same seeds, and whether the difference is real | D6 |
@@ -3452,6 +3452,11 @@ Supporters, 32 Tools, 23 Stadiums and 12 Special Energy.
 | D9 | The model lab: ratings across agent versions, search and belief views | D1, B4 |
 | D10 | Suggested changes: "−1 X, +1 Y", tested on the same games | D7, E4 |
 | D11 | The installer: CPack (NSIS or WiX), WebView2, first-run setup | A4 |
+| D12 | The style: the look locked down as a component kit and a folder structure, proven on the shell and the Replays screen | D4 |
+| D13 | The table: the Play screen as a card table, played by dragging and clicking, in D12's style | D12 |
+| D14 | The deck builder, polished: a card grid, filters, the list beside it, pop-ups | D12, D13 |
+| D15 | The rest, polished: Watch on the table, replays played back on it, the review, the Developer screen | D13 |
+| D16 | Card art, optional: official images fetched once and kept in the user folder, never in git | D13 |
 
 - **Two opponent modes.** *Honest:* the agent infers your deck from what it sees, which needs E2 for lists outside its library.
   *Prepared:* the agent is told your list, like an opponent who has studied it. Prepared is an explicit choice, never the default
@@ -3772,9 +3777,14 @@ themselves (cards ask about them), but a player needs to see them to know what s
   *Stop its turn* and *Let it carry on*, and the result at the end. 7 UI tests with a fake engine and sleep. The
   type-check passes.
 - **D4.3 checked (2026-12-16):** all tests pass, and a game was played in the app (where the fault below was found).
-- **D4.4 (2026-12-16), built, not yet checked:** the end of a game on the Play screen: the result from the person's
+- **D4.4 (2026-12-16), checked 2026-12-17:** the end of a game on the Play screen: the result from the person's
   side, D2's review from their view (chart, slider, falls, saving), *Play again* (same setup, new seed) and *Rematch*
   (same seed). In `playing.ts`: `playAgain`, `rematch` and `over`, with 1 more UI test (8). The type-check passes.
+- **D4 is done (2026-12-17).** The Play screen plays your deck against an agent at one of four levels, prepared or
+  guessing your list from the library, in either seat: your choices as grouped buttons, the agent's turn shown at a
+  pace and stoppable, and at the end the result, the review from your side, saving, *Play again* and *Rematch*. Playing
+  it found three faults, all fixed: 12 Delta Reign evolutions listed as Basic, Crispin attaching a second Energy of the
+  same type, and (brought out by Crispin's fix) a world's stand-ins for cards the opponent chooses from their own hand.
 - **Crispin, found playing D4 (2026-12-17), rules before code:** Crispin says to search for up to 2 Basic Energy of
   different types, put 1 into your hand and attach the other to 1 of your Pokémon, then shuffle. Its effects searched
   1 Basic Energy into the hand, then attached any 1 Basic Energy from the deck, so both could be the same type: the
@@ -3817,6 +3827,98 @@ themselves (cards ask about them), but a player needs to see them to know what s
   (talonflame-dusknoir, mega-rayquaza and some archetype lists) play differently now, so any reference run with them
   changes; they were already due a new baseline on the 26 decks.
 
+**The polished app, D12–D16: rules (2026-12-17, before any code).** With all of Standard playable and D4 done, the app gets a
+proper look and the Play screen is played the way a card table is, before D6. One section at a time: first the style (D12),
+locked down away from the two core screens, then the Play screen (D13), the deck builder (D14) and the rest (D15). Every
+screen made later uses the same style. D5–D10 wait until D15 is done.
+- **D12, the style first:** the look and the way components are built are settled before the core screens, on a
+  smaller screen, then applied to every screen after it.
+  - **The folder structure:** the UI's files in folders by unit, as the C++ side and `tools/import` are, by common
+    practice: the app shell, the protocol, the styles, shared building blocks, card drawing, and a folder for each screen
+    that owns its components and logic. Tests sit beside what they test, and `docs/ui/` follows the same folders. The
+    exact folders grow with the work rather than being fixed here.
+  - **Component rules:**
+    - One component a file, named for it; small and single-purpose, a big one split into parts in its feature's folder.
+    - Logic in plain `.ts` modules with vitest tests; components draw state and report events through props
+      (`onChoose`, `onClose`), and hold only their own view state (open, hovered).
+    - A component is shared only once two screens use it, or when it's one of the kit's basic blocks (button, pop-up,
+      menu, drawer); otherwise it stays in its screen's folder.
+    - No colour, font or size hard-coded in a component: only the theme tokens, through Tailwind classes. Variants (a
+      primary or quiet button) are props, not copied class strings.
+    - Imports go one way: screens use the shared folders; shared building blocks use nothing game-specific; no screen
+      imports another screen.
+    - Accessible by default: real buttons and labels, focus visible, Escape closes pop-ups, keyboard paths for every
+      action the mouse has.
+  - **The proving ground:** the shell (header, navigation, the gear menu) and the Replays screen, small and not core, are
+    the first to use the kit. A **Style** page under Developer shows every kit block and card face in each state: the living
+    reference the later screens are checked against.
+  - **Steps:**
+    1. **D12.1, the move:** the files into folders, with every import fixed; nothing looks different, every test passes.
+    2. **D12.2, the tokens and the kit:** the theme in `styles/`, the fonts, the kit's blocks, and the Style page.
+    3. **D12.3, the card faces:** the full and compact faces, on the Style page.
+    4. **D12.4, the proof:** the shell and the Replays screen rebuilt with the kit; what doesn't fit the style is fixed in
+       the kit, not around it.
+  - **D12.1 (2026-12-17), built, not yet checked:** `ui/src/` in folders: `app/` (`main.tsx`, `App.tsx`), `protocol/`,
+    `styles/`, `lib/` (`wait`, moved out of the watcher so the Play screen no longer imports the Watch screen's file),
+    `cards/` (the card panel and marks), `board/`, `review/` (shared by Play, Watch and Replays), and `features/` with
+    `play/`, `decks/`, `watch/`, `replays/` and `dev/`. Imports, `index.html`, `ui/README.md` and the `docs/ui/` links
+    follow. No code changed but the imports; `tsc` passes.
+- **D13, the Play screen, uses D12's kit and cards;** its steps below drop what D12 already built.
+- **The look, chosen by the user:** four colours: Space Indigo `#283044` (the table and the chrome), Steel Blue `#78A1BB`
+  (zones, outlines, what you can act on), Mint Cream `#EBF5EE` (cards, pop-ups, text on dark) and Khaki Beige `#BFA89E`
+  (warm accents: the opponent's side, highlights). Each Energy type also has its own colour, used only for type pips and
+  type marks. Fonts are the ones Windows has (Bahnschrift for headings, numbers and the HUD; Segoe UI for text), so nothing
+  is downloaded. The colours, fonts and spacing are Tailwind theme tokens in the UI's styles, so no screen hard-codes a
+  colour.
+- **Inspiration, not a copy:** TCG Live's layout and its way of playing, by drag and click, are the model. Its art, card
+  backs, Poké Ball and branding aren't used; the table, card backs and buttons are pokebot's own.
+- **The cards:** no art yet (D16). A card is drawn from its data, with a place kept for art later. The full face shows
+  everything: name, stage and what it evolves from, type, HP, abilities, attacks with costs and damage, weakness, resistance,
+  retreat, rule marks (ex, Mega, Tera, ACE SPEC, Ancient and Future), and a Trainer's or Energy's text. A compact face on the
+  table shows the name, HP and damage, type, attached Energy and Tool, and conditions; hovering or holding a card shows its
+  full face. The faces come from the engine's `card` replies, cached in the UI.
+- **The stage:** the table is laid out once at 16:9 (1920 by 1080) and scaled to fit the window, letterboxed if needed, so
+  zones never move and drop targets stay where you expect.
+- **The table's layout, as TCG Live's:** the opponent at the top, you at the bottom; the Active Pokémon facing each other at
+  the centre, each Bench in a row behind its Active; Prize cards on the left and deck and discard pile on the right of each
+  side, each with its count; your hand spread along the bottom; the opponent's hand as card backs at the top with its count;
+  the Stadium between the Actives; on the right, the turn button (End turn) and each side's Prize count. A gear button opens
+  the menu (stop the game, the pace of its turn, the log, save, leave).
+- **Playing by gesture, not buttons.** Every move is one of the engine's legal actions, shown as a gesture:
+  - **Drag from your hand:** a Basic Pokémon to the Bench (or the Active spot in setup); an Evolution onto the Pokémon it
+    evolves; an Energy or a Tool onto a Pokémon; an Item, Supporter or Stadium onto the table to play it.
+  - **Drag your Active onto a Benched Pokémon** to retreat to it.
+  - **Click a Pokémon in play** for a pop-up of what it can do: its Abilities and attacks, with the ones usable now lit and
+    the rest dimmed with why (cost, once a turn). Click the Stadium to use it.
+  - **While dragging,** the legal targets light up and everything else dims; a drop on anything else springs back, so no
+    illegal move can be sent. Only cards with a legal move can be picked up.
+  - **End turn** is the one button on the table.
+- **Choices an effect asks for** come as pop-ups or on the table, never as a list of sentences: cards to choose (a search,
+  a discard, Energy to move) as a grid of full faces in a pop-up, with how many to pick and Done; a Pokémon to choose
+  (a switch, a target, a new Active) by clicking it on the table under a banner saying what for; yes or no, coin flips and
+  the first player as small pop-ups. A pop-up can be shrunk to look at the table and opened again.
+- **The protocol, version 5:** each legal action also says its gesture: the card it moves (by its place in the hand), where
+  it comes from, where it goes (the side and slot), and which Ability or attack. The sentence stays, for the log and for
+  screen readers. Nothing else in the protocol changes, and the engine's actions don't change.
+- **Pop-ups and drawers give the table room:** the game setup (decks, strength, seat, seed) is a pop-up before the game;
+  the log is a drawer from the side; a zone (discard pile, Lost Zone, Prize cards once known) opens in a pop-up; the end of
+  the game is a pop-up with the result, Play again, Rematch and the review.
+- **Motion, at the key moments:** cards slide to where they go, damage numbers rise and fade, a Knock Out fades the card
+  out, a banner shows whose turn it is, and the agent's moves play out at the pace chosen. Drag and hover feedback is
+  instant. Motion is off when Windows asks for reduced motion.
+- **Code:** our own pointer-event drag and drop (no new dependency), in `ui/src/table/`. The rules stay in the engine; the
+  UI only matches gestures to the legal actions it's given. D13's table lives in the Play screen's folder. Pure logic (gesture matching, layout, the stage's scale) gets
+  vitest tests; the protocol change gets C++ tests.
+- **D13's steps, each checked by the user in the app before the next:**
+  1. **D13.1, the protocol:** version 5's gestures on each legal action, with tests; `protocol.ts` and its doc.
+  2. **D13.2, the stage:** the 16:9 stage and its scaling (the look and the card faces come from D12).
+  3. **D13.3, the table:** the layout above, showing a game (it plays with the old buttons until D13.4).
+  4. **D13.4, the gestures:** drag and drop, the Pokémon pop-up, End turn; the action buttons go.
+  5. **D13.5, the choices:** the card-grid pop-up, choosing on the table, the small pop-ups, the zone viewer.
+  6. **D13.6, around the game:** the setup pop-up, the menu, the log drawer, the end-of-game pop-up.
+  7. **D13.7, motion:** the key moments above.
+- **D14–D16** get their own rules when they start. D15 puts Watch and Replays on the same table.
+
 ### E: Model research
 
 | | Goal | Depends on |
@@ -3850,7 +3952,7 @@ Tracks C and D can run side by side from phase 2. The engine stays the only plac
 ### Where it stands (2026-12-16)
 
 - **Done:** A1–A4; B1–B4 (the protocol and `Session`, time budgets and streamed analysis, the shown win chance, the results
-  store and ratings); D1–D3 (the app: shell, watch and review, the Deck screen); C1 (the text
+  store and ratings); D1–D4 (the app: shell, watch and review, the Deck screen, playing your deck against an agent); C1 (the text
   writer, built as C3.3) and C3: every Standard card (H–J regulation marks, Delta Reign included) has effects, the engine list
   and text list are empty, and C3's scaffolding is gone. The card data is in a folder per set (`generated/<SET>/`,
   `effects/<SET>/`, `raw/cards/<SET>/`). Every non-Mega Pokémon ex has its Tera check recorded (`rules`), and Ancient and Future
@@ -3859,8 +3961,9 @@ Tracks C and D can run side by side from phase 2. The engine stays the only plac
 - **Started:** C4. 26 real decks in `data/decks/` and 85 archetype lists (at least three a deck), entered by hand; the first runs
   with them found and fixed three engine bugs (a second request for a new Active, a question asked twice, a game left with
   nothing to decide after a Checkup Ability's question).
-- **Next, by the phases:** phase 4, the lab's core (D4, its rules written 2026-12-16,
-  with prepared mode, D6, D7, then D5). The 26 decks change every deck-against-deck number measured on the eight (the A1
+- **Next:** the polished app first (rules written 2026-12-17): D12, the style, starting with D12.1 (the folder move);
+  then D13, the Play screen as a card table played by gesture; D14, the deck builder; D15, the rest. After that, the rest of
+  phase 4: D6, D7, then D5. The 26 decks change every deck-against-deck number measured on the eight (the A1
   baseline, A2's fit, B2's 0.5 s measurement, B3's map, B4's ladder): a new baseline comes first wherever one is compared
   against.
 

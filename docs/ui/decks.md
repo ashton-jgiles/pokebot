@@ -1,6 +1,6 @@
 # The Deck screen
 
-`ui/src/Decks.tsx` and `ui/src/decklist.ts`: writing a deck by pasting a list, editing it or searching for cards,
+`ui/src/features/decks/Decks.tsx` and `ui/src/features/decks/decklist.ts`: writing a deck by pasting a list, editing it or searching for cards,
 seeing whether it's legal and ready as it changes, importing the cards it lacks, and saving it.
 
 ## The decks
@@ -48,7 +48,7 @@ count)` and `addCard(text, {name, id})` edit the text, keeping its other lines, 
 
 ## Tests
 
-`ui/src/decklist.test.ts`, run with `npm test` in `ui/`: an export read with names of several words and the other
+`ui/src/features/decks/decklist.test.ts`, run with `npm test` in `ui/`: an export read with names of several words and the other
 lines left; lines with a bad count, number or set code not read; a count changed and the total with it, and a
 line taken away at 0; a card added before the total, or one more of a printing already there; Windows line
 endings kept; and names refused as the engine refuses them.

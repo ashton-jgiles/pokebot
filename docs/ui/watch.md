@@ -1,7 +1,7 @@
 # The Watch screen
 
-`ui/src/Watch.tsx`, `ui/src/watcher.ts`, `ui/src/Board.tsx`, `ui/src/CardPanel.tsx`, `ui/src/marks.ts` and
-`ui/src/MarkBadges.tsx`: watching two agents
+`ui/src/features/watch/Watch.tsx`, `ui/src/features/watch/watcher.ts`, `ui/src/board/Board.tsx`, `ui/src/cards/CardPanel.tsx`, `ui/src/cards/marks.ts` and
+`ui/src/cards/MarkBadges.tsx`: watching two agents
 play, one action at a time or on their own.
 
 ## Starting a game
@@ -46,8 +46,8 @@ was still waiting for.
 
 ## Tests
 
-`ui/src/watcher.test.ts`, run with `npm test` in `ui/`, against a fake engine: a game started and an action
+`ui/src/features/watch/watcher.test.ts`, run with `npm test` in `ui/`, against a fake engine: a game started and an action
 logged from its event; the rest of a turn asked for; play going to the end with the pace between actions, and
 nothing asked once it's over; a pause taking effect after the action under way; stop pausing and asking the
-engine to stop; and an engine error shown, play stopped, and cleared by a new game. `ui/src/marks.test.ts`: the labels in order,
+engine to stop; and an engine error shown, play stopped, and cleared by a new game. `ui/src/cards/marks.test.ts`: the labels in order,
 unknown marks ignored, and a card view's marks from its rules and tags.

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Board } from "./Board";
-import { CardPanel } from "./CardPanel";
+import { Board } from "../board/Board";
+import { CardPanel } from "../cards/CardPanel";
 import { Chart } from "./Chart";
 import { type Fall, falls } from "./falls";
-import type { Engine, Review } from "./protocol";
+import type { Engine, Review } from "../protocol/protocol";
 
 function describeError(reason: unknown): string {
     return reason instanceof Error ? reason.message : String(reason);

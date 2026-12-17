@@ -1,8 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import { connect, type Engine } from "./protocol";
-import "./index.css";
+import { connect, type Engine } from "../protocol/protocol";
+import "../styles/index.css";
 
 const root = document.getElementById("root");
 if (root === null) {

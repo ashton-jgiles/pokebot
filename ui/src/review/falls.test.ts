@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { eAt, falls, turnSpans } from "./falls";
-import type { GameView, Review } from "./protocol";
+import type { GameView, Review } from "../protocol/protocol";
 
 const kView = {} as GameView;
 

@@ -1,4 +1,5 @@
-import type { ActionMessage, Engine, GameState, Request } from "./protocol";
+import type { ActionMessage, Engine, GameState, Request } from "../../protocol/protocol";
+import { wait } from "../../lib/wait";
 
 export type GameSetup = Omit<Extract<Request, { type: "new_game" }>, "type">;
 
@@ -12,10 +13,6 @@ export interface WatchState {
 }
 
 export const kIdle: WatchState = { game: null, seed: null, log: [], playing: false, busy: false, error: null };
-
-export function wait(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 function describeError(reason: unknown): string {
     return reason instanceof Error ? reason.message : String(reason);
