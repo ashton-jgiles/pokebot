@@ -291,6 +291,35 @@ TEST_CASE("a card the opponent is choosing from their hand is stood in for by on
     CHECK(world.game().player(them).hand.contains(run.chosen[0]));
 }
 
+TEST_CASE("a card the opponent is choosing from their hand for your effect is stood in for by one dealt into their hand", "[world]") {
+    CardDB db = sample_db();
+    db.add(item("TST-12", "Make Them Toss", R"([{"op": "opponent_discards", "count": 2}])"));
+    const pokebot::Decklist deck = test::deck({{4, 1}, {4, 8}, {4, 9}, {4, 12}, {44, 2}});
+    const CardTable table(db, deck, deck);
+    GameState game = pokebot::new_game(table, 5);
+    test::play_setup(game);
+    test::end_turns(game, 3);
+    const int me = game.current_player;
+    const int them = pokebot::opponent_of(me);
+    REQUIRE(game.player(them).hand.size() >= 2);
+    test::put_in_hand(game, me, "TST-12");
+    pokebot::apply(game, test::find_action(game, ActionKind::PlayTrainer, "TST-12"));
+    REQUIRE(game.decision().kind == pokebot::DecisionKind::ChooseCards);
+    REQUIRE(game.decision().player == them);
+    pokebot::apply(game, test::find_action(game, ActionKind::ChooseCard));
+    REQUIRE(game.decision().kind == pokebot::DecisionKind::ChooseCards);
+
+    const Observation view = observe(game, me);
+    REQUIRE(view.effects.size() == 1);
+    REQUIRE(view.effects[0].chosen == pokebot::FixedVector<CardIndex, pokebot::kDeckSize>{pokebot::kNoCard});
+    Rng rng(3);
+    const World world(view, rng);
+    CHECK(observe(world.game(), me) == view);
+    const auto& run = world.game().effects[0];
+    REQUIRE(run.chosen.size() == 1);
+    CHECK(world.game().player(them).hand.contains(run.chosen[0]));
+}
+
 TEST_CASE("a world can't be built during setup", "[world]") {
     const CardDB db = sample_db();
     const CardTable table(db, kDeck, kDeck);

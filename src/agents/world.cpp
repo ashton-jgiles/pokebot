@@ -143,7 +143,7 @@ namespace pokebot {
 
         // The cards that can stand in for the ones `run` chose that the viewer can't see: those dealt
         // into the zone its current step chooses from, its player's hand or deck.
-        const Cards& stand_ins(const Observation& observation, const EffectRun& run, const Dealt& dealt) {
+        const Cards& stand_ins(const Observation& observation, const EffectRun& run, const std::array<Dealt, kPlayers>& dealt) {
             const CardDef* def = run.program.card < kMaxCards ? observation.def(run.program.card) : nullptr;
             const Program* program = nullptr;
             if (def != nullptr) {
@@ -160,8 +160,12 @@ namespace pokebot {
                         break;
                 }
             }
-            const bool from_hand = program != nullptr && run.pc < program->size() && (*program)[run.pc].from == Zone::Hand;
-            return from_hand ? dealt.hand : dealt.deck;
+            const Zone from = program != nullptr && run.pc < program->size() ? (*program)[run.pc].from : Zone::Deck;
+            if (from == Zone::OpponentHand) {
+                return dealt[static_cast<std::size_t>(opponent_of(run.who.player))].hand;
+            }
+            const Dealt& own = dealt[run.who.player];
+            return from == Zone::Hand ? own.hand : own.deck;
         }
 
     } // namespace
@@ -212,7 +216,7 @@ namespace pokebot {
         game_.lasting = observation.lasting;
         game_.result = observation.result;
         for (EffectRun run : observation.effects) {
-            const Cards& candidates = stand_ins(observation, run, dealt[run.who.player]);
+            const Cards& candidates = stand_ins(observation, run, dealt);
             for (CardIndex& card : run.chosen) {
                 if (card != kNoCard) {
                     continue;
@@ -224,7 +228,9 @@ namespace pokebot {
                     }
                 }
                 if (card == kNoCard) {
-                    throw std::logic_error("World: no hidden card to stand in for one an effect chose");
+                    const CardDef* source = run.program.card < kMaxCards ? observation.def(run.program.card) : nullptr;
+                    throw std::logic_error("World: no hidden card to stand in for one an effect chose (" + (source != nullptr ? source->id : std::string("unknown")) +
+                                           ", step " + std::to_string(run.pc) + ", " + std::to_string(candidates.size()) + " candidates)");
                 }
             }
             game_.effects.push_back(run);

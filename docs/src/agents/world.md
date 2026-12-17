@@ -60,7 +60,9 @@ every card in `opponent_seen`. The opponent knows only what's in the open and th
 **A card an effect chose that the viewer can't see** (a `kNoCard` in an `EffectRun`'s `chosen`, such
 as the opponent's pick in a search they don't reveal) is filled in with one of the cards dealt into
 the zone the effect is choosing from: that player's hand (discarding for Ultra Ball) or deck (a
-search). Which card it is doesn't show to the viewer, so any of them will do.
+search), or, when the effect has its opponent choose from their own hand (Xerosic's Machinations), the
+opponent's hand. Which card it is doesn't show to the viewer, so any of them will do. If there's none to
+use, the error names the card and the step.
 
 ## The guarantee
 
@@ -92,7 +94,8 @@ world, which is why the greedy agent averages over several.
 - your deck and Prize cards dealt from the same cards, differently each time, with your hand as it is;
 - the opponent's unseen cards are `unknown_card()` and seen ones keep their definition;
 - attaching Energy, benching and retreating in a world look the same afterwards as in the game;
-- a card the opponent is choosing from their hand stood in for by one dealt into their hand;
+- a card the opponent is choosing from their hand stood in for by one dealt into their hand, whether for their
+  own effect or for yours (`opponent_discards`);
 - no world during setup;
 - with a deck model, on the real decks with the opponent playing each of the 12 archetype lists,
   every 5th action after setup and from both sides: the world observes back, passes the invariant

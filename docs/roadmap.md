@@ -3798,6 +3798,13 @@ themselves (cards ask about them), but a player needs to see them to know what s
     by hand), the text's "of a different type", and Crispin's effects file. `test_crispin.cpp`, 3 tests (755 in all).
     The game the user saved may no longer play back if Crispin attached the same type in it, since the replay's
     actions would now be illegal; the app then names the replay's error.
+  - **A world bug it brought out:** the next run failed 1 of 755, the real-deck world test (mega-absol against
+    basic-box, which plays Crispin, so the games changed): "no hidden card to stand in for one an effect chose". A
+    world fills in a hidden card an effect chose from the dealt cards of the zone it's chosen from, but it always used
+    the acting player's own hand or deck. When an effect has the opponent choose from their own hand (Xerosic's
+    Machinations, `opponent_discards`), the cards are the opponent's, and late in a game the acting player's deck can
+    be empty. It now uses the opponent's hand for those, and the error names the card and the step. 1 test (756).
+  - **Checked (2026-12-17):** all 756 tests pass.
 - **A data fault found playing D4.3 (2026-12-16):** the app offered Talonflame ex (DLR 88) as a Basic in setup.
   TCGdex lists 12 Delta Reign printings of evolutions as Basic with nothing to evolve from: Talonflame ex (88, 124)
   and Meowscarada ex (14), Stage 2 from Fletchinder and Floragato; Mega Golisopod ex (11, 118, 135), Mega Golurk ex
