@@ -18,8 +18,9 @@ import {
     unplayable,
     whatItKnows,
 } from "./play";
-import { groupActions, kNotPlaying, kPlayPaces, PlayController, type PlayState, stalled, yourTurn } from "./playing";
-import type { AgentName, Deck, Engine } from "./protocol";
+import { groupActions, kNotPlaying, kPlayPaces, over, PlayController, type PlayState, stalled, yourTurn } from "./playing";
+import type { AgentName, Deck, Engine, Review } from "./protocol";
+import { ReviewPanel } from "./ReviewPanel";
 
 function DeckOptions({ decks }: { decks: Deck[] }) {
     return (
@@ -56,6 +57,33 @@ export function PlayScreen({ engine, decks }: { engine: Engine; decks: Deck[] })
     const [error, setError] = useState<string | null>(null);
     const [card, setCard] = useState<string | null>(null);
     const controller = useRef<PlayController | null>(null);
+    const [review, setReview] = useState<Review | null>(null);
+    const [reviewError, setReviewError] = useState<string | null>(null);
+    const ended = over(state);
+
+    useEffect(() => {
+        setReview(null);
+        setReviewError(null);
+        if (!ended) {
+            return;
+        }
+        let live = true;
+        engine.send({ type: "review" }).then(
+            (reply) => {
+                if (live) {
+                    setReview(reply);
+                }
+            },
+            (reason: unknown) => {
+                if (live) {
+                    setReviewError(reason instanceof Error ? reason.message : String(reason));
+                }
+            },
+        );
+        return () => {
+            live = false;
+        };
+    }, [engine, ended]);
 
     useEffect(() => {
         const made = new PlayController(engine, setState);
@@ -213,11 +241,25 @@ export function PlayScreen({ engine, decks }: { engine: Engine; decks: Deck[] })
                     </div>
                 )}
                 {state.error !== null && <p className="text-red-700">{state.error}</p>}
-                {game !== null && game.ended_by !== null && state.pending === 0 && (
-                    <p className="font-medium">
-                        {game.view.result.replace("_", " ")}, by {game.ended_by.replace("_", " ")}
-                    </p>
+                {ended && game !== null && (
+                    <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-medium">
+                            {game.view.result === (state.seat === 0 ? "player0_wins" : "player1_wins")
+                                ? "You won"
+                                : game.view.result === "draw"
+                                  ? "A draw"
+                                  : "It won"}
+                            , by {(game.ended_by ?? "").replaceAll("_", " ")}
+                        </p>
+                        <button type="button" className={button} disabled={state.busy} onClick={() => void controller.current?.playAgain()}>
+                            Play again
+                        </button>
+                        <button type="button" className={button} disabled={state.busy || state.seed === null} onClick={() => void controller.current?.rematch()}>
+                            Rematch (same seed)
+                        </button>
+                    </div>
                 )}
+                {reviewError !== null && <p className="text-red-700">{reviewError}</p>}
                 {mine && game !== null && (
                     <div className="grid gap-2 rounded border border-sky-300 bg-sky-50 p-3 text-sm">
                         <p className="font-semibold">{game.view.decision.text}</p>
@@ -233,7 +275,8 @@ export function PlayScreen({ engine, decks }: { engine: Engine; decks: Deck[] })
                         ))}
                     </div>
                 )}
-                {state.view !== null && <Board view={state.view} pick={setCard} />}
+                {ended && review !== null && <ReviewPanel engine={engine} review={review} />}
+                {!(ended && review !== null) && state.view !== null && <Board view={state.view} pick={setCard} />}
                 {state.seat === null && <p className="text-slate-500">Choose your deck, its deck and how strong it is, then start.</p>}
                 {state.seat !== null && game === null && state.busy && <p className="text-slate-500">Starting...</p>}
             </section>

@@ -49,7 +49,11 @@ before your first decision are played before the reply, so the board shows where
   board is the reply's.
 - **Stopping:** *Stop its turn* sends `stop` while a request is out: the agent stops after the action it's playing, and
   the reply has no actions for you. *Let it carry on* then sends `advance`, which plays it to your decision.
-- **The end:** the result once every action is shown. The review, saving and playing again are D4.4.
+- **The end:** once every action is shown, the result from your side (*You won*, *It won* or *A draw*, and how), then
+  D2's [review](review.md) in place of the board: e across the game, the slider through every action, the biggest
+  falls and saving the game as a replay, all from your view only, since `review` is the viewer's. *Play again* starts
+  the same decks, seat, agent and settings with a new seed; *Rematch (same seed)* replays the same seed, so the same
+  shuffle and coin flips, to try other choices. A random data deck stays the one picked; a new pick is a new start.
 
 ## `play.ts`
 
@@ -71,9 +75,9 @@ The Elo numbers are here only, so they change in one place when B4's ladder is r
 
 | Export | What it does |
 |---|---|
-| `PlayController` | One game: `start(setup)`, `choose(index)`, `carryOn()`, `stop()`, `skip()`, `setPace(ms)`, `dispose()`; its `PlayState` goes to a callback on each change |
+| `PlayController` | One game: `start(setup)`, `choose(index)`, `carryOn()`, `stop()`, `skip()`, `setPace(ms)`, `playAgain()` (the last setup, new seed), `rematch()` (the last setup and this game's seed), `dispose()`; its `PlayState` goes to a callback on each change |
 | `PlayState` | `game` (the latest reply), `view` (the one shown, following the events), `seed`, `seat`, `log` (the events shown), `pending` (still to show), `busy`, `error` |
-| `yourTurn(state)`, `stalled(state)` | Whether your choices can be taken; whether the agent was stopped and needs `advance` |
+| `yourTurn(state)`, `stalled(state)`, `over(state)` | Whether your choices can be taken; whether the agent was stopped and needs `advance`; whether the game has ended and every action is shown |
 | `kPlayPaces` | At once, 0.5 s and 1 s |
 | `groupActions(actions)`, `kindLabel(kind)` | The buttons' groups, by kind label, each action keeping its place |
 
@@ -86,8 +90,9 @@ with seconds only for IS-MCTS and prepared only where it can be; custom time kep
 knows; why a deck can't be played; the person seated where chosen; a random seat and a random playable data deck; and
 a deck that can't be played, a missing one and a bad seed refused.
 
-[`ui/src/playing.test.ts`](../../ui/src/playing.test.ts), 7 tests, with a fake engine: a game started with the agent's
+[`ui/src/playing.test.ts`](../../ui/src/playing.test.ts), 8 tests, with a fake engine: a game started with the agent's
 actions shown at the pace and then your choices; your choice not taken until every action is shown; your choice sent
 for this decision, your action shown at once and the agent's at the pace, and a choice out of range not sent; no pace
-and *Show the rest*; carrying on after a stopped turn, and `stop` sent; a refused request reported with the game kept;
+and *Show the rest*; carrying on after a stopped turn, and `stop` sent; at the end, playing again with a new seed and a rematch with the
+same seed, seat and decks; a refused request reported with the game kept;
 and the actions grouped by kind in the engine's order.

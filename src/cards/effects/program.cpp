@@ -995,6 +995,7 @@ namespace pokebot {
                 add(Op::EachTarget);
                 const std::uint8_t count = count_of(block, 1);
                 choose_and_move(zone, Zone::TargetEnergy, block.value("up_to", false) ? 0 : count, count, parse_filter(block));
+                program[program.size() - 2].other_types = block.value("other_types", false);
                 Step next;
                 next.op = Op::NextTarget;
                 next.jump = static_cast<std::uint8_t>(each);
@@ -1274,6 +1275,7 @@ namespace pokebot {
                         throw CardDataError("search_deck attaches 1 Pokemon Tool to this Pokemon");
                     }
                     program[program.size() - 2].different_types = block.value("different_types", false);
+                    program[program.size() - 2].other_types = block.value("other_types", false);
                     program[program.size() - 2].any_stage = block.value("any_stage", false);
                     program[program.size() - 2].opponent_names = block.value("opponent_names", false);
                     program[program.size() - 2].self_energy_types = block.value("self_energy_types", false);

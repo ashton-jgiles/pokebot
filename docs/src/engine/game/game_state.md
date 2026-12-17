@@ -128,8 +128,9 @@ An effect part way through: who it's for (`EffectContext`), which compiled progr
 card, `ProgramKind` (`Attack` or `Trainer`), index), what to do when it finishes (`AfterEffect`), the next step (`pc`), and
 the choices made so far (`chosen`, `chosen_pokemon`), and two working numbers: the attack's
 `damage` so far and the latest `value` (heads, or cards moved), plus the chosen `targets` and
-`chosen_attack`, and the `subject` ("that Pokémon": the one a trigger names, or the one the effect last
-attached Energy to). `GameState::effects` stacks up to `kMaxBenchSize + 4` (12). See the
+`chosen_attack`, the `subject` ("that Pokémon": the one a trigger names, or the one the effect last
+attached Energy to), and `moved_types`: a bit for each type of Energy the effect has moved, by the first type each
+provides, for a later step's `other_types`. `GameState::effects` stacks up to `kMaxBenchSize + 4` (12). See the
 [interpreter](../effects/interpreter.md).
 
 ## `LastingEffect`

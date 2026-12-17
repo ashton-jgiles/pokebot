@@ -135,6 +135,9 @@ namespace pokebot {
                 add(r.attached_to_active);
                 add(static_cast<std::uint64_t>(r.ignore_defender) | (static_cast<std::uint64_t>(r.ignore_weakness) << 1U) |
                     (static_cast<std::uint64_t>(r.ignore_resistance) << 2U));
+                if (r.moved_types != 0) {
+                    add(r.moved_types);
+                }
             }
 
         private:

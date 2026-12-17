@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PlaySetup } from "./play";
-import { groupActions, PlayController, stalled, yourTurn } from "./playing";
+import { groupActions, over, PlayController, stalled, yourTurn } from "./playing";
 import { connect, type GameView, type Host } from "./protocol";
 
 const kSetup: PlaySetup = {
@@ -21,7 +21,7 @@ const kChoices = [
     { kind: "attack", text: "Attack with Hit" },
 ];
 
-function fakeEngine(options: { stallAfterAct?: boolean } = {}) {
+function fakeEngine(options: { stallAfterAct?: boolean; endAfterAct?: boolean } = {}) {
     let decision = 0;
     const requests: Record<string, unknown>[] = [];
     const host: Host = {};
@@ -36,12 +36,16 @@ function fakeEngine(options: { stallAfterAct?: boolean } = {}) {
             decision = 0;
             emit(0);
             emit(0);
-            return { id: request.id, ok: true, seed: 9, viewer: 1, decision, view: viewAt(decision), actions: kChoices, ended_by: null };
+            const seed = typeof request.seed === "number" ? request.seed : 8 + requests.filter((item) => item.type === "new_game").length;
+            return { id: request.id, ok: true, seed, viewer: 1, decision, view: viewAt(decision), actions: kChoices, ended_by: null };
         }
         if (request.type === "act") {
             emit(1);
             emit(0);
             emit(0);
+            if (options.endAfterAct === true) {
+                return { id: request.id, ok: true, decision, view: viewAt(decision), actions: [], ended_by: "prize_cards" };
+            }
             const actions = options.stallAfterAct === true ? [] : kChoices;
             return { id: request.id, ok: true, decision, view: viewAt(decision), actions, ended_by: null };
         }
@@ -166,6 +170,35 @@ describe("PlayController", () => {
 
         play.stop();
         expect(requests.at(-1)).toMatchObject({ type: "stop" });
+    });
+
+    it("at the end, plays again with a new seed, or a rematch with the same seed, seat and decks", async () => {
+        const { engine, requests } = fakeEngine({ endAfterAct: true });
+        const play = new PlayController(engine, () => undefined, async () => undefined);
+        await play.start({ ...kSetup, seed: 5 });
+        await flush();
+        expect(play.current.seed).toBe(5);
+        await play.choose(0);
+        await flush();
+        expect(over(play.current)).toBe(true);
+        expect(yourTurn(play.current)).toBe(false);
+        expect(stalled(play.current)).toBe(false);
+
+        await play.playAgain();
+        await flush();
+        const again = requests.filter((request) => request.type === "new_game").at(-1);
+        expect(again).toMatchObject({ decks: kSetup.decks, players: kSetup.players });
+        expect(again).not.toHaveProperty("seed");
+        expect(play.current.seat).toBe(1);
+        expect(play.current.log.map((action) => action.text)).toEqual(["action 1", "action 2"]);
+        const newSeed = play.current.seed;
+        expect(newSeed).not.toBe(5);
+
+        await play.rematch();
+        await flush();
+        expect(requests.filter((request) => request.type === "new_game").at(-1)).toMatchObject({ decks: kSetup.decks, players: kSetup.players, seed: newSeed });
+        expect(play.current.seed).toBe(newSeed);
+        expect(over(play.current)).toBe(false);
     });
 
     it("reports a refused request and keeps the game", async () => {

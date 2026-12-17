@@ -33,6 +33,10 @@ export function yourTurn(state: PlayState): boolean {
     return settled(state) && state.game !== null && state.game.ended_by === null && state.game.actions.length > 0;
 }
 
+export function over(state: PlayState): boolean {
+    return settled(state) && state.game !== null && state.game.ended_by !== null;
+}
+
 export function stalled(state: PlayState): boolean {
     return settled(state) && state.game !== null && state.game.ended_by === null && state.game.actions.length === 0;
 }
@@ -48,6 +52,7 @@ export class PlayController {
     private pumping = false;
     private skipping = false;
     private pace = 500;
+    private last: PlaySetup | null = null;
 
     constructor(engine: Engine, onChange: (state: PlayState) => void, sleep: (ms: number) => Promise<void> = wait) {
         this.engine = engine;
@@ -70,7 +75,21 @@ export class PlayController {
         this.pace = ms;
     }
 
+    async playAgain(): Promise<void> {
+        if (this.last !== null && !this.state.busy) {
+            const { seed: _seed, ...rest } = this.last;
+            await this.start(rest);
+        }
+    }
+
+    async rematch(): Promise<void> {
+        if (this.last !== null && this.state.seed !== null && !this.state.busy) {
+            await this.start({ ...this.last, seed: this.state.seed });
+        }
+    }
+
     async start(setup: PlaySetup): Promise<void> {
+        this.last = setup;
         const generation = ++this.generation;
         this.queue.length = 0;
         this.skipping = false;

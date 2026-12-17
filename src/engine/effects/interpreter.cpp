@@ -178,6 +178,12 @@ namespace pokebot {
                         return std::count_if(run.chosen.begin(), run.chosen.end(), [&](CardIndex taken) { return same_type(game.def(taken), game.def(card)); }) >= most;
                     });
                 }
+                if (step.other_types) {
+                    std::erase_if(cards, [&](CardIndex card) {
+                        const CardDef& def = game.def(card);
+                        return run.moved_types == 0 || def.provides.empty() || (run.moved_types & (1U << static_cast<unsigned>(def.provides.front()))) != 0;
+                    });
+                }
                 if (step.different_kinds) {
                     std::erase_if(cards, [&](CardIndex card) {
                         return std::any_of(run.chosen.begin(), run.chosen.end(), [&](CardIndex taken) { return game.def(taken).kind == game.def(card).kind; });
@@ -914,6 +920,9 @@ namespace pokebot {
                         deck_discarded(game, run, card);
                     }
                     ++moved;
+                    if (const CardDef& def = game.def(card); def.kind == CardKind::Energy && !def.provides.empty()) {
+                        run.moved_types = static_cast<std::uint16_t>(run.moved_types | (1U << static_cast<unsigned>(def.provides.front())));
+                    }
                     if (step.reveal) {
                         show(game, opponent_of(run.who.player), card);
                     }

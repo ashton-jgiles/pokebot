@@ -139,6 +139,9 @@ namespace pokebot {
                     add(static_cast<std::uint64_t>(run.ignore_defender) | (static_cast<std::uint64_t>(run.ignore_weakness) << 1U) |
                         (static_cast<std::uint64_t>(run.ignore_resistance) << 2U) | (static_cast<std::uint64_t>(run.as_attack) << 3U));
                     add(run.subject);
+                    if (run.moved_types != 0) {
+                        add(static_cast<std::uint64_t>(run.moved_types));
+                    }
                 }
 
                 void add(const LastingEffect& effect) {

@@ -3771,6 +3771,33 @@ themselves (cards ask about them), but a player needs to see them to know what s
   at a pace (at once, 0.5 s or 1 s; yours at once) in a *You*/*It* log with the board following them, *Show the rest*,
   *Stop its turn* and *Let it carry on*, and the result at the end. 7 UI tests with a fake engine and sleep. The
   type-check passes.
+- **D4.3 checked (2026-12-16):** all tests pass, and a game was played in the app (where the fault below was found).
+- **D4.4 (2026-12-16), built, not yet checked:** the end of a game on the Play screen: the result from the person's
+  side, D2's review from their view (chart, slider, falls, saving), *Play again* (same setup, new seed) and *Rematch*
+  (same seed). In `playing.ts`: `playAgain`, `rematch` and `over`, with 1 more UI test (8). The type-check passes.
+- **Crispin, found playing D4 (2026-12-17), rules before code:** Crispin says to search for up to 2 Basic Energy of
+  different types, put 1 into your hand and attach the other to 1 of your Pokémon, then shuffle. Its effects searched
+  1 Basic Energy into the hand, then attached any 1 Basic Energy from the deck, so both could be the same type: the
+  attach step's `different_types` couldn't help, since it compares only cards chosen in one step, and the chosen cards
+  are cleared after each move.
+  - **The engine:** an effect run remembers the types of the Energy it has moved (`moved_types`, a bit for each type of
+    each Energy card any step moved, by the first type it provides). A choice step with `"other_types": true` offers
+    only Energy whose type isn't among them, and nothing at all if the effect hasn't moved an Energy yet ("the other"
+    needs a first). `attach_to` and `search_deck` take it. The state and info-set hashes add
+    `moved_types` only when it isn't 0, so every other game hashes as before.
+  - **Crispin** (SCR 133, and its reprints through `same_as`): put up to 1 Basic Energy into the hand (the search
+    already allowed finding none), then attach up to 1 Basic Energy of another type (`"up_to": true, "other_types":
+    true`), then shuffle. Every outcome the card allows is reachable, and no other: the one put into the hand is chosen
+    first, then the other; finding none attaches none. With only one type of Basic Energy in the deck, the one found
+    goes into the hand and nothing is attached, which is what the card says ("put 1 of them into your hand").
+  - **The card's text** (C1) says "of a different type" for `other_types`.
+  - **Tests:** with a deck of two types, the attach offers only the other type; with one type, the Energy goes to the
+    hand and nothing is attached; with nothing put into the hand, nothing is attached.
+  - **Built (2026-12-17), not yet checked:** `EffectRun::moved_types`, `Step::other_types` (read by `attach_to` and
+    `search_deck`), the filter in the interpreter's `choosable`, both hashes (only when not 0; `state_hash.cpp` edited
+    by hand), the text's "of a different type", and Crispin's effects file. `test_crispin.cpp`, 3 tests (755 in all).
+    The game the user saved may no longer play back if Crispin attached the same type in it, since the replay's
+    actions would now be illegal; the app then names the replay's error.
 - **A data fault found playing D4.3 (2026-12-16):** the app offered Talonflame ex (DLR 88) as a Basic in setup.
   TCGdex lists 12 Delta Reign printings of evolutions as Basic with nothing to evolve from: Talonflame ex (88, 124)
   and Meowscarada ex (14), Stage 2 from Fletchinder and Floragato; Mega Golisopod ex (11, 118, 135), Mega Golurk ex

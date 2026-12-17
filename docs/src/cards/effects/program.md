@@ -243,7 +243,9 @@ a value of the wrong JSON type) throws `CardDataError`.
 - **Spreads:** `attach_spread` with `look` (from `deck_top`, the rest `shuffle` or `shuffle_bottom`),
   `for_each` and `per`, `any` or `different_types` chooses the cards first, then the Pokémon for each one
   (`SpreadChosen`). `search_deck` takes `different_types`; `attach_from_hand` takes `up_to`; `attach_to`
-  takes `each` (every matching Pokémon gets one); `from_discard`, `move_attached_energy` and
+  takes `each` (every matching Pokémon gets one); `search_deck` and `attach_to` take `other_types`: only Energy of a
+  type other than the Energy this effect has already moved, and none if it moved none ("attach the other", as
+  Crispin's second card); `from_discard`, `move_attached_energy` and
   `discard_deck_top` count with `for_each` and `per`.
 - **Coins:** `flip_coins` takes `tails` (the count is the tails) and `"player": "opponent"` (for the words);
   the counts `tails` and `found`.

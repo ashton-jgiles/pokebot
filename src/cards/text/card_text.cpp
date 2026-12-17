@@ -1698,7 +1698,8 @@ namespace pokebot {
                     const std::string bench = on == "bench" ? "Benched " : "";
                     const std::string it = count == 1 && !up_to ? "it" : "them";
                     if (from == "deck" && targets == 1) {
-                        return shuffled("search your deck for " + energy + " and attach " + it + " to 1 of your " + bench + pokemon_noun(target, false));
+                        const std::string other = b.value("other_types", false) ? " of a different type" : "";
+                        return shuffled("search your deck for " + energy + other + " and attach " + it + " to 1 of your " + bench + pokemon_noun(target, false));
                     }
                     if (from == "discard" && targets == 1) {
                         return {"attach " + energy + " from your discard pile to 1 of your " + bench + pokemon_noun(target, false)};

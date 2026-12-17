@@ -423,6 +423,7 @@ namespace pokebot {
         bool flip_each = false;             // DamageTargets: a coin for each target; only heads are damaged
         bool include_copies = false;        // ChooseAttack: attacks that copy attacks too
         bool different_types = false;       // ChooseCards: no two chosen cards are the same type
+        bool other_types = false;           // ChooseCards: only Energy of a type other than the Energy this effect has moved, and none if it moved none
         Zone found_to = Zone::Discard;      // RevealDeck: where the matching cards go
         Zone rest_to = Zone::Discard;       // RevealDeck: where the others go
         Zone holder = Zone::InPlay;         // ChooseCards from YourAttachedEnergy: on the Bench, Self, Subject, or anywhere (InPlay)

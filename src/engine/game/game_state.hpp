@@ -221,8 +221,9 @@ namespace pokebot {
         bool ignore_defender = false;    // the attack isn't affected by effects on the Defending Pokemon
         bool ignore_weakness = false;
         bool ignore_resistance = false;
-        bool as_attack = false;      // a Supporter's effect used as an attack's effect (use_supporter)
-        CardIndex subject = kNoCard; // "that Pokemon": the one the trigger names, or the one last attached to
+        bool as_attack = false;        // a Supporter's effect used as an attack's effect (use_supporter)
+        CardIndex subject = kNoCard;   // "that Pokemon": the one the trigger names, or the one last attached to
+        std::uint16_t moved_types = 0; // a bit for each type of Energy this effect has moved (by the first type it provides)
 
         bool operator==(const EffectRun&) const = default;
     };
