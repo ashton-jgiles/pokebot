@@ -5,8 +5,8 @@
 #include <stdexcept>
 #include <utility>
 
-#include "deck_check.hpp"
-#include "deck_import.hpp"
+#include "checks/deck_check.hpp"
+#include "tcg_dex/deck_import.hpp"
 
 namespace pokebot::import {
 

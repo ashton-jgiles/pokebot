@@ -1,6 +1,6 @@
 # `tools/import/set_updates` — new sets, new cards and rotation
 
-**Files:** [`tools/import/set_updates.hpp`](../../../tools/import/set_updates.hpp), [`tools/import/set_updates.cpp`](../../../tools/import/set_updates.cpp)
+**Files:** [`tools/import/standard/set_updates.hpp`](../../../tools/import/standard/set_updates.hpp), [`tools/import/standard/set_updates.cpp`](../../../tools/import/standard/set_updates.cpp)
 **Library:** `pokebot_import_lib` · **Namespace:** `pokebot::import`
 
 C7's set updates, as pure functions over what TCGdex returned, so they're tested without the network. The

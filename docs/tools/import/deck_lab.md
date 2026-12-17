@@ -1,6 +1,6 @@
 # `tools/import/deck_lab` — the deck lab the app's session asks
 
-**Files:** [`tools/import/deck_lab.hpp`](../../../tools/import/deck_lab.hpp), [`tools/import/deck_lab.cpp`](../../../tools/import/deck_lab.cpp)
+**Files:** [`tools/import/labs/deck_lab.hpp`](../../../tools/import/labs/deck_lab.hpp), [`tools/import/labs/deck_lab.cpp`](../../../tools/import/labs/deck_lab.cpp)
 **Library:** `pokebot_import_lib` · **Namespace:** `pokebot::import`
 
 The real [`protocol::Lab`](../../src/protocol/lab.md): the [catalog](catalog.md), the

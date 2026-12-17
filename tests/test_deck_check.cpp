@@ -10,9 +10,9 @@
 #include <nlohmann/json.hpp>
 
 #include "cards/db/card_db.hpp"
-#include "catalog.hpp"
-#include "deck_check.hpp"
-#include "tcgdex.hpp"
+#include "checks/deck_check.hpp"
+#include "standard/catalog.hpp"
+#include "tcg_dex/tcgdex.hpp"
 
 using nlohmann::json;
 using pokebot::CardDB;

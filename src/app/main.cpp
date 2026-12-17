@@ -9,11 +9,11 @@
 
 #include "app/bridge.hpp"
 #include "core/paths.hpp"
-#include "deck_lab.hpp"
-#include "http_client.hpp"
+#include "labs/deck_lab.hpp"
 #include "protocol/lab.hpp"
 #include "protocol/session.hpp"
 #include "protocol/views.hpp"
+#include "tcg_dex/http_client.hpp"
 #include "webview/webview.h"
 
 #ifdef _WIN32

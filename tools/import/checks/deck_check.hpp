@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "cards/db/card_db.hpp"
-#include "catalog.hpp"
+#include "standard/catalog.hpp"
 #include "core/decklist.hpp"
 
 namespace pokebot::import {

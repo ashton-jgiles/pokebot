@@ -11,9 +11,9 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "cards/db/card_db.hpp"
-#include "standard.hpp"
+#include "standard/standard.hpp"
+#include "standard/worklist.hpp"
 #include "support/card_files.hpp"
-#include "worklist.hpp"
 
 using nlohmann::json;
 using pokebot::import::build_worklist;

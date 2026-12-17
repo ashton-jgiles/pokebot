@@ -11,7 +11,7 @@
 #include "cards/db/card_db.hpp"
 #include "cards/effects/program.hpp"
 #include "cards/text/card_text.hpp"
-#include "text_check.hpp"
+#include "checks/text_check.hpp"
 
 using nlohmann::json;
 using pokebot::CardDB;

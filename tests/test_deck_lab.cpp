@@ -13,7 +13,7 @@
 #include <nlohmann/json.hpp>
 
 #include "cards/db/card_db.hpp"
-#include "deck_lab.hpp"
+#include "labs/deck_lab.hpp"
 #include "protocol/lab.hpp"
 #include "support/card_files.hpp"
 

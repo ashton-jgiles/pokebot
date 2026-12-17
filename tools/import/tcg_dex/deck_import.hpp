@@ -12,7 +12,7 @@
 
 #include "cards/db/card_db.hpp"
 #include "core/decklist.hpp"
-#include "standard.hpp"
+#include "standard/standard.hpp"
 #include "tcgdex.hpp"
 
 namespace pokebot::import {

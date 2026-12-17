@@ -1,6 +1,6 @@
 # `tools/import/tcgdex` — TCGdex client
 
-**Files:** [`tools/import/tcgdex.hpp`](../../../tools/import/tcgdex.hpp), [`tools/import/tcgdex.cpp`](../../../tools/import/tcgdex.cpp)
+**Files:** [`tools/import/tcg_dex/tcgdex.hpp`](../../../tools/import/tcg_dex/tcgdex.hpp), [`tools/import/tcg_dex/tcgdex.cpp`](../../../tools/import/tcg_dex/tcgdex.cpp)
 **Library:** `pokebot_import_lib` · **Namespace:** `pokebot::import`
 
 Finds a decklist card in the [TCGdex](https://tcgdex.dev) card database and downloads it, with a

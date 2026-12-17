@@ -1,6 +1,6 @@
 # `tools/import/deck_import` — importing a deck's cards
 
-**Files:** [`tools/import/deck_import.hpp`](../../../tools/import/deck_import.hpp), [`tools/import/deck_import.cpp`](../../../tools/import/deck_import.cpp)
+**Files:** [`tools/import/tcg_dex/deck_import.hpp`](../../../tools/import/tcg_dex/deck_import.hpp), [`tools/import/tcg_dex/deck_import.cpp`](../../../tools/import/tcg_dex/deck_import.cpp)
 **Library:** `pokebot_import_lib` · **Namespace:** `pokebot::import`
 
 What [`pokebot-import`](main.md#what-it-does) does with decklists, as a library, so the command and the app (D3) run the

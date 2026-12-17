@@ -1,6 +1,6 @@
 # `tools/import/worklist` — the cards still to draft
 
-**Files:** [`tools/import/worklist.hpp`](../../../tools/import/worklist.hpp), [`tools/import/worklist.cpp`](../../../tools/import/worklist.cpp)
+**Files:** [`tools/import/standard/worklist.hpp`](../../../tools/import/standard/worklist.hpp), [`tools/import/standard/worklist.cpp`](../../../tools/import/standard/worklist.cpp)
 **Library:** `pokebot_import_lib` · **Namespace:** `pokebot::import`
 
 C3.4's worklist: every card in the pool that still needs effects, in the order C3 drafts them, with each missing

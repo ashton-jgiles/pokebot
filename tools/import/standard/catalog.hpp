@@ -13,7 +13,7 @@
 
 #include "cards/card/card.hpp"
 #include "standard.hpp"
-#include "tcgdex.hpp"
+#include "tcg_dex/tcgdex.hpp"
 
 namespace pokebot::import {
 

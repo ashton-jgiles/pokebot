@@ -15,9 +15,9 @@
 
 #include "cards/db/card_db.hpp"
 #include "core/decklist.hpp"
-#include "deck_import.hpp"
 #include "support/card_files.hpp"
-#include "tcgdex.hpp"
+#include "tcg_dex/deck_import.hpp"
+#include "tcg_dex/tcgdex.hpp"
 
 using nlohmann::json;
 using pokebot::CardDB;

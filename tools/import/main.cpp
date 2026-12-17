@@ -20,18 +20,18 @@
 
 #include "cards/db/card_db.hpp"
 #include "cards/validator/deck_validator.hpp"
+#include "checks/text_check.hpp"
 #include "convert.hpp"
 #include "core/decklist.hpp"
-#include "deck_import.hpp"
 #include "engine/shared/rng.hpp"
-#include "http_client.hpp"
-#include "review.hpp"
-#include "set_updates.hpp"
-#include "standard.hpp"
-#include "tcgdex.hpp"
-#include "text_check.hpp"
+#include "standard/review.hpp"
+#include "standard/set_updates.hpp"
+#include "standard/standard.hpp"
+#include "standard/worklist.hpp"
+#include "tcg_dex/deck_import.hpp"
+#include "tcg_dex/http_client.hpp"
+#include "tcg_dex/tcgdex.hpp"
 #include "translate.hpp"
-#include "worklist.hpp"
 
 #ifdef _WIN32
 #ifndef NOMINMAX

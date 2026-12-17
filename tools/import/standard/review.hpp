@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "text_check.hpp"
+#include "checks/text_check.hpp"
 
 namespace pokebot::import {
 

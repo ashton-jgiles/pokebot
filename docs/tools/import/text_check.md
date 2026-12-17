@@ -1,6 +1,6 @@
 # `tools/import/text_check` — reading written card text back
 
-**Files:** [`tools/import/text_check.hpp`](../../../tools/import/text_check.hpp), [`tools/import/text_check.cpp`](../../../tools/import/text_check.cpp)
+**Files:** [`tools/import/checks/text_check.hpp`](../../../tools/import/checks/text_check.hpp), [`tools/import/checks/text_check.cpp`](../../../tools/import/checks/text_check.cpp)
 **Library:** `pokebot_import_lib` · **Namespace:** `pokebot::import`
 
 The round trip of C3.3's rules: the text [`write_card_text`](../../src/cards/text/card_text.md) writes from a card's

@@ -8,7 +8,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "tcgdex.hpp"
+#include "tcg_dex/tcgdex.hpp"
 
 using pokebot::import::HttpClient;
 using pokebot::import::HttpError;

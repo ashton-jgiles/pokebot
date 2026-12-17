@@ -8,10 +8,10 @@
 
 #include <nlohmann/json.hpp>
 
-#include "catalog.hpp"
-#include "http_client.hpp"
+#include "standard/catalog.hpp"
+#include "tcg_dex/http_client.hpp"
 #include "protocol/lab.hpp"
-#include "tcgdex.hpp"
+#include "tcg_dex/tcgdex.hpp"
 
 namespace pokebot::import {
 

@@ -1,6 +1,6 @@
 # `tools/import/catalog` — the Standard cards, to search
 
-**Files:** [`tools/import/catalog.hpp`](../../../tools/import/catalog.hpp), [`tools/import/catalog.cpp`](../../../tools/import/catalog.cpp)
+**Files:** [`tools/import/standard/catalog.hpp`](../../../tools/import/standard/catalog.hpp), [`tools/import/standard/catalog.cpp`](../../../tools/import/standard/catalog.cpp)
 **Library:** `pokebot_import_lib` · **Namespace:** `pokebot::import`
 
 Every Standard-legal printing in the whole sets of [`data/cards/sets.json`](../../../data/cards/sets.json), grouped

@@ -4,7 +4,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "convert.hpp"
-#include "standard.hpp"
+#include "standard/standard.hpp"
 
 using nlohmann::json;
 using pokebot::CardDataError;

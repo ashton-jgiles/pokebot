@@ -10,8 +10,8 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "convert.hpp"
-#include "set_updates.hpp"
-#include "standard.hpp"
+#include "standard/set_updates.hpp"
+#include "standard/standard.hpp"
 #include "support/card_files.hpp"
 
 using nlohmann::json;

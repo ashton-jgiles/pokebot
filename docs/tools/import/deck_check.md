@@ -1,6 +1,6 @@
 # `tools/import/deck_check` — checking a list as it's written
 
-**Files:** [`tools/import/deck_check.hpp`](../../../tools/import/deck_check.hpp), [`tools/import/deck_check.cpp`](../../../tools/import/deck_check.cpp)
+**Files:** [`tools/import/checks/deck_check.hpp`](../../../tools/import/checks/deck_check.hpp), [`tools/import/checks/deck_check.cpp`](../../../tools/import/checks/deck_check.cpp)
 **Library:** `pokebot_import_lib` · **Namespace:** `pokebot::import`
 
 The check the app's Deck screen (D3) runs on every change to a list: whether it's legal in Standard, and how ready it

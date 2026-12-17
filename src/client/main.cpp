@@ -21,15 +21,15 @@
 #include "cards/db/card_db.hpp"
 #include "core/decklist.hpp"
 #include "core/paths.hpp"
-#include "deck_lab.hpp"
 #include "engine/describe/describe.hpp"
 #include "engine/observation/observation.hpp"
 #include "harness/match.hpp"
 #include "harness/replay/replay.hpp"
-#include "http_client.hpp"
+#include "labs/deck_lab.hpp"
 #include "protocol/lab.hpp"
 #include "protocol/serve.hpp"
 #include "protocol/session.hpp"
+#include "tcg_dex/http_client.hpp"
 
 #ifdef _WIN32
 #ifndef NOMINMAX

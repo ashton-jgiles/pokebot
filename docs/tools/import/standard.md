@@ -1,6 +1,6 @@
 # `tools/import/standard` — coverage of Standard
 
-**Files:** [`tools/import/standard.hpp`](../../../tools/import/standard.hpp), [`tools/import/standard.cpp`](../../../tools/import/standard.cpp)
+**Files:** [`tools/import/standard/standard.hpp`](../../../tools/import/standard/standard.hpp), [`tools/import/standard/standard.cpp`](../../../tools/import/standard/standard.cpp)
 **Library:** `pokebot_import_lib` · **Namespace:** `pokebot::import`
 
 Sorts every card of every set into distinct Standard cards and says which have all their effects. It's how M3b

@@ -1,6 +1,6 @@
 # `tools/import/http_client` — HTTP requests
 
-**Files:** [`tools/import/http_client.hpp`](../../../tools/import/http_client.hpp), [`tools/import/http_client.cpp`](../../../tools/import/http_client.cpp)
+**Files:** [`tools/import/tcg_dex/http_client.hpp`](../../../tools/import/tcg_dex/http_client.hpp), [`tools/import/tcg_dex/http_client.cpp`](../../../tools/import/tcg_dex/http_client.cpp)
 **Library:** `pokebot_import_lib` · **Namespace:** `pokebot::import`
 
 The importer's only network code: "GET this URL and give me the body," and "POST this JSON to it."

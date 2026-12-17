@@ -1,6 +1,6 @@
 # `tools/import/review` — the review sheet for a batch
 
-**Files:** [`tools/import/review.hpp`](../../../tools/import/review.hpp), [`tools/import/review.cpp`](../../../tools/import/review.cpp)
+**Files:** [`tools/import/standard/review.hpp`](../../../tools/import/standard/review.hpp), [`tools/import/standard/review.cpp`](../../../tools/import/standard/review.cpp)
 **Library:** `pokebot_import_lib` · **Namespace:** `pokebot::import`
 
 C3.4's review sheet: what a batch of drafted effects files says, beside the cards' real text, for the user to read in
