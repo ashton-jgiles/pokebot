@@ -43,12 +43,19 @@ namespace pokebot::import {
 
         nlohmann::json set_cards(const std::string& set_code);
 
+        nlohmann::json set_cards_by_id(const std::string& set_id);
+
+        nlohmann::json all_series();
+
+        nlohmann::json series(const std::string& series_id);
+
+        const nlohmann::json& set_detail(const std::string& set_id);
+
         std::vector<std::string> set_codes() const;
 
         int network_requests() const { return network_requests_; }
 
     private:
-        const nlohmann::json& set_detail(const std::string& set_id);
         nlohmann::json cached_get(const std::filesystem::path& cache_file, const std::string& api_path);
         nlohmann::json fetch_with_retries(const std::string& api_path);
         nlohmann::json with_retries(const std::string& what, const std::function<nlohmann::json()>& attempt);

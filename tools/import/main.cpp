@@ -26,6 +26,7 @@
 #include "engine/shared/rng.hpp"
 #include "http_client.hpp"
 #include "review.hpp"
+#include "set_updates.hpp"
 #include "standard.hpp"
 #include "tcgdex.hpp"
 #include "text_check.hpp"
@@ -46,7 +47,9 @@ namespace {
 
     void print_usage() {
         std::cerr << "usage: pokebot-import [--refresh] [--offline] <decklist.txt or directory>...\n"
-                     "       pokebot-import [--refresh] [--offline] --standard [--list-missing]\n"
+                     "       pokebot-import [--refresh] [--offline] --standard [--list-missing] [--new CODE,...]\n"
+                     "       pokebot-import [--offline] --sets\n"
+                     "       pokebot-import [--refresh] [--offline] --rotation [DIRECTORY...]\n"
                      "       pokebot-import [--refresh] [--offline] --check-translations\n"
                      "       pokebot-import [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]\n"
                      "       pokebot-import --card-text [--decks | ID...]\n"
@@ -59,6 +62,13 @@ namespace {
                      "  --list-missing  with --standard: list every effect still missing\n"
                      "  --commit-translations  with --standard: write each card complete by translation an effects\n"
                      "                  file with its translation, marked \"source\": \"translator\"\n"
+                     "  --new CODE,...  with --standard: report the cards first printed in these sets: those with\n"
+                     "                  effects, those the translator completes, completes in part or misses, and\n"
+                     "                  the sentence shapes it couldn't read\n"
+                     "  --sets     download the series again and list the sets not in sets.json, the series not\n"
+                     "             searched yet, and the standard_sets corrections TCGdex no longer needs\n"
+                     "  --rotation  list the imported cards no longer Standard-legal, and every decklist in\n"
+                     "             data/decks, data/archetypes and the directories given that uses one\n"
                      "  --check-translations  translate every hand-written card text and compare it, then all of Standard\n"
                      "  --audit N  print N translated texts of Standard cards, chosen at random\n"
                      "  --seed S   with --audit: the seed of the choice (default 1)\n"
@@ -117,8 +127,188 @@ namespace {
         return whole == 0 ? 0.0 : 100.0 * static_cast<double>(part) / static_cast<double>(whole);
     }
 
+    void print_new_cards(const pokebot::import::NewCards& cards, const std::set<std::string>& codes) {
+        std::cout << "\nNew cards, first printed in";
+        for (const std::string& code : codes) {
+            std::cout << ' ' << code;
+        }
+        const std::size_t total = cards.with_effects.size() + cards.complete.size() + cards.partial.size() + cards.missing.size() + cards.problems.size();
+        std::cout << ": " << total << " distinct cards, and " << cards.reprints << " reprints of cards printed before\n";
+        for (const auto& [label, list] : {std::pair{"with an effects file", &cards.with_effects}, std::pair{"complete by the translator", &cards.complete},
+                                          std::pair{"completed in part", &cards.partial}, std::pair{"missed by the translator", &cards.missing},
+                                          std::pair{"with problems", &cards.problems}}) {
+            std::cout << "  " << list->size() << ' ' << label << '\n';
+        }
+        for (const auto& [label, list] : {std::pair{"Complete by the translator", &cards.complete}, std::pair{"Completed in part", &cards.partial},
+                                          std::pair{"Missed by the translator", &cards.missing}, std::pair{"With problems", &cards.problems}}) {
+            if (list->empty()) {
+                continue;
+            }
+            std::cout << '\n'
+                      << label << ":\n";
+            for (const std::string& card : *list) {
+                std::cout << "  " << card << '\n';
+            }
+        }
+        if (!cards.shapes.empty()) {
+            std::cout << "\nSentences not read, by shape: the cards with it, and those it alone keeps from complete:\n";
+            for (std::size_t i = 0; i < cards.shapes.size() && i < 40; ++i) {
+                std::cout << std::setw(6) << cards.shapes[i].cards << std::setw(6) << cards.shapes[i].alone << "  " << cards.shapes[i].shape << '\n';
+            }
+        }
+    }
+
+    void print_set(const pokebot::import::SetFacts& set) {
+        std::cout << set.name << ", " << (set.release_date.empty() ? "no release date" : set.release_date) << ", " << set.cards << " cards";
+        if (set.legal_cards >= 0) {
+            std::cout << ", " << set.legal_cards << " Standard-legal";
+        }
+        std::cout << " (series " << set.series << ")\n";
+    }
+
+    int run_sets(pokebot::import::HttpClient& http, const pokebot::import::TcgdexOptions& options, const nlohmann::json& corrections) {
+        using namespace pokebot::import;
+        TcgdexOptions fresh = options;
+        fresh.refresh = !options.offline;
+        TcgdexClient live(http, fresh);
+        TcgdexClient cached(http, options);
+        std::ifstream sets_in(options.sets_file, std::ios::binary);
+        if (!sets_in) {
+            throw std::runtime_error("cannot open " + options.sets_file.string());
+        }
+        const nlohmann::json sets_file = nlohmann::json::parse(sets_in);
+        std::set<std::string> known;
+        for (const auto& [code, id] : sets_file.items()) {
+            known.insert(id.get<std::string>());
+        }
+
+        const nlohmann::json series_list = live.all_series();
+        std::vector<SetFacts> sets;
+        for (const std::string& series_id : options.series) {
+            for (const nlohmann::json& set : live.series(series_id).value("sets", nlohmann::json::array())) {
+                const std::string id = set.value("id", "");
+                sets.push_back(set_facts(known.contains(id) ? cached.set_detail(id) : live.set_detail(id), series_id));
+            }
+        }
+        const std::string newest = newest_release(sets_file, sets);
+        for (SetFacts& set : sets) {
+            if (worth_counting(set, sets_file, newest)) {
+                set.legal_cards = count_legal(live.set_cards_by_id(set.id));
+            }
+        }
+        std::vector<CorrectionCheck> checks;
+        for (const nlohmann::json& id : corrections.value("standard_sets", nlohmann::json::array())) {
+            const nlohmann::json cards = live.set_cards_by_id(id.get<std::string>());
+            checks.push_back({id.get<std::string>(), count_legal(cards), static_cast<int>(cards.size()), unmarked_cards(cards)});
+        }
+        const SetUpdate update = compare_sets(sets_file, options.series, series_list, sets, checks);
+
+        std::cout << sets.size() << " sets in the series searched, " << known.size() << " in " << options.sets_file.generic_string() << ", "
+                  << live.network_requests() + cached.network_requests() << " network requests\n";
+        if (update.to_add.empty() && update.without_code.empty() && update.not_standard.empty() && update.new_series.empty() &&
+            update.corrections_to_drop.empty()) {
+            std::cout << "Nothing new.\n";
+            return 0;
+        }
+        if (!update.to_add.empty()) {
+            std::cout << "\nTo add to sets.json, in release order:\n";
+            for (const SetFacts& set : update.to_add) {
+                std::cout << "  \"" << set.code << "\": \"" << set.id << "\",  ";
+                print_set(set);
+            }
+        }
+        if (!update.without_code.empty()) {
+            std::cout << "\nWith Standard-legal cards but no official code; each needs a code chosen:\n";
+            for (const SetFacts& set : update.without_code) {
+                std::cout << "  " << set.id << "  ";
+                print_set(set);
+            }
+        }
+        if (!update.not_standard.empty()) {
+            std::cout << "\nNot marked Standard-legal by TCGdex, released since " << (newest.empty() ? "?" : newest)
+                      << "; a set legal by its official date goes into corrections.json's standard_sets:\n";
+            for (const SetFacts& set : update.not_standard) {
+                std::cout << "  " << set.id << (set.code.empty() ? "" : " " + set.code) << "  ";
+                print_set(set);
+            }
+        }
+        if (!update.new_series.empty()) {
+            std::cout << "\nSeries TCGdex lists after the newest one searched; their sets aren't searched until it's added:\n";
+            for (const auto& [id, name] : update.new_series) {
+                std::cout << "  " << id << "  " << name << '\n';
+            }
+        }
+        if (!update.corrections_to_drop.empty()) {
+            std::cout << "\nstandard_sets corrections TCGdex no longer needs, since it marks the set's cards legal itself:\n";
+            for (const CorrectionCheck& check : update.corrections_to_drop) {
+                std::cout << "  " << check.set_id << "  " << check.legal << " of " << check.cards << " cards marked legal\n";
+                if (!check.unmarked.empty()) {
+                    std::cout << "    still unmarked, each needing its own correction (\"legal\") before this one goes:\n";
+                    for (const std::string& card : check.unmarked) {
+                        std::cout << "      " << card << '\n';
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+
+    int run_rotation(pokebot::import::TcgdexClient& tcgdex, const nlohmann::json& corrections, const std::filesystem::path& generated_dir,
+                     const std::filesystem::path& effects_dir, const std::vector<std::filesystem::path>& folders) {
+        using namespace pokebot;
+        using namespace pokebot::import;
+        const auto sets = read_standard_sets(tcgdex);
+        const Coverage coverage = standard_coverage(sets, corrections, effects_dir);
+        std::vector<CardDef> generated;
+        int unreadable = 0;
+        for (const std::filesystem::path& file : card_files(generated_dir)) {
+            try {
+                std::ifstream in(file, std::ios::binary);
+                generated.push_back(nlohmann::json::parse(in).get<CardDef>());
+            } catch (const std::exception& e) {
+                ++unreadable;
+                std::cout << "  can't read " << file.generic_string() << ": " << e.what() << '\n';
+            }
+        }
+        const Rotation rotation = find_rotation(generated, coverage);
+        std::cout << '\n'
+                  << generated.size() << " imported printings: " << rotation.left.size() << " of cards no longer Standard-legal, " << rotation.kept_by_reprint
+                  << " legal through a reprint\n";
+        for (const auto& [id, name] : rotation.left) {
+            std::cout << "  " << id << ' ' << name << '\n';
+        }
+        std::vector<std::filesystem::path> lists;
+        for (const std::filesystem::path& folder : folders) {
+            add_decklists(folder, lists);
+        }
+        int flagged = 0;
+        std::cout << "\nDecklists that use them, of " << lists.size() << ":\n";
+        for (const std::filesystem::path& list : lists) {
+            Decklist deck;
+            try {
+                deck = load_decklist(list);
+            } catch (const std::exception& e) {
+                std::cout << "  " << list.generic_string() << ": can't read it: " << e.what() << '\n';
+                continue;
+            }
+            const std::vector<std::string> entries = rotated_entries(deck, rotation);
+            if (entries.empty()) {
+                continue;
+            }
+            ++flagged;
+            std::cout << "  " << list.generic_string() << '\n';
+            for (const std::string& entry : entries) {
+                std::cout << "    " << entry << '\n';
+            }
+        }
+        if (flagged == 0) {
+            std::cout << "  none\n";
+        }
+        return unreadable == 0 ? 0 : 1;
+    }
+
     int run_standard(pokebot::import::TcgdexClient& tcgdex, const nlohmann::json& corrections, const std::filesystem::path& generated_dir,
-                     const std::filesystem::path& effects_dir, bool list_missing, bool commit) {
+                     const std::filesystem::path& effects_dir, bool list_missing, bool commit, const std::set<std::string>& new_codes) {
         using namespace pokebot;
         using namespace pokebot::import;
         const auto sets = read_standard_sets(tcgdex);
@@ -186,6 +376,10 @@ namespace {
                     std::cout << "  " << item << '\n';
                 }
             }
+        }
+
+        if (!new_codes.empty()) {
+            print_new_cards(new_cards(coverage, new_codes), new_codes);
         }
 
         const PoolWrite pool = write_pool(sets, corrections, generated_dir);
@@ -387,23 +581,6 @@ namespace {
             std::cout << "  doesn't load: " << card.id << ": " << card.error << '\n';
         }
         return review.failed.empty() ? 0 : 1;
-    }
-
-    std::string sentence_shape(const std::string& sentence) {
-        std::string out;
-        bool digits = false;
-        for (const char c : sentence) {
-            if (std::isdigit(static_cast<unsigned char>(c))) {
-                if (!digits) {
-                    out += '#';
-                }
-                digits = true;
-            } else {
-                out += c;
-                digits = false;
-            }
-        }
-        return out;
     }
 
     std::vector<std::string> translated_parts(const pokebot::CardDef& card, const nlohmann::json& overlay) {
@@ -668,6 +845,9 @@ int main(int argc, char** argv) {
     bool card_text = false;
     bool decks = false;
     bool worklist = false;
+    bool sets_mode = false;
+    bool rotation = false;
+    std::set<std::string> new_codes;
     std::optional<std::filesystem::path> review_file;
     std::vector<std::string> positional;
     std::optional<int> audit;
@@ -689,6 +869,18 @@ int main(int argc, char** argv) {
             card_text = true;
         } else if (arg == "--decks") {
             decks = true;
+        } else if (arg == "--sets") {
+            sets_mode = true;
+        } else if (arg == "--rotation") {
+            rotation = true;
+        } else if (arg == "--new" && i + 1 < argc) {
+            for (const std::string& code : split_list(argv[++i])) {
+                new_codes.insert(code);
+            }
+            if (new_codes.empty()) {
+                print_usage();
+                return 2;
+            }
         } else if (arg == "--worklist") {
             worklist = true;
         } else if (arg == "--review" && i + 1 < argc) {
@@ -720,14 +912,15 @@ int main(int argc, char** argv) {
             positional.push_back(arg);
         }
     }
-    if (!card_text && !worklist && !review_file) {
+    if (!card_text && !worklist && !review_file && !rotation) {
         for (const std::string& arg : positional) {
             add_decklists(arg, decklists);
         }
     }
-    const int modes = (standard ? 1 : 0) + (check_translations ? 1 : 0) + (audit ? 1 : 0) + (card_text ? 1 : 0) + (worklist ? 1 : 0) + (review_file ? 1 : 0);
-    if (modes > 1 || (modes == 0) == decklists.empty() || ((list_missing || commit) && !standard) || (decks && (!card_text || !positional.empty())) || ((seed || !using_words.empty()) && !audit) ||
-        ((worklist || review_file) && !positional.empty())) {
+    const int modes = (standard ? 1 : 0) + (check_translations ? 1 : 0) + (audit ? 1 : 0) + (card_text ? 1 : 0) + (worklist ? 1 : 0) + (review_file ? 1 : 0) +
+                      (sets_mode ? 1 : 0) + (rotation ? 1 : 0);
+    if (modes > 1 || (modes == 0) == decklists.empty() || ((list_missing || commit || !new_codes.empty()) && !standard) || (decks && (!card_text || !positional.empty())) || ((seed || !using_words.empty()) && !audit) ||
+        ((worklist || review_file || sets_mode) && !positional.empty()) || (sets_mode && options.refresh)) {
         print_usage();
         return 2;
     }
@@ -741,7 +934,21 @@ int main(int argc, char** argv) {
         }
         const nlohmann::json corrections = nlohmann::json::parse(corrections_in);
         if (standard) {
-            return run_standard(tcgdex, corrections, generated_dir, effects_dir, list_missing, commit);
+            const std::vector<std::string> codes = tcgdex.set_codes();
+            for (const std::string& code : new_codes) {
+                if (std::find(codes.begin(), codes.end(), code) == codes.end()) {
+                    throw std::runtime_error("--new " + code + ": the set isn't in " + options.sets_file.string());
+                }
+            }
+            return run_standard(tcgdex, corrections, generated_dir, effects_dir, list_missing, commit, new_codes);
+        }
+        if (sets_mode) {
+            return run_sets(http, options, corrections);
+        }
+        if (rotation) {
+            std::vector<std::filesystem::path> folders = {"data/decks", archetypes_dir};
+            folders.insert(folders.end(), positional.begin(), positional.end());
+            return run_rotation(tcgdex, corrections, generated_dir, effects_dir, folders);
         }
         if (check_translations) {
             return run_check_translations(tcgdex, corrections, generated_dir, effects_dir);

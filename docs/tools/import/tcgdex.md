@@ -54,6 +54,10 @@ A card as a decklist names it: `{set_code, number}`, e.g. `{"TWM", 130}`.
 | `std::string card_id(const CardRef&)` | `{"POR", 62}` → `"me03-062"`. Throws if the number isn't in the set |
 | `nlohmann::json card(const CardRef&)` | The full TCGdex card object |
 | `nlohmann::json set_cards(const std::string& set_code)` | Every card of a set, from [one request a page](#whole-sets) |
+| `nlohmann::json set_cards_by_id(const std::string& set_id)` | The same, for a TCGdex set id (`"me07"`), whatever its code |
+| `nlohmann::json all_series()` | TCGdex's list of series (`GET /series`), for [`--sets`](main.md#--sets-new-sets-and-corrections) |
+| `nlohmann::json series(const std::string& series_id)` | A series and its sets (`GET /series/<id>`) |
+| `const nlohmann::json& set_detail(const std::string& set_id)` | A set's detail (`GET /sets/<id>`): name, code, release date, card count, legality |
 | `std::vector<std::string> set_codes() const` | Every set code in `sets.json`, sorted |
 | `int network_requests() const` | Requests made so far, including retries |
 
@@ -77,6 +81,7 @@ data/cards/raw/
 ├── sets/me03.json        one file per set
 ├── bulk/me03.json        a whole set's cards, from set_cards
 ├── series/sv.json        a series' sets, for set codes
+├── series.json           TCGdex's list of series, from all_series
 ├── set-codes.json        the set codes found
 └── cards/POR/me03-062.json   one file per card, in a folder per set code
 ```
@@ -90,7 +95,7 @@ data/cards/raw/
 ## Retries
 
 TCGdex occasionally answers `200 OK` with an **empty body**, and requests can fail outright. A
-response only counts once it parses as a JSON object. Otherwise the request is retried after
+response only counts once it parses as a JSON object (or a list, as `/series` is). Otherwise the request is retried after
 500 ms, then 1 s, up to `max_attempts` tries, and then a `runtime_error` names the URL and the
 last problem.
 
@@ -117,4 +122,5 @@ export, say), the import fails with `unknown set code 'XYZ'`. To find the TCGdex
 [`tests/test_tcgdex.cpp`](../../../tests/test_tcgdex.cpp), tag `[tcgdex]`. It uses a fake
 `HttpClient` and a temporary folder, and covers padded ids, unknown sets and numbers, caching,
 offline mode, retries after empty or failed responses, and giving up; and whole sets in pages, keeping only the set's
-cards, from the cache, offline, and after too many attempts; and set codes found through the series and remembered.
+cards, from the cache, offline, and after too many attempts; and set codes found through the series and remembered; and the series list, a series, a set's detail and a set's cards
+by id, cached, offline and refreshed.

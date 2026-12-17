@@ -64,8 +64,8 @@ namespace pokebot::import {
         }
         if (!found_codes_.contains(set_code) && !series_read_ && !options_.offline) {
             series_read_ = true;
-            for (const std::string& series : options_.series) {
-                const auto detail = cached_get(options_.cache_dir / "series" / (series + ".json"), "/series/" + series);
+            for (const std::string& series_id : options_.series) {
+                const auto detail = series(series_id);
                 for (const auto& set : detail.value("sets", nlohmann::json::array())) {
                     const std::string id = set.at("id").get<std::string>();
                     const auto abbreviation = set_detail(id).value("abbreviation", nlohmann::json());
@@ -130,7 +130,18 @@ namespace pokebot::import {
     }
 
     nlohmann::json TcgdexClient::set_cards(const std::string& set_code) {
-        const std::string sid = set_id(set_code);
+        return set_cards_by_id(set_id(set_code));
+    }
+
+    nlohmann::json TcgdexClient::all_series() {
+        return cached_get(options_.cache_dir / "series.json", "/series");
+    }
+
+    nlohmann::json TcgdexClient::series(const std::string& series_id) {
+        return cached_get(options_.cache_dir / "series" / (series_id + ".json"), "/series/" + series_id);
+    }
+
+    nlohmann::json TcgdexClient::set_cards_by_id(const std::string& sid) {
         const auto cache_file = options_.cache_dir / "bulk" / (sid + ".json");
         if (!options_.refresh && std::filesystem::exists(cache_file)) {
             return read_json_file(cache_file).at("cards");
@@ -171,7 +182,7 @@ namespace pokebot::import {
         const std::string url = std::string(kBaseUrl) + api_path;
         return with_retries("GET " + url, [&] {
             auto j = nlohmann::json::parse(http_.get(url));
-            return j.is_object() ? j : nlohmann::json();
+            return (j.is_object() || j.is_array()) ? j : nlohmann::json();
         });
     }
 

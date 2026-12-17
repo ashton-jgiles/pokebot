@@ -1875,12 +1875,30 @@ machine, so speed is a lab feature, not only a research one.
 | | Goal | Depends on |
 |---|---|---|
 | B1 | JSON protocol: observations, legal actions, events, analysis, and a card view (name, facts, our text) | — |
-| B2 | Anytime search with time budgets, streaming ranked candidates (IS-MCTS, the endgame solver) | — |
-| B3 | A calibrated win probability, so a shown win chance is honest | A2 |
-| B4 | A results store: matchup runs, replays, ratings | — |
+| B2 | Anytime search with time budgets, streaming ranked candidates (IS-MCTS, the endgame solver) ✅ 2026-12-07 | — |
+| B3 | A calibrated win probability, so a shown win chance is honest ✅ 2026-12-07 | A2 |
+| B4 | A results store: matchup runs, replays, ratings ✅ 2026-12-08 | — |
 
 The arena keeps iteration budgets, so its results repeat; time budgets are for live play. The best agents should move in a few
 seconds, on machines slower than the development one.
+
+B2–B4's rules and results were in this section until the roadmap edit of 2026-12-08 (`ab151ec`) took them out; the full
+record is in `git show ab151ec^:docs/roadmap.md`. In short:
+- **B2 (2026-12-07):** IS-MCTS and the endgame solver take `seconds` beside their iteration cap (never stopping before every
+  root plan is tried once), a progress callback at most every 0.25 s and a stop flag; the sim has `--seconds`; `analyze`
+  streams `analysis` messages and the session has a thread-safe `stop()`. Measured: the reference agent (42 iterations)
+  takes about 0.04 s a search on one thread; at 0.5 s a search (about 344 iterations) it scores 67.2% (61.9% to 72.1%)
+  against itself at 42, and no 0.5 s search took over 1 s. So `analyze` and the session's `ismcts` agents search 0.5 s by
+  default, and the arena stays on 42 iterations so its results repeat.
+- **B3 (2026-12-07):** a plan's shown chance of winning is `(1 + mean) / 2`: a fitted map (`σ(2(a·atanh(mean) + b))`) was no
+  better than a = 1, b = 0 at 42 or 344 iterations, and on held-out games the raw map was within about a point (log loss
+  0.4941, calibration error 1.0%). Every analysis plan has `win_chance`. The map is checked at 42 and 344 iterations; a far
+  longer budget may need it measured again.
+- **B4 (2026-12-07 to 08):** a results store of plain files (`runs/<id>/run.json` and `games.jsonl`), each game counted once,
+  runs refused if repeated and marked stale on new card data, checked by playing them back; Bradley–Terry ratings on the
+  Elo scale; the sim's `--store`, `--runs`, `--check-store` and `--ratings`. The first ladder (on the eight decks), against
+  the reference at 0: IS-MCTS at 344 iterations +72 ± 27, at 8 −106 ± 28, flatmc −108 ± 28, planner −273 ± 36, greedy
+  −490 ± 58, random −673 ± 95.
 
 ### C: Card content and the gauntlet
 
@@ -1892,7 +1910,7 @@ seconds, on machines slower than the development one.
 | C4 | A meta gauntlet: the archetypes people play now, each with variants, kept current; a decklist becomes playable cheaply | C2 |
 | C5 | The card-text layer: our text by default, official text only when imported locally | C1 |
 | C6 | The known approximations (M3b's sections): each fixed when a card needs it | ongoing |
-| C7 | Set updates: find new sets on TCGdex, import them, report and draft the new cards, and report rotation | C2 for drafting |
+| C7 | Set updates: find new sets on TCGdex, import them, report and draft the new cards, and report rotation. *Steps 1–3 and 5 ✅ 2026-12-16; step 4 is C3's drafting* | C2 for drafting |
 
 Coverage is the lab's critical path: a deck with unsupported cards can't be tested. Gauntlet lists are entered by hand from public
 results; any automated fetching waits until the source's terms are checked.
@@ -1907,6 +1925,71 @@ results; any automated fetching waits until the source's terms are checked.
 
 Steps 1–3 and 5 need only the existing importer, so they can come before C2. New sets bring new mechanics, and a card that needs a
 new primitive shows up in C2's report. An installed copy gets new effects files with a new installer version.
+
+**C7's rules (2026-12-16, before any code), for steps 1–3 and 5.** Step 4 is C3's drafting, done in C3's batches, so it
+isn't built here. As today, the user runs every command that reaches TCGdex; nothing is downloaded by Claude.
+- **What the importer knows today:** a set code becomes a TCGdex set id through the series it reads (`sv`, `me`, cached in
+  `data/cards/raw/series/` and `set-codes.json`). A printing is in the pool only while TCGdex marks it Standard-legal, or
+  its set is in `corrections.json`'s `standard_sets`. Generated cards carry no legality of their own: the catalog and
+  `write_pool` read it from the cached sets each time, so a deck's legality follows the cache.
+- **Step 1, `pokebot-import --sets`:** downloads the series again (never their cached copies), and TCGdex's list of
+  series. It prints:
+  - every set of the known series that isn't in `sets.json`, with its id, its official code, its name, its release date,
+    its card count and how many of them TCGdex marks Standard-legal, as the lines to add to `sets.json`, in release order;
+  - a set with no official code, so the user gives it one (as `30C` was given);
+  - any series newer than `me`, since its sets aren't searched until it's added to the series list;
+  - every `standard_sets` entry whose cards TCGdex now marks legal itself, as a correction that can go.
+  It changes no file: the user confirms the new entries, and they're added to `sets.json` by hand, as today. A new set
+  TCGdex doesn't mark legal yet waits, or goes into `standard_sets` once it's legal by its official date, as Delta Reign
+  did.
+- **Step 2, the import:** `pokebot-import --standard` downloads a new set on its own, since it isn't cached. `--refresh`
+  is needed once per update for the sets already there, so that legality and cards TCGdex added later are current. It
+  writes the new printings to `generated/`, links reprints to the effects file they share, and writes an effects file for
+  each new distinct card the translator completes (C3: effects are committed, one file per distinct card). Those files
+  are checked like a C3 batch: they load, the stress run passes, and the user reviews a sample against C1's text.
+- **Step 3, `--standard --new CODE,...`:** for the distinct cards whose first printing is in the named sets, it counts
+  those with an effects file (reprints of known cards are counted apart), those the translator completes, completes in
+  part and misses, and names the cards of each. It then lists the sentence shapes the translator couldn't read, most
+  common first, with how many cards each would finish. The shapes are card text, so they go to the terminal only. The
+  partial and missing cards go to C3's worklist, newest set first, and the engine list gets any that need an engine
+  change.
+- **Step 5, `--rotation`:** compares `generated/` with the refreshed sets. A card has left Standard when no printing of
+  it is legal any more; a printing that left with a legal reprint hasn't. It lists those cards, then each deck in
+  `data/decks/`, each archetype list and variant in `data/archetypes/`, and each list in any directory given after it,
+  that uses one, with the cards and counts. The app's saved decks aren't scanned: the Deck screen already marks those
+  cards not legal once the cache is refreshed. Rotated cards keep their `generated/` and effects files, since replays and
+  the results store name them; nothing is deleted.
+- **Tests:** with saved TCGdex answers and no network:
+  - finding new sets, codeless sets, new series and corrections that can go;
+  - the new-card counts;
+  - rotation, with a reprint that keeps a card legal and a deck that's flagged.
+  The functions that compare are pure, so they're tested apart from the client.
+- **Done when:** the user has run `--sets` and `--rotation` on today's TCGdex, and each report has been read and acted on
+  (new entries in `sets.json`, corrections dropped, decks fixed); and the new sets' cards are imported and reported by
+  `--new`.
+- **Built (2026-12-16), not yet checked:** [`set_updates`](tools/import/set_updates.md) holds the pure functions, and
+  [`pokebot-import`](tools/import/main.md) has `--sets`, `--standard --new CODE,...` and `--rotation [DIRECTORY...]`.
+  The TCGdex client gained `all_series`, `series`, `set_detail` and `set_cards_by_id`, and accepts a list as an answer
+  (`/series` is one). `sentence_shape` moved from the command into `set_updates`. A set is new when TCGdex's series
+  has it, `sets.json` doesn't, and it's no older than the newest set there, and its cards are counted. A card is new when every printing of it is in the named sets. Tests:
+  `test_set_updates.cpp` (5) and one more in `test_tcgdex.cpp`, 749 in all.
+- **First run (2026-12-16), all tests passing:** `--rotation` found nothing that has left Standard (3,398 printings, 8
+  legal through a reprint, none of 111 decklists flagged). `--sets` found no new set, but showed two faults, both fixed:
+  - TCGdex marks every set `legal.standard: false`, the 21 legal ones included, so a new set would never have been
+    counted. The set's flag isn't read any more; the cards' flags are.
+  - The filter used the oldest set in `sets.json`, the 2023 promos, so the rotated G sets, `mfb` and `30th-c` were
+    listed as "not marked legal". It now uses the newest (DLR, 2026-11-06).
+
+  It also found that TCGdex now marks 140 of DLR's 141 cards legal; the one it doesn't is Growing Grass Energy
+  (DLR-133). So `standard_sets` can lose `me06` only once that card has its own correction setting `legal`, and the
+  report now names such cards.
+- **The tests after the fix:** 748 of 749 passed. B2's session test failed checking that the default 0.5 s analysis runs
+  more than 42 iterations: under the full debug run's load (620 s) it ran 40. That's how fast the machine was, not the
+  budget, which `seconds >= 0.5` already checks, so the test now asks only for at least one iteration.
+- **Checked (2026-12-16):** all 749 tests pass. `--sets` on today's TCGdex finds no new set, no new series and nothing
+  outside `sets.json` worth listing; only `me06` in `standard_sets`, with Growing Grass Energy (DLR-133) still
+  unmarked. `--rotation` finds nothing that has left Standard. `--new` waits for the next set. Left open: whether `me06`
+  gives way to a card correction on DLR-133, or stays until TCGdex marks that card too.
 
 **C3's rules (2026-12-10, before any code).** The first real deck built in the app (2026-12-09) needed an import, a
 correction for a set TCGdex doesn't mark legal yet, two effects files from text the user typed, and an engine change, before
@@ -3638,7 +3721,8 @@ themselves (cards ask about them), but a player needs to see them to know what s
 2. **A first app:** D1, D2 and D3.
 3. **Coverage (moved up, 2026-12-10):** C3, with C2's drafting and C1 built inside it, so a pasted Standard deck is ready
    at once; then B2, with C7's steps 1–3 and 5.
-4. **The lab's core:** D4 (prepared mode first), B4, D6 and D7, then B3 and D5.
+4. **The lab's core:** D4 (prepared mode first), B4, D6 and D7, then B3 and D5. (B2, B3 and B4 were done early, 2026-12-07
+   to 08.)
 5. **The gauntlet:** C4 and the rest of C7 (with the translator's sentence shapes from C2); E1 and E2 (honest mode); D8.
 6. **Depth and release:** D9, E3, E4 and D10, then D11.
 
@@ -3646,17 +3730,20 @@ Tracks C and D can run side by side from phase 2. The engine stays the only plac
 
 ### Where it stands (2026-12-16)
 
-- **Done:** A1–A4; B1 (the protocol and `Session`); D1–D3 (the app: shell, watch and review, the Deck screen); C1 (the text
+- **Done:** A1–A4; B1–B4 (the protocol and `Session`, time budgets and streamed analysis, the shown win chance, the results
+  store and ratings); D1–D3 (the app: shell, watch and review, the Deck screen); C1 (the text
   writer, built as C3.3) and C3: every Standard card (H–J regulation marks, Delta Reign included) has effects, the engine list
   and text list are empty, and C3's scaffolding is gone. The card data is in a folder per set (`generated/<SET>/`,
   `effects/<SET>/`, `raw/cards/<SET>/`). Every non-Mega Pokémon ex has its Tera check recorded (`rules`), and Ancient and Future
-  are tagged in `corrections.json`. The Tera rules have tests on the real cards, and the app shows Tera, Ancient and Future.
+  are tagged in `corrections.json`. The Tera rules have tests on the real cards, and the app shows Tera, Ancient and Future. C7's
+  set updates (steps 1–3 and 5): `pokebot-import --sets`, `--standard --new` and `--rotation`, first run 2026-12-16.
 - **Started:** C4. 26 real decks in `data/decks/` and 85 archetype lists (at least three a deck), entered by hand; the first runs
   with them found and fixed three engine bugs (a second request for a new Active, a question asked twice, a game left with
   nothing to decide after a Checkup Ability's question).
-- **Next, by the phases:** the rest of phase 3, B2 (anytime search with time budgets) with C7's steps 1–3 and 5; then phase 4,
-  the lab's core (D4 with prepared mode, B4, D6, D7). The 26 decks change every deck-against-deck number measured on the
-  eight (the A1 baseline, A2's fit): a new baseline comes first wherever one is compared against.
+- **Next, by the phases:** phase 4, the lab's core (D4
+  with prepared mode, D6, D7, then D5). The 26 decks change every deck-against-deck number measured on the eight (the A1
+  baseline, A2's fit, B2's 0.5 s measurement, B3's map, B4's ladder): a new baseline comes first wherever one is compared
+  against.
 
 ## Known gaps and notes
 

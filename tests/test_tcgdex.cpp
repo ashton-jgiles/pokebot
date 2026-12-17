@@ -233,3 +233,39 @@ TEST_CASE("finds a set code that isn't in sets.json through the series, and reme
         CHECK(http.calls == 0);
     }
 }
+
+TEST_CASE("reads the series list, a series, a set's detail and a set's cards by id, cached until refreshed", "[tcgdex]") {
+    TempDir dir;
+    {
+        FakeHttp http;
+        http.queue("/series", R"([{"id": "sv", "name": "Scarlet & Violet"}, {"id": "me", "name": "Mega Evolution"}])");
+        http.queue("/series/me", R"({"id": "me", "sets": [{"id": "me07"}]})");
+        http.queue("/sets/me07", R"({"id": "me07", "name": "New Set", "cards": []})");
+        http.queue_post(R"({"data": {"cards": [{"id": "me07-001", "name": "A"}]}})");
+        TcgdexClient client(http, test_options(dir));
+        CHECK(client.all_series().size() == 2);
+        CHECK(client.series("me").at("sets").size() == 1);
+        CHECK(client.set_detail("me07").at("name") == "New Set");
+        CHECK(client.set_cards_by_id("me07").size() == 1);
+        CHECK(http.calls == 4);
+    }
+    {
+        FakeHttp http;
+        auto options = test_options(dir);
+        options.offline = true;
+        TcgdexClient client(http, options);
+        CHECK(client.all_series().size() == 2);
+        CHECK(client.series("me").at("sets").size() == 1);
+        CHECK(client.set_cards_by_id("me07").size() == 1);
+        CHECK(http.calls == 0);
+    }
+    {
+        FakeHttp http;
+        http.queue("/series", R"([{"id": "sv"}, {"id": "me"}, {"id": "zz"}])");
+        auto options = test_options(dir);
+        options.refresh = true;
+        TcgdexClient client(http, options);
+        CHECK(client.all_series().size() == 3);
+        CHECK(http.calls == 1);
+    }
+}

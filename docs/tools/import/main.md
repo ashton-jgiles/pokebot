@@ -11,7 +11,9 @@ Run from the repository root; all paths are relative to it.
 
 ```bash
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] <decklist.txt or directory>...
-./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --standard [--list-missing] [--commit-translations]
+./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --standard [--list-missing] [--commit-translations] [--new CODE,...]
+./build/debug/tools/import/pokebot-import.exe [--offline] --sets
+./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --rotation [DIRECTORY...]
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --check-translations
 ./build/debug/tools/import/pokebot-import.exe [--refresh] [--offline] --audit N [--seed S] [--using WORD,...]
 ./build/debug/tools/import/pokebot-import.exe --card-text [--decks | ID...]
@@ -30,6 +32,9 @@ A directory stands for every `.txt` decklist in it and its subdirectories, in so
 | `--standard` | Instead of decklists: [the coverage report](#--standard-the-coverage-report) |
 | `--list-missing` | With `--standard`: list every effect still missing |
 | `--commit-translations` | With `--standard`: [commit](standard.md#committed-translations) each card complete by translation as an effects file, after writing the pool |
+| `--new CODE,...` | With `--standard`: [report the new cards](#--new-the-new-cards) first printed in these sets of `sets.json` |
+| `--sets` | Instead of decklists: [list new sets](#--sets-new-sets-and-corrections), new series and corrections that can go |
+| `--rotation [DIRECTORY...]` | Instead of decklists: [list the cards that left Standard](#--rotation-cards-that-left-standard) and the decklists that use them |
 | `--check-translations` | Instead of decklists: [check the translator](#--check-translations) |
 | `--card-text [ID...]` | Instead of decklists: [write card text and read it back](#--card-text-written-text-read-back), for these cards or all |
 | `--decks` | With `--card-text`, instead of ids: the cards of `data/decks` and `data/archetypes`, printing only their parts with a disagreement |
@@ -152,6 +157,80 @@ The pool: ... printings written to data/cards/generated, ... already there and k
 ```
 
 With `--offline` it uses the cached sets only. It exits with 1 if a printing couldn't be written, and 0 otherwise.
+
+## `--sets`: new sets and corrections
+
+C7's step 1. Downloads TCGdex's series list (`/series`) and each searched series (`sv`, `me`) again, never from the
+cache, then each set's detail: from the cache for the sets in `sets.json`, fresh for the others. For each set not in
+`sets.json` released on or after the newest one there, it downloads its cards to count those TCGdex marks
+Standard-legal (they stay cached for the import); a set's own `legal` flag is `false` for every set, so it isn't read. It also downloads, fresh, the cards of every set
+in `corrections.json`'s `standard_sets`. [`compare_sets`](set_updates.md#new-sets) sorts what it found:
+
+```
+24 sets in the series searched, 21 in data/cards/sets.json, 31 network requests
+
+To add to sets.json, in release order:
+  "XYZ": "me07",  New Set, 2027-01-29, 190 cards, 180 Standard-legal (series me)
+
+With Standard-legal cards but no official code; each needs a code chosen:
+  ...
+Not marked Standard-legal by TCGdex, released since 2026-11-06; a set legal by its official date goes into corrections.json's standard_sets:
+  ...
+Series TCGdex lists after the newest one searched; their sets aren't searched until it's added:
+  ...
+standard_sets corrections TCGdex no longer needs, since it marks the set's cards legal itself:
+  me06  140 of 141 cards marked legal
+    still unmarked, each needing its own correction ("legal") before this one goes:
+      me06-133 Growing Grass Energy
+```
+
+or `Nothing new.` It changes no file: the new entries are added to `sets.json` by hand once confirmed. `--refresh` isn't
+allowed with it (it always downloads what it compares); with `--offline` it compares the cache. It exits with 0.
+
+After adding a set, import it with `--standard` (a new set isn't cached, so it's downloaded); `--refresh` once per
+update brings the sets already there up to date (legality, and cards TCGdex added later).
+
+## `--new`: the new cards
+
+C7's step 3, with `--standard`: after the coverage table, [`new_cards`](set_updates.md#new-cards) reports the distinct
+cards first printed in the named sets (each must be in `sets.json`):
+
+```
+New cards, first printed in XYZ: 150 distinct cards, and 40 reprints of cards printed before
+  20 with an effects file
+  70 complete by the translator
+  35 completed in part
+  25 missed by the translator
+  0 with problems
+
+Complete by the translator:
+  XYZ-3 ...
+...
+Sentences not read, by shape: the cards with it, and those it alone keeps from complete:
+     9     6  ...
+```
+
+The shapes are card text: they go to the terminal only. Cards completed in part or missed are drafted as
+[C3's batches](../../roadmap.md) from the [worklist](#--worklist-the-cards-still-to-draft).
+
+## `--rotation`: cards that left Standard
+
+C7's step 5. Reads the sets of `sets.json` as `--standard` does (run `--standard --refresh` first, so legality is
+current), then [`find_rotation`](set_updates.md#rotation) compares every card in `generated/` with them:
+
+```
+2412 imported printings: 12 of cards no longer Standard-legal, 80 legal through a reprint
+  OLD-2 ...
+
+Decklists that use them, of 64:
+  data/decks/some-deck.txt
+    2 ... OLD 2
+```
+
+The decklists are those in `data/decks/`, `data/archetypes/` (every list and variant) and each directory given. The
+app's saved decks aren't scanned: the Deck screen marks rotated cards not legal once the cache is refreshed. Nothing is
+deleted, since replays and the results store name rotated cards. It exits with 1 if a card in `generated/` can't be
+read, and 0 otherwise.
 
 ## `--check-translations`
 
@@ -285,7 +364,8 @@ M3b's audits are run with it and checked by hand, each text against its effects.
 | `data/cards/sets.json` | read | yes |
 | `data/cards/corrections.json` | read | yes |
 | `data/cards/raw/bulk/` | read + write with `--standard` (cache) | no |
-| `data/cards/raw/series/`, `data/cards/raw/set-codes.json` | read + write when a set code isn't in `sets.json` (cache) | no |
+| `data/cards/raw/series/`, `data/cards/raw/set-codes.json` | read + write when a set code isn't in `sets.json` (cache); `--sets` rewrites the series | no |
+| `data/cards/raw/series.json` | write with `--sets` (TCGdex's series list) | no |
 | `data/archetypes/` | checked for a folder for each deck | yes |
 | `data/cards/raw/` | read + write (cache) | no |
 | `data/cards/generated/` | write (cards, `same_as` and `translation`); with `--standard`, every Standard printing | no |
