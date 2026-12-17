@@ -36,7 +36,7 @@ an action's `kind`, a card's `stage`) are left as strings, since the engine name
 them; `EndedBy` and `AgentName` are spelled out, since the UI will choose by them. A `Viewer` is 0, 1 or
 `"both"`; `Review` and `ReviewStep` are `review`'s reply. `DeckCheck`, `CatalogCard`, `CatalogState` and
 `ImportReport` are the deck requests' replies, and a `Deck` from `decks` may carry its `check`.
-`kProtocolVersion` is the version these types describe (3, with the deck requests), for checking `hello`.
+`kProtocolVersion` is the version these types describe (4, with prepared agents and stoppable agent turns), for checking `hello`.
 
 ## Tests
 

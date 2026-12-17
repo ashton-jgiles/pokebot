@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <random>
 #include <set>
@@ -54,6 +55,7 @@ namespace {
         std::unique_ptr<DeckModel> model;
         ImportedText text;
         std::vector<Json> sent;
+        std::function<void(const Json&)> on_sent;
         std::unique_ptr<Session> session;
 
         Json send(const Json& request) { return session->handle(request); }
@@ -70,7 +72,12 @@ namespace {
         made->model = std::make_unique<DeckModel>(*made->library);
         Lab* self = made.get();
         made->session = std::make_unique<Session>(made->real->db, *made->model, std::move(folders), made->text,
-                                                  [self](const Json& message) { self->sent.push_back(message); });
+                                                  [self](const Json& message) {
+                                                      self->sent.push_back(message);
+                                                      if (self->on_sent) {
+                                                          self->on_sent(message);
+                                                      }
+                                                  });
         return made;
     }
 
@@ -118,6 +125,15 @@ namespace {
                 strings(item, found);
             }
         }
+    }
+
+    long long end_turn_choice(const Json& actions) {
+        for (std::size_t i = 0; i < actions.size(); ++i) {
+            if (actions[i]["kind"] == "end_turn") {
+                return static_cast<long long>(i);
+            }
+        }
+        return 0;
     }
 
     Json to_main_phase(Lab& made, Json reply, std::mt19937& rng) {
@@ -573,4 +589,100 @@ TEST_CASE("stop ends an advance between actions", "[protocol]") {
     REQUIRE(reply["ok"] == true);
     CHECK(reply["ended_by"].is_null());
     CHECK(reply["decision"] > 0);
+}
+
+TEST_CASE("a prepared IS-MCTS agent's model is exactly its opponent's list, only IS-MCTS can be prepared, and review names it", "[protocol]") {
+    const auto made = lab();
+    if (!made) {
+        SKIP("no card data");
+    }
+    const pokebot::Decklist& list = made->real->deck("dragapult");
+    const ArchetypeLibrary library = pokebot::protocol::prepared_library(list, "dragapult.txt", made->real->db);
+    REQUIRE(library.size() == 1);
+    CHECK(library.lists()[0].archetype == "prepared");
+    CHECK(library.lists()[0].variant == "dragapult.txt");
+    CHECK(library.lists()[0].list == list);
+    int cards = 0;
+    for (const auto& card : library.lists()[0].cards) {
+        cards += card.count;
+    }
+    CHECK(cards == 60);
+
+    const auto start = [&](const Json& opponent) {
+        return made->send(Json{{"type", "new_game"}, {"decks", Json::array({"dragapult", "basic-box"})}, {"players", Json::array({person(), opponent})}, {"seed", 52}});
+    };
+    Json greedy = agent("greedy");
+    greedy["prepared"] = true;
+    CHECK(mentions(error_of(start(greedy)), "only an ismcts agent can be prepared"));
+    Json wrong = agent("ismcts");
+    wrong["prepared"] = "yes";
+    CHECK(mentions(error_of(start(wrong)), "true or false"));
+    Json me = person();
+    me["prepared"] = true;
+    CHECK(mentions(error_of(made->send(Json{{"type", "new_game"}, {"decks", Json::array({"dragapult", "basic-box"})}, {"players", Json::array({me, agent("greedy")})}, {"seed", 52}})),
+                   "only an ismcts agent can be prepared"));
+
+    Json prepared = agent("ismcts");
+    prepared["iterations"] = 20;
+    prepared["prepared"] = true;
+    Json reply = start(prepared);
+    REQUIRE(reply["ok"] == true);
+    std::mt19937 rng(52);
+    reply = to_main_phase(*made, reply, rng);
+    reply = made->send(Json{{"type", "act"}, {"decision", reply["decision"]}, {"choice", end_turn_choice(reply["actions"])}});
+    REQUIRE(reply["ok"] == true);
+    const Json review = made->send(Json{{"type", "review"}});
+    REQUIRE(review["ok"] == true);
+    CHECK(!review["players"][std::size_t{0}].contains("prepared"));
+    CHECK(review["players"][std::size_t{1}]["prepared"] == true);
+    CHECK(review["players"][std::size_t{1}]["agent"] == "ismcts");
+}
+
+TEST_CASE("stop ends an agent's turn inside act, and advance carries on to the person's decision with the same game", "[protocol]") {
+    const auto made = lab();
+    if (!made) {
+        SKIP("no card data");
+    }
+    Json searching = agent("ismcts");
+    searching["iterations"] = 30;
+    const Json start{{"type", "new_game"}, {"decks", Json::array({"dragapult", "basic-box"})}, {"players", Json::array({person(), searching})}, {"seed", 51}};
+
+    const auto to_end_of_turn = [&](bool stopping) {
+        Json reply = made->send(start);
+        REQUIRE(reply["ok"] == true);
+        std::mt19937 rng(51);
+        reply = to_main_phase(*made, reply, rng);
+        REQUIRE(reply["ended_by"].is_null());
+        const long long decision = reply["decision"].get<long long>();
+        if (stopping) {
+            made->on_sent = [&made](const Json& message) {
+                if (message["type"] == "action" && message["player"] == 1) {
+                    made->session->stop();
+                }
+            };
+        }
+        reply = made->send(Json{{"type", "act"}, {"decision", decision}, {"choice", end_turn_choice(reply["actions"])}});
+        made->on_sent = nullptr;
+        REQUIRE(reply["ok"] == true);
+        return std::pair{decision, reply};
+    };
+
+    const auto [plain_decision, plain] = to_end_of_turn(false);
+    REQUIRE(plain["ended_by"].is_null());
+    REQUIRE(plain["decision"].get<long long>() > plain_decision + 2);
+
+    const auto [stopped_decision, stopped] = to_end_of_turn(true);
+    CHECK(stopped_decision == plain_decision);
+    CHECK(stopped["decision"] == plain_decision + 2);
+    CHECK(stopped["actions"].empty());
+    CHECK(stopped["ended_by"].is_null());
+    CHECK(stopped["view"]["decision"]["player"] == 1);
+    CHECK(mentions(error_of(made->send(Json{{"type", "act"}, {"decision", stopped["decision"]}, {"choice", 0}})), "isn't yours"));
+
+    const Json carried = made->send(Json{{"type", "advance"}, {"turn", true}});
+    REQUIRE(carried["ok"] == true);
+    CHECK(carried["decision"] == plain["decision"]);
+    CHECK(carried["view"] == plain["view"]);
+    CHECK(carried["actions"] == plain["actions"]);
+    CHECK(made->send(Json{{"type", "advance"}})["ok"] == false);
 }

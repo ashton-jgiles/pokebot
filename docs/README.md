@@ -95,6 +95,7 @@ legal actions.
 | | [bridge.md](src/app/bridge.md) | Between the window and the session: requests in order on a thread of their own, `stop` at once |
 | `ui` | [README.md](../ui/README.md) | The app's web UI: setting it up, testing and building it, and its files |
 | | [protocol.md](ui/protocol.md) | The protocol's types and the `Engine` every screen talks through |
+| | [play.md](ui/play.md) | The Play screen: your deck against an agent, its strength and what it knows |
 | | [watch.md](ui/watch.md) | The Watch screen: starting a game, the controls, the board, and its tests |
 | | [review.md](ui/review.md) | A game's review (the chart, the slider, the biggest falls, saving) and the Replays screen |
 | | [decks.md](ui/decks.md) | The Deck screen: pasting, editing and searching, the check, importing and saving |

@@ -3698,6 +3698,75 @@ themselves (cards ask about them), but a player needs to see them to know what s
   test: Pokémon a test puts in play directly aren't known to the viewer until `detail::note_visible` runs, so the view
   had no Active; the test now calls it.
 
+**D4's rules (2026-12-16, before any code):**
+- **What it is:** a Play screen where you play one of your decks against an agent: you pick your deck, its deck, how
+  strong it is, how long it thinks, and whether it knows your list. The session already lets a person play (`new_game`
+  with a person, `act`); D4 adds prepared mode, makes an agent's turn stoppable, and builds the screen. Nothing in the
+  engine changes, and the agents play as now unless prepared.
+- **Two opponent modes, prepared first.** *Prepared:* the agent is told your list exactly. An IS-MCTS player takes
+  `"prepared": true`, and its deck model is then a library of one list, its opponent's deck as it was dealt, so every
+  world it deals the opponent's unseen cards from is your real list. *Library* (as now): it guesses your list from the
+  archetype library, which suits a deck from `data/decks` (each has its archetype folder) and misleads it for your own
+  lists until E2. Honest mode, inferring a list outside the library, is E2's and isn't in D4. Until then the Play
+  screen has prepared on by default and says, either way, what the agent knows. `prepared` on any other agent is
+  refused, since only IS-MCTS deals worlds. A prepared game's `review` names it (`"prepared": true` on that player),
+  and its replay plays back as any other, since a replay records actions, not searches.
+- **Strength:** the screen offers four levels, each an agent the session has, with its measured Elo from B4's ladder
+  beside it (the reference, IS-MCTS at 42 iterations, at 0; measured agent against agent on the eight decks, so a
+  guide, not a measure against people):
+  - *Beginner:* greedy (−490);
+  - *Casual:* planner (−273);
+  - *Strong:* IS-MCTS, 0.5 s a decision (+72, as 344 iterations);
+  - *Custom:* any agent the session has, and for IS-MCTS its seconds a decision (0.1 to 10).
+
+  The levels and their numbers are in one tested module, so they're changed in one place when B4's ladder is run on
+  the 26 decks.
+- **Your seat:** random by default (the player who goes first is the engine's coin flip either way), or player 0 or 1.
+  A seed can be given, so a game can be played again with the same shuffle and coin flips.
+- **Playing:** the board is D2's, drawn from your view only, so it shows nothing you couldn't see. When it's your
+  decision, the decision's text and your legal actions are shown as buttons, grouped by kind in the engine's order (an
+  action is chosen by its place, as `act` takes it); there's no dragging or clicking on cards in D4. Analysis isn't
+  offered while you play: that's D5.
+- **The agent's turn:** with a person, `act` plays the agents until you decide or the game ends, and each action comes
+  as an event while it does. The screen shows the events one at a time at a chosen pace (at once, 0.5 s or 1 s each),
+  in a log beside the board, so you can follow its turn, and your next choice waits until the last one is shown.
+- **Stopping:** `stop()` now also ends the agents' play inside `new_game` and `act`, after the action under way, as it
+  does `advance`; the reply is then the game's state with the agent still to decide. In a person's game, `advance` is
+  allowed whenever it isn't the person's decision, and with `"turn": true` or no count it plays the agents until the
+  person decides or the game ends. So closing the window during the agent's turn waits for one decision at most, and a
+  client that stopped can carry on. This changes when `act` answers, so the protocol becomes version 4.
+- **The end:** the result, then D2's review of the game from your side (your view only, with e across it and your
+  biggest falls) and saving it as a replay. *Play again* starts the same setup with a new seed, *Rematch* with the same
+  seed.
+- **Which decks:** your deck is any deck `decks` lists; one that isn't legal or ready is shown but can't be picked, with
+  its check's reason. The agent's deck is any deck too, or *a random data deck*.
+- **Tests:** in C++, a prepared IS-MCTS agent's model holds exactly the opponent's list, `prepared` on another agent is
+  refused, and `review` names it; `stop()` from another thread ends an `act` during an agent's turn, and `advance`
+  then carries on to the person's decision, with the game the same as one played without stopping; the existing
+  person-game tests hold. In the UI: the strength levels, the event pacing and the grouping of actions, as tested
+  functions.
+- **Slices:** D4.1 the protocol (prepared, stopping `act`, `advance` in a person's game, version 4), with tests; D4.2
+  the Play screen's setup and the levels module; D4.3 playing: the board, the actions, the paced log; D4.4 the end:
+  the review, saving, play again and rematch.
+- **Checks:** every C++ and UI test passes; the references repeat exactly, since no agent changes unless prepared; a
+  whole game played in the app against each level, prepared and not; closing the window during the agent's turn is
+  quick.
+- **D4.1 (2026-12-16), built, not yet checked:** the [session](src/protocol/session.md)'s `"prepared": true` for an
+  IS-MCTS player (its own deck model over `prepared_library`, a library of the opponent's one list, kept by the game;
+  refused on anyone else; named in `review`); `stop()` ending the agents inside `new_game` and `act` after the action
+  under way; `advance` in a person's game playing the agents to the person's decision (or `actions` of them). Protocol
+  version 4, in C++ and the UI's types (`Player.prepared`, `ReviewPlayer`). 2 tests: the stop is sent from the event
+  callback after the agent's first action, so it lands at the same place every run. 751 in all.
+- **D4.1 checked (2026-12-16):** all 751 tests pass, and the UI's tests and build.
+- **D4.2 (2026-12-16), built, not yet checked:** the [Play screen](ui/play.md)'s setup, first in the screens bar and
+  where the app opens: your deck and its deck (unplayable ones greyed out with the reason; its deck can be a random
+  playable data deck), the four levels with their Elo and what it means, Custom's agent and seconds, prepared (on, for
+  IS-MCTS only) with what the agent knows, your seat and a seed. Starting shows the board where you first decide. The
+  logic is in `play.ts` (8 UI tests); the component is `PlayScreen.tsx`, since `Play.tsx` and `play.ts` would both
+  resolve as `./play` on Windows. The type-check passes.
+- **D4.2 checked (2026-12-16):** in the app, a game against Strong from a random data deck starts with the person in a
+  random seat and stops at their first decision (choose who goes first), the board from their side only.
+
 ### E: Model research
 
 | | Goal | Depends on |
@@ -3740,7 +3809,7 @@ Tracks C and D can run side by side from phase 2. The engine stays the only plac
 - **Started:** C4. 26 real decks in `data/decks/` and 85 archetype lists (at least three a deck), entered by hand; the first runs
   with them found and fixed three engine bugs (a second request for a new Active, a question asked twice, a game left with
   nothing to decide after a Checkup Ability's question).
-- **Next, by the phases:** phase 4, the lab's core (D4
+- **Next, by the phases:** phase 4, the lab's core (D4, its rules written 2026-12-16,
   with prepared mode, D6, D7, then D5). The 26 decks change every deck-against-deck number measured on the eight (the A1
   baseline, A2's fit, B2's 0.5 s measurement, B3's map, B4's ladder): a new baseline comes first wherever one is compared
   against.

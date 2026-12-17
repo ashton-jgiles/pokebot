@@ -132,6 +132,17 @@ namespace pokebot::protocol {
             return "unknown";
         }
 
+        bool prepared_of(const Json& player) {
+            if (!player.is_object() || !player.contains("prepared")) {
+                return false;
+            }
+            const bool prepared = flag(player, "prepared");
+            if (prepared && (!player.contains("agent") || player.at("agent") != "ismcts")) {
+                throw ProtocolError("only an ismcts agent can be prepared: only it deals the opponent's unseen cards");
+            }
+            return prepared;
+        }
+
         std::unique_ptr<Agent> make_agent(const Json& player, std::uint64_t seed, const DeckModel& model) {
             if (!player.is_object()) {
                 throw ProtocolError("a player is an object with a 'kind'");
@@ -247,6 +258,8 @@ namespace pokebot::protocol {
         GameState state;
         GameState start;
         std::uint64_t seed = 0;
+        std::array<std::unique_ptr<ArchetypeLibrary>, kPlayers> prepared_libraries;
+        std::array<std::unique_ptr<DeckModel>, kPlayers> prepared_models;
         std::array<std::unique_ptr<Agent>, kPlayers> agents;
         std::array<ReplayPlayer, kPlayers> players;
         std::vector<Action> actions;
@@ -256,7 +269,14 @@ namespace pokebot::protocol {
 
         bool finished() const { return state.is_over() || decision >= kMaxActions; }
         bool persons_turn() const { return !opened && !finished() && agents[state.decision().player] == nullptr; }
+        bool has_person() const { return agents[0] == nullptr || agents[1] == nullptr; }
     };
+
+    ArchetypeLibrary prepared_library(const Decklist& opponent, const std::string& name, const CardDB& db) {
+        ArchetypeLibrary library;
+        library.add("prepared", name, opponent, db);
+        return library;
+    }
 
     Session::Session(const CardDB& db, const DeckModel& model, std::vector<DeckFolder> decks, const CardTextSource& text, Send send,
                      std::filesystem::path replays)
@@ -443,7 +463,14 @@ namespace pokebot::protocol {
         game->players[1] = ReplayPlayer{utf8(second_path.filename()), {}, second};
         int person = -1;
         for (std::size_t p = 0; p < game->agents.size(); ++p) {
-            game->agents[p] = make_agent(players[p], seed * 2 + p, *game->model);
+            const DeckModel* model = game->model.get();
+            if (prepared_of(players[p])) {
+                const std::size_t other = 1 - p;
+                game->prepared_libraries[p] = std::make_unique<ArchetypeLibrary>(prepared_library(game->players[other].deck, game->players[other].deck_name, *db_));
+                game->prepared_models[p] = std::make_unique<DeckModel>(*game->prepared_libraries[p]);
+                model = game->prepared_models[p].get();
+            }
+            game->agents[p] = make_agent(players[p], seed * 2 + p, *model);
             game->players[p].agent = agent_name(players[p]);
             if (game->agents[p] == nullptr) {
                 if (person >= 0) {
@@ -458,6 +485,7 @@ namespace pokebot::protocol {
         }
         game_ = std::move(game);
         if (person >= 0) {
+            stop_ = false;
             play_agents();
         }
         Json reply{{"seed", seed}, {"viewer", viewer_json(game_->viewer)}};
@@ -492,6 +520,7 @@ namespace pokebot::protocol {
         if (choice < 0 || choice >= static_cast<long long>(legal.size())) {
             throw ProtocolError("'choice' must be from 0 to " + std::to_string(legal.size() - 1));
         }
+        stop_ = false;
         play(legal[static_cast<std::size_t>(choice)]);
         play_agents();
         return state();
@@ -512,7 +541,7 @@ namespace pokebot::protocol {
         if (to_turn_end && request.contains("actions")) {
             throw ProtocolError("give 'actions' or 'turn', not both");
         }
-        long long actions = 1;
+        long long actions = current.has_person() ? kMaxActions : 1;
         if (request.contains("actions")) {
             actions = integer(request, "actions");
             if (actions < 1 || actions > kMaxActions) {
@@ -522,7 +551,7 @@ namespace pokebot::protocol {
         stop_ = false;
         const auto turn = current.state.turn;
         for (long long played = 0; !current.finished() && !current.persons_turn() && !stop_; ++played) {
-            if (to_turn_end ? current.state.turn != turn : played == actions) {
+            if ((to_turn_end && !current.has_person()) ? current.state.turn != turn : played == actions) {
                 break;
             }
             play_agent();
@@ -579,6 +608,11 @@ namespace pokebot::protocol {
         Json players = Json::array();
         for (const ReplayPlayer& player : current.players) {
             players.push_back(Json{{"deck", player.deck_name}, {"agent", player.agent}});
+        }
+        for (std::size_t p = 0; p < current.prepared_models.size(); ++p) {
+            if (current.prepared_models[p] != nullptr) {
+                players[p]["prepared"] = true;
+            }
         }
         Json actions = Json::array();
         GameState state = current.start;
@@ -760,7 +794,7 @@ namespace pokebot::protocol {
 
     void Session::play_agents() {
         Game& current = game();
-        while (!current.finished() && !current.persons_turn()) {
+        while (!current.finished() && !current.persons_turn() && !stop_) {
             play_agent();
         }
     }

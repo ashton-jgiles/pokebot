@@ -21,6 +21,8 @@ Session(std::shared_ptr<const Cards> cards, std::vector<DeckFolder> decks, const
         std::filesystem::path replays = {}, Lab* lab = nullptr);
 Json handle(const Json& request);
 void stop();
+
+ArchetypeLibrary prepared_library(const Decklist& opponent, const std::string& name, const CardDB& db);
 ```
 
 With the first, the card data and the [deck model](../agents/flat_mc/deck_model.md) belong to the caller, and
@@ -46,7 +48,7 @@ sends on its own has no `id`.
 | `new_game` | `decks`, `players`, and `seed` and `viewer` if wanted | `seed`, `viewer`, then the game's state |
 | `view` | | the game's state |
 | `act` | `decision`, `choice` | the game's state, after the agents have played |
-| `advance` | `actions` (1 unless given) or `"turn": true` | the game's state, after that many agent actions or to the end of the turn |
+| `advance` | `actions` or `"turn": true`, if wanted | the game's state, after that many agent actions, or to the end of the turn (with no person) or to the person's decision (with one) |
 | `analyze` | `seconds` or `iterations` if wanted | `decision`, `iterations`, `seconds`, `analysis`: the [analysis view](views.md#the-views) |
 | `close` | | nothing; the game is gone |
 | `review` | | `seed`, `viewer`, `players`, `start`, `actions`, `ended_by`: the whole game so far, below |
@@ -70,7 +72,11 @@ with `/`, `\`, `:` or `..` is refused, so a client can't reach files elsewhere.
 
 **A player** is `{"kind": "person"}` or `{"kind": "agent", "agent": a}`, with `a` one of `random`,
 `biased`, `greedy`, `planner` or `ismcts`; `ismcts` can take `seconds` and `iterations`, as `analyze` does, and
-searches 0.5 s a decision without them. Player p's agent gets the seed
+searches 0.5 s a decision without them. An `ismcts` player can also take `"prepared": true`: it's then told its
+opponent's list, so its deck model is a library of that one list, as `prepared_library` makes it (archetype
+`prepared`, the variant the deck's file name), and every world it deals the opponent's unseen cards from is the real
+list. Without it, it guesses the list from the archetype library, as every agent did before. `prepared` on a person
+or another agent is refused, since only IS-MCTS deals worlds. Player p's agent gets the seed
 `seed * 2 + p`, and the table is shuffled as [`play_game`](../harness/match.md) shuffles it, so a seed
 plays the same game here as in the sim and the client. Without a `seed`, one is picked below 2^53, so a
 JavaScript client reads it exactly.
@@ -86,7 +92,9 @@ neither player can see them. `"viewer"` in a view is then `"both"`, and `analyze
 
 **Playing:** with a person, after `new_game` and after each `act`, agents play until the person must decide
 or the game ends. With no person, `advance` plays the next agent action, or `actions` of them (at most
-20,000), or up to the end of the turn with `"turn": true`, and stops early if the game ends; it can't be
+20,000), or up to the end of the turn with `"turn": true`, and stops early if the game ends. With a person,
+it's for an agents' turn that was stopped (below): with no count, or with `"turn": true`, it plays
+the agents until the person decides or the game ends, and `actions` plays at most that many. It can't be
 asked for on the person's own decision. Each action, the person's included, is sent before the reply as
 `{"type": "action", "player", "kind", "text", "decision", "view"}`: the [event view](views.md#the-views)
 with the decision count after it and the new view. `act` answers with a place in the latest `actions`, for
@@ -105,9 +113,11 @@ the reply then has the final ranking, with the iterations and seconds it took. A
 on the machine, so it doesn't repeat.
 
 **Stopping:** `stop()` may be called from another thread, such as the app's bridge (D1) while a request
-runs. It ends the analysis under way, which answers with what it has, and an `advance`, after the action
-being played; each `analyze` and `advance` clears it when it starts, so a stop sent before has no effect.
-Agents playing in `new_game` or `act`, against a person, aren't stopped. Over standard input and output,
+runs. It ends the analysis under way, which answers with what it has, and the agents playing in an `advance`, a
+`new_game` or an `act`, after the action being played: the reply is then the game's state with an agent still
+to decide (`actions` is `[]`), and `advance` carries on. So closing the app's window during an agent's turn
+waits for one decision at most. Each `analyze`, `advance`, `act` and `new_game` clears it when it starts, so
+a stop sent before has no effect. Over standard input and output,
 one request at a time, nothing can arrive mid-search.
 
 **A deck that can't be played** is refused by `new_game`, with every problem named: one that breaks
@@ -116,7 +126,9 @@ keeps them, one with a card the engine can't play as printed (its
 [`readiness_gaps`](../cards/db/card_db.md#readiness_gapsconst-carddef)).
 
 **Version 2** (D2.1): a `new_game` with no person no longer plays the game itself; `advance` does. Version 1
-played the whole game inside `new_game`. **Version 3** (D3.3) adds the deck requests below, and `decks`' checks.
+played the whole game inside `new_game`. **Version 3** (D3.3) adds the deck requests below, and `decks`' checks. **Version 4** (D4.1) adds prepared
+agents, and lets `stop()` end the agents' play inside `new_game` and `act`, so `act` may answer before the
+person's next decision; `advance` then carries on. `review` names a prepared player (`"prepared": true`).
 
 ## Decks
 
@@ -144,7 +156,8 @@ The rest need a [lab](lab.md#lab), and are refused without one:
 
 **`review`** plays the game again from its start, for the current viewer, and answers with all of it:
 - `players`: each player's `deck` (its file's name, such as `dragapult.txt`) and `agent` (`person`, or the
-  agent's name);
+  agent's name), with `"prepared": true` for a prepared agent (a replay doesn't keep it: it records actions,
+  not searches);
 - `start`: the view before the first action, and its `e`;
 - `actions`: every action so far, each with its `player`, `kind` and `text` as an event has them, its
   `decision` (the count after it), the `turn` it was taken in, the `view` after it and `e` after it;
@@ -192,7 +205,10 @@ they haven't yet seen in a view; a timed analysis sending its plans as it goes, 
 taking `seconds`; `stop()` from another thread ending a 30 s analysis within moments; `advance` playing one
 action, a number of them and a turn at a time, with wrong requests refused; the viewer `"both"` showing each
 side exactly as that player's own view does and each action as its player saw it; and `stop()` ending an
-`advance` between two IS-MCTS agents.
+`advance` between two IS-MCTS agents; a prepared agent's library holding exactly its opponent's list, `prepared`
+refused on a person and on greedy, and `review` naming it; and `stop()` (sent from the event callback, so it lands
+after the agent's first action) ending an agent's turn inside `act`, with `advance` carrying on to exactly the
+state an unstopped game reaches.
 
 [`tests/test_protocol_replays.cpp`](../../../tests/test_protocol_replays.cpp), tag `[protocol]`: `review`
 giving every action with the same view and text its event had, `e` in range and the winner's at the end, and

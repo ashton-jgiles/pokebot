@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { Decks } from "./Decks";
 import { DevPanel } from "./DevPanel";
+import { PlayScreen } from "./PlayScreen";
 import type { Deck, Engine } from "./protocol";
 import { Replays } from "./Replays";
 import { Watch } from "./Watch";
 
-type Screen = "decks" | "watch" | "replays" | "dev";
+type Screen = "play" | "decks" | "watch" | "replays" | "dev";
 
 const kScreens: { screen: Screen; label: string }[] = [
+    { screen: "play", label: "Play" },
     { screen: "decks", label: "Decks" },
     { screen: "watch", label: "Watch" },
     { screen: "replays", label: "Replays" },
@@ -22,7 +24,7 @@ export function App({ engine }: { engine: Engine }) {
     const [about, setAbout] = useState("Asking the engine...");
     const [decks, setDecks] = useState<Deck[]>([]);
     const [error, setError] = useState<string | null>(null);
-    const [screen, setScreen] = useState<Screen>("watch");
+    const [screen, setScreen] = useState<Screen>("play");
 
     const refresh = useCallback(async () => {
         const list = await engine.send({ type: "decks" });
@@ -70,6 +72,9 @@ export function App({ engine }: { engine: Engine }) {
             </header>
             {error !== null && <p className="px-8 pt-4 text-red-700">{error}</p>}
             <main className="p-8">
+                <section hidden={screen !== "play"}>
+                    <PlayScreen engine={engine} decks={decks} />
+                </section>
                 <section hidden={screen !== "decks"}>
                     <Decks engine={engine} decks={decks} refresh={refresh} shown={screen === "decks"} />
                 </section>

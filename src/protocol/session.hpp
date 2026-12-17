@@ -25,6 +25,8 @@ namespace pokebot::protocol {
         std::filesystem::path path;
     };
 
+    ArchetypeLibrary prepared_library(const Decklist& opponent, const std::string& name, const CardDB& db);
+
     class Session {
     public:
         using Send = std::function<void(const Json& message)>;

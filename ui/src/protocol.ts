@@ -1,4 +1,4 @@
-export const kProtocolVersion = 3;
+export const kProtocolVersion = 4;
 
 export interface CardRef {
     id: string;
@@ -158,7 +158,13 @@ export type DeckChoice = string | Deck;
 
 export type AgentName = "random" | "biased" | "greedy" | "planner" | "ismcts";
 
-export type Player = { kind: "person" } | { kind: "agent"; agent: AgentName; seconds?: number; iterations?: number };
+export interface ReviewPlayer {
+    deck: string;
+    agent: string;
+    prepared?: boolean;
+}
+
+export type Player = { kind: "person" } | { kind: "agent"; agent: AgentName; seconds?: number; iterations?: number; prepared?: boolean };
 
 export type EndedBy = "prize_cards" | "no_pokemon" | "deck_out" | "draw" | "action_limit";
 
@@ -182,7 +188,7 @@ export interface ReviewStep {
 export interface Review {
     seed: number;
     viewer: Viewer;
-    players: [{ deck: string; agent: string }, { deck: string; agent: string }];
+    players: [ReviewPlayer, ReviewPlayer];
     start: { e: number; view: GameView };
     actions: ReviewStep[];
     ended_by: EndedBy | null;
