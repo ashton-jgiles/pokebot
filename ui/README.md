@@ -38,6 +38,8 @@ See [the app](../docs/src/app/main.md#loading-the-ui) for how each is loaded.
 | `src/PlayScreen.tsx` | Playing your deck against an agent ([docs](../docs/ui/play.md)) |
 | `src/play.ts` | The Play screen's logic: the strength levels, what the agent knows, and the game's setup |
 | `src/play.test.ts` | Its tests |
+| `src/playing.ts` | Playing a game: your choices, the agent's actions shown at a pace, stopping and carrying on |
+| `src/playing.test.ts` | Its tests |
 | `src/Watch.tsx` | Watching two agents play ([docs](../docs/ui/watch.md)) |
 | `src/watcher.ts` | The Watch screen's logic: starting, stepping, playing, pausing and stopping |
 | `src/watcher.test.ts` | Its tests |

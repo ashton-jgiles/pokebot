@@ -3766,6 +3766,22 @@ themselves (cards ask about them), but a player needs to see them to know what s
   resolve as `./play` on Windows. The type-check passes.
 - **D4.2 checked (2026-12-16):** in the app, a game against Strong from a random data deck starts with the person in a
   random seat and stops at their first decision (choose who goes first), the board from their side only.
+- **D4.3 (2026-12-16), built, not yet checked:** playing, in [`playing.ts`](ui/play.md#playingts): your legal actions
+  as buttons grouped by kind (taken only once every action before is shown), the agent's actions shown one at a time
+  at a pace (at once, 0.5 s or 1 s; yours at once) in a *You*/*It* log with the board following them, *Show the rest*,
+  *Stop its turn* and *Let it carry on*, and the result at the end. 7 UI tests with a fake engine and sleep. The
+  type-check passes.
+- **A data fault found playing D4.3 (2026-12-16):** the app offered Talonflame ex (DLR 88) as a Basic in setup.
+  TCGdex lists 12 Delta Reign printings of evolutions as Basic with nothing to evolve from: Talonflame ex (88, 124)
+  and Meowscarada ex (14), Stage 2 from Fletchinder and Floragato; Mega Golisopod ex (11, 118, 135), Mega Golurk ex
+  (47, 122, 137), Mega Malamar ex (69, 123) and Zoroark ex (67), Stage 1 from Wimpod, Golett, Inkay and Zorua.
+  `corrections.json` now gives each its stage and pre-evolution, and their files in `generated/` were patched the same
+  way (an import keeps the files already there; each patched file is exactly what an import writes). Talonflame ex
+  still reaches the Bench from the hand through Excited Dive (`bench_self` doesn't ask for a Basic). Mega Floette ex
+  (CRI) is listed as Basic and is one, as the user confirmed. A new test, `test_pool_stages.cpp`, fails on any Basic
+  whose species is also an evolution's, with Mega Floette ex the one checked exception. Decks with these cards
+  (talonflame-dusknoir, mega-rayquaza and some archetype lists) play differently now, so any reference run with them
+  changes; they were already due a new baseline on the 26 decks.
 
 ### E: Model research
 

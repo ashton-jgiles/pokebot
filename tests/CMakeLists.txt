@@ -37,6 +37,7 @@ add_executable(pokebot_tests
   test_engine_damage.cpp
   test_engine_targets.cpp
   test_tera.cpp
+  test_pool_stages.cpp
   test_engine_damage_effects.cpp
   test_engine_protection.cpp
   test_engine_final.cpp

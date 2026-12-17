@@ -1,12 +1,12 @@
 # The Play screen — your deck against an agent
 
 **Files:** [`ui/src/PlayScreen.tsx`](../../ui/src/PlayScreen.tsx), [`ui/src/play.ts`](../../ui/src/play.ts),
-[`ui/src/play.test.ts`](../../ui/src/play.test.ts)
+[`ui/src/play.test.ts`](../../ui/src/play.test.ts), [`ui/src/playing.ts`](../../ui/src/playing.ts),
+[`ui/src/playing.test.ts`](../../ui/src/playing.test.ts)
 
 D4 (see the [roadmap](../roadmap.md), D4's rules). You play one of your decks against an agent: you choose your deck,
-its deck, how strong it is and whether it knows your list. The app opens on it. D4.2 is the setup: it starts the game
-and shows the board from your side; playing it (your actions, the agent's turn shown at a pace) is D4.3, and the end
-(the review, saving, play again) D4.4.
+its deck, how strong it is and whether it knows your list. The app opens on it. D4.2 is the setup, D4.3 playing the game
+(your actions, the agent's turn shown at a pace), and D4.4 the end (the review, saving, play again).
 
 ## The setup
 
@@ -35,6 +35,22 @@ and shows the board from your side; playing it (your actions, the agent's turn s
 **Start the game** sends `new_game` with you as a person in your seat and the agent in the other. The agent's turns
 before your first decision are played before the reply, so the board shows where you first decide.
 
+## Playing
+
+- **Your decision:** when it's yours and every action before it has been shown, the decision's text and your legal
+  actions appear above the board as buttons, grouped by kind (`groupActions`) in the engine's order, each sending
+  `act` with its place in the list. Yes and No are one group. There's no clicking or dragging on cards; a card on the
+  board still opens its card panel. A button pressed while anything is still to be shown, or a request is out, does
+  nothing.
+- **Its turn:** `act` (and `new_game`) answer once the agent has played to your next decision, with each action sent as
+  an event as it's played. The screen shows them one at a time in the log beside the board, *You* or *It*, and the board
+  follows each one's view. The agent's actions are shown at the pace chosen (at once, 0.5 s or 1 s each, 0.5 s unless
+  changed); your own is shown at once. *Show the rest* shows whatever is waiting at once. When the last is shown, the
+  board is the reply's.
+- **Stopping:** *Stop its turn* sends `stop` while a request is out: the agent stops after the action it's playing, and
+  the reply has no actions for you. *Let it carry on* then sends `advance`, which plays it to your decision.
+- **The end:** the result once every action is shown. The review, saving and playing again are D4.4.
+
 ## `play.ts`
 
 | Export | What it does |
@@ -51,9 +67,27 @@ before your first decision are played before the reply, so the board shows where
 
 The Elo numbers are here only, so they change in one place when B4's ladder is run on the 26 decks.
 
+## `playing.ts`
+
+| Export | What it does |
+|---|---|
+| `PlayController` | One game: `start(setup)`, `choose(index)`, `carryOn()`, `stop()`, `skip()`, `setPace(ms)`, `dispose()`; its `PlayState` goes to a callback on each change |
+| `PlayState` | `game` (the latest reply), `view` (the one shown, following the events), `seed`, `seat`, `log` (the events shown), `pending` (still to show), `busy`, `error` |
+| `yourTurn(state)`, `stalled(state)` | Whether your choices can be taken; whether the agent was stopped and needs `advance` |
+| `kPlayPaces` | At once, 0.5 s and 1 s |
+| `groupActions(actions)`, `kindLabel(kind)` | The buttons' groups, by kind label, each action keeping its place |
+
+The sleep between actions is passed in, so the tests run without waiting.
+
 ## Tests
 
 [`ui/src/play.test.ts`](../../ui/src/play.test.ts), 8 tests: the levels and their Elo; the agent each level gives,
 with seconds only for IS-MCTS and prepared only where it can be; custom time kept from 0.1 to 10 s; what the agent
 knows; why a deck can't be played; the person seated where chosen; a random seat and a random playable data deck; and
 a deck that can't be played, a missing one and a bad seed refused.
+
+[`ui/src/playing.test.ts`](../../ui/src/playing.test.ts), 7 tests, with a fake engine: a game started with the agent's
+actions shown at the pace and then your choices; your choice not taken until every action is shown; your choice sent
+for this decision, your action shown at once and the agent's at the pace, and a choice out of range not sent; no pace
+and *Show the rest*; carrying on after a stopped turn, and `stop` sent; a refused request reported with the game kept;
+and the actions grouped by kind in the engine's order.

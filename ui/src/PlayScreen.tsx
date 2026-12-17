@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Board } from "./Board";
 import { CardPanel } from "./CardPanel";
 import {
@@ -18,11 +18,8 @@ import {
     unplayable,
     whatItKnows,
 } from "./play";
-import type { AgentName, Deck, Engine, GameState } from "./protocol";
-
-function describeError(reason: unknown): string {
-    return reason instanceof Error ? reason.message : String(reason);
-}
+import { groupActions, kNotPlaying, kPlayPaces, PlayController, type PlayState, stalled, yourTurn } from "./playing";
+import type { AgentName, Deck, Engine } from "./protocol";
 
 function DeckOptions({ decks }: { decks: Deck[] }) {
     return (
@@ -54,11 +51,24 @@ export function PlayScreen({ engine, decks }: { engine: Engine; decks: Deck[] })
         prepared: true,
         seed: "",
     });
-    const [game, setGame] = useState<(GameState & { seed: number }) | null>(null);
-    const [seat, setSeat] = useState<0 | 1>(0);
-    const [busy, setBusy] = useState(false);
+    const [state, setState] = useState<PlayState>(kNotPlaying);
+    const [pace, setPace] = useState(500);
     const [error, setError] = useState<string | null>(null);
     const [card, setCard] = useState<string | null>(null);
+    const controller = useRef<PlayController | null>(null);
+
+    useEffect(() => {
+        const made = new PlayController(engine, setState);
+        controller.current = made;
+        return () => {
+            made.dispose();
+            controller.current = null;
+        };
+    }, [engine]);
+
+    useEffect(() => {
+        controller.current?.setPace(pace);
+    }, [pace]);
 
     useEffect(() => {
         if (decks.length > 0) {
@@ -69,26 +79,20 @@ export function PlayScreen({ engine, decks }: { engine: Engine; decks: Deck[] })
     const change = (patch: Partial<PlayChoices>) => setChoices((current) => ({ ...current, ...patch }));
     const { agent } = agentOf(choices.level, choices.custom);
 
-    const start = async () => {
+    const start = () => {
         const setup = playSetup(choices, decks);
         if (typeof setup === "string") {
             setError(setup);
             return;
         }
-        setBusy(true);
         setError(null);
-        setGame(null);
-        try {
-            const { seat: chosen, ...request } = setup;
-            const reply = await engine.send({ type: "new_game", ...request });
-            setSeat(chosen);
-            setGame(reply);
-        } catch (reason) {
-            setError(describeError(reason));
-        } finally {
-            setBusy(false);
-        }
+        setCard(null);
+        void controller.current?.start(setup);
     };
+
+    const game = state.game;
+    const mine = yourTurn(state);
+    const thinking = state.busy || state.pending > 0;
 
     const field = "rounded border border-slate-300 bg-white px-2 py-1";
     const button = "rounded border border-slate-300 bg-white px-3 py-1 text-sm hover:bg-slate-100 disabled:opacity-40";
@@ -174,26 +178,78 @@ export function PlayScreen({ engine, decks }: { engine: Engine; decks: Deck[] })
                     Seed (empty for any)
                     <input className={field} type="number" min="0" value={choices.seed} onChange={(event) => change({ seed: event.target.value })} />
                 </label>
-                <button type="button" className={button} disabled={busy || decks.length === 0} onClick={() => void start()}>
+                <button type="button" className={button} disabled={state.busy || decks.length === 0} onClick={start}>
                     Start the game
                 </button>
                 {error !== null && <p className="text-red-700">{error}</p>}
             </section>
 
             <section className="grid content-start gap-3">
-                {busy && <p className="text-slate-500">Starting, and the agent is playing...</p>}
-                {game !== null && (
-                    <>
-                        <p className="text-sm text-slate-500">
-                            You are player {seat}, seed {game.seed}.
-                        </p>
-                        <Board view={game.view} pick={setCard} />
-                    </>
+                {state.seat !== null && (
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                        <span className="text-slate-500">
+                            You are player {state.seat}
+                            {state.seed !== null ? `, seed ${state.seed}` : ""}.
+                        </span>
+                        <select className={field} value={pace} onChange={(event) => setPace(Number(event.target.value))}>
+                            {kPlayPaces.map((choice) => (
+                                <option key={choice.ms} value={choice.ms}>
+                                    Its actions: {choice.label}
+                                </option>
+                            ))}
+                        </select>
+                        <button type="button" className={button} disabled={state.pending === 0} onClick={() => controller.current?.skip()}>
+                            Show the rest
+                        </button>
+                        <button type="button" className={button} disabled={!state.busy || game === null} onClick={() => controller.current?.stop()}>
+                            Stop its turn
+                        </button>
+                        {stalled(state) && (
+                            <button type="button" className={button} onClick={() => void controller.current?.carryOn()}>
+                                Let it carry on
+                            </button>
+                        )}
+                        {thinking && <span className="text-slate-500">{state.busy ? "It's thinking..." : "Showing its actions..."}</span>}
+                    </div>
                 )}
-                {game === null && !busy && <p className="text-slate-500">Choose your deck, its deck and how strong it is, then start.</p>}
+                {state.error !== null && <p className="text-red-700">{state.error}</p>}
+                {game !== null && game.ended_by !== null && state.pending === 0 && (
+                    <p className="font-medium">
+                        {game.view.result.replace("_", " ")}, by {game.ended_by.replace("_", " ")}
+                    </p>
+                )}
+                {mine && game !== null && (
+                    <div className="grid gap-2 rounded border border-sky-300 bg-sky-50 p-3 text-sm">
+                        <p className="font-semibold">{game.view.decision.text}</p>
+                        {groupActions(game.actions).map((group) => (
+                            <div key={group.label} className="flex flex-wrap items-center gap-2">
+                                <span className="w-44 text-slate-500">{group.label}</span>
+                                {group.items.map((item) => (
+                                    <button key={item.index} type="button" className={button} onClick={() => void controller.current?.choose(item.index)}>
+                                        {item.text}
+                                    </button>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                )}
+                {state.view !== null && <Board view={state.view} pick={setCard} />}
+                {state.seat === null && <p className="text-slate-500">Choose your deck, its deck and how strong it is, then start.</p>}
+                {state.seat !== null && game === null && state.busy && <p className="text-slate-500">Starting...</p>}
             </section>
 
-            <section className="grid content-start gap-3">{card !== null && <CardPanel engine={engine} id={card} close={() => setCard(null)} />}</section>
+            <section className="grid content-start gap-3">
+                {card !== null && <CardPanel engine={engine} id={card} close={() => setCard(null)} />}
+                <h2 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">Actions</h2>
+                <ol className="max-h-[36rem] overflow-y-auto rounded border border-slate-200 bg-white text-sm">
+                    {[...state.log].reverse().map((action) => (
+                        <li key={action.decision} className={`border-b border-slate-100 px-2 py-1 ${action.player === state.seat ? "" : "bg-slate-50"}`}>
+                            <span className="text-slate-400">{action.decision}.</span>{" "}
+                            <span className="font-medium">{action.player === state.seat ? "You" : "It"}</span> {action.text}
+                        </li>
+                    ))}
+                </ol>
+            </section>
         </div>
     );
 }
